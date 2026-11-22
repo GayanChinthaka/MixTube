@@ -5,14 +5,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.VideoLibrary
@@ -40,7 +38,6 @@ enum class FlowTab(
 ) {
     Home(0, "home", R.string.nav_home),
     Shorts(1, "shorts", R.string.nav_shorts),
-    Music(2, "music", R.string.nav_music),
     Subscriptions(3, "subscriptions", R.string.nav_subs),
     Library(4, "library", R.string.nav_library),
     Search(5, "search", R.string.nav_search),
@@ -58,7 +55,6 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
     when (this) {
         FlowTab.Home -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
         FlowTab.Shorts -> ImageVector.vectorResource(if (selected) R.drawable.ic_shorts_filled else R.drawable.ic_shorts)
-        FlowTab.Music -> if (selected) Icons.Filled.MusicNote else Icons.Outlined.MusicNote
         FlowTab.Subscriptions -> if (selected) Icons.Filled.Subscriptions else Icons.Outlined.Subscriptions
         FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
         FlowTab.Search -> if (selected) Icons.Filled.Search else Icons.Outlined.Search
@@ -69,7 +65,6 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
 data class NavigationVisibility(
     val home: Boolean = true,
     val shorts: Boolean = true,
-    val music: Boolean = false,
     val search: Boolean = false,
     val categories: Boolean = false,
     val downloads: Boolean = false,
@@ -87,7 +82,6 @@ fun visibleFlowTabs(
         buildSet {
             if (visibility.home) add(FlowTab.Home)
             if (visibility.shorts) add(FlowTab.Shorts)
-            if (visibility.music) add(FlowTab.Music)
             add(FlowTab.Subscriptions)
             add(FlowTab.Library)
             if (visibility.search) add(FlowTab.Search)

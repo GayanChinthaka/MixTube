@@ -41,16 +41,9 @@ import com.pokerlanka.flow.data.local.availableWith
 import com.pokerlanka.flow.data.model.Channel
 import com.pokerlanka.flow.data.model.Playlist
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.MusicTrack
-import com.pokerlanka.flow.innertube.pages.MoodAndGenres
 import com.pokerlanka.flow.ui.components.search.SearchSuggestionsPanel
-import com.pokerlanka.flow.ui.components.shared.FlowConnectedToggleGroup
 import com.pokerlanka.flow.ui.components.shared.FlowSearchField
-import com.pokerlanka.flow.ui.components.shared.FlowToggleOption
-import com.pokerlanka.flow.ui.components.shared.MediaKind
 import com.pokerlanka.flow.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import com.pokerlanka.flow.ui.screens.music.MusicSearchBody
-import com.pokerlanka.flow.ui.screens.music.MusicSearchViewModel
 import com.pokerlanka.flow.ui.screens.search.SearchResultsBody
 import com.pokerlanka.flow.ui.screens.search.SearchViewModel
 import com.pokerlanka.flow.ui.screens.search.rememberSearchState
@@ -59,14 +52,10 @@ import com.pokerlanka.flow.ui.tv.components.TvScreenFrame
 import com.pokerlanka.flow.ui.tv.theme.LocalTvDimens
 import com.pokerlanka.flow.utils.canVoiceSearch
 import com.pokerlanka.flow.utils.launchVoiceSearch
-import kotlinx.coroutines.flow.drop
-
-private val KindSelectorWidth = 320.dp
 
 /**
- * TV search: the query, voice search and the Videos and Music switch across the top, the phone's
- * suggestions and results under them. OK on the field raises the system keyboard, which types in
- * every language. Both kinds read the one query, so switching kind keeps what was typed.
+ * TV search: the query and voice search across the top, the phone's suggestions and results under
+ * them. OK on the field raises the system keyboard, which types in every language.
  */
 @Composable
 fun TvSearchScreen(
@@ -74,15 +63,7 @@ fun TvSearchScreen(
     onVideoClick: (Video) -> Unit,
     onChannelClick: (Channel) -> Unit,
     onPlaylistClick: (Playlist) -> Unit,
-    onPlayTrack: (MusicTrack, List<MusicTrack>, String?) -> Unit,
-    onOpenAlbum: (String) -> Unit,
-    onOpenArtist: (String) -> Unit,
-    onOpenChannel: (String) -> Unit,
-    onOpenMusicPlaylist: (String) -> Unit,
-    onOpenMood: (MoodAndGenres.Item) -> Unit,
-    onOpenMoods: () -> Unit,
     modifier: Modifier = Modifier,
-    musicViewModel: MusicSearchViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val dimens = LocalTvDimens.current
@@ -93,23 +74,14 @@ fun TvSearchScreen(
     val submitVideo = rememberSearchSubmitter(viewModel, state, quickActions)
     val pagingItems = viewModel.searchResults.collectAsLazyPagingItems()
     val gridState = rememberLazyGridState()
-    var kind by rememberSaveable { mutableStateOf(MediaKind.Videos) }
     val text = state.textFieldState
-    val kinds = MediaKind.entries.map { FlowToggleOption(it, stringResource(it.labelRes), it.icon) }
 
     // As on the phone: a query edited over finished results goes back to those results first.
-    BackHandler(enabled = kind != MediaKind.Music && state.isTyping && uiState.query.isNotBlank()) { state.stopTyping() }
+    BackHandler(enabled = state.isTyping && uiState.query.isNotBlank()) { state.stopTyping() }
 
     fun submit() {
         softwareKeyboard?.hide()
-        val query = text.text.toString()
-        if (kind == MediaKind.Music) musicViewModel.performSearch(query) else submitVideo(query, uiState.filters)
-    }
-
-    LaunchedEffect(state) {
-        snapshotFlow { text.text.toString() }
-            .drop(1)
-            .collect(musicViewModel::onQueryChange)
+        submitVideo(text.text.toString(), uiState.filters)
     }
 
     val voiceSearchAvailable = remember(context) { canVoiceSearch(context) }
@@ -144,27 +116,8 @@ fun TvSearchScreen(
                         Icon(imageVector = Icons.Rounded.Mic, contentDescription = stringResource(R.string.voice_search_cd))
                     }
                 }
-                FlowConnectedToggleGroup(
-                    options = kinds,
-                    selected = kind,
-                    onSelected = { kind = it },
-                    modifier = Modifier.width(KindSelectorWidth),
-                )
             }
-            if (kind == MediaKind.Music) {
-                MusicSearchBody(
-                    viewModel = musicViewModel,
-                    onTrackClick = onPlayTrack,
-                    onAlbumClick = onOpenAlbum,
-                    onArtistClick = onOpenArtist,
-                    onChannelClick = onOpenChannel,
-                    onPlaylistClick = onOpenMusicPlaylist,
-                    onMoodClick = onOpenMood,
-                    onMoodsSeeAll = onOpenMoods,
-                    dismissSearchInput = {},
-                    onSuggestionPicked = {},
-                )
-            } else if (uiState.query.isBlank() || state.isTyping) {
+            if (uiState.query.isBlank() || state.isTyping) {
                 SearchSuggestionsPanel(
                     query = state.query,
                     history = state.matchingHistory,

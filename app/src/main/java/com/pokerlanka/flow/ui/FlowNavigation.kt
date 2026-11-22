@@ -11,16 +11,13 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
-import com.pokerlanka.flow.data.localmedia.toMusicTrack
 import com.pokerlanka.flow.data.localmedia.toVideo
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.toMusicTrack
 import com.pokerlanka.flow.data.music.model.toVideo
 import com.pokerlanka.flow.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.navigation.FlowTab
 import com.pokerlanka.flow.ui.components.layout.navigation.MediaNavigator
-import com.pokerlanka.flow.ui.components.musicplayer.sheet.MusicPlayerSheetState
 import com.pokerlanka.flow.ui.components.settings.LocalNewSettings
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
@@ -31,7 +28,6 @@ import com.pokerlanka.flow.ui.screens.history.HistoryScreen
 import com.pokerlanka.flow.ui.screens.home.HomeScreen
 import com.pokerlanka.flow.ui.screens.home.HomeViewModel
 import com.pokerlanka.flow.ui.screens.library.LibraryScreen
-import com.pokerlanka.flow.ui.screens.music.sharedMusicPlayerViewModel
 import com.pokerlanka.flow.ui.screens.notifications.NotificationScreen
 import com.pokerlanka.flow.ui.screens.onboarding.OnboardingScreen
 import com.pokerlanka.flow.ui.screens.player.VideoPlayerViewModel
@@ -50,8 +46,6 @@ import com.pokerlanka.flow.ui.screens.search.SearchScreen
 import com.pokerlanka.flow.ui.screens.search.searchRoute
 import com.pokerlanka.flow.ui.screens.settings.SettingsHost
 import com.pokerlanka.flow.ui.screens.settings.rememberNewSettings
-import com.pokerlanka.flow.ui.screens.settings.wellbeing.TIMES_UP_ROUTE
-import com.pokerlanka.flow.ui.screens.settings.wellbeing.TimesUpScreen
 import com.pokerlanka.flow.ui.screens.shorts.ShortsScreen
 import com.pokerlanka.flow.ui.screens.subscriptions.SubscriptionsScreen
 import com.pokerlanka.flow.ui.screens.update.UPDATE_ROUTE
@@ -64,14 +58,12 @@ fun NavGraphBuilder.flowAppGraph(
     mediaNavigator: MediaNavigator,
     currentRoute: MutableState<String>,
     playerSheetState: PlayerDraggableState,
-    musicPlayerSheetState: MusicPlayerSheetState,
     homeViewModel: HomeViewModel,
     playerViewModel: VideoPlayerViewModel,
     playerUiStateResult: State<VideoPlayerUiState>,
     playerVisibleState: MutableState<Boolean>,
     disableShortsPlayer: Boolean = false,
     defaultStartRoute: String = "home",
-    onMusicStarted: () -> Unit = {},
     openDownloads: () -> Unit = {},
     searchExitTab: () -> FlowTab = { FlowTab.Home },
     searchIsTab: () -> Boolean = { false },
@@ -118,10 +110,6 @@ fun NavGraphBuilder.flowAppGraph(
 
     page(UPDATE_ROUTE) {
         UpdateScreen(onClose = { navController.popBackStack() })
-    }
-
-    page(TIMES_UP_ROUTE) {
-        TimesUpScreen(onClose = { navController.popBackStack() })
     }
 
     // Notifications Screen
@@ -178,17 +166,12 @@ fun NavGraphBuilder.flowAppGraph(
                 navController.openShortsOrPlayer(source, disableShortsPlayer)
             },
             onChannelClick = { channel ->
-                if (channel.isMusic && channel.id.isNotBlank()) {
-                    mediaNavigator.openArtist(channel.id)
-                } else {
-                    mediaNavigator.openChannel(channel.url.ifBlank { channel.id })
-                }
+                mediaNavigator.openChannel(if (channel.isMusic) channel.id.ifBlank { channel.url } else channel.url.ifBlank { channel.id })
             },
         )
     }
 
     page("library") {
-        val musicPlayerViewModel = sharedMusicPlayerViewModel()
         val downloadsSourceName =
             androidx.compose.ui.res.stringResource(
                 com.pokerlanka.flow.R.string.library_downloads_label,
@@ -205,7 +188,7 @@ fun NavGraphBuilder.flowAppGraph(
                 navController.navigate("playlist/${PlaylistRepository.LIKED_VIDEOS_ID}")
             },
             onNavigateToLikedMusic = {
-                mediaNavigator.openMusicPlaylist(PlaylistRepository.LIKED_MUSIC_ID)
+                navController.navigate("playlist/${PlaylistRepository.LIKED_MUSIC_ID}")
             },
             onNavigateToWatchLater = {
                 navController.navigate("playlist/${PlaylistRepository.WATCH_LATER_ID}")
@@ -217,9 +200,6 @@ fun NavGraphBuilder.flowAppGraph(
             onNavigateToLocalMedia = {
                 navController.navigate("localMedia")
             },
-            onNavigateToNotes = {
-                navController.navigate("notes")
-            },
             onManageData = {
                 navController.navigate("settings")
             },
@@ -227,24 +207,20 @@ fun NavGraphBuilder.flowAppGraph(
                 navController.openVideoOrShorts(video, disableShortsPlayer) { playerViewModel.playVideo(it) }
             },
             onMusicClick = { track, queue, sourceName ->
-                musicPlayerViewModel.loadAndPlayTrack(track, queue, sourceName)
-                onMusicStarted()
+                playerViewModel.playPlaylist(queue.map { it.toVideo() }, queue.indexOf(track).coerceAtLeast(0), sourceName)
             },
             onPlaylistClick = { playlistId ->
                 navController.navigate("playlist/$playlistId")
             },
             onMusicPlaylistClick = { playlistId ->
-                mediaNavigator.openMusicPlaylist(playlistId)
+                navController.navigate("playlist/$playlistId")
             },
             onDownloadedVideoClick = { videos, index ->
                 val videoList = videos.map { it.video }
                 playerViewModel.playPlaylist(videoList, index, downloadsSourceName)
             },
             onDownloadedMusicClick = { tracks, index ->
-                val musicTracks = tracks.map { it.track }
-                val selectedTrack = musicTracks[index]
-                musicPlayerViewModel.loadAndPlayTrack(selectedTrack, musicTracks, downloadsSourceName)
-                onMusicStarted()
+                playerViewModel.playPlaylist(tracks.map { it.track.toVideo() }, index, downloadsSourceName)
             },
             onSavedShortClick = { video ->
                 navController.openShortsOrPlayer(ShortsQueueSource.Saved(video.id), disableShortsPlayer)
@@ -423,7 +399,9 @@ fun NavGraphBuilder.flowAppGraph(
 
     // History Screen
     page("history") {
-        val musicPlayerViewModel = sharedMusicPlayerViewModel()
+        val historyTitle =
+            androidx.compose.ui.res
+                .stringResource(com.pokerlanka.flow.R.string.library_history_label)
         HistoryScreen(
             onVideoClick = { track ->
                 val deviceFile = LocalMediaIds.videoUri(track.videoId)
@@ -448,8 +426,7 @@ fun NavGraphBuilder.flowAppGraph(
                 navController.openShortsOrPlayer(source, disableShortsPlayer)
             },
             onMusicClick = { track, queue ->
-                musicPlayerViewModel.loadAndPlayTrack(track, queue, "History")
-                onMusicStarted()
+                playerViewModel.playPlaylist(queue.map { it.toVideo() }, queue.indexOf(track).coerceAtLeast(0), historyTitle)
             },
             onBackClick = { navController.popBackStack() },
         )
@@ -466,20 +443,11 @@ fun NavGraphBuilder.flowAppGraph(
                     defaultValue = null
                 },
             ),
-    ) { backStackEntry ->
-        val fixedKind =
-            backStackEntry.arguments?.getString("kind")?.let { name ->
-                com.pokerlanka.flow.ui.components.shared.MediaKind.entries
-                    .firstOrNull { it.name == name }
-            }
+    ) {
         PlaylistsScreen(
-            fixedKind = fixedKind,
             onBackClick = { navController.popBackStack() },
             onVideoPlaylistClick = { playlist ->
                 navController.navigate("playlist/${playlist.id}")
-            },
-            onMusicPlaylistClick = { playlist ->
-                mediaNavigator.openMusicPlaylist(playlist.id)
             },
         )
     }
@@ -489,19 +457,10 @@ fun NavGraphBuilder.flowAppGraph(
         "playlist/{playlistId}",
         arguments = listOf(navArgument("playlistId") { type = NavType.StringType }),
     ) { _ ->
-        val musicPlayerViewModel = sharedMusicPlayerViewModel()
         PlaylistDetailScreen(
             onNavigateBack = { navController.popBackStack() },
             onPlayPlaylist = { videos, index, shuffle, title ->
-                val start = videos[index]
-                if (start.isMusic) {
-                    // A YouTube Music playlist plays in the music player, like any other song list.
-                    val tracks = videos.filter { it.isMusic }.map { it.toMusicTrack() }
-                    musicPlayerViewModel.loadAndPlayTrack(start.toMusicTrack(), tracks, title)
-                    onMusicStarted()
-                } else {
-                    playerViewModel.playPlaylist(videos, index, title, shuffle)
-                }
+                playerViewModel.playPlaylist(videos, index, title, shuffle)
             },
         )
     }
@@ -516,14 +475,7 @@ fun NavGraphBuilder.flowAppGraph(
         )
     }
 
-    page("notes") {
-        com.pokerlanka.flow.ui.screens.notes.NotesScreen(
-            onBackClick = { navController.popBackStack() },
-            onPlay = { video, startPositionMs -> playerViewModel.playVideo(video, startPositionMs = startPositionMs) },
-        )
-    }
     page("localMedia") {
-        val musicPlayerViewModel = sharedMusicPlayerViewModel()
         val localTitle =
             androidx.compose.ui.res
                 .stringResource(com.pokerlanka.flow.R.string.local_media_title)
@@ -533,10 +485,8 @@ fun NavGraphBuilder.flowAppGraph(
                 playerViewModel.playPlaylist(items.map { it.toVideo() }, index, localTitle, shuffle)
             },
             onPlayMusic = { items, index, shuffle ->
-                val tracks = items.map { it.toMusicTrack() }.let { if (shuffle) it.shuffled() else it }
-                val start = if (shuffle) tracks.first() else tracks[index]
-                musicPlayerViewModel.loadAndPlayTrack(start, tracks, localTitle)
-                onMusicStarted()
+                val item = if (shuffle) items.random() else items[index]
+                playerViewModel.playLocalVideo(item.toVideo(), item.contentUri)
             },
             onOpenSettings = {
                 navController.navigate("settings?target=${SettingsTarget(SettingsDestination.LOCAL_MEDIA).encode()}")
@@ -544,11 +494,9 @@ fun NavGraphBuilder.flowAppGraph(
         )
     }
 
-    downloadsRoutes(navController, mediaNavigator, playerViewModel, onMusicStarted)
+    downloadsRoutes(navController, playerViewModel)
 
-    musicRoutes(navController, mediaNavigator, currentRoute, playerViewModel, defaultStartRoute, onMusicStarted)
-
-    widgetPlaybackRoutes(navController, defaultStartRoute, playerViewModel, onMusicStarted)
+    widgetPlaybackRoutes(navController, defaultStartRoute, playerViewModel)
 
     linkPlaybackRoutes(
         navController = navController,
@@ -557,6 +505,5 @@ fun NavGraphBuilder.flowAppGraph(
         playerSheetState = playerSheetState,
         playerVisibleState = playerVisibleState,
         defaultStartRoute = defaultStartRoute,
-        onMusicStarted = onMusicStarted,
     )
 }

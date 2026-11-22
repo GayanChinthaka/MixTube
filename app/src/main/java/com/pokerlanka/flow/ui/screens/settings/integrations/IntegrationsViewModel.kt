@@ -8,8 +8,6 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SponsorBlockAction
 import com.pokerlanka.flow.data.local.SponsorBlockSkipButtonStyle
 import com.pokerlanka.flow.data.model.SponsorBlockCategories
-import com.pokerlanka.flow.discord.DiscordLinkResult
-import com.pokerlanka.flow.discord.DiscordPresenceController
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -29,7 +27,6 @@ class IntegrationsViewModel
     @Inject
     constructor(
         private val preferences: PlayerPreferences,
-        private val discord: DiscordPresenceController,
         private val aiList: AiListRepository,
     ) : SettingsViewModel() {
         val sponsorBlock = preferences.sponsorBlockEnabled.asState(false)
@@ -50,7 +47,6 @@ class IntegrationsViewModel
         val aiListSourceInput = preferences.aiListSource.asState(null to null)
         val aiReport = preferences.aiListReportEnabled.asState(false)
         val aiReportName = preferences.aiListReportName.asState("")
-        val discordState = discord.settingsState
 
         /** Every category's flows are built once here, not per recomposition. */
         val segments =
@@ -64,11 +60,6 @@ class IntegrationsViewModel
                 .asState(
                     SponsorBlockCategories.all.associateWith { SegmentSetting(SponsorBlockCategories.defaultAction(it), null) },
                 )
-
-        private val _discordFailures = MutableSharedFlow<String>(extraBufferCapacity = 1)
-
-        /** The message of a Discord action that failed, for the page to show once. */
-        val discordFailures: SharedFlow<String> = _discordFailures.asSharedFlow()
 
         fun setSponsorBlock(value: Boolean) = write { preferences.setSponsorBlockEnabled(value) }
 
@@ -120,16 +111,4 @@ class IntegrationsViewModel
         fun setDeArrowThumbnailsOnly(value: Boolean) = write { preferences.setDeArrowThumbnailsOnly(value) }
 
         fun setDislikes(value: Boolean) = write { preferences.setRytdEnabled(value) }
-
-        fun setDiscordEnabled(value: Boolean) = write { discord.setEnabled(value) }
-
-        fun connectDiscord() = write { report(discord.connectAccount()) }
-
-        fun retryDiscord() = write { report(discord.retry()) }
-
-        fun unlinkDiscord() = write { discord.unlink() }
-
-        private fun report(result: DiscordLinkResult) {
-            if (result is DiscordLinkResult.Failure && result.message.isNotBlank()) _discordFailures.tryEmit(result.message)
-        }
     }

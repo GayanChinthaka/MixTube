@@ -57,7 +57,6 @@ internal class PlaybackLoadController(
     private val viewHistory: ViewHistory,
     private val localMediaDetails: LocalMediaDetails,
     private val collaborators: PlayerCollaborators,
-    private val notes: PlayerNotes,
     private val recovery: PlaybackRecoveryController,
     private val presence: PlaybackPresenceController,
     private val autoDownload: AutoDownloadTrigger,
@@ -146,7 +145,6 @@ internal class PlaybackLoadController(
         escalateToSabr: Boolean,
         resumePositionOverrideMs: Long?,
     ) {
-        notes.observe(videoId)
         if (LocalMediaIds.isLocal(videoId)) {
             // A device file never touches the network; a queue of them arrives here one by one.
             val uri = LocalMediaIds.videoUri(videoId) ?: return

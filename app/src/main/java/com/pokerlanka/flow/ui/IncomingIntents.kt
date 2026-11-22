@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.applock.AppLock
 import com.pokerlanka.flow.data.playlist.PlaylistImport
 import com.pokerlanka.flow.data.playlist.PlaylistTransfer
 import com.pokerlanka.flow.data.profile.SwitchIntentQueue
@@ -20,8 +19,6 @@ import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.screens.update.UPDATE_ROUTE
 import com.pokerlanka.flow.utils.PLAYLIST_FILE_MIME_TYPE
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** What MainActivity is started or re-delivered with: a link, a widget or notification route, a share or a playlist file. */
@@ -29,41 +26,9 @@ internal class IncomingIntents(
     private val activity: ComponentActivity,
     private val links: IncomingLinks,
     private val playlistTransfer: dagger.Lazy<PlaylistTransfer>,
-    private val appLock: AppLock,
 ) {
-    private val held = mutableListOf<Pair<Intent, Boolean>>()
-    private var heldJob: Job? = null
-
-    /**
-     * Opens [intent] once Flow is unlocked, so nothing opens or starts playing behind the lock (#1858).
-     * It also waits while the lock setting is still being read at start.
-     */
-    fun handleWhenUnlocked(
-        intent: Intent,
-        isRestoringState: Boolean,
-    ) {
-        if (appLock.locked.value == false) {
-            handle(intent, isRestoringState)
-            return
-        }
-        held += intent to isRestoringState
-        if (heldJob?.isActive == true) return
-        heldJob =
-            activity.lifecycleScope.launch(Dispatchers.Main.immediate) {
-                appLock.awaitUnlocked()
-                val waiting = held.toList()
-                held.clear()
-                waiting.forEach { (heldIntent, restoring) -> handle(heldIntent, restoring) }
-            }
-    }
-
-    /** A recreated activity gets its intent again; one still waiting for the unlock was never opened. */
-    fun saveState(outState: Bundle) {
-        outState.putBoolean(STATE_INTENT_HELD, held.isNotEmpty())
-    }
-
     /** Whether the launch intent of an activity created from [savedState] was already opened. */
-    fun isRestoring(savedState: Bundle?): Boolean = savedState != null && !savedState.getBoolean(STATE_INTENT_HELD)
+    fun isRestoring(savedState: Bundle?): Boolean = savedState != null
 
     private fun playlistFileIn(intent: Intent): Uri? {
         val type =
@@ -81,13 +46,13 @@ internal class IncomingIntents(
             val result = playlistTransfer.get().import(file, activity.getString(R.string.imported_playlist_default_name))
             Toast.makeText(activity, result.message(activity), Toast.LENGTH_LONG).show()
             if (result is PlaylistImport.Imported) {
-                links.openRoute(if (result.isMusic) musicCollectionRoute(result.playlistId) else "playlist/${result.playlistId}")
+                links.openRoute("playlist/${result.playlistId}")
             }
         }
     }
 
     /** [isRestoringState]: a recreated activity gets its launch intent again; a playlist file in it was already imported. */
-    private fun handle(
+    fun handle(
         intent: Intent,
         isRestoringState: Boolean,
     ) {
@@ -136,13 +101,6 @@ internal class IncomingIntents(
             return
         }
 
-        if (intent.getBooleanExtra("open_music_player", false)) {
-            links.openMusicPlayer()
-            intent.removeExtra("notification_video_id")
-            intent.removeExtra("video_id")
-            return
-        }
-
         if (intent.getBooleanExtra("open_video_player", false)) {
             intent.removeExtra("open_video_player")
             val currentVideoId = GlobalPlayerState.currentVideo.value?.id
@@ -157,6 +115,5 @@ internal class IncomingIntents(
     private companion object {
         /** The share-menu entry Download with Flow: an activity-alias of MainActivity in the manifest. */
         const val DOWNLOAD_SHARE_ALIAS = ".DownloadShareAlias"
-        const val STATE_INTENT_HELD = "com.pokerlanka.flow.state.INTENT_HELD"
     }
 }

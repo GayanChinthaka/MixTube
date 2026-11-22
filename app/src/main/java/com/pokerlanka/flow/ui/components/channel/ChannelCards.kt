@@ -95,7 +95,6 @@ internal fun ChannelRow(
                 isNotificationsEnabled = isNotificationsEnabled,
                 onNotificationChange = onNotificationChange,
                 size = FlowSubscribeButtonSize.Compact,
-                onAddNote = organize.onAddNote,
                 onManageGroups = organize.onManageGroups,
             )
         }

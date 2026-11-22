@@ -45,7 +45,6 @@ object SyncCollection {
     const val LIKES = "likes"
     const val SETTINGS = "settings"
     const val FLOW_NEURO_BRAIN = "flow_neuro_brain"
-    const val MUSIC_BRAIN = "music_brain"
 
     /** The user's own notes on channels and videos. */
     const val NOTES = "notes"
@@ -66,7 +65,6 @@ object SyncCollection {
             LIKES,
             SETTINGS,
             FLOW_NEURO_BRAIN,
-            MUSIC_BRAIN,
             SUBSCRIBED_CHANNELS,
             SUBSCRIPTIONS,
             NOTES,

@@ -6,15 +6,12 @@ import android.os.SystemClock
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.BackupRepository
-import com.pokerlanka.flow.data.recommendation.music.FavouriteArtistsStore
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
 import com.pokerlanka.flow.data.stats.RecapBackup
 import com.pokerlanka.flow.data.stats.VideoStatsRecorder
 import com.pokerlanka.flow.sync2.service.LinkedReset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -22,8 +19,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * A profile in the single-profile master backup format: app data, the video and music engines, recap and favourite
- * artists. The master backup and its restore, sync rollback and a new profile's seed all write and read it here.
+ * A profile in the single-profile master backup format: app data, the recommendation engine and recap. The master backup and its restore, sync rollback and a new profile's seed all write and read it here.
  */
 @Singleton
 class ProfileSlices
@@ -31,14 +27,12 @@ class ProfileSlices
     constructor(
         @ApplicationContext private val context: Context,
         private val repository: BackupRepository,
-        private val musicBrain: MusicBrainEngine,
         private val videoStats: VideoStatsRecorder,
-        private val favouriteArtists: FavouriteArtistsStore,
         private val linkedReset: LinkedReset,
     ) {
         /** The whole running profile. */
         suspend fun export(uri: Uri): Result<Unit> =
-            measured("export") { repository.exportMasterBackup(uri, musicBrainBytes(), recapBytes(), favouriteArtists.export()) }
+            measured("export") { repository.exportMasterBackup(uri, recapBytes()) }
 
         suspend fun export(file: File): Result<Unit> = export(Uri.fromFile(file)).also { logSize(file) }
 
@@ -119,24 +113,13 @@ class ProfileSlices
         ): Result<Unit> {
             val file = PendingSlice.file(ProfileFiles.noBackupRoot(context.noBackupFilesDir, RunningProfile(profileId, isDefault = false)))
             file.parentFile?.mkdirs()
-            val engine = SlicePart.RECOMMENDATIONS in parts
             return measured("seed") {
-                repository.exportMasterBackup(
-                    Uri.fromFile(file),
-                    musicBrain = if (engine) musicBrainBytes() else null,
-                    favouriteArtists = if (engine) favouriteArtists.export() else null,
-                    seed = parts,
-                )
+                repository.exportMasterBackup(Uri.fromFile(file), seed = parts)
             }.onSuccess { logSize(file) }.onFailure { file.delete() }
         }
 
         suspend fun import(uri: Uri): Result<Unit> =
-            repository.importMasterBackup(
-                uri,
-                onMusicBrain = { bytes -> musicBrain.importBrainFromStream(bytes.inputStream()) },
-                onRecap = ::restoreRecap,
-                onFavouriteArtists = favouriteArtists::restore,
-            )
+            repository.importMasterBackup(uri, onRecap = ::restoreRecap)
 
         /** A seed or restore that waited for the running profile; see [PendingSlice]. */
         suspend fun applyPending(file: File) {
@@ -230,16 +213,12 @@ class ProfileSlices
             }
         }
 
-        private suspend fun musicBrainBytes(): ByteArray? =
-            runCatching { ByteArrayOutputStream().also { musicBrain.exportBrainToStream(it) }.toByteArray() }.getOrNull()
-
         private suspend fun recapBytes(): ByteArray? =
-            runCatching { RecapBackup(video = videoStats.snapshot(), music = musicBrain.listeningStats()).encode() }.getOrNull()
+            runCatching { RecapBackup(video = videoStats.snapshot()).encode() }.getOrNull()
 
         private suspend fun restoreRecap(bytes: ByteArray) {
             val backup = RecapBackup.decode(bytes) ?: return
             backup.video?.let { videoStats.restore(it) }
-            backup.music?.let { musicBrain.restoreListeningStats(it) }
         }
 
         // History can be large; these lines are how a slice's cost is measured on a real data set.

@@ -52,11 +52,9 @@ class SettingsHomeViewModel
                 playerPreferences.deepFlowActivatedAt,
                 playerPreferences.deepFlowExpireHours,
                 playerPreferences.deepFlowSaveToHistory,
-                playerPreferences.deepFlowScrobble,
-            ) { active, activatedAt, expireHours, saveToHistory, scrobble ->
-                DeepFlowState(active, activatedAt, expireHours, saveToHistory, scrobble)
-            }.combine(playerPreferences.deepFlowOnSearch) { state, onSearch ->
-                state.copy(showOnSearch = onSearch)
+                playerPreferences.deepFlowOnSearch,
+            ) { active, activatedAt, expireHours, saveToHistory, onSearch ->
+                DeepFlowState(active, activatedAt, expireHours, saveToHistory, onSearch)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
 
         private val _persona = MutableStateFlow<FlowPersona?>(null)
@@ -86,10 +84,6 @@ class SettingsHomeViewModel
 
         fun setDeepFlowSaveToHistory(enabled: Boolean) {
             viewModelScope.launch { playerPreferences.setDeepFlowSaveToHistory(enabled) }
-        }
-
-        fun setDeepFlowScrobble(enabled: Boolean) {
-            viewModelScope.launch { playerPreferences.setDeepFlowScrobble(enabled) }
         }
 
         fun setDeepFlowOnSearch(enabled: Boolean) {

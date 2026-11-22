@@ -41,7 +41,6 @@ import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.state.EnhancedPlayerState
 import com.pokerlanka.flow.ui.components.layout.navigation.LocalMediaNavigator
 import com.pokerlanka.flow.ui.components.shared.FlowDescriptionBottomSheet
-import com.pokerlanka.flow.ui.components.shared.FlowNoteEditorDialog
 import com.pokerlanka.flow.ui.components.shared.MediaDownloadPrompt
 import com.pokerlanka.flow.ui.components.shared.MediaSheetSlot
 import com.pokerlanka.flow.ui.components.shared.MediaSleepTimerSheet
@@ -163,9 +162,6 @@ internal fun PlayerDescriptionSheetHost(
     onSheetProgressChange: (Float) -> Unit = {},
 ) {
     val descriptionPage by viewModel.descriptionState.collectAsStateWithLifecycle()
-    val videoNote by viewModel.videoNote.collectAsStateWithLifecycle()
-    val videoNotesEnabled by viewModel.videoNotesEnabled.collectAsStateWithLifecycle()
-    var showNoteEditor by rememberSaveable(video.id) { mutableStateOf(false) }
     val navigator = LocalMediaNavigator.current
     LaunchedEffect(video.id) {
         viewModel.loadDescription(video.id)
@@ -178,8 +174,6 @@ internal fun PlayerDescriptionSheetHost(
         chapterCount = uiState.chapters.size,
         onChaptersClick = onChaptersClick,
         onTranscriptClick = onTranscriptClick?.takeIf { hasTranscriptTrack },
-        note = videoNote.takeIf { videoNotesEnabled },
-        onEditNote = { showNoteEditor = true }.takeIf { videoNotesEnabled },
         onChannelClick = onChannelClick,
         artworkUrl = video.thumbnailUrl,
         onSeekMs = { EnhancedPlayerManager.getInstance().seekTo(it, exact = true) },
@@ -190,17 +184,6 @@ internal fun PlayerDescriptionSheetHost(
         onDismiss = onDismiss,
         modifier = if (asSidePanel) Modifier.fillMaxSize() else Modifier,
     )
-
-    if (showNoteEditor && videoNotesEnabled) {
-        val insertPositionMs = remember { EnhancedPlayerManager.getInstance().getCurrentPosition().takeUnless { video.isLive } }
-        FlowNoteEditorDialog(
-            initialText = videoNote.orEmpty(),
-            title = stringResource(R.string.note_video_title),
-            onSave = { text -> viewModel.saveVideoNote(video.id, text) },
-            onDismiss = { showNoteEditor = false },
-            insertPositionMs = insertPositionMs,
-        )
-    }
 }
 
 @Composable

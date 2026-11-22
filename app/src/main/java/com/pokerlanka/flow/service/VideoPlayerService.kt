@@ -110,16 +110,6 @@ class VideoPlayerService : MediaSessionService() {
                 updateLocks(isPlaybackActiveForLocks())
             }
         }
-        lifecycleScope.launch {
-            // A headphone Play after a video must not start the saved music queue (#1450).
-            EnhancedPlayerManager
-                .getInstance()
-                .playerState
-                .map { it.isPlaying }
-                .distinctUntilChanged()
-                .filter { it }
-                .collect { HeadphoneResume.set(this@VideoPlayerService, allowed = false) }
-        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {

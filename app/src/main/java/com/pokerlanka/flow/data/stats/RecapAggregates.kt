@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.data.stats
 
-import com.pokerlanka.flow.data.recommendation.music.MusicStatsStorage
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import java.time.LocalDate
 import java.time.YearMonth
@@ -29,7 +28,7 @@ internal object RecapAggregates {
     /** Every month either ledger holds, newest first. */
     fun availableMonths(
         video: VideoStatsSnapshot,
-        music: MusicStatsStorage.SerializableStats,
+        music: MusicRecapStats.SerializableStats,
     ): List<YearMonth> =
         (video.months.keys + music.months.keys)
             .mapNotNull(LedgerTime::parseMonth)
@@ -43,7 +42,7 @@ internal object RecapAggregates {
     fun summarize(
         period: RecapPeriod,
         video: VideoStatsSnapshot,
-        music: MusicStatsStorage.SerializableStats,
+        music: MusicRecapStats.SerializableStats,
         queriesSince: YearMonth? = null,
         trackAlbums: Map<String, TrackAlbum> = emptyMap(),
     ): RecapSummary {
@@ -74,7 +73,7 @@ internal object RecapAggregates {
     /** Watching and listening time per day from [from] to [to], both ledgers together. */
     fun dailyTime(
         video: VideoStatsSnapshot,
-        music: MusicStatsStorage.SerializableStats,
+        music: MusicRecapStats.SerializableStats,
         from: LocalDate,
         to: LocalDate,
     ): Map<LocalDate, Long> {
@@ -189,7 +188,7 @@ internal object RecapAggregates {
     }
 
     private fun musicRecap(
-        months: List<Pair<YearMonth, MusicStatsStorage.SerializableMonth>>,
+        months: List<Pair<YearMonth, MusicRecapStats.SerializableMonth>>,
         trackAlbums: Map<String, TrackAlbum>,
     ): MusicRecap {
         val artistNames = HashMap<String, String>()
@@ -223,7 +222,7 @@ internal object RecapAggregates {
 
         val trackPlays = months.sumCounts { it.trackPlays }
 
-        fun datedArtists(pick: (MusicStatsStorage.SerializableMonth) -> Map<String, Long>) =
+        fun datedArtists(pick: (MusicRecapStats.SerializableMonth) -> Map<String, Long>) =
             months
                 .flatMap { pick(it.second).entries }
                 .sortedByDescending { it.value }
@@ -283,7 +282,7 @@ internal object RecapAggregates {
      * so the month's time not yet placed on a day is spread over those days by their plays; a month
      * that straddles the change keeps both kinds of day.
      */
-    internal fun musicDayMs(month: MusicStatsStorage.SerializableMonth): Map<Int, Long> {
+    internal fun musicDayMs(month: MusicRecapStats.SerializableMonth): Map<Int, Long> {
         val legacyDays = month.dayPlays.filterKeys { it !in month.dayMs }
         val legacyPlays = legacyDays.values.sum()
         val unplaced = (month.listenedMs - month.dayMs.values.sum()).coerceAtLeast(0L)

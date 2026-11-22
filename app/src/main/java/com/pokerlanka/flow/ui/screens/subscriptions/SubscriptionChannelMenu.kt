@@ -47,19 +47,8 @@ internal fun SubscriptionChannelMenu(
                 },
             )
         }
-        val onAddNote = organize?.onAddNote
         val onManageGroups = organize?.onManageGroups
-        if (onAddNote != null || onManageGroups != null) HorizontalDivider()
-        if (onAddNote != null) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.note_add)) },
-                leadingIcon = { Icon(Icons.Outlined.StickyNote2, contentDescription = null) },
-                onClick = {
-                    onDismiss()
-                    onAddNote()
-                },
-            )
-        }
+        if (onManageGroups != null) HorizontalDivider()
         if (onManageGroups != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.channel_add_to_group)) },

@@ -41,11 +41,11 @@ class LibrarySectionVisibilityTest {
     }
 
     @Test
-    fun `notes follows the notes switch and every settings row can be hidden`() {
-        assertThat(visibleSettingsSections(emptySet(), notesEnabled = false))
+    fun `every settings row can be hidden`() {
+        assertThat(visibleSettingsSections(emptySet()))
             .containsExactly(LibrarySection.LOCAL_MEDIA, LibrarySection.SETTINGS)
             .inOrder()
-        assertThat(visibleSettingsSections(LibrarySection.settingsAndData.toSet(), notesEnabled = true)).isEmpty()
+        assertThat(visibleSettingsSections(LibrarySection.settingsAndData.toSet())).isEmpty()
     }
 
     @Test

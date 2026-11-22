@@ -18,17 +18,10 @@ import com.pokerlanka.flow.data.local.IdleProgressBar
 import com.pokerlanka.flow.data.local.MAX_FULLSCREEN_SEEKBAR_PADDING_DP
 import com.pokerlanka.flow.data.local.MAX_PORTRAIT_SEEKBAR_PADDING_DP
 import com.pokerlanka.flow.data.local.MiniBarSwipeAction
-import com.pokerlanka.flow.data.local.MusicPlainControlColors
-import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
-import com.pokerlanka.flow.data.local.QueueSwipeAction
 import com.pokerlanka.flow.data.local.ScrubPreviewStyle
 import com.pokerlanka.flow.data.local.SeekbarPaddingMode
 import com.pokerlanka.flow.data.local.ShortsPlayerUiMode
-import com.pokerlanka.flow.data.local.SliderStyle
 import com.pokerlanka.flow.data.local.resolveSeekbarHorizontalPaddingDp
-import com.pokerlanka.flow.ui.components.musicplayer.common.canTurnLight
-import com.pokerlanka.flow.ui.components.musicplayer.queue.labelRes
-import com.pokerlanka.flow.ui.components.musicplayer.queue.rowSwipe
 import com.pokerlanka.flow.ui.components.settings.SettingEntry
 import com.pokerlanka.flow.ui.components.settings.SettingsGroupScope
 import com.pokerlanka.flow.ui.components.settings.SettingsPage
@@ -47,17 +40,13 @@ private val PortraitSeekbarModes = listOf(SeekbarPaddingMode.SPACED, SeekbarPadd
 private val FullscreenSeekbarModes = listOf(SeekbarPaddingMode.FULL_WIDTH, SeekbarPaddingMode.DEFAULT, SeekbarPaddingMode.CUSTOM)
 
 private enum class PreviewSheet {
-    SLIDER,
-    BACKGROUND,
     GESTURE,
     SWIPE_LEFT,
     SWIPE_RIGHT,
-    QUEUE_SWIPE_LEFT,
-    QUEUE_SWIPE_RIGHT,
 }
 
 /**
- * How the players look: seek bar, music background, video player surfaces, Shorts overlay and the
+ * How the player looks: seek bar, video player surfaces, Shorts overlay and the
  * mini player. What the players do — gestures, speeds, autoplay — lives under Player & playback.
  */
 @Composable
@@ -66,7 +55,6 @@ internal fun PlayerAppearanceScreen(
     highlight: String?,
     viewModel: PlayerAppearanceViewModel = hiltViewModel(),
 ) {
-    val sliderStyle by viewModel.sliderStyle.collectAsStateWithLifecycle()
     val portraitMode by viewModel.portraitSeekbarMode.collectAsStateWithLifecycle()
     val portraitCustom by viewModel.portraitSeekbarCustom.collectAsStateWithLifecycle()
     val fullscreenMode by viewModel.fullscreenSeekbarMode.collectAsStateWithLifecycle()
@@ -74,14 +62,6 @@ internal fun PlayerAppearanceScreen(
     val idleProgressBar by viewModel.idleProgressBar.collectAsStateWithLifecycle()
     val scrubPreview by viewModel.scrubPreview.collectAsStateWithLifecycle()
     val frameStep by viewModel.frameStepButtons.collectAsStateWithLifecycle()
-    val musicBackground by viewModel.musicBackground.collectAsStateWithLifecycle()
-    val hideMusicArtwork by viewModel.hideMusicArtwork.collectAsStateWithLifecycle()
-    val followLightTheme by viewModel.followLightTheme.collectAsStateWithLifecycle()
-    val artworkControlColors by viewModel.artworkControlColors.collectAsStateWithLifecycle()
-    val animatedArtwork by viewModel.animatedArtwork.collectAsStateWithLifecycle()
-    val plainControlColors by viewModel.plainControlColors.collectAsStateWithLifecycle()
-    val sleepTimerButton by viewModel.sleepTimerButton.collectAsStateWithLifecycle()
-    val musicMini = rememberMusicMiniSettings(viewModel)
     val adaptiveSize by viewModel.adaptivePlayerSize.collectAsStateWithLifecycle()
     val scrollAway by viewModel.playerScrollAway.collectAsStateWithLifecycle()
     val ambientMode by viewModel.ambientMode.collectAsStateWithLifecycle()
@@ -97,8 +77,6 @@ internal fun PlayerAppearanceScreen(
     val miniPlayerNextPrev by viewModel.miniPlayerNextPrev.collectAsStateWithLifecycle()
     val miniBarSwipeLeft by viewModel.miniBarSwipeLeft.collectAsStateWithLifecycle()
     val miniBarSwipeRight by viewModel.miniBarSwipeRight.collectAsStateWithLifecycle()
-    val queueSwipeLeft by viewModel.queueSwipeLeft.collectAsStateWithLifecycle()
-    val queueSwipeRight by viewModel.queueSwipeRight.collectAsStateWithLifecycle()
     var sheet by rememberSaveable { mutableStateOf<PreviewSheet?>(null) }
 
     val portraitPadding =
@@ -129,14 +107,6 @@ internal fun PlayerAppearanceScreen(
             FlowToggleOption(ScrubPreviewStyle.FRAME, stringResource(R.string.player_appearance_scrub_preview_frame)),
         )
     val shortsOptions = ShortsPlayerUiMode.entries.map { FlowToggleOption(it, stringResource(shortsUiModeLabel(it))) }
-    val plainControlOptions =
-        listOf(
-            FlowToggleOption(
-                MusicPlainControlColors.MONOCHROME,
-                stringResource(R.string.player_appearance_plain_control_colors_monochrome),
-            ),
-            FlowToggleOption(MusicPlainControlColors.APP_THEME, stringResource(R.string.player_appearance_plain_control_colors_app)),
-        )
     val ambientMotionOptions =
         listOf(
             FlowToggleOption(false, stringResource(R.string.player_settings_ambient_motion_smooth)),
@@ -146,14 +116,9 @@ internal fun PlayerAppearanceScreen(
     val miniPlayerOptions = MiniPlayerSize.entries.map { FlowToggleOption(it, stringResource(miniPlayerSizeLabel(it))) }
     val portraitSummary = stringResource(R.string.player_fullscreen_seekbar_width_subtitle, portraitPadding)
     val fullscreenSummary = stringResource(R.string.player_fullscreen_seekbar_width_subtitle, fullscreenPadding)
-    val sliderLabel = stringResource(sliderStyleLabel(sliderStyle))
-    val backgroundLabel = stringResource(musicBackgroundLabel(musicBackground))
     val gestureLabel = stringResource(gestureOverlayLabel(gestureOverlay))
     val swipeLeftLabel = stringResource(miniBarSwipeLeft.labelRes)
     val swipeRightLabel = stringResource(miniBarSwipeRight.labelRes)
-    val queueSwipeLeftLabel = stringResource(queueSwipeLeft.rowSwipe.labelRes)
-    val queueSwipeRightLabel = stringResource(queueSwipeRight.rowSwipe.labelRes)
-    val lyricsOptions = rememberLyricsLookOptions()
 
     SettingsPage(
         title = stringResource(R.string.player_appearance_title),
@@ -161,7 +126,6 @@ internal fun PlayerAppearanceScreen(
         highlight = highlight,
     ) {
         group(key = "player_appearance.seek_bar", header = R.string.settings_section_seek_bar) {
-            nav(PlayerAppearanceIndex.sliderStyle, value = sliderLabel, onClick = { sheet = PreviewSheet.SLIDER })
             toggleGroup(
                 PlayerAppearanceIndex.portraitWidth,
                 portraitOptions,
@@ -198,39 +162,6 @@ internal fun PlayerAppearanceScreen(
             toggleGroup(PlayerAppearanceIndex.scrubPreview, scrubOptions, scrubPreview, viewModel::setScrubPreview)
             switch(PlayerAppearanceIndex.frameStep, frameStep, viewModel::setFrameStepButtons)
         }
-        group(key = "player_appearance.music", header = R.string.settings_section_music_player) {
-            nav(PlayerAppearanceIndex.musicBackground, value = backgroundLabel, onClick = { sheet = PreviewSheet.BACKGROUND })
-            if (musicBackground.canTurnLight) {
-                switch(PlayerAppearanceIndex.followLightTheme, followLightTheme, viewModel::setFollowLightTheme)
-            }
-            if (musicBackground == MusicPlayerBackgroundStyle.IMMERSIVE) {
-                switch(PlayerAppearanceIndex.lyricsOnCover, viewModel.lyricsOnCover, viewModel::setLyricsOnCover)
-            }
-            switch(PlayerAppearanceIndex.hideMusicArtwork, hideMusicArtwork, viewModel::setHideMusicArtwork)
-            switch(PlayerAppearanceIndex.animatedArtwork, animatedArtwork, viewModel::setAnimatedArtwork)
-            if (animatedArtwork) {
-                switch(
-                    PlayerAppearanceIndex.animatedArtworkWifiOnly,
-                    viewModel.animatedArtworkWifiOnly,
-                    viewModel::setAnimatedArtworkWifiOnly,
-                )
-            }
-            switch(PlayerAppearanceIndex.artworkControlColors, artworkControlColors, viewModel::setArtworkControlColors)
-            if (!artworkControlColors) {
-                toggleGroup(
-                    PlayerAppearanceIndex.plainControlColors,
-                    plainControlOptions,
-                    plainControlColors,
-                    viewModel::setPlainControlColors,
-                )
-            }
-            switch(PlayerAppearanceIndex.splitTransport, viewModel.splitTransport, viewModel::setSplitTransport)
-            switch(PlayerAppearanceIndex.sleepTimerButton, sleepTimerButton, viewModel::setSleepTimerButton)
-            nav(PlayerAppearanceIndex.queueSwipeLeft, value = queueSwipeLeftLabel, onClick = { sheet = PreviewSheet.QUEUE_SWIPE_LEFT })
-            nav(PlayerAppearanceIndex.queueSwipeRight, value = queueSwipeRightLabel, onClick = { sheet = PreviewSheet.QUEUE_SWIPE_RIGHT })
-        }
-        musicMiniGroup(musicMini, viewModel)
-        lyricsLookGroup(viewModel, lyricsOptions)
         group(key = "player_appearance.video", header = R.string.settings_section_video_player) {
             switch(PlayerAppearanceIndex.adaptiveSize, adaptiveSize, viewModel::setAdaptivePlayerSize)
             switch(PlayerAppearanceIndex.fullscreenZoomToFill, viewModel.fullscreenZoomToFill, viewModel::setFullscreenZoomToFill)
@@ -293,33 +224,7 @@ internal fun PlayerAppearanceScreen(
         }
     }
 
-    MusicMiniSheets(musicMini, viewModel)
     when (sheet) {
-        PreviewSheet.SLIDER -> {
-            SettingsPreviewSheet(
-                title = stringResource(R.string.player_appearance_style_title),
-                subtitle = stringResource(R.string.player_appearance_style_subtitle),
-                options = SliderStyle.entries,
-                selected = sliderStyle,
-                label = { stringResource(sliderStyleLabel(it)) },
-                onSelect = viewModel::setSliderStyle,
-                onDismiss = { sheet = null },
-                preview = { SliderStylePreview(it) },
-            )
-        }
-
-        PreviewSheet.BACKGROUND -> {
-            SettingsPreviewSheet(
-                title = stringResource(R.string.player_background_style_title),
-                options = MusicPlayerBackgroundStyle.entries,
-                selected = musicBackground,
-                label = { stringResource(musicBackgroundLabel(it)) },
-                onSelect = viewModel::setMusicBackground,
-                onDismiss = { sheet = null },
-                preview = { MusicBackgroundPreview(it, followLightTheme) },
-            )
-        }
-
         PreviewSheet.GESTURE -> {
             SettingsPreviewSheet(
                 title = stringResource(R.string.player_appearance_gesture_overlay_title),
@@ -344,20 +249,6 @@ internal fun PlayerAppearanceScreen(
                 onSelect = { action -> if (left) viewModel.setMiniBarSwipeLeft(action) else viewModel.setMiniBarSwipeRight(action) },
                 onDismiss = { sheet = null },
                 preview = { MiniBarSwipePreview(it, towardsLeft = left) },
-            )
-        }
-
-        PreviewSheet.QUEUE_SWIPE_LEFT, PreviewSheet.QUEUE_SWIPE_RIGHT -> {
-            val left = sheet == PreviewSheet.QUEUE_SWIPE_LEFT
-            SettingsPreviewSheet(
-                title = stringResource(if (left) R.string.queue_swipe_left else R.string.queue_swipe_right),
-                subtitle = stringResource(R.string.queue_swipe_subtitle),
-                options = QueueSwipeAction.entries,
-                selected = if (left) queueSwipeLeft else queueSwipeRight,
-                label = { stringResource(it.rowSwipe.labelRes) },
-                onSelect = { action -> if (left) viewModel.setQueueSwipeLeft(action) else viewModel.setQueueSwipeRight(action) },
-                onDismiss = { sheet = null },
-                preview = { QueueSwipePreview(it, towardsLeft = left) },
             )
         }
 

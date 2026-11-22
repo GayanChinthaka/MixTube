@@ -15,10 +15,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.ui.components.musicplayer.common.canTurnLight
-import com.pokerlanka.flow.ui.components.musicplayer.sheet.MusicPlayerSheetState
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import com.pokerlanka.flow.ui.theme.ThemeVariant
 import com.pokerlanka.flow.ui.theme.isEffectivelyDark
@@ -30,9 +27,6 @@ internal fun ApplyStatusBarStyle(
     systemLightThemeMode: ThemeMode,
     systemDarkThemeMode: ThemeMode,
     isFullscreen: Boolean,
-    preferences: PlayerPreferences,
-    // Null while no song is loaded.
-    musicPlayer: MusicPlayerSheetState? = null,
     isShortsPlayer: Boolean = false,
     // The expanded video player paints its black ground under the status bar on every theme.
     videoPlayerExpanded: Boolean = false,
@@ -44,13 +38,6 @@ internal fun ApplyStatusBarStyle(
     val activity = LocalContext.current as? Activity ?: return
     val view = LocalView.current
     val colorScheme = MaterialTheme.colorScheme
-    val musicBackgroundStyle by preferences.musicPlayerBackgroundStyle.collectAsState(initial = MusicPlayerBackgroundStyle.BLUR_GRADIENT)
-    val musicFollowLightTheme by preferences.musicPlayerFollowLightTheme.collectAsState(initial = false)
-    val isMusicPlayerImmersive = musicPlayer?.isImmersive == true
-    // The lyrics page paints its own dark backdrop over the player, whatever the player's style.
-    val musicPlayerOnThemeSurface =
-        musicPlayer?.isLyricsShown == false &&
-            (musicBackgroundStyle == MusicPlayerBackgroundStyle.DEFAULT || (musicFollowLightTheme && musicBackgroundStyle.canTurnLight))
     val isSystemDark = isSystemInDarkTheme()
     val isDarkTheme =
         themeMode.isEffectivelyDark(
@@ -63,7 +50,7 @@ internal fun ApplyStatusBarStyle(
     SideEffect {
         val window = activity.window
         val insetsController = WindowCompat.getInsetsController(window, view)
-        val coveredByDarkSurface = isFullscreen || isMusicPlayerImmersive || isShortsPlayer || videoPlayerExpanded || heroUnderStatusBar
+        val coveredByDarkSurface = isFullscreen || isShortsPlayer || videoPlayerExpanded || heroUnderStatusBar
         val shouldDrawBehindStatusBar = coveredByDarkSurface || pageUnderStatusBar
 
         window.statusBarColor =
@@ -73,10 +60,7 @@ internal fun ApplyStatusBarStyle(
                 colorScheme.background.toArgb()
             }
 
-        val musicImmersiveOnLightSurface =
-            isMusicPlayerImmersive && musicPlayerOnThemeSurface && !isDarkTheme && !isFullscreen && !isShortsPlayer
-        insetsController.isAppearanceLightStatusBars =
-            (!isDarkTheme && !coveredByDarkSurface) || musicImmersiveOnLightSurface
+        insetsController.isAppearanceLightStatusBars = !isDarkTheme && !coveredByDarkSurface
     }
 }
 

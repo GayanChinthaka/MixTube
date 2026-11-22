@@ -27,10 +27,6 @@ class ProfileSwitcherTest {
             calls += "finishOpenSessions"
         }
 
-        override suspend fun saveQueue() {
-            calls += "saveQueue"
-        }
-
         override suspend fun stopPlayback() {
             calls += "stopPlayback"
             if (stopFails) error("player failed to stop")
@@ -75,7 +71,6 @@ class ProfileSwitcherTest {
                     "refusal",
                     "closeGate",
                     "finishOpenSessions",
-                    "saveQueue",
                     "stopPlayback",
                     "awaitWrites",
                     "writeSlice",
@@ -106,7 +101,7 @@ class ProfileSwitcherTest {
 
             assertThat(
                 steps.calls,
-            ).containsExactly("refusal", "closeGate", "finishOpenSessions", "saveQueue", "stopPlayback", "reopenGate").inOrder()
+            ).containsExactly("refusal", "closeGate", "finishOpenSessions", "stopPlayback", "reopenGate").inOrder()
         }
 
     @Test

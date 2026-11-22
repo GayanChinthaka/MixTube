@@ -108,7 +108,6 @@ internal fun collaboratorRows(
                                 onNotificationChange = { bell.setNotifications(collaborator.channelId, it) },
                                 size = FlowSubscribeButtonSize.Compact,
                                 showSubscribedLabel = false,
-                                onAddNote = organize.onAddNote,
                                 onManageGroups = organize.onManageGroups,
                             )
                         }

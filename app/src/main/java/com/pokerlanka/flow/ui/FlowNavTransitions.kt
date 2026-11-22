@@ -26,10 +26,8 @@ internal enum class NavTransitionKind {
 
 private val INSTANT_ROUTES =
     setOf(
-        MUSIC_PLAYER_ROUTE_PATTERN,
         LINKED_PLAYLIST_ROUTE_PATTERN,
         PLAYER_ROUTE_PATTERN,
-        ON_REPEAT_SHUFFLE_ROUTE,
         WIDGET_PLAYLIST_ROUTE,
     )
 

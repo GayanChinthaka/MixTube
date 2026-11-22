@@ -3,8 +3,6 @@ package com.pokerlanka.flow.ui.screens.playlists
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.MusicTrack
-import com.pokerlanka.flow.data.newmusic.InnertubeMusicService
 import com.pokerlanka.flow.data.repository.RemotePlaylistPage
 import com.pokerlanka.flow.data.repository.YouTubePlaylistRepository
 import com.pokerlanka.flow.data.repository.walkPlaylistPages
@@ -38,12 +36,6 @@ internal class LinkedPlaylistViewModel
             val first = playlists.firstPage(playlistId) ?: return null
             return findLinkedVideoQueue(first, startVideoId) { token -> playlists.nextPage(playlistId, token) }
         }
-
-        suspend fun musicQueue(
-            videoId: String,
-            playlistId: String,
-        ): LinkedQueue<MusicTrack>? =
-            linkedQueue(InnertubeMusicService.fetchQueue(playlistId = playlistId), videoId, title = null, MusicTrack::videoId)
     }
 
 internal fun <T> linkedQueue(

@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.NavController
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SharedLinkAction
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.ui.components.shared.quickactions.QuickActionsViewModel
 import com.pokerlanka.flow.ui.components.shared.quickactions.VideoQuickActionsBottomSheet
@@ -31,8 +30,8 @@ internal fun sharedLinkAsks(
         SharedLinkAction.ALWAYS_ASK -> true
     }
 
-/** A video or a song is loaded, so playing a shared video would replace it and its queue. */
-internal fun mediaLoaded(): Boolean = GlobalPlayerState.currentVideo.value != null || EnhancedMusicPlayerManager.currentTrack.value != null
+/** A video is loaded, so playing a shared video would replace it and its queue. */
+internal fun mediaLoaded(): Boolean = GlobalPlayerState.currentVideo.value != null
 
 /**
  * Plays a video or short handed in from outside, except that a video shared to Flow may first open

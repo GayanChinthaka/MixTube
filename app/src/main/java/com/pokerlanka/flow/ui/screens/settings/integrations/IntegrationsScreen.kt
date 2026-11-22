@@ -28,7 +28,7 @@ import com.pokerlanka.flow.ui.screens.settings.index.IntegrationsIndex
 
 /**
  * The outside services Flow can talk to: SponsorBlock, DeArrow, the AiSList channel list, Return
- * YouTube Dislike and, in builds that include it, Discord Rich Presence. Each service's first row
+ * YouTube Dislike. Each service's first row
  * is its own switch, and the rows that depend on it wait for it.
  */
 @Composable
@@ -46,7 +46,6 @@ internal fun IntegrationsScreen(
     val deArrow by viewModel.deArrow.collectAsStateWithLifecycle()
     val deArrowRandomFrame by viewModel.deArrowRandomFrame.collectAsStateWithLifecycle()
     val deArrowThumbnailsOnly by viewModel.deArrowThumbnailsOnly.collectAsStateWithLifecycle()
-    val discordState by viewModel.discordState.collectAsStateWithLifecycle()
     val aiListBlock by viewModel.aiListBlock.collectAsStateWithLifecycle()
     val aiListWarn by viewModel.aiListWarn.collectAsStateWithLifecycle()
     val aiListStatus by viewModel.aiListStatus.collectAsStateWithLifecycle()
@@ -63,10 +62,6 @@ internal fun IntegrationsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<IntegrationsDialog?>(null) }
     var colourCategory by rememberSaveable { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(viewModel) {
-        viewModel.discordFailures.collect { snackbarHostState.showSnackbar(it) }
-    }
 
     SettingsPage(
         title = stringResource(R.string.settings_integrations_title),
@@ -85,13 +80,6 @@ internal fun IntegrationsScreen(
             onEditUserId = { dialog = IntegrationsDialog.USER_ID },
             onPickColour = { colourCategory = it },
         )
-        group(key = "integrations.scrobbling.group", header = R.string.scrobbling_title) {
-            nav(
-                DestinationIndex.entry(SettingsDestination.SCROBBLING),
-                icon = Icons.Outlined.GraphicEq,
-                onClick = { onNavigate(SettingsTarget(SettingsDestination.SCROBBLING)) },
-            )
-        }
         group(key = "integrations.dearrow.group", header = R.string.player_settings_dearrow) {
             switch(IntegrationsIndex.deArrow, viewModel.deArrow, viewModel::setDeArrow, icon = Icons.Outlined.AutoFixHigh)
             // With thumbnails only, a frame is the only fallback left, so the row reads on; the stored value is kept.
@@ -123,15 +111,6 @@ internal fun IntegrationsScreen(
         )
         group(key = "integrations.dislikes.group", header = R.string.player_settings_rytd_title) {
             switch(IntegrationsIndex.dislikes, viewModel.dislikes, viewModel::setDislikes, icon = Icons.Outlined.ThumbDownOffAlt)
-        }
-        if (BuildConfig.UPDATER_ENABLED) {
-            discordSection(
-                state = discordState,
-                onEnabledChange = viewModel::setDiscordEnabled,
-                onConnect = { dialog = IntegrationsDialog.DISCORD_RISK },
-                onUnlink = viewModel::unlinkDiscord,
-                onRetry = viewModel::retryDiscord,
-            )
         }
     }
 

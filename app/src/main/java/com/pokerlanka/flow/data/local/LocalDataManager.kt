@@ -11,7 +11,6 @@ import com.pokerlanka.flow.data.model.Channel
 import com.pokerlanka.flow.data.model.Playlist
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.profile.StoreScope
-import com.pokerlanka.flow.data.wellbeing.DailyLimitStore
 import com.pokerlanka.flow.ui.theme.CustomTheme
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import com.pokerlanka.flow.ui.theme.ThemeVariant
@@ -46,29 +45,6 @@ class LocalDataManager
             private val LAST_UPDATE_CHECK = stringPreferencesKey("last_update_check")
             private val UPDATE_SKIPPED_VERSION = stringPreferencesKey("update_skipped_version")
             private val UPDATE_NOTIFIED_VERSION = stringPreferencesKey("update_notified_version")
-            private val BEDTIME_REMINDER =
-                androidx.datastore.preferences.core
-                    .booleanPreferencesKey("bedtime_reminder")
-            private val BEDTIME_START_HOUR =
-                androidx.datastore.preferences.core
-                    .intPreferencesKey("bedtime_start_hour")
-            private val BEDTIME_START_MINUTE =
-                androidx.datastore.preferences.core
-                    .intPreferencesKey("bedtime_start_minute")
-            private val BEDTIME_END_HOUR =
-                androidx.datastore.preferences.core
-                    .intPreferencesKey("bedtime_end_hour") // Optional, mostly for UI
-            private val BEDTIME_END_MINUTE =
-                androidx.datastore.preferences.core
-                    .intPreferencesKey("bedtime_end_minute")
-
-            private val BREAK_REMINDER =
-                androidx.datastore.preferences.core
-                    .booleanPreferencesKey("break_reminder")
-            private val BREAK_FREQUENCY =
-                androidx.datastore.preferences.core
-                    .intPreferencesKey("break_frequency") // Minutes
-
             private val CUSTOM_THEME_COLORS = stringPreferencesKey("custom_theme_colors")
             private val CUSTOM_THEME_PALETTES = stringPreferencesKey("custom_theme_palettes_v2")
             private val CUSTOM_THEMES = stringPreferencesKey("custom_themes")
@@ -118,18 +94,10 @@ class LocalDataManager
             internal val BACKED_UP_NAMES: Set<String> =
                 ThemeRestoreNames +
                     setOf(
-                        BEDTIME_REMINDER.name,
-                        BEDTIME_START_HOUR.name,
-                        BEDTIME_START_MINUTE.name,
-                        BEDTIME_END_HOUR.name,
-                        BEDTIME_END_MINUTE.name,
-                        BREAK_REMINDER.name,
-                        BREAK_FREQUENCY.name,
                         SKELETON_GRADIENT.name,
                         MARQUEE_ENABLED.name,
                         CLASSIC_LOADING_INDICATOR.name,
-                    ) +
-                    DailyLimitStore.SETTING_NAMES
+                    )
 
             /** Keys in this store a backup leaves out, each with the reason. */
             internal val NOT_BACKED_UP: Map<String, String> =
@@ -137,8 +105,7 @@ class LocalDataManager
                     .associate { it.name to "legacy library copy; the backup carries the library itself" } +
                     listOf(VIDEO_QUALITY_WIFI, VIDEO_QUALITY_CELLULAR, BACKGROUND_PLAY, TRENDING_REGION)
                         .associate { it.name to "legacy; the player settings own these names now" } +
-                    DEVICE_KEY_NAMES.associateWith { "device state, kept in the device store" } +
-                    DailyLimitStore.TALLY_NAMES.associateWith { "today's watch time, not a setting" }
+                    DEVICE_KEY_NAMES.associateWith { "device state, kept in the device store" }
         }
 
         enum class AutoBackupFrequency { NONE, DAILY, WEEKLY, MONTHLY }
@@ -524,55 +491,6 @@ class LocalDataManager
         suspend fun setTrendingRegion(region: String) {
             context.dataStore.edit { prefs ->
                 prefs[TRENDING_REGION] = region
-            }
-        }
-
-        val bedtimeReminder: Flow<Boolean> =
-            context.dataStore.data.map { prefs ->
-                prefs[BEDTIME_REMINDER] ?: false
-            }
-
-        val breakReminder: Flow<Boolean> =
-            context.dataStore.data.map { prefs ->
-                prefs[BREAK_REMINDER] ?: false
-            }
-
-        suspend fun setBedtimeReminder(enabled: Boolean) {
-            context.dataStore.edit { prefs ->
-                prefs[BEDTIME_REMINDER] = enabled
-            }
-        }
-
-        val bedtimeStartHour: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_START_HOUR] ?: 23 } // Default 11 PM
-        val bedtimeStartMinute: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_START_MINUTE] ?: 0 }
-        val bedtimeEndHour: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_END_HOUR] ?: 7 } // Default 7 AM
-        val bedtimeEndMinute: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BEDTIME_END_MINUTE] ?: 0 }
-
-        suspend fun setBedtimeSchedule(
-            startHour: Int,
-            startMinute: Int,
-            endHour: Int,
-            endMinute: Int,
-        ) {
-            context.dataStore.edit { prefs ->
-                prefs[BEDTIME_START_HOUR] = startHour
-                prefs[BEDTIME_START_MINUTE] = startMinute
-                prefs[BEDTIME_END_HOUR] = endHour
-                prefs[BEDTIME_END_MINUTE] = endMinute
-            }
-        }
-
-        suspend fun setBreakReminder(enabled: Boolean) {
-            context.dataStore.edit { prefs ->
-                prefs[BREAK_REMINDER] = enabled
-            }
-        }
-
-        val breakFrequency: Flow<Int> = context.dataStore.data.map { prefs -> prefs[BREAK_FREQUENCY] ?: 30 } // Default 30 min
-
-        suspend fun setBreakFrequency(minutes: Int) {
-            context.dataStore.edit { prefs ->
-                prefs[BREAK_FREQUENCY] = minutes
             }
         }
 

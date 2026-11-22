@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.SpeakerGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,11 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.local.SliderStyle
 import com.pokerlanka.flow.sync2.live.LiveMessage
-import com.pokerlanka.flow.ui.components.musicplayer.common.rememberSplitTransport
-import com.pokerlanka.flow.ui.components.musicplayer.controls.ExpressivePlayerSlider
-import com.pokerlanka.flow.ui.components.musicplayer.controls.expressiveSliderSpec
 import com.pokerlanka.flow.ui.components.shared.FlowEmptyState
 import com.pokerlanka.flow.ui.components.shared.MediaPlaybackControls
 import com.pokerlanka.flow.ui.components.shared.deviceKindIcon
@@ -87,7 +84,6 @@ internal fun PlayOnNowCard(
                 onPreviousClick = { onControl("previous", null) },
                 onPlayPauseToggle = { onControl(if (playing) "pause" else "play", null) },
                 onNextClick = { onControl("next", null) },
-                split = rememberSplitTransport(),
             )
             VolumeBar(session.device.did, now.vol) { onControl("volume", it) }
         }
@@ -124,7 +120,7 @@ private fun SessionPlace(
     }
 }
 
-/** The device's volume on the music player's thick slider; it follows the device unless being dragged. */
+/** The device's volume; it follows the device unless being dragged. */
 @Composable
 private fun VolumeBar(
     did: String,
@@ -133,7 +129,6 @@ private fun VolumeBar(
 ) {
     var dragging by remember(did) { mutableStateOf(false) }
     var dragged by remember(did) { mutableFloatStateOf(volume / 100f) }
-    val slider = expressiveSliderSpec(SliderStyle.THICK)
     val description = stringResource(R.string.play_on_volume)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(
@@ -142,7 +137,7 @@ private fun VolumeBar(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
         )
-        ExpressivePlayerSlider(
+        Slider(
             value = if (dragging) dragged else volume / 100f,
             onValueChange = {
                 dragging = true
@@ -153,9 +148,6 @@ private fun VolumeBar(
                 onChange((dragged * 100).toInt())
             },
             valueRange = 0f..1f,
-            trackHeight = slider.trackHeight,
-            thumbHeight = slider.thumbHeight,
-            thumbTrackGap = slider.thumbTrackGap,
             modifier = Modifier.weight(1f).semantics { contentDescription = description },
         )
         Icon(

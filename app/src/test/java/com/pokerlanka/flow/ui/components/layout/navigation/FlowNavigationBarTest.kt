@@ -45,9 +45,9 @@ class FlowNavigationBarTest {
 
     @Test
     fun `the selected tab is announced as selected and the others are not`() {
-        setBar(FlowTab.entries.take(5), selected = FlowTab.Music)
+        setBar(FlowTab.entries.take(5), selected = FlowTab.Library)
 
-        rule.onNodeWithText(label(FlowTab.Music)).assertIsSelected()
+        rule.onNodeWithText(label(FlowTab.Library)).assertIsSelected()
         rule.onNodeWithText(label(FlowTab.Home)).assertIsNotSelected()
     }
 

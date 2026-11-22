@@ -20,8 +20,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import com.pokerlanka.flow.applock.AppLock
-import com.pokerlanka.flow.applock.hideFromRecentsWhenAsked
 import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.AppFontPreferences
 import com.pokerlanka.flow.data.local.LocalDataManager
@@ -31,7 +29,6 @@ import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.DeArrowRepository
 import com.pokerlanka.flow.data.repository.OriginalTitleRepository
 import com.pokerlanka.flow.data.translation.TextTranslator
-import com.pokerlanka.flow.discord.DiscordPresenceRuntime
 import com.pokerlanka.flow.platform.AppIconController
 import com.pokerlanka.flow.platform.AppUiRoot
 import com.pokerlanka.flow.platform.PlayerKeyboardShortcutHelp
@@ -94,9 +91,6 @@ class MainActivity : ComponentActivity() {
     lateinit var appFontPreferences: AppFontPreferences
 
     @Inject
-    lateinit var appLock: AppLock
-
-    @Inject
     lateinit var playlistTransfer: dagger.Lazy<PlaylistTransfer>
 
     @Inject
@@ -108,10 +102,7 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var widgetContentSync: dagger.Lazy<com.pokerlanka.flow.widget.core.refresh.WidgetContentSync>
 
-    @Inject
-    lateinit var nowPlayingWidgetPublisher: dagger.Lazy<com.pokerlanka.flow.widget.nowplaying.NowPlayingWidgetPublisher>
-
-    private val incomingIntents by lazy { IncomingIntents(this, links, playlistTransfer, appLock) }
+    private val incomingIntents by lazy { IncomingIntents(this, links, playlistTransfer) }
 
     private val splashController = SplashController(this)
 
@@ -158,7 +149,6 @@ class MainActivity : ComponentActivity() {
         splashController.install(installSplashScreen())
 
         super.onCreate(savedInstanceState)
-        DiscordPresenceRuntime.attachActivity(this)
 
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
 
@@ -184,14 +174,10 @@ class MainActivity : ComponentActivity() {
         // Player setup reads DataStore and opens the media cache index, so it runs off the main
         // thread and settles after the first frame instead of blocking onCreate.
         lifecycleScope.launch { GlobalPlayerState.initializeAsync(applicationContext) }
-        // A video another linked device handed over opens as a tapped link would, after any unlock.
+        // A video another linked device handed over opens as a tapped link would.
         lifecycleScope.launch {
-            localPlayback.get().openVideo.collectLatest {
-                appLock.awaitUnlocked()
-                links.openVideo(it)
-            }
+            localPlayback.get().openVideo.collectLatest { links.openVideo(it) }
         }
-        hideFromRecentsWhenAsked(appLock)
 
         // Snapshot lives in the process, not the activity: onUserLeaveHint/onStop read it
         // synchronously and must still see it after a recreation they run inside of (#817).
@@ -208,12 +194,9 @@ class MainActivity : ComponentActivity() {
             com.pokerlanka.flow.widget.core.FlowWidgets
                 .observeThemeChanges(applicationContext)
         }
-        lifecycleScope.launch(Dispatchers.Default) {
-            widgetContentSync.get().startIfPlaced()
-            nowPlayingWidgetPublisher.get().repairStalePlayback()
-        }
+        lifecycleScope.launch(Dispatchers.Default) { widgetContentSync.get().startIfPlaced() }
 
-        incomingIntents.handleWhenUnlocked(intent, isRestoringState = incomingIntents.isRestoring(savedInstanceState))
+        incomingIntents.handle(intent, isRestoringState = incomingIntents.isRestoring(savedInstanceState))
 
         // Read now, alongside the rest of startup, so the theme is usually known by the first composition.
         val storedTheme = MutableStateFlow<ThemeSettings?>(null)
@@ -230,7 +213,6 @@ class MainActivity : ComponentActivity() {
                     aiList = aiList,
                     watchProgress = watchProgress,
                     appIconController = appIconController,
-                    appLock = appLock,
                     onUiRoot = { cachedAppUiRoot = it },
                 )
             }
@@ -239,13 +221,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        DiscordPresenceRuntime.setAppForeground(true)
         LinkedSyncWorker.syncOnOpen(this)
     }
 
     override fun onDestroy() {
         videoLifecycleLog("onDestroy")
-        DiscordPresenceRuntime.detachActivity(this)
         val playerManager =
             com.pokerlanka.flow.player.EnhancedPlayerManager
                 .getInstance()
@@ -277,12 +257,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        incomingIntents.handleWhenUnlocked(intent, isRestoringState = false)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        incomingIntents.saveState(outState)
+        incomingIntents.handle(intent, isRestoringState = false)
     }
 
     @RequiresApi(Build.VERSION_CODES.S)
@@ -300,7 +275,6 @@ class MainActivity : ComponentActivity() {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         videoLifecycleLog("onPictureInPictureModeChanged pip=$isInPictureInPictureMode")
         GlobalPlayerState.setPipMode(isInPictureInPictureMode)
-        appLock.onPictureInPictureChanged(isInPictureInPictureMode)
         pendingAutoPip = false
 
         clearWindowBrightnessOverride()
@@ -417,7 +391,6 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        DiscordPresenceRuntime.setAppForeground(false)
         super.onStop()
         FlowCrashHandler.recordPhase(
             "activity",
@@ -468,15 +441,11 @@ class MainActivity : ComponentActivity() {
         val playerManager =
             com.pokerlanka.flow.player.EnhancedPlayerManager
                 .getInstance()
-        val musicManager = com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 
         val isVideoPlaying =
             playerManager.playerState.value.isPlaying &&
                 playerManager.playerState.value.currentVideoId != null &&
                 playerManager.getCurrentPosition() > 500 // At least 0.5s in
-        val isMusicPlaying = musicManager.playerState.value.isPlaying
-
-        // Only enter PiP for video, not for music (which uses background service)
         val shouldEnterAutoPip =
             BackgroundPlaybackPolicy.shouldEnterAutoPip(
                 autoPipEnabled = lifecyclePlaybackPreferences.settings.autoPipEnabled,
@@ -484,7 +453,7 @@ class MainActivity : ComponentActivity() {
                 explicitBackgroundPlaybackActive = explicitBackgroundPlaybackActive,
                 soundOnlyBackground = GlobalPlayerState.isVideoSoundOnly.value,
             )
-        if (shouldEnterAutoPip && !isMusicPlaying) {
+        if (shouldEnterAutoPip) {
             if (PictureInPictureHelper.systemEntersPipOnLeave()) {
                 pendingAutoPip = true
                 return
@@ -496,7 +465,7 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        if (!lifecyclePlaybackPreferences.settings.shortsPipEnabled || isMusicPlaying) return
+        if (!lifecyclePlaybackPreferences.settings.shortsPipEnabled) return
         val shortsPool =
             com.pokerlanka.flow.player.shorts.ShortsPlayerPool
                 .getInstance()

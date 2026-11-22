@@ -10,7 +10,7 @@ import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
-/** What shows up in the feeds: Home, Subscriptions, Shorts, Watch later, watched filtering, notes and sharing. */
+/** What shows up in the feeds: Home, Subscriptions, Shorts, Watch later, watched filtering and sharing. */
 @HiltViewModel
 class ContentSettingsViewModel
     @Inject
@@ -57,9 +57,6 @@ class ContentSettingsViewModel
         val countImportedAsWatched = preferences.countImportedAsWatched.asState(false)
         val sharedLinkAction = preferences.sharedLinkAction.asState(SharedLinkAction.ASK_WHILE_PLAYING)
 
-        val notes = preferences.notesEnabled.asState(true)
-        val channelNotes = preferences.channelNotesEnabled.asState(true)
-        val videoNotes = preferences.videoNotesEnabled.asState(true)
         val shareWithoutText = preferences.shareWithoutText.asState(false)
 
         fun setHomeFeed(value: Boolean) = write { preferences.setHomeFeedEnabled(value) }
@@ -121,12 +118,6 @@ class ContentSettingsViewModel
         fun setCountImportedAsWatched(value: Boolean) = write { preferences.setCountImportedAsWatched(value) }
 
         fun setSharedLinkAction(value: SharedLinkAction) = write { preferences.setSharedLinkAction(value) }
-
-        fun setNotes(value: Boolean) = write { preferences.setNotesEnabled(value) }
-
-        fun setChannelNotes(value: Boolean) = write { preferences.setChannelNotesEnabled(value) }
-
-        fun setVideoNotes(value: Boolean) = write { preferences.setVideoNotesEnabled(value) }
 
         fun setShareWithoutText(value: Boolean) = write { preferences.setShareWithoutText(value) }
     }

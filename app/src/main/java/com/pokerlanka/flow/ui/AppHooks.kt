@@ -125,9 +125,7 @@ fun OfflineMonitor(
             route == DOWNLOADS_ROUTE ||
                 route == DOWNLOADS_TAB_ROUTE ||
                 route.startsWith("player") ||
-                route.startsWith("musicPlayer") ||
-                route == "settings" ||
-                route == "notes"
+                route == "settings"
         if (isSafeRoute) return@LaunchedEffect
 
         delay(OFFLINE_NOTICE_DELAY_MS)

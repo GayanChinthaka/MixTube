@@ -43,7 +43,6 @@ import com.pokerlanka.flow.data.local.entity.DownloadWithItems
 import com.pokerlanka.flow.data.music.DownloadedTrack
 import com.pokerlanka.flow.data.video.DownloadProgressUpdate
 import com.pokerlanka.flow.data.video.DownloadedVideo
-import com.pokerlanka.flow.ui.components.music.sheet.LocalMusicMenus
 import com.pokerlanka.flow.ui.components.shared.ArtworkThumbnail
 import com.pokerlanka.flow.ui.components.shared.ExplicitBadge
 import com.pokerlanka.flow.ui.components.shared.FlowEmptyState
@@ -145,7 +144,7 @@ internal fun VideoDownloadItem(
     }
 }
 
-/** A finished song download. Long press opens the song menu. */
+/** A finished song download. */
 @Composable
 internal fun MusicDownloadRow(
     downloadedTrack: DownloadedTrack,
@@ -154,7 +153,6 @@ internal fun MusicDownloadRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val musicMenus = LocalMusicMenus.current
     MediaRow(
         title = downloadedTrack.track.title,
         modifier = modifier,
@@ -164,7 +162,6 @@ internal fun MusicDownloadRow(
         titleMaxLines = 1,
         selected = selected,
         onClick = onClick,
-        onLongClick = if (selectionMode) null else ({ musicMenus.openSong(downloadedTrack.track) }),
         leading = if (selectionMode) ({ Checkbox(checked = selected, onCheckedChange = { onClick() }) }) else null,
         subtitleLeading =
             if (downloadedTrack.track.isExplicit == true) {

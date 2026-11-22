@@ -95,7 +95,6 @@ fun FlowSubscribeButton(
     areShortsExcluded: Boolean? = null,
     onShortsExcludeChange: (Boolean) -> Unit = {},
     onManageGroups: (() -> Unit)? = null,
-    onAddNote: (() -> Unit)? = null,
     size: FlowSubscribeButtonSize = FlowSubscribeButtonSize.Default,
     tint: MediaArtworkTint? = null,
     onSubscribedClick: (() -> Unit)? = null,
@@ -281,17 +280,6 @@ fun FlowSubscribeButton(
                     },
                 )
                 HorizontalDivider()
-            }
-
-            if (onAddNote != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.note_add)) },
-                    leadingIcon = { Icon(Icons.Outlined.StickyNote2, contentDescription = null) },
-                    onClick = {
-                        onAddNote()
-                        menuExpanded = false
-                    },
-                )
             }
 
             if (onManageGroups != null) {

@@ -139,20 +139,11 @@ internal val PAGES_WITH_NAVIGATION_BAR: Set<String> =
         "channel?url={channelUrl}",
         "playlist/{playlistId}",
         "playlists?kind={kind}",
-        MUSIC_ARTIST_ROUTE_PATTERN,
-        "artistItems/{channelId}/{browseId}?params={params}",
-        MUSIC_PLAYLIST_ROUTE_PATTERN,
-        "youtube_browse/{browseId}?params={params}",
-        "moodsAndGenres",
-        "musicSearch?query={query}",
         "history",
         DOWNLOADS_ROUTE,
         "localMedia",
         "savedShorts",
-        "notes",
         "notifications",
-        "recognitionHistory",
-        ON_REPEAT_SHUFFLE_ROUTE,
     )
 
 /** Whether the bar shows on the screen at [route]: every tab's first screen, Search when [onSearch], listed pages when [onInnerPages]. */

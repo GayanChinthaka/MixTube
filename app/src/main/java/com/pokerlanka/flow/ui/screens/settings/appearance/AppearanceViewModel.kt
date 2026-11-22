@@ -70,13 +70,12 @@ class AppearanceViewModel
             combine(
                 preferences.homeNavigationEnabled,
                 preferences.shortsNavigationEnabled,
-                preferences.musicNavigationEnabled,
                 preferences.searchNavigationEnabled,
                 preferences.categoriesNavigationEnabled,
-            ) { home, shorts, music, search, categories ->
-                NavigationVisibility(home = home, shorts = shorts, music = music, search = search, categories = categories)
-            }.combine(preferences.downloadsNavigationEnabled) { visibility, downloads -> visibility.copy(downloads = downloads) }
-                .asState(NavigationVisibility())
+                preferences.downloadsNavigationEnabled,
+            ) { home, shorts, search, categories, downloads ->
+                NavigationVisibility(home = home, shorts = shorts, search = search, categories = categories, downloads = downloads)
+            }.asState(NavigationVisibility())
         val hideNavOnScroll = preferences.bottomNavHideOnScroll.asState(true)
         val navLabels = preferences.bottomNavLabels.asState(NavBarLabels.ALWAYS)
         val navStyle = preferences.bottomNavStyle.asState(NavBarStyle.STANDARD)
@@ -153,8 +152,6 @@ class AppearanceViewModel
         fun setHomeTab(enabled: Boolean) = write { preferences.setHomeNavigationEnabled(enabled) }
 
         fun setShortsTab(enabled: Boolean) = write { preferences.setShortsNavigationEnabled(enabled) }
-
-        fun setMusicTab(enabled: Boolean) = write { preferences.setMusicNavigationEnabled(enabled) }
 
         fun setSearchTab(enabled: Boolean) = write { preferences.setSearchNavigationEnabled(enabled) }
 

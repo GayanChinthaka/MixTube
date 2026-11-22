@@ -13,17 +13,13 @@ import androidx.navigation.navArgument
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.music.DownloadedTrack
-import com.pokerlanka.flow.data.music.model.toMusicTrack
 import com.pokerlanka.flow.data.music.model.toVideo
 import com.pokerlanka.flow.data.video.DownloadedVideo
 import com.pokerlanka.flow.ui.components.layout.navigation.FlowTab
-import com.pokerlanka.flow.ui.components.shared.MediaKind
 import com.pokerlanka.flow.ui.screens.channel.ChannelScreen
 import com.pokerlanka.flow.ui.screens.history.HistoryScreen
 import com.pokerlanka.flow.ui.screens.home.HomeViewModel
 import com.pokerlanka.flow.ui.screens.library.DownloadsScreen
-import com.pokerlanka.flow.ui.screens.music.MusicPlayerViewModel
-import com.pokerlanka.flow.ui.screens.music.MusicViewModel
 import com.pokerlanka.flow.ui.screens.playlists.PlaylistDetailScreen
 import com.pokerlanka.flow.ui.screens.playlists.PlaylistsScreen
 import com.pokerlanka.flow.ui.screens.search.SearchViewModel
@@ -41,8 +37,6 @@ fun TvNavHost(
     navController: NavHostController,
     startRoute: String,
     homeViewModel: HomeViewModel,
-    musicViewModel: MusicViewModel,
-    musicPlayerViewModel: MusicPlayerViewModel,
     subscriptionsViewModel: SubscriptionsViewModel,
     searchViewModel: SearchViewModel,
     onPlayVideo: (Video) -> Unit,
@@ -55,12 +49,12 @@ fun TvNavHost(
         navController.navigate(TvRoutes.channel(channelRef))
     }
     val downloadsTitle = stringResource(R.string.library_downloads_label)
+    val historyTitle = stringResource(R.string.library_history_label)
     val playDownloadedVideos: (List<DownloadedVideo>, Int) -> Unit = { videos, index ->
         onPlayPlaylist(videos.map { it.video }, index, downloadsTitle, false)
     }
     val playDownloadedMusic: (List<DownloadedTrack>, Int) -> Unit = { tracks, index ->
-        val queue = tracks.map { it.track }
-        musicPlayerViewModel.loadAndPlayTrack(queue[index], queue, downloadsTitle)
+        onPlayPlaylist(tracks.map { it.track.toVideo() }, index, downloadsTitle, false)
     }
 
     NavHost(
@@ -91,24 +85,19 @@ fun TvNavHost(
                 onVideoClick = onPlayVideo,
                 onChannelClick = { channel -> openChannel(channel.url.ifBlank { channel.id }) },
                 onPlaylistClick = { playlist -> navController.navigate(TvRoutes.playlist(playlist.id)) },
-                onPlayTrack = musicPlayerViewModel::loadAndPlayTrack,
-                onOpenAlbum = { navController.navigate(TvRoutes.musicCollection(it)) },
-                onOpenArtist = { navController.navigate(TvRoutes.musicArtist(it)) },
-                onOpenChannel = { openChannel(it) },
-                onOpenMusicPlaylist = { navController.navigate(TvRoutes.musicCollection(it)) },
-                onOpenMood = { navController.navigate(TvRoutes.musicBrowse(it)) },
-                onOpenMoods = { navController.navigate(TvRoutes.MOODS) },
                 modifier = Modifier.fillMaxSize(),
             )
         }
         composable(FlowTab.Library.route) {
             TvLibraryScreen(
                 onVideoClick = onPlayVideo,
-                onMusicClick = musicPlayerViewModel::loadAndPlayTrack,
+                onMusicClick = { track, queue, title ->
+                    onPlayPlaylist(queue.map { it.toVideo() }, queue.indexOf(track).coerceAtLeast(0), title, false)
+                },
                 onOpenHistory = { navController.navigate(TvRoutes.HISTORY) },
-                onOpenPlaylists = { kind -> navController.navigate(TvRoutes.playlists(kind)) },
+                onOpenPlaylists = { navController.navigate(TvRoutes.playlists()) },
                 onOpenPlaylist = { navController.navigate(TvRoutes.playlist(it)) },
-                onOpenMusicPlaylist = { navController.navigate(TvRoutes.musicCollection(it)) },
+                onOpenMusicPlaylist = { navController.navigate(TvRoutes.playlist(it)) },
                 onOpenDownloads = { navController.navigate(TvRoutes.DOWNLOADS) },
                 onDownloadedVideoClick = playDownloadedVideos,
                 onDownloadedMusicClick = playDownloadedMusic,
@@ -121,10 +110,7 @@ fun TvNavHost(
                     onBackClick = { navController.popBackStack() },
                     onVideoClick = playDownloadedVideos,
                     onMusicClick = playDownloadedMusic,
-                    onOpenCollection = { summary ->
-                        val id = summary.collection.id
-                        navController.navigate(if (summary.collection.kind.isMusic) TvRoutes.musicCollection(id) else TvRoutes.playlist(id))
-                    },
+                    onOpenCollection = { summary -> navController.navigate(TvRoutes.playlist(summary.collection.id)) },
                     onHomeClick = { onSelectRoot(startRoute) },
                 )
             }
@@ -135,7 +121,9 @@ fun TvNavHost(
                     onVideoClick = { track -> onPlayVideo(track.toVideo()) },
                     onBackClick = { navController.popBackStack() },
                     onShortsQueue = {},
-                    onMusicClick = { track, queue -> musicPlayerViewModel.loadAndPlayTrack(track, queue) },
+                    onMusicClick = { track, queue ->
+                        onPlayPlaylist(queue.map { it.toVideo() }, queue.indexOf(track).coerceAtLeast(0), historyTitle, false)
+                    },
                 )
             }
         }
@@ -149,20 +137,11 @@ fun TvNavHost(
                         defaultValue = null
                     },
                 ),
-        ) { entry ->
-            val kind =
-                entry.arguments?.getString(TvRoutes.PLAYLISTS_KIND_ARG)?.let { name ->
-                    MediaKind.entries.firstOrNull {
-                        it.name ==
-                            name
-                    }
-                }
+        ) {
             TvScreenFrame {
                 PlaylistsScreen(
-                    fixedKind = kind,
                     onBackClick = { navController.popBackStack() },
                     onVideoPlaylistClick = { navController.navigate(TvRoutes.playlist(it.id)) },
-                    onMusicPlaylistClick = { navController.navigate(TvRoutes.musicCollection(it.id)) },
                 )
             }
         }
@@ -200,25 +179,10 @@ fun TvNavHost(
             TvScreenFrame {
                 PlaylistDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
-                    onPlayPlaylist = { videos, index, shuffle, title ->
-                        val start = videos[index]
-                        if (start.isMusic) {
-                            val tracks = videos.filter { it.isMusic }.map { it.toMusicTrack() }
-                            musicPlayerViewModel.loadAndPlayTrack(start.toMusicTrack(), tracks, title)
-                        } else {
-                            onPlayPlaylist(videos, index, title, shuffle)
-                        }
-                    },
+                    onPlayPlaylist = { videos, index, shuffle, title -> onPlayPlaylist(videos, index, title, shuffle) },
                 )
             }
         }
-        tvMusicRoutes(
-            navController = navController,
-            musicViewModel = musicViewModel,
-            musicPlayerViewModel = musicPlayerViewModel,
-            onPlayVideo = onPlayVideo,
-            onSelectRoot = onSelectRoot,
-        )
         tvSettingsRoutes(navController = navController)
     }
 }

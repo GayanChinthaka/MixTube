@@ -64,8 +64,6 @@ internal fun PlayerSettingsMainPage(
     sponsorBlockSegmentCount: Int = 0,
     sponsorBlockOffForVideo: Boolean = false,
     onSponsorBlockToggle: (off: Boolean) -> Unit = {},
-    notePositionMs: Long? = null,
-    onAddNote: () -> Unit = {},
     onStatsForNerds: () -> Unit = {},
     sphericalViewEnabled: Boolean? = null,
     onSphericalViewToggle: (Boolean) -> Unit = {},
@@ -130,18 +128,6 @@ internal fun PlayerSettingsMainPage(
                 checked = !sponsorBlockOffForVideo,
                 shape = flowRowGroupShape(3, playbackRows),
                 onCheckedChange = { on -> onSponsorBlockToggle(!on) },
-            )
-        }
-    }
-
-    if (notePositionMs != null) {
-        FlowSectionHeader(stringResource(R.string.note_title))
-        FlowRowGroup {
-            FlowNavRow(
-                leadingIcon = Icons.Outlined.MoreTime,
-                title = stringResource(R.string.note_at_time, formatDurationMillis(notePositionMs)),
-                shape = flowRowGroupShape(0, 1),
-                onClick = onAddNote,
             )
         }
     }

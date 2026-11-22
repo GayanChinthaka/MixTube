@@ -13,7 +13,6 @@ import android.os.PowerManager
 import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.PlaybackTarget
 import com.pokerlanka.flow.player.dlna.DlnaCastManager
@@ -133,13 +132,12 @@ internal class FeedPreviewConditions
             }.distinctUntilChanged()
         }
 
-        /** A video loaded in the player or mini player, or anything playing in either player. */
+        /** A video loaded in the player or mini player, or playing. */
         fun mainPlayerActive(): Flow<Boolean> =
             combine(
                 GlobalPlayerState.playerState.map { it.isPlaying }.distinctUntilChanged(),
                 GlobalPlayerState.currentVideo.map { it != null }.distinctUntilChanged(),
-                EnhancedMusicPlayerManager.playerState.map { it.isPlaying }.distinctUntilChanged(),
-            ) { videoPlaying, videoLoaded, musicPlaying -> videoPlaying || videoLoaded || musicPlaying }
+            ) { videoPlaying, videoLoaded -> videoPlaying || videoLoaded }
                 .distinctUntilChanged()
 
         /** A DLNA renderer, or another device this one drives ("Play on"); the latter has no flow and is read on each change. */

@@ -390,7 +390,6 @@ class SyncManager
                         Capability(13, produce = true, consume = true, keySpec = NeuroKeySpec.VERSION, keyLanguage = keyLanguage),
                     SyncCollection.SUBSCRIBED_CHANNELS to Capability(1, produce = true, consume = true),
                     SyncCollection.SUBSCRIPTIONS to Capability(1, produce = true, consume = true),
-                    SyncCollection.MUSIC_BRAIN to Capability(1, produce = true, consume = true),
                     SyncCollection.NOTES to Capability(1, produce = true, consume = true),
                 ),
             )

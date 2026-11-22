@@ -10,7 +10,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.local.PlayerRelatedCardStyle
 import com.pokerlanka.flow.data.local.SpeedSwipeSide
-import com.pokerlanka.flow.service.SessionLyricDelay
 import com.pokerlanka.flow.ui.components.equalizer.equalizerSummary
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsListScope
@@ -25,10 +24,8 @@ import com.pokerlanka.flow.ui.components.shared.FlowNavRow
 import com.pokerlanka.flow.ui.components.shared.FlowSwitchRow
 import com.pokerlanka.flow.ui.components.shared.FlowToggleOption
 import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
-import com.pokerlanka.flow.ui.screens.settings.index.PlaybackCrossfadeIndex
 import com.pokerlanka.flow.ui.screens.settings.index.PlaybackGesturesIndex
 import com.pokerlanka.flow.ui.screens.settings.index.PlaybackIndex
-import com.pokerlanka.flow.ui.screens.settings.index.PlaybackLyricsIndex
 import com.pokerlanka.flow.ui.screens.settings.index.PlaybackShortsIndex
 import java.util.Locale
 import kotlin.math.abs
@@ -126,7 +123,7 @@ internal fun SettingsListScope.playbackSections(
         choice(PlaybackGesturesIndex.speedSwipe, onClick = { openDialog(PlaybackDialog.SPEED_SWIPE_SIDE) }) {
             speedSwipeSideLabel(state.speedSwipeSide)
         }
-        if (state.speedSwipeSide != SpeedSwipeSide.OFF || state.musicSideSwipes) {
+        if (state.speedSwipeSide != SpeedSwipeSide.OFF) {
             choice(PlaybackGesturesIndex.speedSwipeStep, onClick = { openDialog(PlaybackDialog.SPEED_SWIPE_STEP) }) {
                 val step by viewModel.speedSwipeStep.collectAsStateWithLifecycle()
                 speedSwipeStepLabel(step)
@@ -153,8 +150,6 @@ internal fun SettingsListScope.playbackSections(
         switch(PlaybackIndex.autoPip, viewModel.autoPip, viewModel::setAutoPip)
         switch(PlaybackIndex.continueWatchingMiniPlayer, viewModel.continueWatchingMiniPlayer, viewModel::setContinueWatchingMiniPlayer)
         switch(PlaybackIndex.minimizeToAudioBar, viewModel.minimizeToAudioBar, viewModel::setMinimizeToAudioBar)
-        switch(PlaybackIndex.restoreMusicMiniPlayer, viewModel.restoreMusicMiniPlayer, viewModel::setRestoreMusicMiniPlayer)
-        switch(PlaybackIndex.openMusicPlayerOnPlay, viewModel.openMusicPlayerOnPlay, viewModel::setOpenMusicPlayerOnPlay)
     }
     group(key = "playback.languages", header = R.string.settings_section_language_captions) {
         choice(PlaybackIndex.audioLanguage, onClick = { openDialog(PlaybackDialog.AUDIO_LANGUAGE) }) {
@@ -169,55 +164,6 @@ internal fun SettingsListScope.playbackSections(
     }
     watchPageSection(viewModel, state)
     shortsPlayerSection(viewModel, state, openDialog)
-    group(key = "playback.music", header = R.string.settings_section_music) {
-        switch(PlaybackIndex.endlessRadio, viewModel.endlessRadio, viewModel::setEndlessRadio)
-        switch(PlaybackIndex.pauseMusicWhenMuted, viewModel.pauseMusicWhenMuted, viewModel::setPauseMusicWhenMuted)
-        switch(PlaybackCrossfadeIndex.crossfade, viewModel.crossfadeEnabled, viewModel::setCrossfadeEnabled)
-        if (state.crossfadeEnabled) {
-            choice(PlaybackCrossfadeIndex.crossfadeDuration, onClick = { openDialog(PlaybackDialog.CROSSFADE_DURATION) }) {
-                val ms by viewModel.crossfadeMs.collectAsStateWithLifecycle()
-                crossfadeDurationLabel(ms.toLong())
-            }
-            switch(PlaybackCrossfadeIndex.crossfadeOnAutoAdvance, viewModel.crossfadeOnAutoAdvance, viewModel::setCrossfadeOnAutoAdvance)
-            switch(PlaybackCrossfadeIndex.crossfadeOnManualSkip, viewModel.crossfadeOnManualSkip, viewModel::setCrossfadeOnManualSkip)
-            switch(PlaybackCrossfadeIndex.crossfadeKeepAlbums, viewModel.crossfadeKeepAlbums, viewModel::setCrossfadeKeepAlbums)
-            choice(PlaybackCrossfadeIndex.crossfadeCurve, onClick = { openDialog(PlaybackDialog.CROSSFADE_CURVE) }) {
-                val curve by viewModel.crossfadeCurve.collectAsStateWithLifecycle()
-                crossfadeCurveLabel(curve)
-            }
-        }
-        switch(PlaybackIndex.musicResume, viewModel.musicResume, viewModel::setMusicResume)
-        switch(PlaybackIndex.resumeFromHeadphones, viewModel.resumeFromHeadphones, viewModel::setResumeFromHeadphones)
-        switch(PlaybackIndex.musicSideSwipes, viewModel.musicSideSwipes, viewModel::setMusicSideSwipes)
-        switch(PlaybackIndex.musicVideoSwitch, viewModel.musicVideoSwitch, viewModel::setMusicVideoSwitch)
-        entryRow(PlaybackIndex.lockScreenPlayer) { shape ->
-            LockScreenPlayerSwitch(viewModel.lockScreenPlayer, viewModel::setLockScreenPlayer, shape)
-        }
-        switch(PlaybackLyricsIndex.lyricsOnLockScreen, viewModel.lyricsOnLockScreen, viewModel::setLyricsOnLockScreen)
-        if (state.lyricsOnLockScreen) {
-            slider(
-                entry = PlaybackLyricsIndex.lyricsOnLockScreenTiming,
-                value = state.lyricsOnLockScreenDelayMs.toFloat(),
-                onValueCommitted = { viewModel.setLyricsOnLockScreenDelayMs(SessionLyricDelay.snap(it)) },
-                valueRange = -SessionLyricDelay.MAX_MS.toFloat()..SessionLyricDelay.MAX_MS.toFloat(),
-                steps = 2 * SessionLyricDelay.MAX_MS / SessionLyricDelay.STEP_MS - 1,
-                valueLabel = { lyricsTimingLabel(SessionLyricDelay.snap(it)) },
-                centered = true,
-            )
-        }
-        switch(PlaybackLyricsIndex.lyricsInMiniPlayer, viewModel.lyricsInMiniPlayer, viewModel::setLyricsInMiniPlayer)
-        switch(PlaybackLyricsIndex.lyricsSponsorBlockTiming, viewModel.lyricsSponsorBlockTiming, viewModel::setLyricsSponsorBlockTiming)
-        switch(PlaybackLyricsIndex.lyricsOnDemand, viewModel.lyricsOnDemand, viewModel::setLyricsOnDemand)
-        choice(PlaybackLyricsIndex.lyricsProviders, onClick = { openDialog(PlaybackDialog.LYRICS) }) {
-            val providers by viewModel.lyricsProviders.collectAsStateWithLifecycle()
-            pluralStringResource(
-                R.plurals.lyrics_providers_enabled,
-                providers.size,
-                providers.count { it.enabled },
-                providers.size,
-            )
-        }
-    }
     group(key = "playback.advanced", header = R.string.settings_section_advanced) {
         nav(DestinationIndex.entry(SettingsDestination.BUFFER), onClick = { onNavigate(SettingsTarget(SettingsDestination.BUFFER)) })
     }
@@ -304,12 +250,3 @@ private fun SettingsListScope.shortsPlayerSection(
     switch(PlaybackShortsIndex.shortsContinueIntoFeed, viewModel.shortsContinueIntoFeed, viewModel::setShortsContinueIntoFeed)
 }
 
-@Composable
-private fun lyricsTimingLabel(delayMs: Int): String {
-    val seconds = String.format(Locale.getDefault(), "%.1f", abs(delayMs) / MS_PER_SECOND)
-    return when {
-        delayMs < 0 -> stringResource(R.string.lyrics_timing_earlier, seconds)
-        delayMs > 0 -> stringResource(R.string.lyrics_timing_later, seconds)
-        else -> stringResource(R.string.lyrics_timing_on_time)
-    }
-}

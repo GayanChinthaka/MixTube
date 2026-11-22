@@ -41,20 +41,6 @@ import com.pokerlanka.flow.data.local.MiniBarSwipeAction
 import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
 import com.pokerlanka.flow.data.local.QueueSwipeAction
 import com.pokerlanka.flow.data.local.SliderStyle
-import com.pokerlanka.flow.ui.components.musicplayer.common.musicPlayerTurnsLight
-import com.pokerlanka.flow.ui.components.musicplayer.common.playerBackdropColors
-import com.pokerlanka.flow.ui.components.musicplayer.common.rememberMusicPlayerAppearance
-import com.pokerlanka.flow.ui.components.musicplayer.controls.ExpressivePlayerSlider
-import com.pokerlanka.flow.ui.components.musicplayer.controls.ExpressiveWavySlider
-import com.pokerlanka.flow.ui.components.musicplayer.controls.SquigglySlider
-import com.pokerlanka.flow.ui.components.musicplayer.controls.expressiveSliderSpec
-import com.pokerlanka.flow.ui.components.musicplayer.full.PlayerBackground
-import com.pokerlanka.flow.ui.components.musicplayer.mini.MiniBarSurface
-import com.pokerlanka.flow.ui.components.musicplayer.queue.containerColor
-import com.pokerlanka.flow.ui.components.musicplayer.queue.contentColor
-import com.pokerlanka.flow.ui.components.musicplayer.queue.icon
-import com.pokerlanka.flow.ui.components.musicplayer.queue.labelRes
-import com.pokerlanka.flow.ui.components.musicplayer.queue.rowSwipe
 import com.pokerlanka.flow.ui.components.shared.GestureLevelHudPreview
 import com.pokerlanka.flow.ui.components.shared.MediaMiniBarDefaults
 import com.pokerlanka.flow.ui.components.shared.MediaMiniBarSwipeReveal
@@ -72,56 +58,7 @@ private const val SEEKBAR_PREVIEW_PROGRESS = 0.36f
 private val SeekbarPreviewHeight = 44.dp
 private val SeekbarPreviewInset = 8.dp
 private val SeekbarTrackHeight = 4.dp
-private val BackgroundPreviewHeight = 72.dp
 private val GesturePreviewHeight = 184.dp
-
-/** The real player slider in [style], parked at 40 %. A wave moves for a moment, then holds still. */
-@Composable
-internal fun SliderStylePreview(style: SliderStyle) {
-    val position = PREVIEW_DURATION * PREVIEW_PROGRESS
-    val range = 0f..PREVIEW_DURATION
-    var waveMoving by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        delay(PREVIEW_WAVE_MILLIS)
-        waveMoving = false
-    }
-    when (style) {
-        SliderStyle.SQUIGGLY -> {
-            SquigglySlider(
-                value = position,
-                onValueChange = {},
-                onValueChangeFinished = {},
-                valueRange = range,
-                isPlaying = true,
-                waveMoving = waveMoving,
-            )
-        }
-
-        SliderStyle.EXPRESSIVE_WAVY -> {
-            ExpressiveWavySlider(
-                value = position,
-                onValueChange = {},
-                onValueChangeFinished = {},
-                valueRange = range,
-                isPlaying = true,
-                waveMoving = waveMoving,
-            )
-        }
-
-        else -> {
-            val spec = expressiveSliderSpec(style)
-            ExpressivePlayerSlider(
-                value = position,
-                onValueChange = {},
-                onValueChangeFinished = {},
-                valueRange = range,
-                trackHeight = spec.trackHeight,
-                thumbHeight = spec.thumbHeight,
-                thumbTrackGap = spec.thumbTrackGap,
-            )
-        }
-    }
-}
 
 /**
  * A seek bar inside a stand-in for the video, inset by [padding] on each side. The inset animates
@@ -164,32 +101,6 @@ internal fun SeekbarWidthPreview(padding: Dp) {
     }
 }
 
-/**
- * The music player's own background in [style], painted around Flow's icon in place of album art,
- * so the preview is exactly what the player draws rather than a sketch of it. [followLightTheme]
- * is the player's light switch, so a light app theme previews the light version.
- */
-@Composable
-internal fun MusicBackgroundPreview(
-    style: MusicPlayerBackgroundStyle,
-    followLightTheme: Boolean,
-) {
-    val context = LocalContext.current
-    val artwork = remember { "android.resource://${context.packageName}/${R.drawable.ic_launcher_foreground}" }
-    val scheme = MaterialTheme.colorScheme
-    val light = musicPlayerTurnsLight(style, followLightTheme, scheme.surface)
-    PlayerBackground(
-        thumbnailUrl = artwork,
-        style = style,
-        backdrop = remember(scheme, light) { playerBackdropColors(scheme.primary, scheme.tertiary, light) },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(BackgroundPreviewHeight)
-                .clip(MaterialTheme.shapes.medium),
-    )
-}
-
 /** The volume and brightness read-out in [style], over the player's own backdrop. */
 @Composable
 internal fun GestureOverlayPreview(style: GestureOverlayStyle) {
@@ -225,89 +136,3 @@ internal fun MiniBarSwipePreview(
         )
     }
 }
-
-/** What a queue row swiped towards that side uncovers. */
-@Composable
-internal fun QueueSwipePreview(
-    action: QueueSwipeAction,
-    towardsLeft: Boolean,
-) {
-    val swipe = action.rowSwipe
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(QueueSwipePreviewHeight)
-                .clip(CircleShape)
-                .background(swipe.containerColor)
-                .padding(horizontal = QueueSwipePreviewPadding),
-        horizontalArrangement = Arrangement.spacedBy(QueueSwipePreviewPadding / 2, if (towardsLeft) Alignment.End else Alignment.Start),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(imageVector = swipe.icon, contentDescription = null, tint = swipe.contentColor)
-        Text(text = stringResource(swipe.labelRes), style = MaterialTheme.typography.titleSmall, color = swipe.contentColor)
-    }
-}
-
-private val QueueSwipePreviewHeight = 56.dp
-private val QueueSwipePreviewPadding = 20.dp
-
-/** A mini bar in [background], tinted from the app icon as the real bar is from a cover. */
-@Composable
-internal fun MiniBackgroundPreview(background: MiniBarBackground) {
-    val context = LocalContext.current
-    val artwork = remember { "android.resource://${context.packageName}/${R.drawable.ic_launcher_foreground}" }
-    val appScheme = MaterialTheme.colorScheme
-    val appearance = rememberMusicPlayerAppearance(artwork)
-    MaterialTheme(colorScheme = appearance.playerScheme) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(MediaMiniBarDefaults.Height)
-                    .clip(RoundedCornerShape(MediaMiniBarDefaults.CornerRadius))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        ) {
-            MiniBarSurface(background, artwork, appearance.controlScheme, appScheme) {
-                Row(
-                    modifier = Modifier.fillMaxHeight().padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(Modifier.size(MiniPreviewCover).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PreviewTextBar(MiniPreviewTitleWidth, MaterialTheme.colorScheme.onSurface)
-                        PreviewTextBar(MiniPreviewArtistWidth, MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Box(
-                        modifier = Modifier.size(MiniPreviewButton).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
-                    }
-                    Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PreviewTextBar(
-    width: Dp,
-    color: Color,
-) {
-    Box(
-        Modifier
-            .width(width)
-            .height(MiniPreviewTextHeight)
-            .clip(CircleShape)
-            .background(color),
-    )
-}
-
-private val MiniPreviewCover = 44.dp
-private val MiniPreviewButton = 40.dp
-private val MiniPreviewTitleWidth = 120.dp
-private val MiniPreviewArtistWidth = 72.dp
-private val MiniPreviewTextHeight = 8.dp

@@ -58,7 +58,6 @@ fun LibraryScreen(
     onNavigateToSavedShorts: () -> Unit,
     onNavigateToDownloads: () -> Unit,
     onNavigateToLocalMedia: () -> Unit,
-    onNavigateToNotes: () -> Unit,
     onManageData: () -> Unit,
     onOpenRecap: (RecapPeriod?) -> Unit,
     onVideoClick: (Video) -> Unit,
@@ -76,7 +75,6 @@ fun LibraryScreen(
     val separatePlaylistKinds by viewModel.separatePlaylistKinds.collectAsStateWithLifecycle()
     val isLibraryEmpty by viewModel.isLibraryEmpty.collectAsStateWithLifecycle()
     val recapReady by viewModel.recapReady.collectAsStateWithLifecycle()
-    val notesCount by viewModel.notesCount.collectAsStateWithLifecycle()
     val hiddenSections by viewModel.hiddenSections.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
     val listState = rememberLazyListState()
@@ -93,7 +91,6 @@ fun LibraryScreen(
             LibrarySection.DOWNLOADS -> onNavigateToDownloads()
             LibrarySection.SAVED_SHORTS -> onNavigateToSavedShorts()
             LibrarySection.LOCAL_MEDIA -> onNavigateToLocalMedia()
-            LibrarySection.NOTES -> onNavigateToNotes()
             LibrarySection.SETTINGS -> onManageData()
         }
     }
@@ -136,7 +133,7 @@ fun LibraryScreen(
             }
             val hidden = hiddenSections ?: return@LazyColumn
             val contentSections = visibleContentSections(hidden, separatePlaylistKinds, shortsEnabled)
-            val settingsSections = visibleSettingsSections(hidden, notesEnabled = notesCount != null)
+            val settingsSections = visibleSettingsSections(hidden)
             if (shelfPreviewsEnabled && isLibraryEmpty) {
                 item(key = "library-empty", contentType = "empty") {
                     FlowEmptyState(
@@ -180,17 +177,7 @@ fun LibraryScreen(
                             )
                         }
                         settingsSections.forEach { section ->
-                            val notes = notesCount
-                            if (section == LibrarySection.NOTES && notes != null && notes > 0) {
-                                LibraryNavigationRow(
-                                    icon = section.icon,
-                                    title = section.title,
-                                    subtitle = pluralStringResource(R.plurals.notes_count, notes, notes),
-                                    onClick = onNavigateToNotes,
-                                )
-                            } else {
-                                LibrarySectionRow(section = section, counts = null, onClick = { openSection(section) })
-                            }
+                            LibrarySectionRow(section = section, counts = null, onClick = { openSection(section) })
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                     }
@@ -283,7 +270,7 @@ internal fun LazyListScope.libraryShelves(
                 }
             }
 
-            LibrarySection.LOCAL_MEDIA, LibrarySection.NOTES, LibrarySection.SETTINGS -> {
+            LibrarySection.LOCAL_MEDIA, LibrarySection.SETTINGS -> {
                 Unit
             }
         }

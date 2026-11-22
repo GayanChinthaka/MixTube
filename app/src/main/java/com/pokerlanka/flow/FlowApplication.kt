@@ -10,7 +10,6 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import dagger.hilt.android.HiltAndroidApp
-import com.pokerlanka.flow.applock.AppLock
 import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SubscriptionRepository
@@ -23,14 +22,11 @@ import com.pokerlanka.flow.data.profile.ProfileWebView
 import com.pokerlanka.flow.data.profile.ProfileWorkReconciler
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.YouTubeRepository
-import com.pokerlanka.flow.discord.DiscordPresenceRuntime
 import com.pokerlanka.flow.innertube.YouTube
 import com.pokerlanka.flow.network.AppProxyManager
 import com.pokerlanka.flow.network.VpnStateMonitor
 import com.pokerlanka.flow.notification.AutoBackupWorker
 import com.pokerlanka.flow.notification.BackgroundCheckScheduler
-import com.pokerlanka.flow.notification.BreakReminderTimer
-import com.pokerlanka.flow.notification.DailyLimitGuard
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.player.PlaybackShutdown
 import com.pokerlanka.flow.player.SleepTimerManager
@@ -96,15 +92,6 @@ class FlowApplication :
     lateinit var linkedForeground: LinkedForeground
 
     @Inject
-    lateinit var breakReminderTimer: BreakReminderTimer
-
-    @Inject
-    lateinit var dailyLimitGuard: DailyLimitGuard
-
-    @Inject
-    lateinit var appLock: AppLock
-
-    @Inject
     lateinit var linkedProfiles: dagger.Lazy<LinkedProfiles>
 
     @Inject
@@ -135,12 +122,7 @@ class FlowApplication :
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
         linkedForeground.install()
-        breakReminderTimer.install()
-        dailyLimitGuard.install()
-        appLock.install()
         YouTube.cacheDirectory = cacheDir.resolve("innertube_http_cache")
-
-        DiscordPresenceRuntime.initialize(this, okHttpClient)
 
         val playerPreferences = PlayerPreferences(this)
 
@@ -290,7 +272,6 @@ class FlowApplication :
     }
 
     override fun onTerminate() {
-        DiscordPresenceRuntime.shutdown()
         super.onTerminate()
         // Clean up performance dispatcher resources
         PerformanceDispatcher.shutdown()

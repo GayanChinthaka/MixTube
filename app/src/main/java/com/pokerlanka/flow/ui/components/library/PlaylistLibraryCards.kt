@@ -20,40 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.PlaylistInfo
-import com.pokerlanka.flow.ui.components.music.item.MusicCollectionCard
 import com.pokerlanka.flow.ui.components.shared.ignoreHeldOk
-
-@Composable
-internal fun MusicPlaylistLibraryCard(
-    playlist: PlaylistInfo,
-    onClick: () -> Unit,
-    onDownload: (() -> Unit)?,
-    onRename: (() -> Unit)?,
-    onDelete: () -> Unit,
-) {
-    var showMenu by remember { mutableStateOf(false) }
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        MusicCollectionCard(
-            title = playlist.name,
-            subtitle = stringResource(R.string.tracks_count_template, playlist.videoCount),
-            thumbnailUrl = playlist.thumbnailUrl,
-            onClick = onClick,
-            onLongClick = { showMenu = true },
-            fillMaxWidth = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        PlaylistActionsMenu(
-            expanded = showMenu,
-            onDismiss = { showMenu = false },
-            onDownload = onDownload,
-            onRename = onRename,
-            onDelete = onDelete,
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
-    }
-}
 
 /** Download, rename and delete for a playlist in the library, offering only what is passed. */
 @Composable

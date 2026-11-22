@@ -7,7 +7,7 @@ import com.pokerlanka.flow.utils.YouTubeLink
 import java.net.URLDecoder
 
 /**
- * The TV shell's [MediaNavigator], so a card's channel, a menu's "Go to artist", a link in a
+ * The TV shell's [MediaNavigator], so a card's channel, a link in a
  * description and a settings shortcut such as "Play on"'s Manage linked devices open the TV page
  * for it. [beforeNavigate] closes a full-screen player, which would otherwise cover the page. A player a link opened at launch covers a shell that has never set its
  * graph, so its page goes to [navigateWhenReady]. TV has no equalizer page, so that request does nothing.
@@ -19,12 +19,6 @@ internal class TvMediaNavigator(
     private val navigateWhenReady: (route: String) -> Unit,
 ) : MediaNavigator {
     override fun openChannel(channelId: String) = open(channelId, TvRoutes.CHANNEL, TvRoutes.CHANNEL_ARG, TvRoutes::channel)
-
-    override fun openArtist(artistId: String) = open(artistId, TvRoutes.MUSIC_ARTIST, TvRoutes.MUSIC_ARTIST_ARG, TvRoutes::musicArtist)
-
-    override fun openAlbum(albumId: String) = openCollection(albumId)
-
-    override fun openMusicPlaylist(playlistId: String) = openCollection(playlistId)
 
     override fun openEqualizer() = Unit
 
@@ -42,21 +36,15 @@ internal class TvMediaNavigator(
             }
 
             is YouTubeLink.Playlist -> {
-                if (link.isMusic) {
-                    openMusicPlaylist(
-                        link.id,
-                    )
-                } else {
-                    open(link.id, TvRoutes.PLAYLIST, TvRoutes.PLAYLIST_ARG, TvRoutes::playlist)
-                }
+                open(link.id, TvRoutes.PLAYLIST, TvRoutes.PLAYLIST_ARG, TvRoutes::playlist)
             }
 
             is YouTubeLink.Album -> {
-                openAlbum(link.browseId)
+                return false
             }
 
             is YouTubeLink.Channel -> {
-                if (link.isMusic) openArtist(link.id) else openChannel(link.id)
+                openChannel(link.id)
             }
 
             is YouTubeLink.ChannelHandle -> {
@@ -73,8 +61,6 @@ internal class TvMediaNavigator(
         }
         return true
     }
-
-    private fun openCollection(id: String) = open(id, TvRoutes.MUSIC_COLLECTION, TvRoutes.MUSIC_COLLECTION_ARG, TvRoutes::musicCollection)
 
     /** Opens [route] for [id] unless that page is already on top, so a repeat tap does not stack it twice. */
     private fun open(

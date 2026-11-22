@@ -11,7 +11,6 @@ import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import com.pokerlanka.flow.data.model.ShortVideo
 import com.pokerlanka.flow.data.shorts.SHORT_COMPLETE_FRACTION
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.shorts.ShortsPlayerPool
 import com.pokerlanka.flow.ui.screens.shorts.ShortsViewModel
 import kotlinx.coroutines.delay
@@ -59,10 +58,7 @@ internal fun ShortsReelPlaybackEffects(
     }
 
     LaunchedEffect(isActive) {
-        if (isActive) {
-            playerPool.initialize(context)
-            EnhancedMusicPlayerManager.pause()
-        }
+        if (isActive) playerPool.initialize(context)
     }
 
     // Every page next to the playing one keeps its own player on its surface: the page leaving holds its

@@ -185,8 +185,6 @@ class PlayOnViewModel
 
         val controlledBy: SharedFlow<String> = handoff.controlledBy
 
-        val musicStarted: SharedFlow<Unit> = playback.musicStarted
-
         val devices: StateFlow<List<PlayOnDevice>> =
             combine(
                 roster,
@@ -281,12 +279,6 @@ class PlayOnViewModel
                 handoff.control(session.device.did, cmd, pos, vol)
             }
         }
-
-        /** A song's album art from the music service. */
-        suspend fun musicArt(video: String): String? = details.songs(listOf(video))[video]?.highResThumbnailUrl
-
-        /** A song's album art when the music service already told it. */
-        fun knownMusicArt(video: String): String? = details.knownSong(video)?.highResThumbnailUrl
 
         fun answer(
             request: ConsentRequest,

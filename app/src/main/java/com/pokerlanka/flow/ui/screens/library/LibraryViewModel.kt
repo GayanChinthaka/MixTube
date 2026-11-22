@@ -8,7 +8,6 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.local.ViewHistory
 import com.pokerlanka.flow.data.model.toVideo
-import com.pokerlanka.flow.data.notes.NotesRepository
 import com.pokerlanka.flow.data.playlist.sortedFor
 import com.pokerlanka.flow.data.shorts.ShortsContentFilter
 import com.pokerlanka.flow.data.stats.RecapPeriod
@@ -69,15 +68,8 @@ class LibraryViewModel
         shortsContentFilter: ShortsContentFilter,
         playerPreferences: PlayerPreferences,
         private val recapReadiness: RecapReadiness,
-        notesRepository: NotesRepository,
     ) : ViewModel() {
         private val sharing = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L)
-
-        /** Null while notes are turned off in Content settings, which hides the Notes row. */
-        internal val notesCount: StateFlow<Int?> =
-            combine(playerPreferences.notesEnabled, notesRepository.observeCount()) { enabled, count -> count.takeIf { enabled } }
-                .distinctUntilChanged()
-                .stateIn(viewModelScope, sharing, null)
 
         private val _recapReady = MutableStateFlow<RecapPeriod?>(null)
 

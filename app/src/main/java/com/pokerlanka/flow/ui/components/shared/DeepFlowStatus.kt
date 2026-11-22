@@ -13,7 +13,6 @@ data class DeepFlowState(
     val activatedAt: Long = 0L,
     val expireHours: Int = DEFAULT_EXPIRE_HOURS,
     val saveToHistory: Boolean = false,
-    val scrobble: Boolean = false,
     val showOnSearch: Boolean = false,
 )
 

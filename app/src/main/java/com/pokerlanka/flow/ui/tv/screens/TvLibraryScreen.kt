@@ -42,7 +42,7 @@ fun TvLibraryScreen(
     onVideoClick: (Video) -> Unit,
     onMusicClick: (MusicTrack, List<MusicTrack>, String) -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenPlaylists: (MediaKind?) -> Unit,
+    onOpenPlaylists: () -> Unit,
     onOpenPlaylist: (String) -> Unit,
     onOpenMusicPlaylist: (String) -> Unit,
     onOpenDownloads: () -> Unit,
@@ -78,9 +78,7 @@ fun TvLibraryScreen(
                 onOpenSection = { section ->
                     when (section) {
                         LibrarySection.HISTORY -> onOpenHistory()
-                        LibrarySection.PLAYLISTS -> onOpenPlaylists(null)
-                        LibrarySection.VIDEO_PLAYLISTS -> onOpenPlaylists(MediaKind.Videos)
-                        LibrarySection.MUSIC_PLAYLISTS -> onOpenPlaylists(MediaKind.Music)
+                        LibrarySection.PLAYLISTS, LibrarySection.VIDEO_PLAYLISTS, LibrarySection.MUSIC_PLAYLISTS -> onOpenPlaylists()
                         LibrarySection.WATCH_LATER -> onOpenPlaylist(PlaylistRepository.WATCH_LATER_ID)
                         LibrarySection.LIKED_VIDEOS -> onOpenPlaylist(PlaylistRepository.LIKED_VIDEOS_ID)
                         LibrarySection.LIKED_MUSIC -> onOpenMusicPlaylist(PlaylistRepository.LIKED_MUSIC_ID)

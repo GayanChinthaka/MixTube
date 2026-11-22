@@ -69,7 +69,6 @@ internal fun PlayerSettingsSheetHost(
     val sponsorBlockEnabled by playerPreferences.sponsorBlockEnabled.collectAsState(initial = false)
     val sphericalMotion by playerPreferences.sphericalMotionEnabled.collectAsState(initial = true)
     val sphericalDragSpeed by playerPreferences.sphericalDragSpeed.collectAsState(initial = DEFAULT_SPHERICAL_DRAG_SPEED)
-    val videoNotesEnabled by viewModel.videoNotesEnabled.collectAsState()
     val subtitleFilePicker =
         rememberLauncherForActivityResult(OpenSubtitleFile()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
@@ -170,8 +169,6 @@ internal fun PlayerSettingsSheetHost(
         sponsorBlockSegmentCount = if (sponsorBlockEnabled) sponsorSegments.count { it.endTime > it.startTime } else 0,
         sponsorBlockOffForVideo = sponsorBlockOffForVideo,
         onSponsorBlockToggle = playerManager::setSponsorBlockOffForVideo,
-        notePositionMs = screenState.currentPosition.takeIf { videoNotesEnabled && !playerState.isLive },
-        onAddNote = { screenState.open(PlayerSheet.Note) },
         expandedHeight = expandedHeight,
         collapsedHeight = collapsedHeight,
         enableVerticalDismiss = !asSidePanel,

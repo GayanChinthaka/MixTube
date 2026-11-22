@@ -20,7 +20,6 @@ import com.pokerlanka.flow.data.video.AutoDownloadTrigger
 import com.pokerlanka.flow.data.video.VideoDownloadManager
 import com.pokerlanka.flow.data.video.VideoDownloadOptions
 import com.pokerlanka.flow.data.video.VideoDownloadOptionsLoader
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.CancellationException
@@ -335,10 +334,6 @@ class QuickActionsViewModel
 
                         is QuickActionUndo.QueueRemoval -> {
                             playerManager.get().restoreRemovedVideo(undo.entry)
-                        }
-
-                        is QuickActionUndo.MusicQueueRemoval -> {
-                            EnhancedMusicPlayerManager.restoreToQueue(undo.removed)
                         }
 
                         is QuickActionUndo.AutoDownload -> {

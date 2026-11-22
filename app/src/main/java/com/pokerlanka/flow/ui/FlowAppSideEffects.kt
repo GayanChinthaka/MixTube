@@ -12,11 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import com.pokerlanka.flow.data.subscriptions.refreshSubscriptionsAtStartup
 import com.pokerlanka.flow.player.DeepFlowManager
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.SleepTimerManager
-import com.pokerlanka.flow.service.MusicServiceState
 import com.pokerlanka.flow.ui.components.layout.navigation.FlowTab
-import com.pokerlanka.flow.ui.screens.music.sharedMusicPlayerViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 /** App-wide effects with no UI of their own: preference propagation and the global snackbar feeds. */
@@ -27,10 +24,6 @@ internal fun FlowAppSideEffects(
     subscriptionRefreshOnStartup: Boolean,
 ) {
     val context = LocalContext.current
-
-    // Music the system media controls resumed plays before any music screen exists; the player
-    // manager starts with its ViewModel, so start it now for the mini player and queue to show.
-    if (remember { MusicServiceState.isRunning }) sharedMusicPlayerViewModel()
 
     LaunchedEffect(sleepTimerCloseAppOnExpiry) {
         SleepTimerManager.updatePreferredCloseAppOnExpiry(sleepTimerCloseAppOnExpiry)
@@ -48,16 +41,6 @@ internal fun FlowAppSideEffects(
             snackbarHostState.showSnackbar(
                 message = message,
                 duration = SnackbarDuration.Short,
-            )
-        }
-    }
-
-    LaunchedEffect(snackbarHostState) {
-        EnhancedMusicPlayerManager.playbackWarnings.collectLatest { message ->
-            snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Long,
             )
         }
     }

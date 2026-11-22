@@ -8,7 +8,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
 import com.pokerlanka.flow.data.profile.StoreScope
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.di.NetworkIoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,8 +27,7 @@ private val Context.recapImages by safePreferencesDataStore(name = "flow_recap_i
 private val IMAGES = stringPreferencesKey("images")
 
 /**
- * Portraits for the recap. Local sources come first: artwork the music engine keeps per track,
- * avatars subscriptions keep, and avatars fetched on an earlier visit. Only the channels a recap is
+ * Portraits for the recap. Local sources come first: avatars subscriptions keep, and avatars fetched on an earlier visit. Only the channels a recap is
  * about to show and none of those know are fetched, a few at a time, once each; what comes back is
  * kept on disk so the next visit shows it straight away.
  */
@@ -38,7 +36,6 @@ class RecapImageResolver
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        private val musicBrain: MusicBrainEngine,
         private val subscriptions: SubscriptionRepository,
         private val repository: YouTubeRepository,
         @NetworkIoDispatcher private val networkDispatcher: CoroutineDispatcher,
@@ -49,7 +46,6 @@ class RecapImageResolver
         /** Every portrait the device already has, keyed by channel id or artist key. */
         suspend fun localImages(): Map<String, String> {
             val images = LinkedHashMap<String, String>()
-            runCatching { musicBrain.artistArtwork() }.getOrNull()?.let(images::putAll)
             runCatching { subscriptions.getAllSubscriptions().first() }
                 .getOrNull()
                 ?.forEach { if (it.channelThumbnail.isNotBlank()) images[it.channelId] = it.channelThumbnail }

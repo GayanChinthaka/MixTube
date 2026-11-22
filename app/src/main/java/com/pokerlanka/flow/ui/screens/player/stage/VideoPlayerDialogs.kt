@@ -9,7 +9,6 @@ import androidx.media3.common.util.UnstableApi
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.ui.components.shared.FlowNoteEditorDialog
 import com.pokerlanka.flow.ui.screens.player.dialogs.PlayerBottomSheetsContainer
 import com.pokerlanka.flow.ui.screens.player.dialogs.PlayerDialogsContainer
 import com.pokerlanka.flow.ui.screens.player.dialogs.SbSubmitSegmentDialog
@@ -64,18 +63,6 @@ internal fun VideoPlayerDialogs(
             currentPositionMs = initialPosition,
             onDismiss = { screenState.closeSheet() },
             onSubmitted = { playerViewModel.reloadSponsorSegments(video.id) },
-        )
-    }
-
-    if (screenState.activeSheet == PlayerSheet.Note) {
-        val note by playerViewModel.videoNote.collectAsStateWithLifecycle()
-        val insertPositionMs = remember { screenState.currentPosition.takeUnless { video.isLive } }
-        FlowNoteEditorDialog(
-            initialText = note.orEmpty(),
-            title = stringResource(R.string.note_video_title),
-            onSave = { text -> playerViewModel.saveVideoNote(video.id, text) },
-            onDismiss = { screenState.closeSheet() },
-            insertPositionMs = insertPositionMs,
         )
     }
 

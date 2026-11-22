@@ -19,9 +19,6 @@ import com.pokerlanka.flow.data.paging.ChannelSearch
 import com.pokerlanka.flow.data.profile.ProfileRepository
 import com.pokerlanka.flow.data.profile.displayName
 import com.pokerlanka.flow.data.recommendation.OnboardingCompleter
-import com.pokerlanka.flow.data.recommendation.music.FavouriteArtistCatalog
-import com.pokerlanka.flow.data.recommendation.music.FavouriteArtistPicker
-import com.pokerlanka.flow.data.recommendation.music.FavouriteArtistsStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,8 +56,6 @@ class OnboardingViewModel
         private val channelSearch: ChannelSearch,
         private val completer: OnboardingCompleter,
         private val preferences: PlayerPreferences,
-        favouriteArtists: FavouriteArtistsStore,
-        artistCatalog: FavouriteArtistCatalog,
         @ApplicationContext context: Context,
         profiles: ProfileRepository,
     ) : ViewModel() {
@@ -68,9 +63,6 @@ class OnboardingViewModel
         val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
 
         val importOperation: StateFlow<BackupOperation> = backup.operation
-
-        /** Picks are saved as they are made, the same as in Settings, so nothing waits for Done. */
-        val artists = FavouriteArtistPicker(viewModelScope, favouriteArtists, artistCatalog)
 
         val newVideoAlerts: StateFlow<Boolean> =
             preferences.notifNewVideosEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)

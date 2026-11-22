@@ -247,30 +247,6 @@ internal object ContentIndex {
             section = R.string.settings_section_watched,
             destination = page,
         )
-    val notes =
-        SettingEntry(
-            key = "content.notes.enabled",
-            title = R.string.content_settings_notes_title,
-            summary = R.string.content_settings_notes_subtitle,
-            section = R.string.content_settings_notes_title,
-            destination = page,
-        )
-    val channelNotes =
-        SettingEntry(
-            key = "content.notes.channel",
-            title = R.string.content_settings_channel_notes_title,
-            summary = R.string.content_settings_channel_notes_subtitle,
-            section = R.string.content_settings_notes_title,
-            destination = page,
-        )
-    val videoNotes =
-        SettingEntry(
-            key = "content.notes.video",
-            title = R.string.content_settings_video_notes_title,
-            summary = R.string.content_settings_video_notes_subtitle,
-            section = R.string.content_settings_notes_title,
-            destination = page,
-        )
     val shareWithoutText =
         SettingEntry(
             key = "content.sharing.without_text",
@@ -327,9 +303,6 @@ internal object ContentIndex {
             hideWatchedSuggestions,
             watchedThreshold,
             countImportedAsWatched,
-            notes,
-            channelNotes,
-            videoNotes,
             shareWithoutText,
             openLinks,
             sharedLinks,

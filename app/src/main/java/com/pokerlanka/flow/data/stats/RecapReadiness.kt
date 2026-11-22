@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
 import com.pokerlanka.flow.data.profile.StoreScope
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
 import kotlinx.coroutines.flow.first
 import java.time.YearMonth
 import javax.inject.Inject
@@ -25,7 +24,6 @@ class RecapReadiness
     constructor(
         @ApplicationContext private val context: Context,
         private val videoStats: VideoStatsRecorder,
-        private val musicBrain: MusicBrainEngine,
     ) {
         /**
          * The recap waiting to be offered: in January last year's, when it held enough; otherwise the
@@ -54,7 +52,7 @@ class RecapReadiness
             context.recapPreferences.edit { it[LAST_SHOWN] = key }
         }
 
-        private suspend fun activityIn(monthKey: String): Int = videoStats.monthViews(monthKey) + musicBrain.monthPlays(monthKey)
+        private suspend fun activityIn(monthKey: String): Int = videoStats.monthViews(monthKey)
 
         private companion object {
             const val MIN_ACTIVITY = 20

@@ -18,7 +18,6 @@ import com.pokerlanka.flow.data.recommendation.FlowPersona
 import com.pokerlanka.flow.data.recommendation.NeighbourChannelsRepository
 import com.pokerlanka.flow.data.recommendation.TimeBucket
 import com.pokerlanka.flow.data.recommendation.UserBrain
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
 import com.pokerlanka.flow.data.recommendation.snapshot.HomeSnapshotStore
 import com.pokerlanka.flow.data.stats.VideoStatsRecorder
 import com.pokerlanka.flow.ui.components.shared.DeepFlowState
@@ -86,23 +85,14 @@ data class NamedItem(
 )
 
 @Immutable
-data class MusicTaste(
-    val maturity: String,
-    val appetite: Float,
-    val plays: Int,
-    val genres: List<Pair<String, Float>>,
-)
-
-@Immutable
 data class HiddenContent(
     val topics: List<String> = emptyList(),
     /** A channel with a blank name is one the device has no name for yet. */
     val channels: List<NamedItem> = emptyList(),
-    val artists: List<NamedItem> = emptyList(),
     /** Whether the names [channels] lack are being fetched. */
     val resolvingNames: Boolean = false,
 ) {
-    val count: Int get() = topics.size + channels.size + artists.size
+    val count: Int get() = topics.size + channels.size
 }
 
 @Immutable
@@ -117,7 +107,6 @@ data class TasteState(
     /** [topics] as the groups the engine reads them in, so an interest shows with the words it goes with (#907). */
     val groups: List<TasteGroup> = emptyList(),
     val channels: List<TasteChannel> = emptyList(),
-    val music: MusicTaste? = null,
     val hidden: HiddenContent = HiddenContent(),
     /** Channels watched without subscribing whose uploads Home brings in, best first. */
     val remembered: List<NamedItem> = emptyList(),
@@ -134,7 +123,6 @@ class TasteViewModel
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        private val musicBrain: MusicBrainEngine,
         private val videoStats: VideoStatsRecorder,
         private val watchHistoryDao: WatchHistoryDao,
         private val backup: BackupCoordinator,
@@ -236,8 +224,6 @@ class TasteViewModel
                 }
         }
 
-        fun unblockArtist(artistKey: String) = act { musicBrain.unblockArtist(artistKey) }
-
         fun forgetChannel(channelId: String) = act { channelMemory.forget(channelId) }
 
         fun clearChannelMemory() = act { channelMemory.clear() }
@@ -250,15 +236,9 @@ class TasteViewModel
                 neighbours.clear()
             }
 
-        fun resetMusicProfile() = act { musicBrain.resetBrain() }
-
         fun exportVideoProfile(uri: Uri) = backup.exportEngine(uri)
 
         fun importVideoProfile(uri: Uri) = backup.importEngine(uri)
-
-        fun exportMusicProfile(uri: Uri) = backup.exportMusicBrain(uri)
-
-        fun importMusicProfile(uri: Uri) = backup.importMusicBrain(uri)
 
         fun dismissOperation() = backup.dismiss()
 
@@ -273,7 +253,6 @@ class TasteViewModel
             FlowNeuroEngine.initialize(context)
             val brain = FlowNeuroEngine.getSavedBrainSnapshot()
             val names = channelNames()
-            val profile = runCatching { musicBrain.tasteProfile() }.getOrNull()
             return TasteState(
                 loading = false,
                 persona = FlowNeuroEngine.getPersona(brain),
@@ -291,16 +270,6 @@ class TasteViewModel
                         GROUP_COUNT,
                     ),
                 channels = tasteChannels(brain, names),
-                music =
-                    profile?.let { taste ->
-                        val topGenre = taste.topGenres.maxOfOrNull { it.second }?.takeIf { it > 0.0 } ?: 1.0
-                        MusicTaste(
-                            maturity = taste.maturity,
-                            appetite = taste.discoveryAppetite.toFloat(),
-                            plays = taste.totalPlays,
-                            genres = taste.topGenres.take(GENRE_COUNT).map { (name, weight) -> name to (weight / topGenre).toFloat() },
-                        )
-                    },
                 hidden = hidden(brain, names),
                 remembered =
                     runCatching { channelMemory.remembered() }
@@ -331,11 +300,6 @@ class TasteViewModel
             return HiddenContent(
                 topics = brain.blockedTopics.sorted(),
                 channels = hiddenChannelOrder(brain.blockedChannels.map { NamedItem(it, known[it].orEmpty()) }),
-                artists =
-                    runCatching { musicBrain.getBlockedArtistsWithNames() }
-                        .getOrDefault(
-                            emptyList(),
-                        ).map { NamedItem(it.first, it.second) },
                 resolvingNames = resolveJob?.isActive == true,
             )
         }
@@ -370,7 +334,6 @@ class TasteViewModel
             const val TOPIC_COUNT = 12
             const val GROUP_COUNT = 8
             const val CHANNEL_COUNT = 10
-            const val GENRE_COUNT = 8
             const val NAME_LOOKUP_LIMIT = 2_000
             const val STOP_TIMEOUT_MS = 5_000L
         }

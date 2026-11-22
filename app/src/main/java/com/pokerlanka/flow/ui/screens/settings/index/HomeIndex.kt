@@ -40,14 +40,6 @@ internal object HomeIndex {
             section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepFlowScrobble =
-        SettingEntry(
-            key = "home.deep_flow_scrobble",
-            title = R.string.deep_flow_scrobble_title,
-            summary = R.string.deep_flow_scrobble_subtitle,
-            section = R.string.settings_flow_engine_header,
-            destination = home,
-        )
     val deepFlowOnSearch =
         SettingEntry(
             key = "home.deep_flow_on_search",
@@ -75,5 +67,5 @@ internal object HomeIndex {
         )
 
     /** The persona card is found through Your taste's own destination entry, not listed twice. */
-    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowScrobble, deepFlowOnSearch, checkForUpdates, support)
+    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowOnSearch, checkForUpdates, support)
 }

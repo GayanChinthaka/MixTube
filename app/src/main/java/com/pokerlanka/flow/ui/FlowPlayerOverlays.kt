@@ -30,17 +30,11 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.flow.player.BackgroundPlaybackPolicy
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.ui.components.equalizer.LocalEqualizerState
 import com.pokerlanka.flow.ui.components.layout.FlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
-import com.pokerlanka.flow.ui.components.music.sheet.LocalMusicMenus
-import com.pokerlanka.flow.ui.components.music.sheet.MusicMenuSheets
-import com.pokerlanka.flow.ui.components.music.sheet.MusicMenus
-import com.pokerlanka.flow.ui.components.musicplayer.sheet.MusicPlayerSheetState
-import com.pokerlanka.flow.ui.components.musicplayer.sheet.UnifiedMusicPlayerSheet
 import com.pokerlanka.flow.ui.components.shared.LocalMediaOpenOrigins
 import com.pokerlanka.flow.ui.components.shared.MediaMiniBarBounds
 import com.pokerlanka.flow.ui.components.shared.MediaOpenOrigins
@@ -206,14 +200,11 @@ internal fun FlowPlayerOverlays(
     miniPlayerScale: Float,
     miniPlayerShowSkipControls: Boolean,
     miniPlayerShowNextPrevControls: Boolean,
-    showMusicSheet: Boolean,
     showVideoBar: Boolean,
     showRemoteBar: Boolean,
-    musicPlayerSheetState: MusicPlayerSheetState,
     containerWidth: Dp,
     containerHeight: Dp,
     miniBarBounds: MediaMiniBarBounds,
-    musicMenus: MusicMenus,
     equalizerState: StateFlow<EqState>,
     bottomInsets: FlowBottomInsets,
     openOrigins: MediaOpenOrigins,
@@ -222,12 +213,10 @@ internal fun FlowPlayerOverlays(
     val density = LocalDensity.current
     val playerUiState by playerUiStateResult
     var playerVisible by playerVisibleState
-    val currentMusicTrack by EnhancedMusicPlayerManager.currentTrack.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val playerPreferences = remember(context) { PlayerPreferences(context) }
     val swipeLeftAction by playerPreferences.miniBarSwipeLeftAction.collectAsState(initial = MiniBarSwipeAction.CLOSE)
     val swipeRightAction by playerPreferences.miniBarSwipeRightAction.collectAsState(initial = MiniBarSwipeAction.CLOSE)
-    val lyricsInMiniPlayer by playerPreferences.lyricsInMiniPlayer.collectAsState(initial = false)
     val quickActions = sharedQuickActionsViewModel()
     val removedFromQueue = stringResource(R.string.removed_from_queue)
     val scope = rememberCoroutineScope()
@@ -250,7 +239,6 @@ internal fun FlowPlayerOverlays(
     CompositionLocalProvider(
         *mediaNavigationLocals(mediaNavigator),
         LocalMediaOpenOrigins provides openOrigins,
-        LocalMusicMenus provides musicMenus,
         LocalEqualizerState provides equalizerState,
         LocalFlowBottomInsets provides bottomInsets,
     ) {
@@ -340,27 +328,6 @@ internal fun FlowPlayerOverlays(
         }
         LaunchedEffect(showVideoBar) { if (!showVideoBar) showBarQueue = false }
 
-        val track = currentMusicTrack
-        if (showMusicSheet && track != null) {
-            UnifiedMusicPlayerSheet(
-                state = musicPlayerSheetState,
-                containerWidth = containerWidth,
-                containerHeight = containerHeight,
-                miniBounds = miniBarBounds,
-                restingBottomPx = { bottomInsets.miniPlayerBaselinePx(density) },
-                miniDockShiftPx = bottomInsets::miniPlayerDockShiftPx,
-                track = track,
-                swipeLeftAction = swipeLeftAction,
-                swipeRightAction = swipeRightAction,
-                lyricsInMiniPlayer = lyricsInMiniPlayer,
-                onDismiss = {
-                    EnhancedMusicPlayerManager.stop()
-                    EnhancedMusicPlayerManager.clearCurrentTrack()
-                },
-            )
-        }
-
-        MusicMenuSheets(musicMenus)
         QuickActionsHost(snackbarHostState)
     }
 }

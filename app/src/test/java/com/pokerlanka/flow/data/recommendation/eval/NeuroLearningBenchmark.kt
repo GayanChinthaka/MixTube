@@ -337,7 +337,7 @@ internal object NeuroLearningBenchmark {
             }
         return FlowNeuroEngine(mockk(relaxed = true), storage, contentStore, categoryStore, coWatchStore, learningPaused = {
             false
-        }, rankRandom = random)
+        })
     }
 
     val NO_JITTER: java.util.Random =

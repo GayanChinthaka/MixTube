@@ -19,7 +19,6 @@ import com.pokerlanka.flow.data.localmedia.LocalMediaIds
 import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.player.EnhancedPlayerManager
-import com.pokerlanka.flow.ui.components.shared.FlowNoteEditorDialog
 import com.pokerlanka.flow.ui.components.shared.SaveVideoSheet
 import com.pokerlanka.flow.ui.components.shared.rememberVideoShareAction
 import com.pokerlanka.flow.ui.components.shared.shareMediaFiles
@@ -77,10 +76,7 @@ internal fun VideoInfoContent(
     }
 
     val downloadedVideoIds by viewModel.downloadedVideoIds.collectAsStateWithLifecycle()
-    val videoNote by viewModel.videoNote.collectAsStateWithLifecycle()
-    val videoNotesEnabled by viewModel.videoNotesEnabled.collectAsStateWithLifecycle()
     val titleMaxLines by viewModel.videoTitleMaxLines.collectAsStateWithLifecycle()
-    var showNoteEditor by rememberSaveable(video.id) { mutableStateOf(false) }
     val isVideoDownloaded = remember(downloadedVideoIds, video.id) { downloadedVideoIds.contains(video.id) }
     val isVideoSaved by remember(video.id) { viewModel.isVideoSavedToAnyPlaylist(video.id) }
         .collectAsStateWithLifecycle(initialValue = false)
@@ -191,8 +187,6 @@ internal fun VideoInfoContent(
         onDownloadClick = { screenState.open(PlayerSheet.Download) },
         isSaved = isVideoSaved,
         isDownloaded = isVideoDownloaded,
-        onNoteClick = { showNoteEditor = true }.takeIf { videoNotesEnabled },
-        hasNote = !videoNote.isNullOrBlank(),
         onBackgroundPlayClick = { viewModel.startBackgroundPlayback() },
         onCopyLinkClick = {
             val url = youtubeWatchUrl(video.id)
@@ -225,17 +219,6 @@ internal fun VideoInfoContent(
             showPreviewText = showCommentsPreview,
             isDisabled = commentsUiState.isDisabled,
             onClick = { screenState.open(PlayerSheet.Comments()) },
-        )
-    }
-
-    if (showNoteEditor && videoNotesEnabled) {
-        val insertPositionMs = remember { EnhancedPlayerManager.getInstance().getCurrentPosition().takeUnless { video.isLive } }
-        FlowNoteEditorDialog(
-            initialText = videoNote.orEmpty(),
-            title = stringResource(R.string.note_video_title),
-            onSave = { text -> viewModel.saveVideoNote(video.id, text) },
-            onDismiss = { showNoteEditor = false },
-            insertPositionMs = insertPositionMs,
         )
     }
 }

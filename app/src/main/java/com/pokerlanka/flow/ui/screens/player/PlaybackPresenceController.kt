@@ -4,10 +4,8 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.ViewHistory
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.video.SavedVideoQueue
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
-import com.pokerlanka.flow.service.MusicServiceState
 import com.pokerlanka.flow.ui.screens.player.state.VideoPlayerUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -57,11 +55,10 @@ internal class PlaybackPresenceController(
         _fullscreenOpen.compareAndSet(videoId, null)
     }
 
-    /** Brings the last unfinished video back as a mini player, unless music already owns it. */
+    /** Brings the last unfinished video back as a mini player. */
     fun restoreLastWatchedSession() {
         scope.launch {
             if (!playerPreferences.miniPlayerContinueWatchingEnabled.first()) return@launch
-            if (EnhancedMusicPlayerManager.currentTrack.value != null || MusicServiceState.isRunning) return@launch
             val lastVideo = withContext(ioDispatcher) { viewHistory.getLatestUnfinishedVideo() } ?: return@launch
             if (uiState.value.cachedVideo != null) return@launch
             uiState.update { it.copy(cachedVideo = lastVideo.toVideo(), isRestoredSession = true) }

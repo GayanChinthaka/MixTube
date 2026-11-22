@@ -1,8 +1,6 @@
 package com.pokerlanka.flow.data.stats
 
 import com.google.common.truth.Truth.assertThat
-import com.pokerlanka.flow.data.recommendation.music.MusicStatsParams
-import com.pokerlanka.flow.data.recommendation.music.MusicStatsStorage
 import org.junit.Test
 import java.time.YearMonth
 
@@ -42,25 +40,25 @@ class RecapLedgerBenchmarkTest {
         )
 
     private val musicMonth =
-        MusicStatsStorage.SerializableMonth(
+        MusicRecapStats.SerializableMonth(
             plays = 3_000,
             sessions = 3_500,
             listenedMs = 200L * 3_600_000L,
-            artistPlays = (0 until MusicStatsParams.ARTISTS_PER_MONTH).associate { "artist$it" to it + 1 },
-            artistNames = (0 until MusicStatsParams.ARTISTS_PER_MONTH).associate { "artist$it" to "Artist name $it" },
-            trackPlays = (0 until MusicStatsParams.TRACKS_PER_MONTH).associate { "track$it" to it + 1 },
-            trackTitles = (0 until MusicStatsParams.TRACKS_PER_MONTH).associate { "track$it" to title(it) },
-            genrePlays = (0 until MusicStatsParams.GENRES_PER_MONTH).associate { "genre$it" to it + 1 },
+            artistPlays = (0 until MUSIC_ARTISTS_PER_MONTH).associate { "artist$it" to it + 1 },
+            artistNames = (0 until MUSIC_ARTISTS_PER_MONTH).associate { "artist$it" to "Artist name $it" },
+            trackPlays = (0 until MUSIC_TRACKS_PER_MONTH).associate { "track$it" to it + 1 },
+            trackTitles = (0 until MUSIC_TRACKS_PER_MONTH).associate { "track$it" to title(it) },
+            genrePlays = (0 until MUSIC_GENRES_PER_MONTH).associate { "genre$it" to it + 1 },
             discoveredArtists = (0 until 50).map { "artist$it" },
             dayPlays = (1..31).associateWith { 100 },
             hourPlays = (0..23).associateWith { 125 },
             dayMs = (1..31).associateWith { 3_600_000L },
-            trackSkips = (0 until MusicStatsParams.SKIPS_PER_MONTH).associate { "track$it" to 2 },
-            artistSkips = (0 until MusicStatsParams.SKIPS_PER_MONTH).associate { "artist$it" to 2 },
+            trackSkips = (0 until MUSIC_SKIPS_PER_MONTH).associate { "track$it" to 2 },
+            artistSkips = (0 until MUSIC_SKIPS_PER_MONTH).associate { "artist$it" to 2 },
         )
 
     private val video = VideoStatsSnapshot(months = months.associate { LedgerTime.monthKey(it) to videoMonth })
-    private val music = MusicStatsStorage.SerializableStats(months = months.associate { LedgerTime.monthKey(it) to musicMonth })
+    private val music = MusicRecapStats.SerializableStats(months = months.associate { LedgerTime.monthKey(it) to musicMonth })
 
     private fun timeMs(block: () -> Unit): Long {
         repeat(WARMUP) { block() }
@@ -99,7 +97,7 @@ class RecapLedgerBenchmarkTest {
         val cold = LedgerJson.encodeToString(VideoStatsSnapshot.serializer(), video)
         val musicHot =
             LedgerJson.encodeToString(
-                StoredLedger.serializer(MusicStatsStorage.SerializableMonth.serializer()),
+                StoredLedger.serializer(MusicRecapStats.SerializableMonth.serializer()),
                 StoredLedger(months = mapOf("2026-09" to musicMonth)),
             )
         println(
@@ -118,3 +116,9 @@ class RecapLedgerBenchmarkTest {
         const val HOT_FILE_FLOOR_BYTES = 120 * 1024
     }
 }
+
+// The caps the music ledger kept, so the benchmark still sizes its largest month.
+private const val MUSIC_ARTISTS_PER_MONTH = 250
+private const val MUSIC_TRACKS_PER_MONTH = 300
+private const val MUSIC_GENRES_PER_MONTH = 50
+private const val MUSIC_SKIPS_PER_MONTH = 150

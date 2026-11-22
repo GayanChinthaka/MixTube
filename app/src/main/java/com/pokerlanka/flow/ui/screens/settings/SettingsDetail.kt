@@ -16,7 +16,6 @@ import com.pokerlanka.flow.ui.screens.settings.appearance.theme.ThemeScreen
 import com.pokerlanka.flow.ui.screens.settings.backup.BackupScreen
 import com.pokerlanka.flow.ui.screens.settings.content.ContentSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.content.LibrarySettingsScreen
-import com.pokerlanka.flow.ui.screens.settings.content.MusicHomeSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.diagnostics.DiagnosticsScreen
 import com.pokerlanka.flow.ui.screens.settings.downloads.DownloadSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.history.HistorySettingsScreen
@@ -30,14 +29,10 @@ import com.pokerlanka.flow.ui.screens.settings.profiles.ProfileEditScreen
 import com.pokerlanka.flow.ui.screens.settings.profiles.ProfilesScreen
 import com.pokerlanka.flow.ui.screens.settings.quality.QualitySettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.region.LanguageRegionScreen
-import com.pokerlanka.flow.ui.screens.settings.scrobbling.ScrobblingScreen
-import com.pokerlanka.flow.ui.screens.settings.security.SecurityScreen
 import com.pokerlanka.flow.ui.screens.settings.taste.DiscoverChannelsScreen
-import com.pokerlanka.flow.ui.screens.settings.taste.FavouriteArtistsScreen
 import com.pokerlanka.flow.ui.screens.settings.taste.HiddenContentScreen
 import com.pokerlanka.flow.ui.screens.settings.taste.TasteScreen
 import com.pokerlanka.flow.ui.screens.settings.topics.TopicPreferencesScreen
-import com.pokerlanka.flow.ui.screens.settings.wellbeing.WellbeingScreen
 import com.pokerlanka.flow.ui.screens.settings.widgets.WidgetsSettingsScreen
 import com.pokerlanka.flow.ui.screens.sync.SyncScreen
 
@@ -72,10 +67,6 @@ internal fun SettingsDetail(
             HiddenContentScreen(onBack = onBack, highlight = target.highlight)
         }
 
-        SettingsDestination.FAVOURITE_ARTISTS -> {
-            FavouriteArtistsScreen(onBack = onBack, highlight = target.highlight)
-        }
-
         SettingsDestination.DISCOVER_CHANNELS -> {
             DiscoverChannelsScreen(onBack = onBack, highlight = target.highlight)
         }
@@ -106,10 +97,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.CONTENT -> {
             ContentSettingsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-        }
-
-        SettingsDestination.MUSIC_HOME -> {
-            MusicHomeSettingsScreen(onBack = onBack, highlight = target.highlight)
         }
 
         SettingsDestination.LIBRARY -> {
@@ -152,10 +139,6 @@ internal fun SettingsDetail(
             IntegrationsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
         }
 
-        SettingsDestination.SCROBBLING -> {
-            ScrobblingScreen(onBack = onBack, highlight = target.highlight)
-        }
-
         SettingsDestination.BACKUP -> {
             BackupScreen(onBack = onBack, highlight = target.highlight, tab = target.tab)
         }
@@ -190,14 +173,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.NETWORK -> {
             NetworkSettingsScreen(onBack = onBack, highlight = target.highlight)
-        }
-
-        SettingsDestination.WELLBEING -> {
-            WellbeingScreen(onBack = onBack, highlight = target.highlight)
-        }
-
-        SettingsDestination.SECURITY -> {
-            SecurityScreen(onBack = onBack, highlight = target.highlight)
         }
 
         SettingsDestination.WIDGETS -> {

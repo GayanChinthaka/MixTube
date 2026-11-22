@@ -128,16 +128,12 @@ private fun RemoteBarFrame(
 
 /** Art, title and "Playing on <name>", taking the room the buttons leave. */
 @Composable
-private fun RowScope.SessionLines(
-    remote: Elsewhere,
-    lookUpArt: Boolean,
-) {
+private fun RowScope.SessionLines(remote: Elsewhere) {
     SessionArtwork(
         remote.now,
         MaterialTheme.shapes.medium,
         Modifier.padding(vertical = 10.dp).fillMaxHeight(),
         byHeight = true,
-        lookUpArt = lookUpArt,
     )
     Column(Modifier.padding(horizontal = 12.dp).weight(1f), verticalArrangement = Arrangement.Center) {
         Text(remote.now.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -160,7 +156,7 @@ private fun RowScope.DrivenContent(
     val busy by playOn.busy.collectAsStateWithLifecycle()
     val movingTo by playOn.movingTo.collectAsStateWithLifecycle()
     val transportTint = MaterialTheme.colorScheme.onSurfaceVariant
-    SessionLines(remote, lookUpArt = true)
+    SessionLines(remote)
     IconButton(onClick = { playOn.controlElsewhere("previous") }) {
         Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.previous), tint = transportTint)
     }
@@ -174,7 +170,7 @@ private fun RowScope.DrivenContent(
     }
 }
 
-/** "Play here" and close for a device playing on its own; album art only when already known, so it asks the music service nothing. */
+/** "Play here" and close for a device playing on its own. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RowScope.OfferedContent(
@@ -182,7 +178,7 @@ private fun RowScope.OfferedContent(
     remote: Elsewhere,
 ) {
     val busy by playOn.busy.collectAsStateWithLifecycle()
-    SessionLines(remote, lookUpArt = false)
+    SessionLines(remote)
     FilledTonalButton(
         onClick = { playOn.playHere(remote) },
         enabled = !busy,

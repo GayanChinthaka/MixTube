@@ -72,8 +72,6 @@ class OnboardingViewModelTest {
         completer,
         preferences,
         mockk(relaxed = true),
-        mockk(relaxed = true),
-        mockk(relaxed = true),
         profiles,
     )
 

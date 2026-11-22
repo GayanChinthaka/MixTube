@@ -279,22 +279,6 @@ internal object PlaybackIndex {
             section = R.string.settings_section_pip,
             destination = page,
         )
-    val restoreMusicMiniPlayer =
-        SettingEntry(
-            key = "playback.restore_music_mini_player",
-            title = R.string.content_settings_restored_music_mini_player_title,
-            summary = R.string.content_settings_restored_music_mini_player_subtitle,
-            section = R.string.settings_section_pip,
-            destination = page,
-        )
-    val openMusicPlayerOnPlay =
-        SettingEntry(
-            key = "playback.open_music_player_on_play",
-            title = R.string.settings_open_music_player_on_play_title,
-            summary = R.string.settings_open_music_player_on_play_summary,
-            section = R.string.settings_section_pip,
-            destination = page,
-        )
     val audioLanguage =
         SettingEntry(
             key = "playback.audio_language",
@@ -392,63 +376,6 @@ internal object PlaybackIndex {
             section = R.string.settings_section_watch_page,
             destination = page,
         )
-    val endlessRadio =
-        SettingEntry(
-            key = "playback.endless_radio",
-            title = R.string.music_endless_radio_title,
-            summary = R.string.music_endless_radio_desc,
-            section = R.string.settings_section_music,
-            destination = page,
-        )
-    val pauseMusicWhenMuted =
-        SettingEntry(
-            key = "playback.pause_music_when_muted",
-            title = R.string.settings_pause_music_muted_title,
-            summary = R.string.settings_pause_music_muted_summary,
-            section = R.string.settings_section_music,
-            destination = page,
-        )
-    val musicResume =
-        SettingEntry(
-            key = "playback.music_resume",
-            title = R.string.settings_music_resume_title,
-            summary = R.string.settings_music_resume_summary,
-            section = R.string.settings_section_music,
-            destination = page,
-        )
-    val resumeFromHeadphones =
-        SettingEntry(
-            key = "playback.resume_from_headphones",
-            title = R.string.settings_resume_from_headphones_title,
-            summary = R.string.settings_resume_from_headphones_summary,
-            section = R.string.settings_section_music,
-            destination = page,
-        )
-    val musicSideSwipes =
-        SettingEntry(
-            key = "playback.music_side_swipes",
-            title = R.string.settings_music_side_swipes_title,
-            summary = R.string.settings_music_side_swipes_summary,
-            section = R.string.settings_section_music,
-            destination = page,
-        )
-    val musicVideoSwitch =
-        SettingEntry(
-            key = "playback.music_video_switch",
-            title = R.string.settings_music_video_switch_title,
-            summary = R.string.settings_music_video_switch_summary,
-            section = R.string.settings_section_music,
-            destination = page,
-        )
-    val lockScreenPlayer =
-        SettingEntry(
-            key = "playback.lock_screen_player",
-            title = R.string.settings_lock_screen_player_title,
-            summary = R.string.settings_lock_screen_player_summary,
-            section = R.string.settings_section_music,
-            destination = page,
-            keywords = R.string.settings_keywords_lock_screen_player,
-        )
 
     val all =
         listOf(
@@ -488,8 +415,6 @@ internal object PlaybackIndex {
                 autoPip,
                 continueWatchingMiniPlayer,
                 minimizeToAudioBar,
-                restoreMusicMiniPlayer,
-                openMusicPlayerOnPlay,
                 audioLanguage,
                 subtitleLanguage,
                 autoCaptions,
@@ -503,18 +428,5 @@ internal object PlaybackIndex {
                 commentGifsWifiOnly,
                 liveChat,
             ) +
-            PlaybackShortsIndex.all +
-            listOf(
-                endlessRadio,
-                pauseMusicWhenMuted,
-            ) +
-            PlaybackCrossfadeIndex.all +
-            listOf(
-                musicResume,
-                resumeFromHeadphones,
-                musicSideSwipes,
-                musicVideoSwitch,
-                lockScreenPlayer,
-            ) +
-            PlaybackLyricsIndex.all
+            PlaybackShortsIndex.all
 }

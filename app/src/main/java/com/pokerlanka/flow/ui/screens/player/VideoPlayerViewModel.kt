@@ -71,7 +71,6 @@ class VideoPlayerViewModel
         private val playerManager: EnhancedPlayerManager,
         private val upcomingPremiereProbe: UpcomingPremiereProbe,
         private val playbackResolver: PlaybackLoadResolver,
-        notesRepository: com.pokerlanka.flow.data.notes.NotesRepository,
         private val videoStats: com.pokerlanka.flow.data.stats.VideoStatsRecorder,
         private val localMediaDetails: LocalMediaDetails,
         private val lifecyclePlayback: LifecyclePlaybackPreferences,
@@ -82,16 +81,6 @@ class VideoPlayerViewModel
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(VideoPlayerUiState())
         val uiState: StateFlow<VideoPlayerUiState> = _uiState.asStateFlow()
-
-        private val notes = PlayerNotes(notesRepository, playerPreferences, viewModelScope)
-
-        val videoNote: StateFlow<String?> = notes.note
-        val videoNotesEnabled: StateFlow<Boolean> = notes.enabled
-
-        fun saveVideoNote(
-            videoId: String,
-            text: String,
-        ) = notes.save(videoId, text, _uiState.value.cachedVideo)
 
         private val collaborators: PlayerCollaborators =
             PlayerCollaborators(
@@ -116,7 +105,6 @@ class VideoPlayerViewModel
                 ioDispatcher = ioDispatcher,
                 playbackResolver = playbackResolver,
                 localMediaDetails = localMediaDetails,
-                notes = notes,
                 autoDownload = autoDownload,
                 resumePlayback = ::playVideo,
                 savedQueue = videoQueueStore::load,

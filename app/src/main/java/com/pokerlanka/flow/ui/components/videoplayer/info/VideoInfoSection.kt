@@ -82,8 +82,6 @@ internal fun VideoInfoSection(
     onDescriptionClick: () -> Unit,
     isSaved: Boolean = false,
     isDownloaded: Boolean = false,
-    onNoteClick: (() -> Unit)? = null,
-    hasNote: Boolean = false,
     isDeviceFile: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -279,7 +277,6 @@ internal fun VideoInfoSection(
                     onUnsubscribeClick = onUnsubscribeClick,
                     onNotificationChange = onNotificationChange,
                     showSubscribedLabel = false,
-                    onAddNote = organize.onAddNote,
                     onManageGroups = organize.onManageGroups,
                 )
             }
@@ -302,8 +299,6 @@ internal fun VideoInfoSection(
             onCopyLinkAtTimeClick = onCopyLinkAtTimeClick,
             isSaved = isSaved,
             isDownloaded = isDownloaded,
-            onNoteClick = onNoteClick,
-            hasNote = hasNote,
             isDeviceFile = isDeviceFile,
             contentPadding = PaddingValues(horizontal = InfoPadding),
         )

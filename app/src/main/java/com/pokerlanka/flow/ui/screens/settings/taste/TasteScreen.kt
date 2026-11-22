@@ -34,8 +34,6 @@ import java.time.LocalDate
 
 private val LoadingHeight = 240.dp
 
-private enum class ResetKind { VIDEO, MUSIC }
-
 /** How Flow sees the viewer, with the levers that change it. */
 @Composable
 internal fun TasteScreen(
@@ -50,7 +48,7 @@ internal fun TasteScreen(
     val operation by viewModel.operation.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var confirmReset by rememberSaveable { mutableStateOf<ResetKind?>(null) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val resetDone = stringResource(R.string.taste_reset_done)
     val busy = stringResource(R.string.backup_busy)
     var notice by remember { mutableStateOf<String?>(null) }
@@ -77,12 +75,8 @@ internal fun TasteScreen(
     val start: (Uri?, (Uri) -> Boolean) -> Unit = { uri, action -> if (uri != null && !action(uri)) notice = busy }
     val exportVideo =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(JSON)) { uri -> start(uri, viewModel::exportVideoProfile) }
-    val exportMusic =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(JSON)) { uri -> start(uri, viewModel::exportMusicProfile) }
     val importVideo =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> start(uri, viewModel::importVideoProfile) }
-    val importMusic =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> start(uri, viewModel::importMusicProfile) }
     val hiddenLabel = hiddenCountLabel(state.hidden.count)
     val noQueriesLabel = stringResource(R.string.diagnostics_engine_queries_none)
     val startersLabel =
@@ -102,15 +96,11 @@ internal fun TasteScreen(
                 onForgetChannel = viewModel::forgetChannel,
                 onClearChannelMemory = viewModel::clearChannelMemory,
                 onOpenHidden = { onNavigate(SettingsTarget(SettingsDestination.HIDDEN_CONTENT)) },
-                onOpenFavouriteArtists = { onNavigate(SettingsTarget(SettingsDestination.FAVOURITE_ARTISTS)) },
                 onOpenDiscoverChannels = { onNavigate(SettingsTarget(SettingsDestination.DISCOVER_CHANNELS)) },
                 onOpenRecap = onOpenRecap,
                 onExportVideo = { exportVideo.launch("flow_video_profile_${LocalDate.now()}.json") },
                 onImportVideo = { importVideo.launch(arrayOf(JSON)) },
-                onResetVideo = { confirmReset = ResetKind.VIDEO },
-                onExportMusic = { exportMusic.launch("flow_music_profile_${LocalDate.now()}.json") },
-                onImportMusic = { importMusic.launch(arrayOf(JSON)) },
-                onResetMusic = { confirmReset = ResetKind.MUSIC },
+                onResetVideo = { confirmReset = true },
             )
         }
 
@@ -128,24 +118,21 @@ internal fun TasteScreen(
         }
     }
 
-    confirmReset?.let { kind ->
-        val video = kind == ResetKind.VIDEO
-        val title = if (video) R.string.reset_profile_dialog_title else R.string.taste_reset_music_title
-        val body = if (video) R.string.taste_reset_video_body else R.string.taste_reset_music_body
+    if (confirmReset) {
         FlowAlertDialog(
-            onDismissRequest = { confirmReset = null },
-            title = { Text(stringResource(title)) },
-            text = { Text(stringResource(body)) },
+            onDismissRequest = { confirmReset = false },
+            title = { Text(stringResource(R.string.reset_profile_dialog_title)) },
+            text = { Text(stringResource(R.string.taste_reset_video_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (video) viewModel.resetVideoProfile() else viewModel.resetMusicProfile()
-                        confirmReset = null
+                        viewModel.resetVideoProfile()
+                        confirmReset = false
                         notice = resetDone
                     },
                 ) { Text(stringResource(R.string.reset_profile_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

@@ -13,7 +13,6 @@ import com.pokerlanka.flow.data.profile.ProfileRegistry
 import com.pokerlanka.flow.data.profile.ProfileSlices
 import com.pokerlanka.flow.data.profile.TooManyProfiles
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.sync2.service.LinkedReset
 import kotlinx.coroutines.CancellationException
@@ -70,7 +69,6 @@ class BackupCoordinator
     constructor(
         @ApplicationContext private val context: Context,
         private val repository: BackupRepository,
-        private val musicBrain: MusicBrainEngine,
         private val localDataManager: LocalDataManager,
         private val linkedReset: LinkedReset,
         private val slices: ProfileSlices,
@@ -110,11 +108,6 @@ class BackupCoordinator
         fun exportEngine(uri: Uri) =
             exportTo(uri, R.string.export_engine_success, R.string.export_engine_failed) {
                 writeStream(uri) { out -> FlowNeuroEngine.exportBrainToStream(out) }
-            }
-
-        fun exportMusicBrain(uri: Uri) =
-            exportTo(uri, R.string.music_brain_export_success, R.string.music_brain_export_failed) {
-                writeStream(uri) { out -> musicBrain.exportBrainToStream(out).let { true } }
             }
 
         fun exportPlaylists(uri: Uri) =
@@ -222,16 +215,6 @@ class BackupCoordinator
                     BackupOperation.Succeeded(context.getString(R.string.import_engine_success))
                 } else {
                     BackupOperation.Failed(context.getString(R.string.import_engine_failed))
-                }
-            }
-
-        fun importMusicBrain(uri: Uri) =
-            run(context.getString(R.string.import_music_brain_title)) {
-                val ok = readStream(uri) { input -> musicBrain.importBrainFromStream(input).let { true } } == true
-                if (ok) {
-                    BackupOperation.Succeeded(context.getString(R.string.music_brain_import_success))
-                } else {
-                    BackupOperation.Failed(context.getString(R.string.music_brain_import_failed))
                 }
             }
 

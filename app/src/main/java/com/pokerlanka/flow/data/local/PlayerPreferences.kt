@@ -5,8 +5,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
-import com.pokerlanka.flow.applock.AppLockSettings
-import com.pokerlanka.flow.applock.DEFAULT_APP_LOCK_DELAY_MINUTES
 import com.pokerlanka.flow.data.model.SponsorBlockCategories
 import com.pokerlanka.flow.data.playlist.PlaylistListOrder
 import com.pokerlanka.flow.data.profile.StoreScope
@@ -66,23 +64,20 @@ const val DEFAULT_BACKGROUND_PLAY_ENABLED = true
 /** On until turned off: a swipe from recents has kept playback going since #1321. */
 const val DEFAULT_KEEP_PLAYING_AFTER_SWIPE = true
 
-val DEFAULT_NAV_TAB_ORDER = listOf(0, 1, 2, 3, 4, 5, 6, 7)
+val DEFAULT_NAV_TAB_ORDER = listOf(0, 1, 3, 4, 5, 6, 7)
 
 private const val MAX_UNPLAYABLE_VIDEO_IDS = 1_000
 
 /**
  * Preferences that never leave the device in a backup: the proxy password and the translation
  * server's API key, SponsorBlock's submission id, which is a private identity for the user's votes
- * and segments, and the app lock, which a restored backup must not be able to turn on or off.
+ * and segments.
  */
 private val BackupExcludedKeys =
     setOf(
         "proxy_password",
         "translation_api_key",
         "sb_user_id",
-        "app_lock_enabled",
-        "app_lock_delay_minutes",
-        "app_lock_hide_in_recents",
     )
 
 private val ReminderJson = Json { ignoreUnknownKeys = true }
@@ -590,9 +585,6 @@ class PlayerPreferences(
         val PAUSE_VIDEO_WHEN_MUTED = device(booleanPreferencesKey("pause_video_when_muted"))
         val MUSIC_SIDE_SWIPES = device(booleanPreferencesKey("music_side_swipes"))
         val LOCK_SCREEN_PLAYER = device(booleanPreferencesKey("lock_screen_player"))
-        val APP_LOCK_ENABLED = device(booleanPreferencesKey("app_lock_enabled"))
-        val APP_LOCK_DELAY_MINUTES = device(intPreferencesKey("app_lock_delay_minutes"))
-        val APP_LOCK_HIDE_IN_RECENTS = device(booleanPreferencesKey("app_lock_hide_in_recents"))
         val ANIMATED_ARTWORK_WIFI_ONLY = device(booleanPreferencesKey("animated_artwork_wifi_only"))
         val COMMENT_GIFS_WIFI_ONLY = device(booleanPreferencesKey("comment_gifs_wifi_only"))
         val AUTO_DOWNLOAD_LIKED_MUSIC = device(booleanPreferencesKey("auto_download_liked_music"))
@@ -1836,19 +1828,6 @@ class PlayerPreferences(
     suspend fun setSearchShowsNavBar(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.SEARCH_SHOWS_NAV_BAR] = enabled
-        }
-    }
-
-    // Music navigation enabled preference
-    val musicNavigationEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.MUSIC_NAVIGATION_ENABLED] ?: false
-            }
-
-    suspend fun setMusicNavigationEnabled(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.MUSIC_NAVIGATION_ENABLED] = enabled
         }
     }
 
@@ -3372,35 +3351,6 @@ class PlayerPreferences(
     suspend fun setLockScreenPlayer(enabled: Boolean) {
         context.devicePreferencesDataStore.edit { preferences ->
             preferences[DeviceKeys.LOCK_SCREEN_PLAYER] = enabled
-        }
-    }
-
-    /** The app lock, for the whole device: a profile switch must not be a way past it. */
-    val appLockSettings: Flow<AppLockSettings> =
-        context.devicePreferencesDataStore.data
-            .map { preferences ->
-                AppLockSettings(
-                    enabled = preferences[DeviceKeys.APP_LOCK_ENABLED] ?: false,
-                    delayMinutes = preferences[DeviceKeys.APP_LOCK_DELAY_MINUTES] ?: DEFAULT_APP_LOCK_DELAY_MINUTES,
-                    hideInRecents = preferences[DeviceKeys.APP_LOCK_HIDE_IN_RECENTS] ?: false,
-                )
-            }.distinctUntilChanged()
-
-    suspend fun setAppLockEnabled(enabled: Boolean) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.APP_LOCK_ENABLED] = enabled
-        }
-    }
-
-    suspend fun setAppLockDelayMinutes(minutes: Int) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.APP_LOCK_DELAY_MINUTES] = minutes
-        }
-    }
-
-    suspend fun setAppLockHideInRecents(hide: Boolean) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.APP_LOCK_HIDE_IN_RECENTS] = hide
         }
     }
 

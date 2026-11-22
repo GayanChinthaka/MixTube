@@ -119,7 +119,6 @@ internal fun SubscriptionManagerItem(
             areShortsExcluded = areShortsExcluded,
             onShortsExcludeChange = onShortsExcludeChange,
             showSubscribedLabel = false,
-            onAddNote = organize.onAddNote,
             onManageGroups = organize.onManageGroups,
         )
     }

@@ -86,12 +86,9 @@ internal fun SharedTransitionScope.OnboardingSteps(
             }
 
             step == OnboardingStep.READY -> {
-                val artists by actions.viewModel.artists.state
-                    .collectAsStateWithLifecycle()
                 Readable {
                     ReadyStep(
                         state = state,
-                        artistCount = artists.picked.size,
                         hero = hero,
                         onEdit = actions.viewModel::goTo,
                         contentPadding = StepPadding,
@@ -159,10 +156,6 @@ private fun StepBody(
                 header = header,
                 contentPadding = contentPadding,
             )
-        }
-
-        OnboardingStep.ARTISTS -> {
-            ArtistsStep(picker = viewModel.artists, header = header, contentPadding = contentPadding)
         }
 
         OnboardingStep.ALERTS -> {

@@ -92,7 +92,7 @@ internal fun LocalFileMenu(
             }
         }
         QuickActionsPrimaryGroup(
-            listOf(
+            listOfNotNull(
                 QuickPrimaryAction(
                     icon = Icons.Outlined.QueuePlayNext,
                     label = stringResource(R.string.play_next),
@@ -100,7 +100,7 @@ internal fun LocalFileMenu(
                         actions.onPlayNext(item)
                         sheet.close()
                     },
-                ),
+                ).takeIf { item.isVideo },
                 QuickPrimaryAction(
                     icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
                     label = stringResource(R.string.add_to_queue),
@@ -108,7 +108,7 @@ internal fun LocalFileMenu(
                         actions.onAddToQueue(item)
                         sheet.close()
                     },
-                ),
+                ).takeIf { item.isVideo },
                 QuickPrimaryAction(
                     icon = Icons.Outlined.Share,
                     label = stringResource(R.string.share),

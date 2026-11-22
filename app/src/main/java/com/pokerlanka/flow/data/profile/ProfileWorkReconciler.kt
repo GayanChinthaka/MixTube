@@ -2,13 +2,9 @@ package com.pokerlanka.flow.data.profile
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.local.LocalDataManager
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.scrobble.ScrobbleStore
-import com.pokerlanka.flow.data.scrobble.ScrobbleWorker
 import com.pokerlanka.flow.notification.UpcomingReminder
 import com.pokerlanka.flow.notification.UpcomingVideoReminderWorker
-import com.pokerlanka.flow.notification.WellbeingAlarms
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,21 +16,11 @@ class ProfileWorkReconciler
     constructor(
         @ApplicationContext private val context: Context,
         private val preferences: PlayerPreferences,
-        private val settings: LocalDataManager,
-        private val scrobbleStore: ScrobbleStore,
     ) {
         suspend fun reconcile() {
             val (keep, drop) = remindersToRestore(preferences.upcomingReminders.first(), System.currentTimeMillis())
             keep.forEach { UpcomingVideoReminderWorker.restore(context, it) }
             drop.forEach { preferences.setUpcomingVideoReminder(it.videoId, enabled = false) }
-            if (scrobbleStore
-                    .current()
-                    .pending.values
-                    .sum() > 0
-            ) {
-                ScrobbleWorker.enqueue(context)
-            }
-            WellbeingAlarms.arm(context, settings)
         }
 
         companion object {
