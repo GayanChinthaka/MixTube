@@ -103,10 +103,6 @@ android {
             isDefault = true
             buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         }
-        create("foss") {
-            dimension = "version"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
-        }
     }
 
     buildFeatures {
@@ -246,8 +242,8 @@ configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") || it.name
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-// One profile for every shipped variant: foss, nightly and github run the same startup code, and
-// a per-variant profile left foss and nightly with library profiles only (#1301).
+// One profile for every shipped variant: nightly and github run the same startup code, and
+// a per-variant profile left nightly with library profiles only (#1301).
 baselineProfile {
     mergeIntoMain = true
 }

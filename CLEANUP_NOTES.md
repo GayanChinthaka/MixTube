@@ -81,3 +81,10 @@ Commit `abe7696` had emptied `FlowNeuroEngine.rank()` and `selectRelatedSeeds()`
 | Music graph tables | DB schema | Never written. Removing them needs a Room migration. |
 
 Keep: both sync systems, DLNA cast, Play on, TV UI, downloads, local media, backup.
+
+## 6. Round 4
+
+- **foss flavor removed:** the `foss` product flavor, `app/src/foss/`, and every foss step in `.github/workflows/build.yml` (build, signing check, size budget, uploads, release assets) are gone. The `github` flavor stays, so task names such as `assembleGithubDebug` are unchanged. On regular CI runs only the nightly is built now; release APKs are built on `v*` tags.
+- **Updater points at `GayanChinthaka/Flow`:** `UpdateRepository` (latest release and the `nightly` tag) and the issue links in release notes. The updater only finds something once that repo has releases with a `flow*.apk` asset signed with the same key as the installed app.
+- Still pointing at `Flow-Tube/Flow`: the About page, changelog, "report a crash" links and the file header comments. `AGENTS.md` still mentions foss tasks; I did not edit it.
+- Verified: github build, benchmark and `androidTest` compile, 5,821 unit tests passing, ktlint clean.
