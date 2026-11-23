@@ -29,7 +29,6 @@ import com.pokerlanka.flow.ui.screens.home.HomeScreen
 import com.pokerlanka.flow.ui.screens.home.HomeViewModel
 import com.pokerlanka.flow.ui.screens.library.LibraryScreen
 import com.pokerlanka.flow.ui.screens.notifications.NotificationScreen
-import com.pokerlanka.flow.ui.screens.onboarding.OnboardingScreen
 import com.pokerlanka.flow.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.flow.ui.screens.player.state.VideoPlayerUiState
 import com.pokerlanka.flow.ui.screens.playlists.PlaylistDetailScreen
@@ -50,7 +49,6 @@ import com.pokerlanka.flow.ui.screens.shorts.ShortsScreen
 import com.pokerlanka.flow.ui.screens.subscriptions.SubscriptionsScreen
 import com.pokerlanka.flow.ui.screens.update.UPDATE_ROUTE
 import com.pokerlanka.flow.ui.screens.update.UpdateScreen
-import kotlinx.coroutines.flow.first
 
 @UnstableApi
 fun NavGraphBuilder.flowAppGraph(
@@ -68,20 +66,6 @@ fun NavGraphBuilder.flowAppGraph(
     searchExitTab: () -> FlowTab = { FlowTab.Home },
     searchIsTab: () -> Boolean = { false },
 ) {
-    // =============================================
-    // ONBOARDING (First-time user experience)
-    // =============================================
-    page("onboarding") {
-        OnboardingScreen(
-            onComplete = {
-                // Navigate to the selected default tab and clear the backstack so user can't go back to onboarding
-                navController.navigate(defaultStartRoute) {
-                    popUpTo("onboarding") { inclusive = true }
-                }
-            },
-        )
-    }
-
     page("home") {
         HomeScreen(
             onVideoClick = { video ->
@@ -313,7 +297,6 @@ fun NavGraphBuilder.flowAppGraph(
         SettingsHost(
             start = SettingsTarget.decode(backStackEntry.arguments?.getString("target")),
             onExit = { navController.popBackStack() },
-            onOpenDonations = { navController.navigate("donations") },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
             onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
         )
@@ -359,12 +342,6 @@ fun NavGraphBuilder.flowAppGraph(
                 onClose = { navController.popBackStack() },
             )
         }
-    }
-
-    page("donations") {
-        com.pokerlanka.flow.ui.screens.settings.about.DonationsScreen(
-            onNavigateBack = { navController.popBackStack() },
-        )
     }
 
     page(

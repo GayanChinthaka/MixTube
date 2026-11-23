@@ -8,7 +8,6 @@ import com.pokerlanka.flow.ui.screens.update.UPDATE_ROUTE
 
 private val ROUTE_KEYS: Map<String, String> =
     mapOf(
-        "onboarding" to "onboarding",
         "home" to "home",
         UPDATE_ROUTE to UPDATE_ROUTE,
         "notifications" to "notifications",
@@ -21,7 +20,6 @@ private val ROUTE_KEYS: Map<String, String> =
         "settings?target={target}" to "settings",
         RecapRoutes.STATS to "recap",
         RecapRoutes.STORY to "recap_story",
-        "donations" to "donations",
         "channel?url={channelUrl}" to "channel",
         "history" to "history",
         "playlists?kind={kind}" to "playlists",

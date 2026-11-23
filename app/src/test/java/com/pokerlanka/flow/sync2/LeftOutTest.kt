@@ -14,18 +14,18 @@ class LeftOutTest {
 
     @Test
     fun `a collection left out is never sent`() {
-        val sent = sendable(setOf(SyncCollection.SETTINGS, SyncCollection.NOTES))
-        assertThat(sent).containsNoneOf(SyncCollection.SETTINGS, SyncCollection.NOTES)
+        val sent = sendable(setOf(SyncCollection.SETTINGS, SyncCollection.LIKES))
+        assertThat(sent).containsNoneOf(SyncCollection.SETTINGS, SyncCollection.LIKES)
         assertThat(sent).hasSize(SyncCollection.ANDROID_SYNCABLE.size - 2)
     }
 
     @Test
     fun `a collection taken back catches up until it is read, unless it is left out again`() {
         val settings = setOf(SyncCollection.SETTINGS)
-        val notes = setOf(SyncCollection.NOTES)
+        val likes = setOf(SyncCollection.LIKES)
         assertThat(catchingUpAfter(pending = emptySet(), before = settings, after = emptySet())).isEqualTo(settings)
         assertThat(catchingUpAfter(pending = emptySet(), before = emptySet(), after = settings)).isEmpty()
-        assertThat(catchingUpAfter(pending = settings, before = notes, after = emptySet())).isEqualTo(settings + notes)
+        assertThat(catchingUpAfter(pending = settings, before = likes, after = emptySet())).isEqualTo(settings + likes)
         assertThat(catchingUpAfter(pending = settings, before = emptySet(), after = settings)).isEmpty()
     }
 }

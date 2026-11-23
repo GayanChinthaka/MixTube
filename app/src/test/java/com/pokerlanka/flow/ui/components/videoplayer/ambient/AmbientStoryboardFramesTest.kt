@@ -147,16 +147,6 @@ class AmbientStoryboardFramesTest {
     }
 
     @Test
-    fun `area averaging handles a picture smaller than the grid`() {
-        val src = IntArray(16 * 9) { 0xFF808080.toInt() }
-        val grid = FloatArray(DISPLAY_W * DISPLAY_H * 3)
-
-        areaToGrid(src, 16, 9, grid)
-
-        assertThat(grid.all { it == srgbToLinear(0x80) }).isTrue()
-    }
-
-    @Test
     fun `grid difference and lerp agree at the ends`() {
         val a = FloatArray(6) { 0.2f }
         val b = FloatArray(6) { 0.6f }

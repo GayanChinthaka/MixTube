@@ -18,7 +18,5 @@ class TrackDetails
     ) {
         private val videos = ConcurrentHashMap<String, Video>()
 
-        fun knownVideo(id: String): Video? = videos[id]
-
         suspend fun video(id: String): Video? = videos[id] ?: youtube.getVideo(id)?.also { videos[id] = it }
     }

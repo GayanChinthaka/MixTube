@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Channel
 import com.pokerlanka.flow.data.model.Playlist
@@ -15,7 +14,7 @@ import com.pokerlanka.flow.ui.theme.CustomTheme
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import com.pokerlanka.flow.ui.theme.ThemeVariant
 import com.pokerlanka.flow.ui.theme.canonicalFamily
-import com.pokerlanka.flow.ui.theme.defaultVariant
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -317,64 +316,12 @@ class LocalDataManager
                 gson.fromJson(json, object : TypeToken<List<Channel>>() {}.type)
             }
 
-        suspend fun addSubscription(channel: Channel) {
-            context.dataStore.edit { prefs ->
-                val current: List<Channel> =
-                    gson.fromJson(
-                        prefs[SUBSCRIPTIONS] ?: "[]",
-                        object : TypeToken<List<Channel>>() {}.type,
-                    )
-                val updated = current.toMutableList()
-                if (updated.none { it.id == channel.id }) {
-                    updated.add(channel)
-                    prefs[SUBSCRIPTIONS] = gson.toJson(updated)
-                }
-            }
-        }
-
-        suspend fun removeSubscription(channelId: String) {
-            context.dataStore.edit { prefs ->
-                val current: List<Channel> =
-                    gson.fromJson(
-                        prefs[SUBSCRIPTIONS] ?: "[]",
-                        object : TypeToken<List<Channel>>() {}.type,
-                    )
-                val updated = current.filter { it.id != channelId }
-                prefs[SUBSCRIPTIONS] = gson.toJson(updated)
-            }
-        }
-
         // Watch History
         val watchHistory: Flow<List<Video>> =
             context.dataStore.data.map { prefs ->
                 val json = prefs[WATCH_HISTORY] ?: "[]"
                 gson.fromJson(json, object : TypeToken<List<Video>>() {}.type)
             }
-
-        suspend fun addToWatchHistory(video: Video) {
-            if (PlayerPreferences(context).isDeepFlowCurrentlyActive()) return
-
-            context.dataStore.edit { prefs ->
-                val current: List<Video> =
-                    gson.fromJson(
-                        prefs[WATCH_HISTORY] ?: "[]",
-                        object : TypeToken<List<Video>>() {}.type,
-                    )
-                val updated = current.toMutableList()
-                updated.removeAll { it.id == video.id }
-                updated.add(0, video)
-                if (updated.size > 500) {
-                    updated.removeAt(updated.size - 1)
-                }
-                prefs[WATCH_HISTORY] = gson.toJson(updated)
-            }
-        }
-
-        suspend fun clearWatchHistory() {
-            context.dataStore.edit { prefs ->
-                prefs[WATCH_HISTORY] = "[]"
-            }
-        }
 
         // Liked Videos
         val likedVideos: Flow<List<Video>> =
@@ -464,17 +411,6 @@ class LocalDataManager
             context.dataStore.data.map { prefs ->
                 prefs[SEARCH_HISTORY]?.toList() ?: emptyList()
             }
-
-        suspend fun addSearchQuery(query: String) {
-            context.dataStore.edit { prefs ->
-                val current = prefs[SEARCH_HISTORY]?.toMutableSet() ?: mutableSetOf()
-                current.add(query)
-                if (current.size > 20) {
-                    current.remove(current.first())
-                }
-                prefs[SEARCH_HISTORY] = current
-            }
-        }
 
         suspend fun clearSearchHistory() {
             context.dataStore.edit { prefs ->

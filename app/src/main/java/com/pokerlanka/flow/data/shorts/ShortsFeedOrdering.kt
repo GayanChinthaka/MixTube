@@ -1,15 +1,5 @@
 package com.pokerlanka.flow.data.shorts
 
-internal fun <T> openingOnSeed(
-    items: List<T>,
-    seed: T,
-    id: (T) -> String,
-): List<T> {
-    val seedId = id(seed)
-    val opening = items.firstOrNull { id(it) == seedId } ?: seed
-    return listOf(opening) + items.filterNot { id(it) == seedId }
-}
-
 internal fun <T> mergeDiscoveryCandidates(
     current: List<T>,
     discovery: List<T>,

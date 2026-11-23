@@ -21,7 +21,6 @@ import com.pokerlanka.flow.sync2.data.KeptBatches
 import com.pokerlanka.flow.sync2.data.LinkReadRow
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
 import com.pokerlanka.flow.sync2.data.ProfileLinkRow
-import com.pokerlanka.flow.sync2.engine.LinkedException
 import com.pokerlanka.flow.sync2.engine.Session
 import com.pokerlanka.flow.sync2.service.LinkedProfiles
 import io.mockk.coEvery

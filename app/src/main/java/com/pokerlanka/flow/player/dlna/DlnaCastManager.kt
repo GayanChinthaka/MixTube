@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.net.URL
@@ -66,19 +65,6 @@ object DlnaCastManager {
     internal val transport = DlnaTransport(http)
 
     private val proxy = StreamProxyServer.getInstance()
-
-    private val _castPosition = MutableStateFlow(0L)
-    val castPosition: StateFlow<Long> = _castPosition.asStateFlow()
-
-    private val _castDuration = MutableStateFlow(0L)
-    val castDuration: StateFlow<Long> = _castDuration.asStateFlow()
-
-    private var positionPollingJob: Job? = null
-
-    private val _castsSong = MutableStateFlow(false)
-
-    /** Whether the current cast is the music queue's song, which [DlnaMusicDriver] follows itself. */
-    val castsSong: StateFlow<Boolean> = _castsSong.asStateFlow()
 
     private enum class CastMode { SEGMENTED_AV1, SEGMENTED, WHOLE_FILE, MUXED }
 
@@ -209,7 +195,6 @@ object DlnaCastManager {
         if (ladder.isEmpty()) return false
 
         castJob?.cancel()
-        _castsSong.value = false
         castJob =
             scope.launch {
                 val host = castHost(device)
@@ -266,30 +251,12 @@ object DlnaCastManager {
         return true
     }
 
-    /**
-     * Plays one song of the music queue on [device]. [DlnaMusicDriver] asks the renderer for its
-     * state when it needs to, so no position poll runs here.
-     */
-    internal suspend fun castSong(
-        device: DlnaDevice,
-        url: String,
-        contentType: String,
-        item: CastItem,
-    ) {
-        castJob?.cancel()
-        positionPollingJob?.cancel()
-        _castsSong.value = true
-        withContext(Dispatchers.IO) { startCast(device, item, url, contentType, pollPosition = false) }
-    }
-
     /** The renderer's transport state and position, or null when it didn't answer. */
     internal fun status(device: DlnaDevice): CastStatus? {
         val state = transport.state(device) ?: return null
         val position = runCatching { transport.position(device) }.getOrNull()
         return CastStatus(state, position?.position?.times(1000), position?.duration?.times(1000))
     }
-
-    internal fun hostFor(device: DlnaDevice): String = castHost(device)
 
     /** The address the renderer can reach this phone on, for the stream URLs it is handed. */
     private fun castHost(device: DlnaDevice): String =
@@ -304,7 +271,6 @@ object DlnaCastManager {
         item: CastItem,
         castUrl: String,
         contentType: String,
-        pollPosition: Boolean = true,
     ) {
         // Renderers still holding a previous session reject SetAVTransportURI with UPnP 701.
         runCatching { transport.stop(device) }
@@ -317,7 +283,6 @@ object DlnaCastManager {
         // Renderers that buffer before answering can time Play out and still start playback.
         runCatching { transport.play(device) }.onFailure { Log.w(TAG, "Play failed: ${it.message}") }
         _currentDevice.value = device
-        if (pollPosition) startPositionPolling(device)
     }
 
     private suspend fun awaitPlaying(device: DlnaDevice): Boolean =
@@ -335,11 +300,7 @@ object DlnaCastManager {
             } catch (e: Exception) {
                 Log.e(TAG, "stop failed: ${e.message}")
             } finally {
-                positionPollingJob?.cancel()
-                _castsSong.value = false
                 _currentDevice.value = null
-                _castPosition.value = 0
-                _castDuration.value = 0
             }
         }
     }
@@ -375,25 +336,5 @@ object DlnaCastManager {
                 Log.e(TAG, "seekTo failed: ${e.message}")
             }
         }
-    }
-
-    private fun startPositionPolling(device: DlnaDevice) {
-        positionPollingJob?.cancel()
-        positionPollingJob =
-            scope.launch {
-                while (_currentDevice.value != null) {
-                    try {
-                        parsePositionInfo(transport.position(device))
-                    } catch (e: Exception) {
-                        Log.d(TAG, "Position poll error: ${e.message}")
-                    }
-                    delay(1000)
-                }
-            }
-    }
-
-    private fun parsePositionInfo(info: CastPosition) {
-        info.position?.let { _castPosition.value = it }
-        info.duration?.let { _castDuration.value = it }
     }
 }

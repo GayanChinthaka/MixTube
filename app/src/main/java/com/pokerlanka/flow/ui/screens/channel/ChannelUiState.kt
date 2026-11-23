@@ -27,8 +27,6 @@ data class ChannelUiState(
     val isLoadingMoreSearch: Boolean = false,
 ) {
     fun tabParams(kind: ChannelTabKind): String? = tabs.firstOrNull { it.kind == kind }?.params ?: kind.defaultParams
-
-    fun hasTab(kind: ChannelTabKind): Boolean = tabs.any { it.kind == kind }
 }
 
 /**

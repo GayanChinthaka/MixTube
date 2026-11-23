@@ -46,9 +46,6 @@ object SyncCollection {
     const val SETTINGS = "settings"
     const val FLOW_NEURO_BRAIN = "flow_neuro_brain"
 
-    /** The user's own notes on channels and videos. */
-    const val NOTES = "notes"
-
     /** Subscription **groups** (the folders), not the channels themselves. */
     const val SUBSCRIPTIONS = "subscriptions"
 
@@ -67,7 +64,6 @@ object SyncCollection {
             FLOW_NEURO_BRAIN,
             SUBSCRIBED_CHANNELS,
             SUBSCRIPTIONS,
-            NOTES,
         )
 }
 
@@ -203,11 +199,6 @@ data class ApplyStats(
 @Serializable
 data class ApplyResult(
     val collections: Map<String, ApplyStats>,
-)
-
-@Serializable
-data class Ping(
-    val pong: Boolean = false,
 )
 
 @Serializable

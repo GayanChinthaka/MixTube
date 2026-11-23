@@ -6,16 +6,11 @@ import com.pokerlanka.flow.sync.crypto.SyncBytes
 import com.pokerlanka.flow.sync.crypto.SyncCrypto
 import com.pokerlanka.flow.sync.protocol.CollectionWire
 import com.pokerlanka.flow.sync.protocol.SyncCollection
-import com.pokerlanka.flow.sync2.crypto.MemberSecrets
 import com.pokerlanka.flow.sync2.crypto.ProtocolException
 import com.pokerlanka.flow.sync2.crypto.recoveryKeys
 import com.pokerlanka.flow.sync2.crypto.recoverySecret
-import com.pokerlanka.flow.sync2.data.GroupRecord
-import com.pokerlanka.flow.sync2.data.LinkedDatabase
-import com.pokerlanka.flow.sync2.data.addEntries
 import com.pokerlanka.flow.sync2.engine.LinkedException
 import com.pokerlanka.flow.sync2.engine.Session
-import com.pokerlanka.flow.sync2.linking.DeviceMeta
 import com.pokerlanka.flow.sync2.linking.newEpoch
 import com.pokerlanka.flow.sync2.linking.replaceRecovery
 import com.pokerlanka.flow.sync2.linking.restore
@@ -25,7 +20,6 @@ import com.pokerlanka.flow.sync2.roster.Role
 import com.pokerlanka.flow.sync2.roster.applyEntry
 import com.pokerlanka.flow.sync2.roster.buildEntry
 import com.pokerlanka.flow.sync2.roster.memberSubject
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

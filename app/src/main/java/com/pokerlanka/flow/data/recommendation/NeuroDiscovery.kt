@@ -14,7 +14,6 @@
 
 package com.pokerlanka.flow.data.recommendation
 
-import com.pokerlanka.flow.data.model.Video
 import java.util.Calendar
 
 /**
@@ -339,6 +338,9 @@ internal class NeuroDiscovery(
     // ═══════════════════════════════════════════════
     // QUERY ENRICHMENT FOR AMBIGUOUS TOPICS
     // ═══════════════════════════════════════════════
+
+    /** Words these lists compare keys with; key spec 2 never stems them ([NeuroStemmer]). */
+    internal val curatedWords: Set<String> get() = ambiguousQueryWords + queryNoiseWords + fillerWords
 
     /** Verbs titles use for anything ("I tested", "we built"), as keys titles give them. */
     private val genericTitleVerbs = hashSetOf("test", "built", "make", "made", "tri", "use", "get", "got", "show", "watch")

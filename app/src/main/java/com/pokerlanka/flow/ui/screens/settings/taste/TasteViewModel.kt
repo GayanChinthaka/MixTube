@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.backup.BackupCoordinator
 import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.PlayerPreferences
@@ -22,6 +20,8 @@ import com.pokerlanka.flow.data.recommendation.snapshot.HomeSnapshotStore
 import com.pokerlanka.flow.data.stats.VideoStatsRecorder
 import com.pokerlanka.flow.ui.components.shared.DeepFlowState
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -231,7 +231,6 @@ class TasteViewModel
         fun resetVideoProfile() =
             act {
                 FlowNeuroEngine.resetBrain(context)
-                preferences.setOnboardingDone(false)
                 homeSnapshots.clear()
                 neighbours.clear()
             }

@@ -52,8 +52,6 @@ import com.pokerlanka.flow.ui.components.videoplayer.motion.rememberPlayerGestur
 import com.pokerlanka.flow.ui.components.videoplayer.motion.resnapTargets
 import com.pokerlanka.flow.ui.components.videoplayer.motion.resolveOpenOriginRect
 import com.pokerlanka.flow.ui.components.videoplayer.motion.tallVideoMaxHeight
-import com.pokerlanka.flow.ui.components.videoplayer.motion.update
-import kotlin.math.roundToInt
 
 /**
  * Corner radius of the floating mini player, authored pre-scale: the video box is clipped by the

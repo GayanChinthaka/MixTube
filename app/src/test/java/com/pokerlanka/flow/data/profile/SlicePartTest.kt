@@ -32,7 +32,7 @@ class SlicePartTest {
             settings =
                 SettingsBackup(
                     strings = mapOf("app_icon_suffix" to "Red", "theme_mode" to "DARK", "upcoming_video_reminders" to "[]"),
-                    booleans = mapOf("onboarding_done" to true, "deep_flow_active" to true, "autoplay_enabled" to false),
+                    booleans = mapOf("deep_flow_active" to true, "autoplay_enabled" to false),
                     longs = mapOf("deep_flow_activated_at" to 5L),
                     stringSets =
                         mapOf(
@@ -52,14 +52,12 @@ class SlicePartTest {
             assertThat(seed.viewHistory).isNull()
             assertThat(seed.playlists).isNull()
             assertThat(seed.likedVideos).isNull()
-            assertThat(seed.notes).isNull()
             assertThat(seed.searchHistory).isNull()
             assertThat(seed.subscriptions != null).isEqualTo(SlicePart.SUBSCRIPTIONS in parts)
             assertThat(seed.subscriptionGroups != null).isEqualTo(SlicePart.SUBSCRIPTIONS in parts)
             assertThat(seed.contentPreferences != null).isEqualTo(SlicePart.RECOMMENDATIONS in parts)
             assertThat(seed.settings!!.strings.containsKey("theme_mode")).isEqualTo(SlicePart.SETTINGS in parts)
             assertThat(seed.settings!!.stringSets.containsKey("hidden_library_sections")).isEqualTo(SlicePart.SETTINGS in parts)
-            assertThat(seed.settings!!.booleans["onboarding_done"]).isEqualTo(SlicePart.RECOMMENDATIONS in parts)
         }
     }
 
@@ -68,7 +66,7 @@ class SlicePartTest {
         val settings = full.seedFor(setOf(SlicePart.SETTINGS)).settings!!
 
         assertThat(settings.strings).containsExactly("theme_mode", "DARK")
-        assertThat(settings.booleans).containsExactly("autoplay_enabled", false, "onboarding_done", false)
+        assertThat(settings.booleans).containsExactly("autoplay_enabled", false)
         assertThat(settings.longs).isEmpty()
         assertThat(settings.stringSets).containsExactly("hidden_library_sections", setOf("notes"))
     }

@@ -371,23 +371,6 @@ class FeedItemParsersTest {
     }
 
     @Test
-    fun `an unregistered renderer between two known ones does not abort the list`() {
-        val items =
-            Json
-                .parseToJsonElement(
-                    """
-                    [
-                      ${lockup("a", "LOCKUP_CONTENT_TYPE_VIDEO", "First")},
-                      { "someFutureRenderer": {} },
-                      ${lockup("b", "LOCKUP_CONTENT_TYPE_VIDEO", "Second")}
-                    ]
-                    """.trimIndent(),
-                ).toFeedItems(owner)
-
-        assertEquals(listOf("a", "b"), items.map { (it as FeedItem.VideoItem).video.id })
-    }
-
-    @Test
     fun `duration text without a colon is not mistaken for a duration`() {
         assertNull(parseDurationText("12 videos"))
         assertNull(parseDurationText("LIVE"))

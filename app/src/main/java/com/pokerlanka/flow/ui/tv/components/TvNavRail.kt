@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.components.PlayingWaveform
 import com.pokerlanka.flow.ui.components.layout.navigation.FlowTab
 import com.pokerlanka.flow.ui.components.layout.navigation.icon
 import com.pokerlanka.flow.ui.tv.navigation.TV_SETTINGS_ROUTE

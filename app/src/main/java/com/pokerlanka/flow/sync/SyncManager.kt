@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.sync
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.profile.ProfileRepository
 import com.pokerlanka.flow.data.profile.SyncProfile
@@ -12,10 +11,8 @@ import com.pokerlanka.flow.sync.apply.SyncApplier
 import com.pokerlanka.flow.sync.crypto.DirectionalKeys
 import com.pokerlanka.flow.sync.crypto.SyncCrypto
 import com.pokerlanka.flow.sync.identity.DeviceIdentity
-import com.pokerlanka.flow.sync.protocol.ApplyStats
 import com.pokerlanka.flow.sync.protocol.Capabilities
 import com.pokerlanka.flow.sync.protocol.Capability
-import com.pokerlanka.flow.sync.protocol.CollectionWire
 import com.pokerlanka.flow.sync.protocol.Hello
 import com.pokerlanka.flow.sync.protocol.ProtocolCallbacks
 import com.pokerlanka.flow.sync.protocol.Selection
@@ -29,6 +26,7 @@ import com.pokerlanka.flow.sync.transport.SyncForegroundService
 import com.pokerlanka.flow.sync.transport.WsClient
 import com.pokerlanka.flow.sync.transport.WsServer
 import com.pokerlanka.flow.utils.LanAddress
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -390,7 +388,6 @@ class SyncManager
                         Capability(13, produce = true, consume = true, keySpec = NeuroKeySpec.VERSION, keyLanguage = keyLanguage),
                     SyncCollection.SUBSCRIBED_CHANNELS to Capability(1, produce = true, consume = true),
                     SyncCollection.SUBSCRIPTIONS to Capability(1, produce = true, consume = true),
-                    SyncCollection.NOTES to Capability(1, produce = true, consume = true),
                 ),
             )
 

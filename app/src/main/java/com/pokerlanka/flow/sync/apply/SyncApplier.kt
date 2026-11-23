@@ -3,7 +3,6 @@ package com.pokerlanka.flow.sync.apply
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.AppDatabase
 import com.pokerlanka.flow.data.local.dao.SyncLogDao
 import com.pokerlanka.flow.data.local.dao.SyncPeerDao
@@ -13,7 +12,6 @@ import com.pokerlanka.flow.data.profile.ProfileSlices
 import com.pokerlanka.flow.di.ProfileDb
 import com.pokerlanka.flow.sync.identity.DeviceIdentity
 import com.pokerlanka.flow.sync.merge.LikesMerger
-import com.pokerlanka.flow.sync.merge.NotesMerger
 import com.pokerlanka.flow.sync.merge.PlaylistMerger
 import com.pokerlanka.flow.sync.merge.SettingsMerger
 import com.pokerlanka.flow.sync.merge.SubscribedChannelsMerger
@@ -23,6 +21,7 @@ import com.pokerlanka.flow.sync.protocol.ApplyStats
 import com.pokerlanka.flow.sync.protocol.CollectionWire
 import com.pokerlanka.flow.sync.protocol.SyncCollection
 import com.pokerlanka.flow.sync.protocol.SyncSerialization
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -101,10 +100,6 @@ class SyncApplier
                             SyncSerialization.encodeSubscriptions(tracker.groups(node))
                         }
 
-                        SyncCollection.NOTES -> {
-                            SyncSerialization.encodeNotes(tracker.notes())
-                        }
-
                         SyncCollection.FLOW_NEURO_BRAIN -> {
                             SyncSerialization.encodeBrain(brains.exportBrain(node, hlc))
                         }
@@ -176,15 +171,6 @@ class SyncApplier
                         dataAccess.writeSubscriptions(merged)
                         settles += { tracker.settleGroups(merged) }
                         stats[SyncCollection.SUBSCRIPTIONS] = statsFor(remote.map { it.name to it.deleted }, local.map { it.name })
-                    }
-                    fresh[SyncCollection.NOTES]?.let { rc ->
-                        failedCollection = SyncCollection.NOTES
-                        val remote = SyncSerialization.decodeNotes(rc.lines)
-                        val local = tracker.notes()
-                        val merged = NotesMerger.merge(local, remote)
-                        dataAccess.writeNotes(merged)
-                        settles += { tracker.settleNotes(merged) }
-                        stats[SyncCollection.NOTES] = statsFor(remote.map { it.id to it.deleted }, local.map { it.id })
                     }
                     fresh[SyncCollection.PLAYLISTS]?.let { rc ->
                         failedCollection = SyncCollection.PLAYLISTS
@@ -268,7 +254,7 @@ class SyncApplier
 
             /** Collections [applyPayload] writes inside its one Room transaction. */
             val ROOM_COLLECTIONS =
-                setOf(SyncCollection.WATCH_HISTORY, SyncCollection.SUBSCRIPTIONS, SyncCollection.NOTES, SyncCollection.PLAYLISTS)
+                setOf(SyncCollection.WATCH_HISTORY, SyncCollection.SUBSCRIPTIONS, SyncCollection.PLAYLISTS)
         }
 
         private suspend fun recordPeer(peer: PeerInfo) {

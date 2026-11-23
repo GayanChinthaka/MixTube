@@ -97,12 +97,6 @@ object SleepTimerManager {
         player?.addListener(playerListener)
     }
 
-    /** Detach the current player without cancelling the timer. */
-    fun detachPlayer() {
-        currentPlayer?.removeListener(playerListener)
-        currentPlayer = null
-    }
-
     /** Register the callback invoked instead of pausing when [closeAppOnExpiry] is true; the app sets it once. */
     fun attachExitCallback(fn: () -> Unit) {
         exitCallback = fn

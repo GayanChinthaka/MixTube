@@ -1,13 +1,13 @@
 package com.pokerlanka.flow.di
 
 import android.content.Context
+import com.pokerlanka.flow.data.local.PlayerPreferences
+import com.pokerlanka.flow.data.repository.YouTubeRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.repository.YouTubeRepository
 import javax.inject.Singleton
 
 @Module
@@ -65,15 +65,6 @@ object RepositoryModule {
     ): com.pokerlanka.flow.data.local.PlayerPreferences =
         com.pokerlanka.flow.data.local
             .PlayerPreferences(context)
-
-    /** Transitional: the music player manager still reaches the queue store through getInstance, so this hands injected consumers the same instance. */
-    @Provides
-    @Singleton
-    fun provideQueuePersistence(
-        @ApplicationContext context: Context,
-    ): com.pokerlanka.flow.data.local.QueuePersistence =
-        com.pokerlanka.flow.data.local.QueuePersistence
-            .getInstance(context)
 
     /**
      * Transitional: [com.pokerlanka.flow.data.local.BackupRepository] still builds its own

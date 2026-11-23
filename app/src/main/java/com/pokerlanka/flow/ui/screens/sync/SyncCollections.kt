@@ -5,7 +5,6 @@ import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Tune
@@ -25,7 +24,6 @@ internal val COLLECTION_KEYS =
         SyncCollection.SUBSCRIPTIONS,
         SyncCollection.SETTINGS,
         SyncCollection.FLOW_NEURO_BRAIN,
-        SyncCollection.NOTES,
     )
 
 @Composable
@@ -36,7 +34,6 @@ internal fun collectionLabel(key: String): String =
         SyncCollection.LIKES -> stringResource(R.string.sync_collection_likes)
         SyncCollection.SUBSCRIBED_CHANNELS -> stringResource(R.string.sync_collection_subscriptions)
         SyncCollection.SUBSCRIPTIONS -> stringResource(R.string.sync_collection_subscription_groups)
-        SyncCollection.NOTES -> stringResource(R.string.sync_collection_notes)
         SyncCollection.SETTINGS -> stringResource(R.string.sync_collection_settings)
         SyncCollection.FLOW_NEURO_BRAIN -> stringResource(R.string.sync_collection_recommendation_profile)
         else -> key
@@ -64,6 +61,5 @@ internal fun collectionIcon(key: String): ImageVector =
         SyncCollection.SUBSCRIBED_CHANNELS -> Icons.Outlined.Subscriptions
         SyncCollection.SUBSCRIPTIONS -> Icons.Outlined.Folder
         SyncCollection.SETTINGS -> Icons.Outlined.Tune
-        SyncCollection.NOTES -> Icons.Outlined.StickyNote2
         else -> Icons.Outlined.Psychology
     }

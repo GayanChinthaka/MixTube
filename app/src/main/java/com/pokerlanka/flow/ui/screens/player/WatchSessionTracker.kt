@@ -216,25 +216,6 @@ internal class WatchSessionTracker(
         scope.launch { viewHistory.markCompleted(completion.videoId, completion.durationMs) }
     }
 
-    /** Persists a resume point without opening or grading a session; the error recovery path. */
-    suspend fun saveResumePosition(
-        videoId: String,
-        positionMs: Long,
-        durationMs: Long,
-        video: Video?,
-    ) {
-        viewHistory.savePlaybackPosition(
-            videoId = videoId,
-            position = positionMs,
-            duration = durationMs,
-            title = video?.title.orEmpty(),
-            thumbnailUrl = video?.thumbnailUrl.orEmpty(),
-            channelName = video?.channelName.orEmpty(),
-            channelId = video?.channelId.orEmpty(),
-            isShort = video?.isShort == true,
-        )
-    }
-
     /**
      * Live streams write no history row and earn no engine signal, but their watching time still
      * belongs in the recap. The progress loop reports them here instead of [savePlaybackPosition].

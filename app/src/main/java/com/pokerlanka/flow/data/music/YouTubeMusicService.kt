@@ -15,43 +15,6 @@ import kotlinx.coroutines.withContext
 object YouTubeMusicService {
     private const val TAG = "YouTubeMusicService"
 
-    // Popular music categories and search queries
-    private val musicGenres =
-        listOf(
-            "Pop Music",
-            "Hip Hop Music",
-            "Rock Music",
-            "Electronic Music",
-            "R&B Music",
-            "Jazz Music",
-            "Classical Music",
-            "Country Music",
-            "Indie Music",
-            "Latin Music",
-            "K-Pop Music",
-            "Dance Music",
-            "Reggae Music",
-            "Blues Music",
-            "Metal Music",
-        )
-
-    // Popular artist queries for quality content
-    private val popularArtistQueries =
-        listOf(
-            "The Weeknd",
-            "Taylor Swift",
-            "Drake",
-            "Ariana Grande",
-            "Ed Sheeran",
-            "Billie Eilish",
-            "Post Malone",
-            "Dua Lipa",
-            "Bad Bunny",
-            "SZA",
-            "Kendrick Lamar",
-            "Bruno Mars",
-        )
-
     private val trendingMusicQueries =
         listOf(
             "official music video 2025",
@@ -216,26 +179,6 @@ object YouTubeMusicService {
         }
 
     /**
-     * Fetch music from popular artists
-     */
-    suspend fun fetchPopularArtistMusic(limit: Int = 30): List<MusicTrack> =
-        withContext(Dispatchers.IO) {
-            try {
-                val artistQueries = popularArtistQueries.shuffled().take(4)
-                val tracks = mutableListOf<MusicTrack>()
-
-                artistQueries.forEach { artist ->
-                    tracks.addAll(searchMusic("$artist hits", 10))
-                }
-
-                tracks.distinctBy { it.videoId }.take(limit)
-            } catch (e: Exception) {
-                Log.e(TAG, "Error fetching popular artist music", e)
-                emptyList()
-            }
-        }
-
-    /**
      * Search for playlists (albums)
      */
     suspend fun searchPlaylists(
@@ -261,6 +204,4 @@ object YouTubeMusicService {
                 null
             }
         }
-
-    fun getPopularGenres(): List<String> = musicGenres
 }

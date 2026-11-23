@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WbTwilight
-import androidx.compose.material.icons.outlined.MoreTime
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.runtime.Composable
@@ -33,7 +32,6 @@ import com.pokerlanka.flow.ui.components.shared.FlowSectionHeader
 import com.pokerlanka.flow.ui.components.shared.FlowSwitchRow
 import com.pokerlanka.flow.ui.components.shared.flowRowGroupShape
 import com.pokerlanka.flow.ui.components.shared.playbackSpeedLabel
-import com.pokerlanka.flow.utils.formatDurationMillis
 
 private const val VIDEO_ROWS = 1
 private const val PLAYBACK_ROWS = 3

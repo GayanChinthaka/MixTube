@@ -19,7 +19,6 @@ import androidx.compose.runtime.*
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import dagger.hilt.android.AndroidEntryPoint
 import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.AppFontPreferences
 import com.pokerlanka.flow.data.local.LocalDataManager
@@ -51,6 +50,7 @@ import com.pokerlanka.flow.ui.startup.ThemeSettings
 import com.pokerlanka.flow.ui.startup.themeSettings
 import com.pokerlanka.flow.utils.AppLanguageManager
 import com.pokerlanka.flow.utils.FlowCrashHandler
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -575,9 +575,5 @@ class MainActivity : ComponentActivity() {
         playerManager.pause()
         playerManager.parkVideoForBackground()
         playerManager.stopBackgroundService()
-    }
-
-    companion object {
-        const val EXTRA_BENCHMARK_BYPASS_ONBOARDING = "com.pokerlanka.flow.extra.BENCHMARK_BYPASS_ONBOARDING"
     }
 }

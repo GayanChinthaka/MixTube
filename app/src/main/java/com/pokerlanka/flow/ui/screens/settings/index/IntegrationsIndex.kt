@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.ui.screens.settings.index
 
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.components.settings.SettingAvailability
 import com.pokerlanka.flow.ui.components.settings.SettingEntry
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 

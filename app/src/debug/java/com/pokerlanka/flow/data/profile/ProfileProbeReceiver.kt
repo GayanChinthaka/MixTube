@@ -4,10 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import com.pokerlanka.flow.data.local.ChannelSubscription
 import com.pokerlanka.flow.data.local.LikedVideoInfo
 import com.pokerlanka.flow.data.local.LikedVideosRepository
@@ -17,12 +13,14 @@ import com.pokerlanka.flow.data.local.SearchHistoryRepository
 import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.local.ViewHistory
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.notes.NoteKind
-import com.pokerlanka.flow.data.notes.NotesRepository
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.recommendation.InteractionType
 import com.pokerlanka.flow.notification.UpcomingReminder
 import com.pokerlanka.flow.notification.UpcomingVideoReminderWorker
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,8 +52,6 @@ internal interface ProfileProbeEntryPoint {
     fun history(): ViewHistory
 
     fun likes(): LikedVideosRepository
-
-    fun notes(): NotesRepository
 
     fun preferences(): PlayerPreferences
 
@@ -116,7 +112,6 @@ class ProfileProbeReceiver : BroadcastReceiver() {
         playlists().createPlaylist(UUID.randomUUID().toString(), "$tag playlist", "", isPrivate = true)
         history().savePlaybackPosition(videoId, position = 30_000, duration = 60_000, title = title, channelName = channel)
         likes().likeVideo(LikedVideoInfo(videoId = videoId, title = title, thumbnail = "", channelName = channel))
-        notes().save(NoteKind.Video, videoId, "$tag note")
         engine().onVideoInteraction(
             Video(videoId, title, channel, "UC$tag", "", duration = 600, viewCount = 1_000, uploadDate = ""),
             InteractionType.WATCHED,

@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.ui.components.layout
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -115,20 +114,6 @@ val LocalFlowBottomInsets = staticCompositionLocalOf { FlowBottomInsets.None }
 /** The end padding a scrolling page needs: the settled chrome plus [extra] breathing room. */
 @Composable
 fun flowBottomContentPadding(extra: Dp = 16.dp): Dp = LocalFlowBottomInsets.current.contentBottom + extra
-
-/** [PaddingValues] for a scrolling page whose bottom must clear the app's bottom chrome. */
-@Composable
-fun flowContentPadding(
-    horizontal: Dp = 0.dp,
-    top: Dp = 0.dp,
-    extraBottom: Dp = 16.dp,
-): PaddingValues =
-    PaddingValues(
-        start = horizontal,
-        top = top,
-        end = horizontal,
-        bottom = flowBottomContentPadding(extraBottom),
-    )
 
 /**
  * Lifts a floating element (a FAB, a snackbar, a toolbar) above the bottom chrome, riding along as

@@ -1,12 +1,10 @@
 package com.pokerlanka.flow.data.localmedia
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.video.downloader.tags.DownloadTagReader
-import com.pokerlanka.flow.data.video.storage.DownloadFiles
 import com.pokerlanka.flow.utils.PerformanceDispatcher
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -40,12 +38,6 @@ class LocalLyricsReader
             val uri = LocalMediaIds.audioUri(trackId) ?: return null
             val sidecar = withContext(PerformanceDispatcher.diskIO) { sidecarText(filePathOf(trackId)) }
             if (sidecar != null) return LocalLyrics(sidecar, LocalLyricsSource.FILE)
-            return tagReader.read(uri)?.lyrics?.let { LocalLyrics(it, LocalLyricsSource.EMBEDDED) }
-        }
-
-        /** The lyrics Flow embedded into one of its own downloads, from a file path or a document Uri. */
-        suspend fun readDownload(path: String): LocalLyrics? {
-            val uri = if (DownloadFiles.isDocument(path)) Uri.parse(path) else Uri.fromFile(File(path))
             return tagReader.read(uri)?.lyrics?.let { LocalLyrics(it, LocalLyricsSource.EMBEDDED) }
         }
 

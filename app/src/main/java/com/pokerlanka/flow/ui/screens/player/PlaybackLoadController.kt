@@ -91,9 +91,6 @@ internal class PlaybackLoadController(
     var exclusions: FeedExclusions = FeedExclusions.NONE
         private set
 
-    val isInFlight: Boolean
-        get() = activeLoadJob?.isActive == true
-
     fun nextToken(): Long {
         token += 1L
         return token

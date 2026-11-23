@@ -5,8 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -122,9 +122,6 @@ class SearchHistoryRepository
                 }
             }
 
-        // Get recent searches (limit)
-        suspend fun getRecentSearches(limit: Int = 10): List<SearchHistoryItem> = getSearchHistoryFlow().first().take(limit)
-
         // Delete specific search item
         suspend fun deleteSearchItem(
             itemId: String,
@@ -215,8 +212,6 @@ class SearchHistoryRepository
             context.searchDataStore.data.map { preferences ->
                 preferences[SEARCH_SUGGESTIONS_ENABLED_KEY] ?: true
             }
-
-        suspend fun isSearchSuggestionsEnabled(): Boolean = isSearchSuggestionsEnabledFlow().first()
 
         // Settings: Max history size
         suspend fun setMaxHistorySize(size: Int) {

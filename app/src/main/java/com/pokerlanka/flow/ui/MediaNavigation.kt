@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.ui
 
-import android.net.Uri
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.pokerlanka.flow.data.local.SearchFilter
@@ -121,5 +120,4 @@ internal class FlowMediaNavigator(
     }
 
     private fun isShortsOnTop() = navController.currentBackStackEntry?.destination?.route == SHORTS_ROUTE_PATTERN
-
 }

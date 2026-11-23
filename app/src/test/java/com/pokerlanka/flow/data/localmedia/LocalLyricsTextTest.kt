@@ -33,18 +33,6 @@ class LocalLyricsTextTest {
     }
 
     @Test
-    fun `the offset tag is read in milliseconds`() {
-        assertThat(lrcOffsetMs("[ti:Song]\n[offset:+350]\n[00:01.00]Line")).isEqualTo(350L)
-        assertThat(lrcOffsetMs("[offset: -120]")).isEqualTo(-120L)
-        assertThat(lrcOffsetMs("[00:01.00]Line")).isEqualTo(0L)
-    }
-
-    @Test
-    fun `plain lyrics lose their header tags`() {
-        assertThat(plainLyricsText("[ar:Artist]\n[ti:Song]\nFirst line\nSecond line\n")).isEqualTo("First line\nSecond line")
-    }
-
-    @Test
     fun `the sidecar file matches by name in any case`() {
         val siblings = listOf("Song.mp3", "song.LRC", "Other.lrc")
 

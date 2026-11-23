@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.sync2.store
 
 import com.pokerlanka.flow.sync.crypto.SyncBytes
-import com.pokerlanka.flow.sync.qr.LocalNetworkAddress
 import com.pokerlanka.flow.sync.transport.MessageLimit
 import com.pokerlanka.flow.sync2.crypto.MemberSecrets
 import com.pokerlanka.flow.sync2.crypto.sign
@@ -28,7 +27,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
-import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
@@ -41,7 +39,6 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import java.io.IOException
-import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 

@@ -16,9 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.data.local.PlayerRelatedCardStyle
-import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.RelatedCollection
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.player.EnhancedPlayerState

@@ -1,35 +1,18 @@
 package com.pokerlanka.flow.ui.screens.settings.appearance.player
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import com.pokerlanka.flow.data.local.CoverShape
 import com.pokerlanka.flow.data.local.DEFAULT_FULLSCREEN_SEEKBAR_PADDING_DP
 import com.pokerlanka.flow.data.local.DEFAULT_PORTRAIT_SEEKBAR_PADDING_DP
-import com.pokerlanka.flow.data.local.DefaultCoverShapes
-import com.pokerlanka.flow.data.local.DefaultMiniBarButtons
 import com.pokerlanka.flow.data.local.FullscreenSidePanelWidth
 import com.pokerlanka.flow.data.local.GestureOverlayStyle
 import com.pokerlanka.flow.data.local.IdleProgressBar
-import com.pokerlanka.flow.data.local.LYRICS_ALIGN_CENTER
-import com.pokerlanka.flow.data.local.LyricsAnimationStyle
-import com.pokerlanka.flow.data.local.LyricsBackgroundStyle
-import com.pokerlanka.flow.data.local.LyricsGlow
-import com.pokerlanka.flow.data.local.MiniBarBackground
-import com.pokerlanka.flow.data.local.MiniBarButton
-import com.pokerlanka.flow.data.local.MiniBarProgress
 import com.pokerlanka.flow.data.local.MiniBarSwipeAction
-import com.pokerlanka.flow.data.local.MiniCoverMotion
-import com.pokerlanka.flow.data.local.MiniCoverShape
-import com.pokerlanka.flow.data.local.MiniCoverTap
-import com.pokerlanka.flow.data.local.MiniLongPress
-import com.pokerlanka.flow.data.local.MusicPlainControlColors
-import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
 import com.pokerlanka.flow.data.local.PlayerOverlayPreferences
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.local.QueueSwipeAction
 import com.pokerlanka.flow.data.local.ScrubPreviewStyle
 import com.pokerlanka.flow.data.local.SeekbarPaddingMode
 import com.pokerlanka.flow.data.local.ShortsPlayerUiMode
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel

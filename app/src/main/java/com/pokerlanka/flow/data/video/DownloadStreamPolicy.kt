@@ -84,12 +84,6 @@ object DownloadStreamPolicy {
             ?: audioLocale(format)?.displayLanguage?.takeIf { it.isNotBlank() }
             ?: format.audioTrack?.id?.takeIf { it.isNotBlank() }
 
-    fun audioTrackTypeLabel(
-        format: Format,
-        originalLabel: String,
-        dubbedLabel: String,
-    ): String = if (format.isOriginal) originalLabel else dubbedLabel
-
     /**
      * The audio formats a download can use: AAC only, since every download is an MP4 or M4A and
      * Media3 cuts the start of Opus in MP4. DRC twins and URL-less formats are dropped, one entry

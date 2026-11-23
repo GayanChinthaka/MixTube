@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.data.video
 
-import com.pokerlanka.flow.data.local.entity.DownloadCollectionKind
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.music.model.MusicTrack
 import com.pokerlanka.flow.data.music.model.toMusicTrack
@@ -63,18 +62,6 @@ class BackgroundDownloadQueuer
         private val _batches = MutableStateFlow<Map<String, DownloadBatch>>(emptyMap())
         val batches: StateFlow<Map<String, DownloadBatch>> = _batches.asStateFlow()
 
-        /** Queues every video of a collection, skipping what is already downloaded or queued. */
-        fun queueAll(
-            collectionId: String,
-            videos: List<Video>,
-        ) = runBatch(collectionId, videos.distinctBy { it.id }) { queue(it) }
-
-        /** [queueAll] for songs, which keep their album and artists in their tags. */
-        fun queueSongs(
-            collectionId: String,
-            tracks: List<MusicTrack>,
-        ) = runBatch(collectionId, tracks.distinctBy { it.videoId }) { queueSong(it) }
-
         /**
          * Downloads a playlist as one item saved in its own folder. [complete] says [videos] is the
          * whole list, so anything no longer in it can be marked as removed from the playlist. Only
@@ -95,28 +82,6 @@ class BackgroundDownloadQueuer
                 } else {
                     controller.enqueue(video.toDownloadRequest(collectionId = collectionId)).toQueueOutcome()
                 }
-            }
-        }
-
-        /** [queueCollection] for an album or music playlist; album tracks are numbered in their folder. */
-        fun queueCollectionSongs(
-            spec: CollectionSpec,
-            tracks: List<MusicTrack>,
-            complete: Boolean,
-        ) {
-            val byId = tracks.associateBy { it.videoId }
-            val isAlbum = spec.kind == DownloadCollectionKind.MUSIC_ALBUM
-            val collectionId = collections.storedId(spec)
-            runCollection(spec, tracks.map { it.videoId }, complete) { id, position ->
-                controller
-                    .enqueue(
-                        byId.getValue(id).toDownloadRequest(
-                            collectionId = collectionId,
-                            trackNumber = if (isAlbum) position + 1 else null,
-                            trackTotal = if (isAlbum) byId.size else null,
-                            albumArtist = spec.author.takeIf { isAlbum },
-                        ),
-                    ).toQueueOutcome()
             }
         }
 

@@ -8,7 +8,6 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.room.withTransaction
 import com.google.gson.GsonBuilder
-import dagger.hilt.android.EntryPointAccessors
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.audio.eq.EqStateJson
@@ -16,7 +15,6 @@ import com.pokerlanka.flow.data.backup.NewPipeChannelRef
 import com.pokerlanka.flow.data.backup.NewPipeSubscriptionCodec
 import com.pokerlanka.flow.data.backup.NewPipeSubscriptionEntry
 import com.pokerlanka.flow.data.backup.NewPipeSubscriptionExport
-import com.pokerlanka.flow.data.local.entity.NoteEntity
 import com.pokerlanka.flow.data.local.entity.PlaylistEntity
 import com.pokerlanka.flow.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.flow.data.local.entity.SubscriptionGroupEntity
@@ -31,6 +29,7 @@ import com.pokerlanka.flow.platform.AppIconEntryPoint
 import com.pokerlanka.flow.player.audio.AudioEffectsEntryPoint
 import com.pokerlanka.flow.util.AppIcons
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -50,7 +49,6 @@ import java.io.StringReader
 import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -83,7 +81,6 @@ data class BackupData(
     val playlistVideos: List<PlaylistVideoCrossRef>? = emptyList(),
     val videos: List<VideoEntity>? = emptyList(),
     val subscriptionGroups: List<SubscriptionGroupEntity>? = emptyList(),
-    val notes: List<NoteEntity>? = emptyList(),
     val likedVideos: List<LikedVideoInfo>? = emptyList(),
     val contentPreferences: ContentPreferencesBackup? = null,
     val settings: SettingsBackup? = null,
@@ -309,7 +306,6 @@ class BackupRepository(
             playlistVideos = database.playlistDao().getAllPlaylistVideoCrossRefs(),
             videos = database.videoDao().getAllVideos(),
             subscriptionGroups = database.subscriptionGroupDao().getAllGroupsOnce(),
-            notes = database.noteDao().getAll(),
             likedVideos = likedVideosRepo.getAllLikedVideos().first(),
             contentPreferences = getContentPreferencesBackup(),
             settings = getMergedSettingsBackup(),
@@ -1696,11 +1692,6 @@ class BackupRepository(
             backupData.subscriptionGroups?.let { groups ->
                 if (groups.isNotEmpty()) {
                     database.subscriptionGroupDao().insertAll(groups)
-                }
-            }
-            backupData.notes?.let { notes ->
-                if (notes.isNotEmpty()) {
-                    database.noteDao().upsertAll(notes)
                 }
             }
         }

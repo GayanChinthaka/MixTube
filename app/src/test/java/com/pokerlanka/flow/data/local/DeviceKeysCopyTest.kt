@@ -38,7 +38,7 @@ class DeviceKeysCopyTest {
     private val proxyHost = stringPreferencesKey("proxy_host")
     private val swipeGestures = booleanPreferencesKey("swipe_gestures_enabled")
     private val speedSwipeStep = floatPreferencesKey("speed_swipe_step")
-    private val donationTime = longPreferencesKey("donation_first_launch_time")
+    private val surfaceTimeout = longPreferencesKey("surface_ready_timeout_ms")
     private val hiddenIds = stringSetPreferencesKey("unplayable_video_ids")
     private val sponsorColor = stringPreferencesKey("sb_color_sponsor")
     private val lastUpdateCheck = stringPreferencesKey("last_update_check")
@@ -50,7 +50,7 @@ class DeviceKeysCopyTest {
             "proxy_host",
             "swipe_gestures_enabled",
             "speed_swipe_step",
-            "donation_first_launch_time",
+            "surface_ready_timeout_ms",
             "unplayable_video_ids",
         )
     private val flowNames = setOf("last_update_check")
@@ -94,7 +94,7 @@ class DeviceKeysCopyTest {
                 it[proxyHost] = "10.0.0.2"
                 it[swipeGestures] = false
                 it[speedSwipeStep] = 0.25f
-                it[donationTime] = 1_700_000_000_000L
+                it[surfaceTimeout] = 1_700_000_000_000L
                 it[hiddenIds] = setOf("a", "b")
                 it[sponsorColor] = "red"
             }
@@ -109,7 +109,7 @@ class DeviceKeysCopyTest {
             assertThat(device[proxyHost]).isEqualTo("10.0.0.2")
             assertThat(device[swipeGestures]).isFalse()
             assertThat(device[speedSwipeStep]).isEqualTo(0.25f)
-            assertThat(device[donationTime]).isEqualTo(1_700_000_000_000L)
+            assertThat(device[surfaceTimeout]).isEqualTo(1_700_000_000_000L)
             assertThat(device[hiddenIds]).containsExactly("a", "b")
             assertThat(device[lastUpdateCheck]).isEqualTo("123")
             assertThat(device[sponsorColor]).isNull()

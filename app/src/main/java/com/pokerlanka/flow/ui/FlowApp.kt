@@ -24,19 +24,16 @@ import androidx.media3.common.util.UnstableApi
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.pokerlanka.flow.MainActivity
 import com.pokerlanka.flow.data.local.NavBarLook
 import com.pokerlanka.flow.data.local.NavBarScroll
 import com.pokerlanka.flow.data.local.NavBarStyle
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.profile.PendingSlice
-import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.player.DeepFlowManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.SleepTimerManager
 import com.pokerlanka.flow.sync2.service.LinkedCatchUp
-import com.pokerlanka.flow.ui.components.donation.DonationPromptHost
 import com.pokerlanka.flow.ui.components.equalizer.LocalEqualizerState
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.LocalFlowSnackbarHostState
@@ -160,26 +157,13 @@ fun FlowApp(
         }
     }
 
-    // Onboarding check
-    var needsOnboarding by remember { mutableStateOf<Boolean?>(null) }
+    var startReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         PendingSlice.await()
         LinkedCatchUp.await()
         DeepFlowManager.initialize(context)
-        val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
-        // A viewer who is past onboarding never waits for the engine here; everyone else asks it (#1301).
-        needsOnboarding =
-            when {
-                bypass || preferences.onboardingDone.first() -> {
-                    false
-                }
-
-                else -> {
-                    FlowNeuroEngine.initialize(context)
-                    FlowNeuroEngine.needsOnboarding().also { preferences.setOnboardingDone(!it) }
-                }
-            }
+        startReady = true
         onStartDestinationKnown()
     }
 
@@ -206,7 +190,7 @@ fun FlowApp(
         currentRoute = currentRoute,
         defaultTab = defaultTab,
         isHomeNavigationEnabled = isHomeNavigationEnabled,
-        needsOnboarding = needsOnboarding,
+        startReady = startReady,
     )
 
     val navScrollState =
@@ -315,8 +299,7 @@ fun FlowApp(
         val currentDestinationRoute = currentEntry?.destination?.route
         val isNavigationRailVisible =
             !isInPipMode &&
-                needsOnboarding != null &&
-                currentDestinationRoute != "onboarding" &&
+                startReady &&
                 !(currentDestinationRoute == SHORTS_ROUTE_PATTERN && currentTab == null)
         val showVideoBar = activeMiniPlayer == ActiveMiniPlayer.VideoBar && !isInPipMode
         val showRemoteBar =
@@ -395,7 +378,7 @@ fun FlowApp(
                             .padding(if (isInPipMode) PaddingValues(0.dp) else contentPadding)
                             .nestedScroll(navScrollState.nestedScrollConnection),
                 ) {
-                    if (needsOnboarding != null) {
+                    if (startReady) {
                         val homeViewModel: HomeViewModel = hiltViewModel(activity!!)
                         LaunchedEffect(homeViewModel) {
                             homeViewModel.initialize(context.applicationContext)
@@ -423,14 +406,14 @@ fun FlowApp(
                                 LocalFlowSnackbarHostState provides snackbarHostState,
                                 LocalStatusBarHero provides statusBarHero,
                             ) {
-                                if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
+                                SubscriptionBellAlerts(snackbarHostState)
                                 LinkedSyncAlerts(snackbarHostState)
                                 SwitchRefusals(profileSwitchViewModel)
                                 PlayOnHost(onManageDevices = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.SYNC)) })
                                 FlowSharedTransitions(enabled = !lowRamDevice) {
                                     NavHost(
                                         navController = navController,
-                                        startDestination = if (needsOnboarding == true) "onboarding" else defaultStartRoute,
+                                        startDestination = defaultStartRoute,
                                         enterTransition = navTransitions.enter,
                                         exitTransition = navTransitions.exit,
                                         popEnterTransition = navTransitions.popEnter,
@@ -508,12 +491,8 @@ fun FlowApp(
                     },
         )
 
-        UpdateLaunchEffect(needsOnboarding = needsOnboarding) {
+        UpdateLaunchEffect(startReady = startReady) {
             navController.navigate(UPDATE_ROUTE) { launchSingleTop = true }
         }
-        DonationPromptHost(
-            enabled = needsOnboarding == false && !isInPipMode && !playerVisible,
-            onNavigateToDonations = { navController.navigate("donations") },
-        )
     }
 }

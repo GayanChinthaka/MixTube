@@ -7,13 +7,12 @@ import androidx.test.uiautomator.Until
 
 /** Journeys through the app shell, shared by the navigation benchmark and the baseline profile. */
 internal object NavigationJourneys {
-    const val BYPASS_ONBOARDING = "com.pokerlanka.flow.extra.BENCHMARK_BYPASS_ONBOARDING"
     private const val SETTLE_MS = 1_500L
     private const val FIND_TIMEOUT_MS = 10_000L
     private val TABS = listOf("Subs", "Library", "Home")
 
     fun MacrobenchmarkScope.openHome() {
-        startActivityAndWait { it.putExtra(BYPASS_ONBOARDING, true) }
+        startActivityAndWait()
         device.wait(Until.hasObject(By.res("home_video_card")), FIND_TIMEOUT_MS)
     }
 

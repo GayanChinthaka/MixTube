@@ -1,17 +1,14 @@
 package com.pokerlanka.flow.data.video
 
 import android.content.ContentUris
-import android.content.ContentValues
 import android.content.Context
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.dao.DownloadDao
-import com.pokerlanka.flow.data.local.entity.DownloadEntity
 import com.pokerlanka.flow.data.local.entity.DownloadFileType
 import com.pokerlanka.flow.data.local.entity.DownloadItemEntity
 import com.pokerlanka.flow.data.local.entity.DownloadItemStatus
@@ -23,6 +20,7 @@ import com.pokerlanka.flow.data.video.storage.DownloadDestination
 import com.pokerlanka.flow.data.video.storage.DownloadFiles
 import com.pokerlanka.flow.data.video.storage.DownloadLocation
 import com.pokerlanka.flow.data.video.storage.resolveDownloadDestination
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -243,24 +241,6 @@ class VideoDownloadManager
                             }.map { toDownloadedVideo(it) }
                     }.flowOn(Dispatchers.IO)
 
-        /** Save a new download with its items, replacing the file rows of an earlier attempt. */
-        suspend fun saveDownload(
-            video: Video,
-            items: List<DownloadItemEntity>,
-        ) {
-            downloadDao.replaceDownload(
-                DownloadEntity(
-                    videoId = video.id,
-                    title = video.title,
-                    uploader = video.channelName,
-                    duration = video.duration.toLong(),
-                    thumbnailUrl = video.thumbnailUrl,
-                    createdAt = System.currentTimeMillis(),
-                ),
-                items,
-            )
-        }
-
         /** Insert a download item and return its generated ID */
         suspend fun insertItem(item: DownloadItemEntity): Int = downloadDao.insertItem(item).toInt()
 
@@ -338,18 +318,6 @@ class VideoDownloadManager
             downloadDao.updateItemLocation(itemId, filePath, fileName)
         }
 
-        /**
-         * Removes [videoId]'s row and partial files before returning, unlike [deleteDownload], so a
-         * retry that writes to the same paths can't have its new file deleted behind it.
-         */
-        suspend fun discardForRetry(videoId: String) =
-            withContext(Dispatchers.IO) {
-                val download = downloadDao.getDownloadWithItems(videoId) ?: return@withContext
-                val filePaths = download.items.flatMap { artifactPathsFor(it.filePath) }.distinct()
-                downloadDao.deleteDownload(videoId)
-                filePaths.forEach { deleteFileFromDisk(it) }
-            }
-
         /** Delete download and its files from disk.
          *
          * Based on NewPipe's deletion order:
@@ -406,27 +374,6 @@ class VideoDownloadManager
                 }
             }
 
-        /**
-         * Delete every non-completed download row and its partial artifacts.
-         * Completed downloads are never touched.
-         */
-        suspend fun deleteIncompleteDownloads(): Int =
-            withContext(Dispatchers.IO) {
-                val incomplete =
-                    downloadDao
-                        .getAllDownloadsWithItemsOnce()
-                        .filter { download ->
-                            download.items.isEmpty() ||
-                                download.items.any { it.status != DownloadItemStatus.COMPLETED }
-                        }
-
-                var deleted = 0
-                incomplete.forEach { download ->
-                    if (deleteDownload(download.download.videoId)) deleted++
-                }
-                deleted
-            }
-
         private fun artifactPathsFor(path: String): List<String> =
             if (DownloadFiles.isDocument(path)) listOf(path) else listOf(path, "$path.video.tmp", "$path.audio.tmp")
 
@@ -468,11 +415,6 @@ class VideoDownloadManager
             return !file.exists()
         }
 
-        /** Legacy compat — same as deleteDownload */
-        suspend fun removeDownloadedVideo(videoId: String) {
-            deleteDownload(videoId)
-        }
-
         /** Get total storage used by downloads */
         suspend fun getTotalDownloadSize(): Long = downloadDao.getTotalDownloadSize()
 
@@ -499,29 +441,6 @@ class VideoDownloadManager
                 quality = dwi.items.firstOrNull()?.quality ?: "Unknown",
                 isAudioOnly = dwi.isAudioOnly,
             )
-
-        /** Generate a safe filename from title and quality.
-         *
-         * Supports international characters (Arabic, Chinese, Japanese, etc.) by using
-         * Unicode-aware character classes instead of ASCII-only ranges.
-         * Only characters that are illegal in filenames on Android/FAT filesystems
-         * are replaced with underscores.
-         */
-        fun generateFileName(
-            title: String,
-            quality: String,
-            extension: String = "mp4",
-        ): String {
-            val safeTitle =
-                title
-                    .replace(Regex("[^\\p{L}\\p{M}\\p{N}\\s._-]"), "_")
-                    .replace(Regex("\\s+"), " ")
-                    .replace(Regex("_+"), "_")
-                    .trim('_', ' ')
-                    .take(100)
-                    .ifEmpty { "video" }
-            return "${safeTitle}_$quality.$extension"
-        }
 
         /** Whether [path] belongs to a download being deleted, which a folder scan must not bring back. */
         internal fun isBeingDeleted(path: String): Boolean = path in recentlyDeletedPaths

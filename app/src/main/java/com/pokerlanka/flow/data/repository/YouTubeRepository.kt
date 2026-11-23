@@ -4,7 +4,6 @@ import android.util.Log
 import android.util.LruCache
 import com.pokerlanka.flow.data.comments.CommentsPageResult
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.model.VideoCollaborator
 import com.pokerlanka.flow.data.model.needsCollaboratorResolution
@@ -25,13 +24,11 @@ import com.pokerlanka.flow.innertube.pages.parseYouTubeViewCount
 import com.pokerlanka.flow.innertube.pages.search.resultVideos
 import com.pokerlanka.flow.innertube.pages.toWatchPageHeader
 import com.pokerlanka.flow.player.stream.InFlightRequestCoalescer
-import com.pokerlanka.flow.utils.PerformanceDispatcher
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import com.pokerlanka.flow.utils.avatarImageIdentityKey
 import com.pokerlanka.flow.utils.parseToTimestamp
 import com.pokerlanka.flow.utils.relativedate.RelativeUploadDateParser
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async

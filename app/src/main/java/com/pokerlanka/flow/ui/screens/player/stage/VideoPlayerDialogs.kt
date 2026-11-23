@@ -3,11 +3,7 @@ package com.pokerlanka.flow.ui.screens.player.stage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
-import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.ui.screens.player.dialogs.PlayerBottomSheetsContainer
 import com.pokerlanka.flow.ui.screens.player.dialogs.PlayerDialogsContainer

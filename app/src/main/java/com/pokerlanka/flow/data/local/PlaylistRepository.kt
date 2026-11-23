@@ -160,18 +160,12 @@ class PlaylistRepository
             playlistDao.removeVideoFromPlaylist(WATCH_LATER_ID, videoId)
         }
 
-        suspend fun clearWatchLater() {
-            playlistDao.deletePlaylist(WATCH_LATER_ID)
-        }
-
         fun getWatchLaterVideosFlow(): Flow<List<Video>> =
             playlistDao.getVideosForPlaylist(WATCH_LATER_ID).map { entities ->
                 entities.map { it.toDomain() }
             }
 
         fun getVideoOnlyWatchLaterFlow(): Flow<List<Video>> = getWatchLaterVideosFlow().map { list -> list.filter { !it.isMusic } }
-
-        fun getMusicOnlyWatchLaterFlow(): Flow<List<Video>> = getWatchLaterVideosFlow().map { list -> list.filter { it.isMusic } }
 
         fun getWatchLaterIdsFlow(): Flow<Set<String>> =
             playlistDao.getVideosForPlaylist(WATCH_LATER_ID).map { entities ->
@@ -424,9 +418,6 @@ class PlaylistRepository
         fun getUserCreatedMusicPlaylistsFlow(): Flow<List<PlaylistInfo>> =
             playlistDao.getUserCreatedMusicPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
 
-        fun getSavedMusicPlaylistsFlow(): Flow<List<PlaylistInfo>> =
-            playlistDao.getSavedMusicPlaylistsWithCount().map { items -> items.map(PlaylistWithCount::toPlaylistInfo) }
-
         suspend fun getSavedVideoPlaylistVideos(): List<Video> = playlistDao.getSavedVideoPlaylistVideos().map { it.toDomain() }
 
         suspend fun getPlaylistIdsForVideo(videoId: String): List<String> = playlistDao.getPlaylistIdsForVideo(videoId)
@@ -459,8 +450,6 @@ class PlaylistRepository
         }
 
         suspend fun getPlaylistEntity(playlistId: String): PlaylistEntity? = playlistDao.getPlaylist(playlistId)
-
-        fun observePlaylistEntity(playlistId: String): Flow<PlaylistEntity?> = playlistDao.observePlaylist(playlistId)
 
         suspend fun getPlaylistInfo(playlistId: String): PlaylistInfo? {
             val entity = playlistDao.getPlaylist(playlistId) ?: return null

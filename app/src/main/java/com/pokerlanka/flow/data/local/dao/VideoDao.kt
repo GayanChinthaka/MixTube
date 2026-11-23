@@ -15,14 +15,8 @@ interface VideoDao {
     @Query("SELECT DISTINCT channelId, channelName FROM videos WHERE channelId IN (:channelIds) AND channelName != ''")
     suspend fun channelNames(channelIds: List<String>): List<ChannelNameRow>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertVideo(video: VideoEntity)
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertVideoOrIgnore(video: VideoEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertVideos(videos: List<VideoEntity>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertVideosOrIgnore(videos: List<VideoEntity>)

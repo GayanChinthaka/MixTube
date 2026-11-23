@@ -70,14 +70,14 @@ internal fun FlowStartTabEffects(
     currentRoute: MutableState<String>,
     defaultTab: FlowTab,
     isHomeNavigationEnabled: Boolean,
-    needsOnboarding: Boolean?,
+    startReady: Boolean,
 ) {
     LaunchedEffect(defaultTab) {
         currentRoute.value = defaultTab.route
     }
 
-    LaunchedEffect(isHomeNavigationEnabled, currentRoute.value, defaultTab, needsOnboarding) {
-        if (needsOnboarding == false && !isHomeNavigationEnabled && currentRoute.value == "home") {
+    LaunchedEffect(isHomeNavigationEnabled, currentRoute.value, defaultTab, startReady) {
+        if (startReady && !isHomeNavigationEnabled && currentRoute.value == "home") {
             currentRoute.value = defaultTab.route
             navController.navigate(defaultTab.route) {
                 popUpTo("home") { inclusive = true }

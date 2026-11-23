@@ -15,8 +15,6 @@ enum class SlicePart {
     RECOMMENDATIONS,
 }
 
-private const val ONBOARDING_DONE = "onboarding_done"
-
 // This profile's state, not its preferences: what it is in the middle of, and work queued under it.
 private val ProfileStateKeys =
     setOf(
@@ -28,9 +26,7 @@ private val ProfileStateKeys =
     )
 
 /**
- * The seed a new profile starts from: only the ticked [parts], and never history, playlists, likes or notes.
- * Settings always come along with an explicit onboarding_done, so a profile without the engine runs onboarding even
- * when the one it was copied from had finished it.
+ * The seed a new profile starts from: only the ticked [parts], and never history, playlists or likes.
  */
 internal fun BackupData.seedFor(parts: Set<SlicePart>): BackupData {
     val settings = settings?.takeIf { SlicePart.SETTINGS in parts }?.withoutProfileState() ?: SettingsBackup()
@@ -43,10 +39,9 @@ internal fun BackupData.seedFor(parts: Set<SlicePart>): BackupData {
         playlistVideos = null,
         videos = null,
         subscriptionGroups = subscriptionGroups.takeIf { SlicePart.SUBSCRIPTIONS in parts },
-        notes = null,
         likedVideos = null,
         contentPreferences = contentPreferences.takeIf { SlicePart.RECOMMENDATIONS in parts },
-        settings = settings.copy(booleans = settings.booleans + (ONBOARDING_DONE to (SlicePart.RECOMMENDATIONS in parts))),
+        settings = settings,
     )
 }
 

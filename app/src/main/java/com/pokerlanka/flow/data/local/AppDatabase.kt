@@ -10,7 +10,6 @@ import com.pokerlanka.flow.data.local.dao.DownloadCollectionDao
 import com.pokerlanka.flow.data.local.dao.DownloadDao
 import com.pokerlanka.flow.data.local.dao.HomeFeedCacheDao
 import com.pokerlanka.flow.data.local.dao.MusicGraphDao
-import com.pokerlanka.flow.data.local.dao.NoteDao
 import com.pokerlanka.flow.data.local.dao.NotificationDao
 import com.pokerlanka.flow.data.local.dao.PlaylistDao
 import com.pokerlanka.flow.data.local.dao.RecognitionHistoryDao
@@ -31,7 +30,6 @@ import com.pokerlanka.flow.data.local.entity.MusicGraphPlaylistEntity
 import com.pokerlanka.flow.data.local.entity.MusicGraphTrackEntity
 import com.pokerlanka.flow.data.local.entity.MusicHomeCacheEntity
 import com.pokerlanka.flow.data.local.entity.MusicHomeChipEntity
-import com.pokerlanka.flow.data.local.entity.NoteEntity
 import com.pokerlanka.flow.data.local.entity.NotificationEntity
 import com.pokerlanka.flow.data.local.entity.PlaylistEntity
 import com.pokerlanka.flow.data.local.entity.PlaylistVideoCrossRef
@@ -44,6 +42,7 @@ import com.pokerlanka.flow.data.local.entity.VideoEntity
 import com.pokerlanka.flow.data.local.entity.WatchHistoryEntity
 import com.pokerlanka.flow.data.local.migrations.MIGRATIONS
 import com.pokerlanka.flow.data.local.migrations.Migration24To25
+import com.pokerlanka.flow.data.local.migrations.Migration33To34
 import com.pokerlanka.flow.data.profile.ProfileFiles
 
 @Database(
@@ -68,7 +67,6 @@ import com.pokerlanka.flow.data.profile.ProfileFiles
         MusicGraphAlbumEntity::class,
         MusicGraphPlaylistEntity::class,
         MusicGraphEdgeEntity::class,
-        NoteEntity::class,
         DownloadCollectionEntity::class,
         DownloadCollectionItemEntity::class,
     ],
@@ -82,8 +80,9 @@ import com.pokerlanka.flow.data.profile.ProfileFiles
         AutoMigration(from = 30, to = 31),
         AutoMigration(from = 31, to = 32),
         AutoMigration(from = 32, to = 33),
+        AutoMigration(from = 33, to = 34, spec = Migration33To34::class),
     ],
-    version = 33,
+    version = 34,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -92,8 +91,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
 
     abstract fun notificationDao(): NotificationDao
-
-    abstract fun noteDao(): NoteDao
 
     abstract fun cacheDao(): CacheDao
 

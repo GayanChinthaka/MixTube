@@ -71,7 +71,7 @@ class FlowNavigationBarTest {
     fun `tabs past the fourth move behind More and still navigate`() {
         setBar(FlowTab.entries, selected = FlowTab.Home)
 
-        rule.onAllNodesWithText(label(FlowTab.Library)).assertCountEquals(0)
+        rule.onAllNodesWithText(label(FlowTab.Search)).assertCountEquals(0)
         rule.onNodeWithText(context.getString(R.string.nav_more)).performClick()
         rule.onNodeWithText(label(FlowTab.Explore)).performClick()
 

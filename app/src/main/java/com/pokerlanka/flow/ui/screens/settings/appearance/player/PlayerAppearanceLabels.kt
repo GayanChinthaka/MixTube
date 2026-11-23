@@ -4,8 +4,6 @@ import androidx.annotation.StringRes
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.local.FullscreenSidePanelWidth
 import com.pokerlanka.flow.data.local.GestureOverlayStyle
-import com.pokerlanka.flow.data.local.MiniBarBackground
-import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
 import com.pokerlanka.flow.data.local.SeekbarPaddingMode
 import com.pokerlanka.flow.data.local.ShortsPlayerUiMode
 

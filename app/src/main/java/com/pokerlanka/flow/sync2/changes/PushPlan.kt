@@ -8,7 +8,6 @@ internal val COLLECTION_TABLES: Map<String, Set<String>> =
         SyncCollection.WATCH_HISTORY to setOf("watch_history"),
         SyncCollection.PLAYLISTS to setOf("playlists", "playlist_video_cross_ref", "videos"),
         SyncCollection.SUBSCRIPTIONS to setOf("subscription_groups"),
-        SyncCollection.NOTES to setOf("notes"),
     )
 
 /** The collections whose tables include any of [tables]. */

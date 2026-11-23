@@ -11,13 +11,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import com.pokerlanka.flow.data.model.Channel
 import com.pokerlanka.flow.data.model.Playlist
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.paging.SearchResultItem
-import com.pokerlanka.flow.data.paging.SearchShelfKind
 import com.pokerlanka.flow.innertube.pages.renderer.CommunityPost
 import com.pokerlanka.flow.ui.components.FeedGridLayout
 import com.pokerlanka.flow.ui.components.PlaylistCard

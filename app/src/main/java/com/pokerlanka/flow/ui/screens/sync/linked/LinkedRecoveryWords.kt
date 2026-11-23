@@ -24,13 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.components.shared.FlowNavRow
 import com.pokerlanka.flow.ui.components.shared.LocalDpadNavigation
 import com.pokerlanka.flow.ui.components.shared.dpadReadThrough
 import com.pokerlanka.flow.ui.screens.sync.QrCodeImage
 import com.pokerlanka.flow.ui.screens.sync.SyncActionRow
 import com.pokerlanka.flow.ui.screens.sync.SyncCard
-import com.pokerlanka.flow.ui.screens.sync.SyncRowGroup
 import com.pokerlanka.flow.ui.screens.sync.SyncStepHeader
 import com.pokerlanka.flow.ui.screens.sync.dpadQrPlate
 

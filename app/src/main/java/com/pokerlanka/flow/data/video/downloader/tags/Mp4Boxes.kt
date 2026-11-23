@@ -87,11 +87,6 @@ internal object Mp4Boxes {
         return buffer.array()
     }
 
-    fun childPayload(
-        bytes: ByteArray,
-        span: Span,
-    ): ByteArray = bytes.copyOfRange(span.payloadStart.toInt(), span.end.toInt())
-
     fun slice(
         bytes: ByteArray,
         span: Span,

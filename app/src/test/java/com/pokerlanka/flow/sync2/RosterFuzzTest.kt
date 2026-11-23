@@ -5,7 +5,6 @@ import com.pokerlanka.flow.sync.protocol.SyncSerialization
 import com.pokerlanka.flow.sync2.crypto.ProtocolError
 import com.pokerlanka.flow.sync2.crypto.ProtocolException
 import com.pokerlanka.flow.sync2.crypto.groupId
-import com.pokerlanka.flow.sync2.roster.Entry
 import com.pokerlanka.flow.sync2.roster.Op
 import com.pokerlanka.flow.sync2.roster.Role
 import com.pokerlanka.flow.sync2.roster.applyEntry

@@ -94,16 +94,6 @@ internal object RecapAggregates {
         return days
     }
 
-    /** The first day the video ledger holds anything; before it, only watch history knows. */
-    fun videoLedgerStart(video: VideoStatsSnapshot): LocalDate? =
-        video.months
-            .mapNotNull { (key, month) ->
-                val parsed = LedgerTime.parseMonth(key) ?: return@mapNotNull null
-                month.dayMs.keys
-                    .minOrNull()
-                    ?.let { parsed.dateOrNull(it) }
-            }.minOrNull()
-
     /** Some music results arrive with their view count where the artist belongs ("34M views"). */
     private fun String.looksLikeViewCount(): Boolean = ViewCountName.matches(trim())
 

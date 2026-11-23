@@ -13,7 +13,6 @@ import com.pokerlanka.flow.data.music.video.MusicVideoVersions
 import com.pokerlanka.flow.data.video.AutoDownloadTrigger
 import com.pokerlanka.flow.data.video.VideoDownloadOptions
 import com.pokerlanka.flow.data.video.VideoDownloadOptionsLoader
-import com.pokerlanka.flow.innertube.models.Artist
 import com.pokerlanka.flow.innertube.models.SongItem
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -106,35 +105,6 @@ class QuickActionsMessagesTest {
             viewModel.undo(messages.single().undo!!)
             testDispatcher.scheduler.advanceUntilIdle()
             verify(exactly = 1) { autoDownload.undo(video.id) }
-        }
-
-    @Test
-    fun `Watch video opens the song's official video`() =
-        runTest(testDispatcher) {
-            videoSearch =
-                { listOf(SongItem("video", "Anti-Hero", listOf(Artist("Taylor Swift", "ts")), musicVideoType = OMV, thumbnail = "")) }
-            val opened = mutableListOf<String>()
-
-            viewModel().watchVideo(song) { opened += it }
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertThat(opened).containsExactly("video")
-        }
-
-    @Test
-    fun `Watch video says so when the song has no video or the search fails`() =
-        runTest(testDispatcher) {
-            val viewModel = viewModel()
-            val messages = messagesOf(viewModel)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            viewModel.watchVideo(song) { error("nothing to open") }
-            testDispatcher.scheduler.advanceUntilIdle()
-            videoSearch = { throw java.io.IOException("offline") }
-            viewModel.watchVideo(song.copy(videoId = "other")) { error("nothing to open") }
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertThat(messages.map { it.text }).containsExactly(R.string.music_video_unavailable, R.string.music_video_failed).inOrder()
         }
 
     @Test

@@ -2,11 +2,9 @@ package com.pokerlanka.flow.ui.screens.settings.integrations
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.ThumbDownOffAlt
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,14 +14,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsPage
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
-import com.pokerlanka.flow.ui.components.settings.nav
 import com.pokerlanka.flow.ui.components.settings.switch
-import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.IntegrationsIndex
 
 /**

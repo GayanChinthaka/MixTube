@@ -2,22 +2,18 @@ package com.pokerlanka.flow.ui.screens.sync.linked
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddLink
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,14 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.sync2.device.WebDavLogin
 import com.pokerlanka.flow.sync2.linking.RestoreDevice
 import com.pokerlanka.flow.sync2.service.LinkedError
 import com.pokerlanka.flow.ui.components.settings.SettingsNotice
 import com.pokerlanka.flow.ui.screens.sync.SyncActionRow
-import com.pokerlanka.flow.ui.screens.sync.SyncCard
 import com.pokerlanka.flow.ui.screens.sync.SyncManualEntryContent
 import com.pokerlanka.flow.ui.screens.sync.SyncOption
 import com.pokerlanka.flow.ui.screens.sync.SyncOptions

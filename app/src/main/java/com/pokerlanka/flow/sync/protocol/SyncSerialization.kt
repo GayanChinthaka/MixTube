@@ -2,7 +2,6 @@ package com.pokerlanka.flow.sync.protocol
 
 import com.pokerlanka.flow.sync.canonical.CanonicalBrain
 import com.pokerlanka.flow.sync.canonical.CanonicalLike
-import com.pokerlanka.flow.sync.canonical.CanonicalNote
 import com.pokerlanka.flow.sync.canonical.CanonicalPlaylist
 import com.pokerlanka.flow.sync.canonical.CanonicalSetting
 import com.pokerlanka.flow.sync.canonical.CanonicalSubscribedChannel
@@ -148,12 +147,6 @@ object SyncSerialization {
     fun decodeSubscriptions(lines: List<String>): List<CanonicalSubscriptionGroup> =
         lines.filter { it.isNotBlank() }.map { json.decodeFromString(CanonicalSubscriptionGroup.serializer(), it) }
 
-    // --- notes ---
-    fun encodeNotes(records: List<CanonicalNote>) = wire(records.sortedBy { it.id }, CanonicalNote.serializer())
-
-    fun decodeNotes(lines: List<String>): List<CanonicalNote> =
-        lines.filter { it.isNotBlank() }.map { json.decodeFromString(CanonicalNote.serializer(), it) }
-
     private val recordSerializers: Map<String, KSerializer<*>> =
         mapOf(
             SyncCollection.WATCH_HISTORY to CanonicalWatchHistory.serializer(),
@@ -162,7 +155,6 @@ object SyncSerialization {
             SyncCollection.SETTINGS to CanonicalSetting.serializer(),
             SyncCollection.SUBSCRIBED_CHANNELS to CanonicalSubscribedChannel.serializer(),
             SyncCollection.SUBSCRIPTIONS to CanonicalSubscriptionGroup.serializer(),
-            SyncCollection.NOTES to CanonicalNote.serializer(),
             SyncCollection.FLOW_NEURO_BRAIN to CanonicalBrain.serializer(),
         )
 

@@ -102,8 +102,6 @@ object AppProxyManager {
         if (changed) livePools.forEach { it.evictAll() }
     }
 
-    fun currentConfig(): AppProxyConfig = config
-
     fun currentProxy(): Proxy? = config.toProxy()
 
     fun currentHttpProxyAuthorizationHeader(): String? = config.httpProxyAuthorizationHeader()

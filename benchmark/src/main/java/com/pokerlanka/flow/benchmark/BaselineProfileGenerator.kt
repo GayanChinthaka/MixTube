@@ -6,7 +6,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
-import com.pokerlanka.flow.benchmark.NavigationJourneys.BYPASS_ONBOARDING
 import com.pokerlanka.flow.benchmark.NavigationJourneys.openAndCloseSettings
 import com.pokerlanka.flow.benchmark.NavigationJourneys.openHome
 import com.pokerlanka.flow.benchmark.NavigationJourneys.scrollHome
@@ -38,7 +37,7 @@ class BaselineProfileGenerator {
     fun startup() =
         collectProfile(includeInStartupProfile = true) {
             pressHome()
-            startActivityAndWait { it.putExtra(BYPASS_ONBOARDING, true) }
+            startActivityAndWait()
         }
 
     /** The feed scroll journey, captured for the baseline profile only. */
@@ -46,7 +45,7 @@ class BaselineProfileGenerator {
     fun scrollFeed() =
         collectProfile(includeInStartupProfile = false) {
             pressHome()
-            startActivityAndWait { it.putExtra(BYPASS_ONBOARDING, true) }
+            startActivityAndWait()
             device.waitForIdle(UI_SETTLE_MS)
 
             flingFeed(Direction.DOWN, times = 3)

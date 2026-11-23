@@ -147,14 +147,6 @@ interface WatchHistoryDao {
     @Query("SELECT COUNT(*) FROM watch_history WHERE isShort = 0 AND isLocal = 0")
     fun getLibraryHistoryCount(): Flow<Int>
 
-    /**
-     * Returns video IDs that the user has already watched (position > 0 OR appeared in history).
-     * Used to filter watched shorts from the subscription shelf. Local files are excluded so the
-     * recommendation/feed engine never learns from them.
-     */
-    @Query("SELECT videoId FROM watch_history WHERE isMusic = 0 AND isLocal = 0")
-    suspend fun getAllWatchedVideoIds(): List<String>
-
     /** Every Short with progress; which of them count as watched is [WatchedThreshold.isWatched]'s call. */
     @Query(
         "SELECT videoId, position, duration, timestamp, isMusic, isLocal, isShort FROM watch_history " +

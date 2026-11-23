@@ -188,8 +188,8 @@ class SyncInteropTest {
             android(
                 link.client,
                 isHost = false,
-                localCaps = caps(SyncCollection.PLAYLISTS, SyncCollection.NOTES),
-                selection = Selection(send = listOf(SyncCollection.PLAYLISTS, SyncCollection.NOTES)),
+                localCaps = caps(SyncCollection.PLAYLISTS, "notes"),
+                selection = Selection(send = listOf(SyncCollection.PLAYLISTS, "notes")),
                 payload = mapOf(SyncCollection.PLAYLISTS to wire("""{"syncId":"p1"}""")),
             ).run(SyncRole.SENDER)
             receiver.await()

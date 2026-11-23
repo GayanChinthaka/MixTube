@@ -23,7 +23,6 @@ import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.local.SponsorBlockAction
 import com.pokerlanka.flow.data.local.SponsorBlockSkipButtonStyle
 import com.pokerlanka.flow.data.model.SponsorBlockSegment
-import com.pokerlanka.flow.ui.theme.PlayerScrim
 import com.pokerlanka.flow.ui.theme.PlayerScrimContent
 import com.pokerlanka.flow.ui.theme.PlayerScrimPanel
 import com.pokerlanka.flow.utils.sponsorCategoryLabelRes

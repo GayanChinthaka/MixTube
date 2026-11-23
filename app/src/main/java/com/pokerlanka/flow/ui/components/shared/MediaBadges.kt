@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -150,40 +148,5 @@ fun ExplicitBadge(modifier: Modifier = Modifier) {
         contentDescription = stringResource(R.string.label_explicit),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.size(18.dp),
-    )
-}
-
-/**
- * Marks an item as available offline. The only downloaded badge in the app.
- */
-@Composable
-fun DownloadedBadge(modifier: Modifier = Modifier) {
-    Icon(
-        imageVector = Icons.Rounded.OfflinePin,
-        contentDescription = stringResource(R.string.status_downloaded),
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = modifier.size(18.dp),
-    )
-}
-
-/**
- * Chart position, emphasised for the top three.
- */
-@Composable
-fun ChartRankBadge(
-    position: Int,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = stringResource(R.string.chart_position_template, position),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
-        color =
-            if (position <= 3) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        modifier = modifier.padding(end = BadgeSpacing),
     )
 }

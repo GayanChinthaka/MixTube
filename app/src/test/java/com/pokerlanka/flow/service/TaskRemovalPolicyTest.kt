@@ -48,8 +48,7 @@ class TaskRemovalPolicyTest {
     }
 
     @Test
-    fun `the lock screen player and widget setup ending are not the app being swiped away`() {
-        assertThat(isSideTaskRemoval("com.pokerlanka.flow.ui.screens.lockscreen.LockScreenPlayerActivity")).isTrue()
+    fun `the widget setup ending is not the app being swiped away`() {
         assertThat(isSideTaskRemoval("com.pokerlanka.flow.widget.config.WidgetConfigActivity")).isTrue()
     }
 

@@ -72,7 +72,6 @@ private fun recordKey(
         SyncCollection.SETTINGS -> field("key")
         SyncCollection.SUBSCRIPTIONS -> field("name")
         SyncCollection.SUBSCRIBED_CHANNELS -> field("channelId")
-        SyncCollection.NOTES -> field("id")
         PROFILES -> field("link")
         in BRAINS -> ""
         else -> null

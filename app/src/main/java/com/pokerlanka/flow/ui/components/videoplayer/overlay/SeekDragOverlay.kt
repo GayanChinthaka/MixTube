@@ -19,7 +19,6 @@ import com.pokerlanka.flow.player.stream.StoryboardLevel
 import com.pokerlanka.flow.player.stream.StoryboardSpec
 import com.pokerlanka.flow.ui.components.videoplayer.controls.SeekPreviewThumbnail
 import com.pokerlanka.flow.ui.components.videoplayer.controls.SeekPreviewWidth
-import com.pokerlanka.flow.ui.theme.PlayerScrim
 import com.pokerlanka.flow.ui.theme.PlayerScrimContent
 import com.pokerlanka.flow.ui.theme.PlayerScrimPanel
 import com.pokerlanka.flow.utils.formatDurationMillis

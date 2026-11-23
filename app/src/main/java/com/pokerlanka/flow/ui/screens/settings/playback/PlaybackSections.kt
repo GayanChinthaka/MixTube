@@ -2,7 +2,6 @@ package com.pokerlanka.flow.ui.screens.settings.playback
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryAlert
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -17,9 +16,7 @@ import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.components.settings.SettingsToggleGroupRow
 import com.pokerlanka.flow.ui.components.settings.choice
 import com.pokerlanka.flow.ui.components.settings.nav
-import com.pokerlanka.flow.ui.components.settings.slider
 import com.pokerlanka.flow.ui.components.settings.switch
-import com.pokerlanka.flow.ui.components.settings.toggleGroup
 import com.pokerlanka.flow.ui.components.shared.FlowNavRow
 import com.pokerlanka.flow.ui.components.shared.FlowSwitchRow
 import com.pokerlanka.flow.ui.components.shared.FlowToggleOption
@@ -27,8 +24,6 @@ import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.PlaybackGesturesIndex
 import com.pokerlanka.flow.ui.screens.settings.index.PlaybackIndex
 import com.pokerlanka.flow.ui.screens.settings.index.PlaybackShortsIndex
-import java.util.Locale
-import kotlin.math.abs
 
 private const val UNLIMITED_TITLE_LINES = 0
 private const val MS_PER_SECOND = 1000f
@@ -249,4 +244,3 @@ private fun SettingsListScope.shortsPlayerSection(
     switch(PlaybackShortsIndex.shortsPip, viewModel.shortsPip, viewModel::setShortsPip)
     switch(PlaybackShortsIndex.shortsContinueIntoFeed, viewModel.shortsContinueIntoFeed, viewModel::setShortsContinueIntoFeed)
 }
-

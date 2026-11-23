@@ -3,8 +3,6 @@ package com.pokerlanka.flow.ui.screens.player
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.engagement.VideoEngagementUseCase
 import com.pokerlanka.flow.data.local.*
@@ -29,6 +27,8 @@ import com.pokerlanka.flow.player.stream.PlaybackLoadResolver
 import com.pokerlanka.flow.player.stream.ResetYouTubeSession
 import com.pokerlanka.flow.player.stream.UpcomingPremiereProbe
 import com.pokerlanka.flow.ui.screens.player.state.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
@@ -157,9 +157,6 @@ class VideoPlayerViewModel
         val fullscreenOpen: StateFlow<String?> = presence.fullscreenOpen
 
         fun consumeFullscreenOpen(videoId: String) = presence.consumeFullscreenOpen(videoId)
-
-        /** Arms the live chat for [videoId]; the drip loop itself waits for a visible panel. */
-        fun maybeStartLiveChat(videoId: String) = liveChat.start(videoId)
 
         fun stopLiveChat() = liveChat.stop()
 

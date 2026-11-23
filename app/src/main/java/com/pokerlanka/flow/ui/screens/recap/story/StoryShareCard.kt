@@ -33,7 +33,6 @@ import com.pokerlanka.flow.data.stats.RecapSummary
 import com.pokerlanka.flow.ui.components.shared.FlowMorphingPortrait
 import com.pokerlanka.flow.ui.components.stats.spentTimeLabel
 import com.pokerlanka.flow.ui.screens.recap.labels
-import com.pokerlanka.flow.ui.screens.recap.readable
 
 /** A 9:16 poster, the shape story apps expect; the image shared is always this size. */
 internal val ShareCardWidth = 360.dp

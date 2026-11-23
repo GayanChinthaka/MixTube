@@ -883,6 +883,24 @@ internal class NeuroTokenizer(
     internal val lemmas: Map<String, String> get() = lemmaMap
     internal val baseStopWords: Set<String> get() = stopWords
 
+    /** Words the tokenizer's own lists compare keys with; key spec 2 never stems them ([NeuroStemmer]). */
+    internal val curatedWords: Set<String> by lazy {
+        buildSet {
+            addAll(protectedWords)
+            addAll(NeuroKeySpec.NEVER_ALONE)
+            addAll(channelBranding)
+            addAll(highPacingWords)
+            addAll(lowPacingWords)
+            domainDisambiguation.forEach { (word, contexts) ->
+                add(word)
+                contexts.forEach { context ->
+                    add(context.domain)
+                    addAll(context.contextWords)
+                }
+            }
+        }
+    }
+
     private val stopLists = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /** [language]'s stop words, less the [protectedWords]. */
@@ -2714,6 +2732,52 @@ internal class NeuroTokenizer(
     // Only the topic keywords should enter the topic vector.
     // Personal names and branding are noise.
     // ══════════════════════════════════════════════
+
+    private val channelBranding =
+        hashSetOf(
+            "tv",
+            "hq",
+            "official",
+            "studios",
+            "studio",
+            "media",
+            "network",
+            "show",
+            "channel",
+            "daily",
+            "weekly",
+            "clips",
+            "highlights",
+            "productions",
+            "entertainment",
+            "records",
+            "label",
+            "publishing",
+            "digital",
+            "online",
+            "plus",
+            "extra",
+            "prime",
+            "live",
+            "vlog",
+            "vlogs",
+            "sensei",
+            "guru",
+            "master",
+            "pro",
+            "expert",
+            "academy",
+            "zone",
+            "hub",
+            "spot",
+            "world",
+            "nation",
+            "central",
+            "insider",
+            "minute",
+            "bytes",
+            "bits",
+        )
 
     private val alwaysTopical =
         hashSetOf(

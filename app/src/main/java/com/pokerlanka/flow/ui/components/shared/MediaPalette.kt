@@ -133,17 +133,6 @@ fun rememberArtworkAccent(thumbnailUrl: String?): Color? {
 private const val ACCENT_SAMPLE_PX = 64
 private val artworkAccents = LruCache<String, Color>(256)
 
-/** The palette of a decoded cover, off the composition, for surfaces with no composition of their own. */
-fun mediaPaletteOf(
-    bitmap: Bitmap,
-    fallbackBase: Color,
-    fallbackAccent: Color,
-): MediaPalette {
-    val (base, accent) = artworkSwatches(bitmap)
-    val resolvedBase = base ?: fallbackBase
-    return MediaPalette(base = resolvedBase, accent = accent ?: fallbackAccent, onBase = onBaseFor(resolvedBase))
-}
-
 /** A dark swatch to sit under the content and a vivid one to draw with, either possibly missing. */
 private fun artworkSwatches(bitmap: Bitmap): Pair<Color?, Color?> {
     val palette = Palette.from(bitmap).generate()

@@ -4,10 +4,8 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.VideoCollaborator
-import com.pokerlanka.flow.innertube.models.AccountInfo
 import com.pokerlanka.flow.innertube.models.AlbumItem
 import com.pokerlanka.flow.innertube.models.Artist
-import com.pokerlanka.flow.innertube.models.ArtistItem
 import com.pokerlanka.flow.innertube.models.BrowseEndpoint
 import com.pokerlanka.flow.innertube.models.GridRenderer
 import com.pokerlanka.flow.innertube.models.MediaInfo
@@ -16,14 +14,10 @@ import com.pokerlanka.flow.innertube.models.MusicResponsiveHeaderRenderer
 import com.pokerlanka.flow.innertube.models.MusicShelfRenderer
 import com.pokerlanka.flow.innertube.models.PlaylistItem
 import com.pokerlanka.flow.innertube.models.ReturnYouTubeDislikeResponse
-import com.pokerlanka.flow.innertube.models.Run
-import com.pokerlanka.flow.innertube.models.Runs
 import com.pokerlanka.flow.innertube.models.SearchSuggestions
 import com.pokerlanka.flow.innertube.models.SongItem
 import com.pokerlanka.flow.innertube.models.WatchEndpoint
-import com.pokerlanka.flow.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_ATV
 import com.pokerlanka.flow.innertube.models.YouTubeClient
-import com.pokerlanka.flow.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
 import com.pokerlanka.flow.innertube.models.YouTubeClient.Companion.WEB
 import com.pokerlanka.flow.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.pokerlanka.flow.innertube.models.YouTubeLocale
@@ -31,7 +25,6 @@ import com.pokerlanka.flow.innertube.models.body.BrowseBody
 import com.pokerlanka.flow.innertube.models.getContinuation
 import com.pokerlanka.flow.innertube.models.getItems
 import com.pokerlanka.flow.innertube.models.oddElements
-import com.pokerlanka.flow.innertube.models.response.AccountMenuResponse
 import com.pokerlanka.flow.innertube.models.response.BrowseResponse
 import com.pokerlanka.flow.innertube.models.response.ChannelVideosResponse
 import com.pokerlanka.flow.innertube.models.response.CreatePlaylistResponse
@@ -39,7 +32,6 @@ import com.pokerlanka.flow.innertube.models.response.EditPlaylistResponse
 import com.pokerlanka.flow.innertube.models.response.GetQueueResponse
 import com.pokerlanka.flow.innertube.models.response.GetSearchSuggestionsResponse
 import com.pokerlanka.flow.innertube.models.response.GetTranscriptResponse
-import com.pokerlanka.flow.innertube.models.response.ImageUploadResponse
 import com.pokerlanka.flow.innertube.models.response.NextResponse
 import com.pokerlanka.flow.innertube.models.response.PaidPromotionLabel
 import com.pokerlanka.flow.innertube.models.response.PaidPromotionResponse
@@ -48,13 +40,10 @@ import com.pokerlanka.flow.innertube.models.response.ResolveUrlResponse
 import com.pokerlanka.flow.innertube.models.response.SearchResponse
 import com.pokerlanka.flow.innertube.models.response.channelVideoCountText
 import com.pokerlanka.flow.innertube.pages.AlbumPage
-import com.pokerlanka.flow.innertube.pages.ArtistItemsContinuationPage
-import com.pokerlanka.flow.innertube.pages.ArtistItemsPage
 import com.pokerlanka.flow.innertube.pages.ArtistPage
 import com.pokerlanka.flow.innertube.pages.BrowseResult
 import com.pokerlanka.flow.innertube.pages.ChartsPage
 import com.pokerlanka.flow.innertube.pages.ExplorePage
-import com.pokerlanka.flow.innertube.pages.HistoryPage
 import com.pokerlanka.flow.innertube.pages.HomePage
 import com.pokerlanka.flow.innertube.pages.LibraryContinuationPage
 import com.pokerlanka.flow.innertube.pages.LibraryPage
@@ -69,8 +58,6 @@ import com.pokerlanka.flow.innertube.pages.RelatedPage
 import com.pokerlanka.flow.innertube.pages.SearchPage
 import com.pokerlanka.flow.innertube.pages.SearchResult
 import com.pokerlanka.flow.innertube.pages.SearchSuggestionPage
-import com.pokerlanka.flow.innertube.pages.SearchSummaryPage
-import com.pokerlanka.flow.innertube.pages.TimedLyricLine
 import com.pokerlanka.flow.innertube.pages.VideoCommentsPage
 import com.pokerlanka.flow.innertube.pages.VideoCommentsPanelHeader
 import com.pokerlanka.flow.innertube.pages.VideoCommentsSection
@@ -85,9 +72,7 @@ import com.pokerlanka.flow.innertube.pages.channel.ChannelSortOption
 import com.pokerlanka.flow.innertube.pages.channel.ChannelTabContent
 import com.pokerlanka.flow.innertube.pages.channel.ChannelTabKind
 import com.pokerlanka.flow.innertube.pages.channel.channelAboutContinuation
-import com.pokerlanka.flow.innertube.pages.channel.channelSortOptions
 import com.pokerlanka.flow.innertube.pages.channel.parseChannelSearchResponse
-import com.pokerlanka.flow.innertube.pages.channel.parseLengthText
 import com.pokerlanka.flow.innertube.pages.channel.shouldSearchChannelInEnglish
 import com.pokerlanka.flow.innertube.pages.channel.toChannelAbout
 import com.pokerlanka.flow.innertube.pages.channel.toChannelHeader
@@ -101,7 +86,6 @@ import com.pokerlanka.flow.innertube.pages.explore.ranked
 import com.pokerlanka.flow.innertube.pages.explore.toExploreDestinationShell
 import com.pokerlanka.flow.innertube.pages.explore.trendingVideoChart
 import com.pokerlanka.flow.innertube.pages.mixSeedVideoId
-import com.pokerlanka.flow.innertube.pages.parseYouTubeViewCount
 import com.pokerlanka.flow.innertube.pages.reel.ReelItem
 import com.pokerlanka.flow.innertube.pages.reel.ReelLockup
 import com.pokerlanka.flow.innertube.pages.reel.ReelParams
@@ -114,14 +98,12 @@ import com.pokerlanka.flow.innertube.pages.renderer.CommunityPostsPage
 import com.pokerlanka.flow.innertube.pages.renderer.FeedItemOwner
 import com.pokerlanka.flow.innertube.pages.renderer.FeedShelf
 import com.pokerlanka.flow.innertube.pages.renderer.collaboratorDialog
-import com.pokerlanka.flow.innertube.pages.renderer.lockupDateAndViews
 import com.pokerlanka.flow.innertube.pages.renderer.toCommunityCommentsPage
 import com.pokerlanka.flow.innertube.pages.renderer.toCommunityPostsPage
 import com.pokerlanka.flow.innertube.pages.search.SearchResultsPage
 import com.pokerlanka.flow.innertube.pages.search.SearchSuggestion
 import com.pokerlanka.flow.innertube.pages.search.parseSearchSuggestions
 import com.pokerlanka.flow.innertube.pages.search.toSearchResultsPage
-import com.pokerlanka.flow.innertube.pages.timedLyricLines
 import com.pokerlanka.flow.innertube.pages.toCommentRepliesPage
 import com.pokerlanka.flow.innertube.pages.toLiveMetadataUpdate
 import com.pokerlanka.flow.innertube.pages.toMixPlaylistPage
@@ -133,16 +115,12 @@ import com.pokerlanka.flow.innertube.pages.videoCommentsPanelHeader
 import com.pokerlanka.flow.innertube.pages.videoCommentsSection
 import com.pokerlanka.flow.utils.PerformanceDispatcher
 import com.pokerlanka.flow.utils.avatarImageIdentityKey
-import com.pokerlanka.flow.utils.relativedate.RelativeUploadDateParser
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -165,7 +143,6 @@ import kotlin.random.Random
 object YouTube {
     private val innerTube = InnerTube()
     private const val CHANNEL_VIDEOS_PARAMS = "EgZ2aWRlb3PyBgQKAjoA"
-    private const val CHANNEL_LIVE_PARAMS = "EgdzdHJlYW1z8gYECgJ6AA%3D%3D"
     private const val CHANNEL_POSTS_PARAMS = "EgVwb3N0c_IGBAoCSgA="
     private const val CHANNEL_SHORTS_PARAMS = "EgZzaG9ydHPyBgUKA5oBAA=="
 
@@ -245,11 +222,6 @@ object YouTube {
                             }
                         }.orEmpty(),
             )
-        }
-
-    suspend fun searchSummary(query: String): Result<SearchSummaryPage> =
-        runCatching {
-            SearchSummaryPage.fromSearchResponse(innerTube.search(WEB_REMIX, query).body<SearchResponse>())
         }
 
     suspend fun search(
@@ -617,32 +589,6 @@ object YouTube {
             search(searchLocale.copy(hl = CHANNEL_SEARCH_FALLBACK_LANGUAGE))
         }
 
-    suspend fun channelVideos(
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-    ): Result<ChannelVideoSearchResult> = channelVideosPage(channelId, channelName, channelThumbnailUrl, CHANNEL_VIDEOS_PARAMS, false)
-
-    suspend fun channelVideosContinuation(
-        continuation: String,
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-    ): Result<ChannelVideoSearchResult> = channelVideosPage(channelId, channelName, channelThumbnailUrl, null, false, continuation)
-
-    suspend fun channelLiveStreams(
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-    ): Result<ChannelVideoSearchResult> = channelVideosPage(channelId, channelName, channelThumbnailUrl, CHANNEL_LIVE_PARAMS, true)
-
-    suspend fun channelLiveStreamsContinuation(
-        continuation: String,
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-    ): Result<ChannelVideoSearchResult> = channelVideosPage(channelId, channelName, channelThumbnailUrl, null, true, continuation)
-
     /**
      * A channel's Shorts tab, including its sort bar. Unlike the Videos and Live tabs this goes
      * through the native client rather than NewPipe, because NewPipe's `ChannelTabInfo` has no
@@ -812,196 +758,6 @@ object YouTube {
                 continuation = continuation,
             )
         return Json.parseToJsonElement(response.bodyAsText()).toCommunityCommentsPage()
-    }
-
-    private suspend fun channelVideosPage(
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-        params: String?,
-        isLive: Boolean,
-        continuation: String? = null,
-    ): Result<ChannelVideoSearchResult> =
-        runCatching {
-            val client = currentWebClient()
-            val httpResponse =
-                innerTube.channelBrowse(
-                    client = client,
-                    channelId = if (continuation == null) channelId else null,
-                    params = params,
-                    continuation = continuation,
-                )
-            val rawBody = httpResponse.bodyAsText()
-            val lenientJson =
-                Json {
-                    ignoreUnknownKeys = true
-                    explicitNulls = false
-                }
-            val response = lenientJson.decodeFromString<ChannelVideosResponse>(rawBody)
-            val sorts = Json.parseToJsonElement(rawBody).channelSortOptions()
-            parseChannelVideosResponse(response, channelId, channelName, channelThumbnailUrl, isLive)
-                .copy(sorts = sorts)
-        }
-
-    private fun parseChannelVideosResponse(
-        response: ChannelVideosResponse,
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-        isLive: Boolean,
-    ): ChannelVideoSearchResult {
-        val metadata = response.metadata?.channelMetadataRenderer
-        val resolvedChannelId =
-            metadata?.externalChannelId
-                ?: metadata?.externalId
-                ?: channelId
-        val resolvedChannelName = metadata?.title?.takeIf { it.isNotBlank() } ?: channelName
-        val resolvedThumbnail =
-            metadata
-                ?.avatar
-                ?.thumbnails
-                ?.maxByOrNull { it.width ?: 0 }
-                ?.url
-                ?: channelThumbnailUrl
-
-        val richItems = mutableListOf<ChannelVideosResponse.RichItem>()
-        response.onResponseReceivedActions
-            ?.flatMap {
-                it.appendContinuationItemsAction?.continuationItems.orEmpty() +
-                    it.reloadContinuationItemsCommand?.continuationItems.orEmpty()
-            }?.let { richItems += it }
-
-        response.continuationContents
-            ?.richGridContinuation
-            ?.contents
-            ?.let { richItems += it }
-
-        val tabs =
-            response.contents
-                ?.twoColumnBrowseResultsRenderer
-                ?.tabs
-                .orEmpty()
-        val selectedTab =
-            tabs.firstOrNull { it.tabRenderer?.selected == true }?.tabRenderer
-                ?: tabs.firstOrNull { it.tabRenderer?.content?.richGridRenderer != null }?.tabRenderer
-                ?: tabs.firstOrNull { it.expandableTabRenderer?.content?.richGridRenderer != null }?.expandableTabRenderer
-        selectedTab
-            ?.content
-            ?.richGridRenderer
-            ?.contents
-            ?.let { richItems += it }
-
-        val videos = mutableListOf<com.pokerlanka.flow.data.model.Video>()
-        var nextContinuation: String? = null
-        richItems.forEach { richItem ->
-            val content = richItem.richItemRenderer?.content
-            content
-                ?.lockupViewModel
-                ?.let { parseLockupViewModel(it, resolvedChannelId, resolvedChannelName, resolvedThumbnail, isLive) }
-                ?.let { videos.add(it) }
-            content
-                ?.videoRenderer
-                ?.let { parseBrowseVideoRenderer(it, resolvedChannelId, resolvedChannelName, resolvedThumbnail, isLive) }
-                ?.let { videos.add(it) }
-            richItem.continuationItemRenderer
-                ?.continuationEndpoint
-                ?.continuationCommand
-                ?.token
-                ?.let { nextContinuation = it }
-        }
-
-        return ChannelVideoSearchResult(
-            videos = videos.distinctBy { it.id },
-            continuation = nextContinuation,
-            channelVideoCountText = response.channelVideoCountText(),
-        )
-    }
-
-    private fun parseLockupViewModel(
-        lockup: ChannelVideosResponse.LockupViewModel,
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-        isLive: Boolean,
-    ): com.pokerlanka.flow.data.model.Video? {
-        val videoId = lockup.contentId ?: return null
-        val metadata = lockup.metadata?.lockupMetadataViewModel
-        val title = metadata?.title?.content?.takeIf { it.isNotBlank() } ?: return null
-        val thumbnail =
-            lockup.contentImage
-                ?.thumbnailViewModel
-                ?.image
-                ?.sources
-                ?.maxByOrNull { it.width ?: 0 }
-                ?.url
-                ?: "https://i.ytimg.com/vi/$videoId/hq720.jpg"
-        val durationText =
-            lockup.contentImage
-                ?.thumbnailViewModel
-                ?.overlays
-                ?.firstNotNullOfOrNull { overlay ->
-                    overlay.thumbnailBottomOverlayViewModel
-                        ?.badges
-                        ?.firstNotNullOfOrNull { it.thumbnailBadgeViewModel?.text }
-                }
-        val parts =
-            metadata
-                ?.metadata
-                ?.contentMetadataViewModel
-                ?.metadataRows
-                ?.firstOrNull()
-                ?.metadataParts
-                ?.mapNotNull { it.text?.content?.takeIf(String::isNotBlank) }
-                .orEmpty()
-        val (viewsText, uploadText, uploadTimestamp) = lockupDateAndViews(parts, locale.hl)
-
-        return com.pokerlanka.flow.data.model.Video(
-            id = videoId,
-            title = title,
-            channelName = channelName,
-            channelId = channelId,
-            thumbnailUrl = thumbnail,
-            duration = parseLengthText(durationText),
-            viewCount = parseYouTubeViewCount(viewsText),
-            uploadDate = uploadText,
-            timestamp = uploadTimestamp ?: 0L,
-            channelThumbnailUrl = channelThumbnailUrl,
-            isLive = isLive || viewsText?.contains("watching", ignoreCase = true) == true,
-        )
-    }
-
-    private fun parseBrowseVideoRenderer(
-        r: ChannelVideosResponse.VideoRenderer,
-        channelId: String,
-        channelName: String,
-        channelThumbnailUrl: String,
-        isLive: Boolean,
-    ): com.pokerlanka.flow.data.model.Video? {
-        val videoId = r.videoId ?: return null
-        val title = r.title?.textValue()?.takeIf { it.isNotBlank() } ?: return null
-        val thumbnail =
-            r.thumbnail
-                ?.thumbnails
-                ?.maxByOrNull { it.width ?: 0 }
-                ?.url
-                ?: "https://i.ytimg.com/vi/$videoId/hq720.jpg"
-        val uploadText = r.publishedTimeText?.textValue().orEmpty()
-        val viewsText = r.viewCountText?.textValue()
-        val avatarUrls = r.channelAvatarUrls(channelThumbnailUrl)
-        return com.pokerlanka.flow.data.model.Video(
-            id = videoId,
-            title = title,
-            channelName = channelName,
-            channelId = channelId,
-            thumbnailUrl = thumbnail,
-            duration = parseLengthText(r.lengthText?.textValue()),
-            viewCount = parseYouTubeViewCount(viewsText),
-            uploadDate = uploadText,
-            timestamp = RelativeUploadDateParser.parse(uploadText, locale.hl) ?: 0L,
-            channelThumbnailUrl = avatarUrls.firstOrNull().orEmpty(),
-            channelThumbnailUrls = avatarUrls,
-            isLive = isLive || viewsText?.contains("watching", ignoreCase = true) == true,
-        )
     }
 
     private fun ChannelVideosResponse.SimpleText.textValue(): String? = simpleText ?: runs?.joinToString("") { it.text.orEmpty() }
@@ -1267,166 +1023,6 @@ object YouTube {
     suspend fun artist(browseId: String): Result<ArtistPage> =
         runCatching {
             ArtistPage.fromBrowseResponse(browseId, innerTube.browse(WEB_REMIX, browseId).body<BrowseResponse>())
-        }
-
-    suspend fun artistItems(endpoint: BrowseEndpoint): Result<ArtistItemsPage> =
-        runCatching {
-            val response = innerTube.browse(WEB_REMIX, endpoint.browseId, endpoint.params).body<BrowseResponse>()
-            val sectionContent =
-                response.contents
-                    ?.singleColumnBrowseResultsRenderer
-                    ?.tabs
-                    ?.firstOrNull()
-                    ?.tabRenderer
-                    ?.content
-                    ?.sectionListRenderer
-                    ?.contents
-                    ?.firstOrNull()
-
-            val gridRenderer = sectionContent?.gridRenderer
-            val musicCarouselShelfRenderer = sectionContent?.musicCarouselShelfRenderer
-            val musicPlaylistShelfRenderer = sectionContent?.musicPlaylistShelfRenderer
-            val musicShelfRenderer = sectionContent?.musicShelfRenderer
-
-            when {
-                gridRenderer != null -> {
-                    ArtistItemsPage(
-                        title =
-                            gridRenderer.header
-                                ?.gridHeaderRenderer
-                                ?.title
-                                ?.runs
-                                ?.firstOrNull()
-                                ?.text
-                                .orEmpty(),
-                        items =
-                            gridRenderer.items.mapNotNull {
-                                it.musicTwoRowItemRenderer?.let { renderer ->
-                                    ArtistItemsPage.fromMusicTwoRowItemRenderer(renderer)
-                                }
-                            },
-                        continuation = gridRenderer.continuations?.getContinuation(),
-                    )
-                }
-
-                musicCarouselShelfRenderer != null -> {
-                    ArtistItemsPage(
-                        title =
-                            musicCarouselShelfRenderer.header
-                                ?.musicCarouselShelfBasicHeaderRenderer
-                                ?.title
-                                ?.runs
-                                ?.firstOrNull()
-                                ?.text
-                                .orEmpty(),
-                        items =
-                            musicCarouselShelfRenderer.contents.mapNotNull { content ->
-                                content.musicTwoRowItemRenderer?.let { renderer ->
-                                    ArtistItemsPage.fromMusicTwoRowItemRenderer(renderer)
-                                } ?: content.musicResponsiveListItemRenderer?.let { renderer ->
-                                    ArtistItemsPage.fromMusicResponsiveListItemRenderer(renderer)
-                                }
-                            },
-                        continuation = null,
-                    )
-                }
-
-                musicShelfRenderer != null -> {
-                    ArtistItemsPage(
-                        title =
-                            musicShelfRenderer.title
-                                ?.runs
-                                ?.firstOrNull()
-                                ?.text
-                                ?: response.header
-                                    ?.musicHeaderRenderer
-                                    ?.title
-                                    ?.runs
-                                    ?.firstOrNull()
-                                    ?.text
-                                ?: "",
-                        items =
-                            musicShelfRenderer.contents?.getItems()?.mapNotNull {
-                                ArtistItemsPage.fromMusicResponsiveListItemRenderer(it)
-                            } ?: emptyList(),
-                        continuation = musicShelfRenderer.continuations?.getContinuation(),
-                    )
-                }
-
-                else -> {
-                    ArtistItemsPage(
-                        title =
-                            response.header
-                                ?.musicHeaderRenderer
-                                ?.title
-                                ?.runs
-                                ?.firstOrNull()
-                                ?.text ?: "",
-                        items =
-                            musicPlaylistShelfRenderer?.contents?.getItems()?.mapNotNull {
-                                ArtistItemsPage.fromMusicResponsiveListItemRenderer(it)
-                            } ?: emptyList(),
-                        continuation = musicPlaylistShelfRenderer?.contents?.getContinuation(),
-                    )
-                }
-            }
-        }
-
-    suspend fun artistItemsContinuation(continuation: String): Result<ArtistItemsContinuationPage> =
-        runCatching {
-            val response = innerTube.browse(WEB_REMIX, continuation = continuation).body<BrowseResponse>()
-
-            when {
-                response.continuationContents?.gridContinuation != null -> {
-                    val gridContinuation = response.continuationContents.gridContinuation
-                    ArtistItemsContinuationPage(
-                        items =
-                            gridContinuation.items.mapNotNull {
-                                it.musicTwoRowItemRenderer?.let { renderer ->
-                                    ArtistItemsPage.fromMusicTwoRowItemRenderer(renderer)
-                                }
-                            },
-                        continuation = gridContinuation.continuations?.getContinuation(),
-                    )
-                }
-
-                response.continuationContents?.musicPlaylistShelfContinuation != null -> {
-                    val musicPlaylistShelfContinuation = response.continuationContents.musicPlaylistShelfContinuation
-                    ArtistItemsContinuationPage(
-                        items =
-                            musicPlaylistShelfContinuation.contents.getItems().mapNotNull {
-                                ArtistItemsPage.fromMusicResponsiveListItemRenderer(it)
-                            },
-                        continuation = musicPlaylistShelfContinuation.continuations?.getContinuation(),
-                    )
-                }
-
-                response.continuationContents?.musicShelfContinuation != null -> {
-                    val musicShelfContinuation = response.continuationContents!!.musicShelfContinuation!!
-                    ArtistItemsContinuationPage(
-                        items =
-                            musicShelfContinuation.contents?.getItems()?.mapNotNull {
-                                ArtistItemsPage.fromMusicResponsiveListItemRenderer(it)
-                            } ?: emptyList(),
-                        continuation = musicShelfContinuation.continuations?.getContinuation(),
-                    )
-                }
-
-                else -> {
-                    val continuationItems =
-                        response.onResponseReceivedActions
-                            ?.firstOrNull()
-                            ?.appendContinuationItemsAction
-                            ?.continuationItems
-                    ArtistItemsContinuationPage(
-                        items =
-                            continuationItems?.getItems()?.mapNotNull {
-                                ArtistItemsPage.fromMusicResponsiveListItemRenderer(it)
-                            } ?: emptyList(),
-                        continuation = continuationItems?.getContinuation(),
-                    )
-                }
-            }
         }
 
     // A podcast's playlist page lists its episodes but has no header; the show page has one.
@@ -1919,43 +1515,6 @@ object YouTube {
             }
         }
 
-    suspend fun libraryRecentActivity(): Result<LibraryPage> =
-        runCatching {
-            val continuation = LibraryFilter.FILTER_RECENT_ACTIVITY.value
-
-            val response =
-                innerTube
-                    .browse(
-                        client = WEB_REMIX,
-                        continuation = continuation,
-                        setLogin = true,
-                    ).body<BrowseResponse>()
-
-            val items =
-                response.continuationContents
-                    ?.sectionListContinuation
-                    ?.contents
-                    ?.firstOrNull()
-                    ?.gridRenderer
-                    ?.items!!
-                    .mapNotNull {
-                        it.musicTwoRowItemRenderer?.let { renderer ->
-                            LibraryPage.fromMusicTwoRowItemRenderer(renderer)
-                        }
-                    }.toMutableList()
-
-            items.forEachIndexed { index, item ->
-                if (item is ArtistItem) {
-                    items[index] = artist(item.id).getOrNull()?.artist!!.copy(thumbnail = item.thumbnail)
-                }
-            }
-
-            LibraryPage(
-                items = items,
-                continuation = null,
-            )
-        }
-
     suspend fun getChartsPage(
         country: String? = null,
         continuation: String? = null,
@@ -1971,34 +1530,6 @@ object YouTube {
                         formData = country?.let { BrowseBody.FormData(selectedValues = listOf(it)) },
                     ).body<BrowseResponse>()
             ChartsPage.fromBrowseResponse(response, country)
-        }
-
-    suspend fun musicHistory() =
-        runCatching {
-            val response =
-                innerTube
-                    .browse(
-                        client = WEB_REMIX,
-                        browseId = "FEmusic_history",
-                        setLogin = true,
-                    ).body<BrowseResponse>()
-
-            HistoryPage(
-                sections =
-                    response.contents
-                        ?.singleColumnBrowseResultsRenderer
-                        ?.tabs
-                        ?.firstOrNull()
-                        ?.tabRenderer
-                        ?.content
-                        ?.sectionListRenderer
-                        ?.contents
-                        ?.mapNotNull {
-                            it.musicShelfRenderer?.let { musicShelfRenderer ->
-                                HistoryPage.fromMusicShelfRenderer(musicShelfRenderer)
-                            }
-                        },
-            )
         }
 
     suspend fun likeVideo(
@@ -2081,30 +1612,6 @@ object YouTube {
         name: String,
     ) = runCatching {
         innerTube.renamePlaylist(WEB_REMIX, playlistId, name)
-    }
-
-    suspend fun uploadCustomThumbnailLink(
-        playlistId: String,
-        image: ByteArray,
-    ) = runCatching {
-        val uploadUrl = innerTube.getUploadCustomThumbnailLink(WEB_REMIX, image.size).headers["x-guploader-uploadid"]
-        val blobReq =
-            innerTube.uploadCustomThumbnail(
-                WEB_REMIX,
-                uploadUrl!!,
-                image,
-            )
-        val blobId = Json.decodeFromString<ImageUploadResponse>(blobReq.bodyAsText()).encryptedBlobId
-        innerTube
-            .setThumbnailPlaylist(WEB_REMIX, playlistId, blobId)
-            .body<EditPlaylistResponse>()
-            .newHeader
-            ?.musicEditablePlaylistDetailHeaderRenderer
-            ?.header
-            ?.musicResponsiveHeaderRenderer
-            ?.thumbnail
-            ?.musicThumbnailRenderer
-            ?.getThumbnailUrl()
     }
 
     suspend fun removeThumbnailPlaylist(playlistId: String) =
@@ -2422,11 +1929,6 @@ object YouTube {
                 .lyricsBrowseEndpoint()
         }
 
-    suspend fun timedLyrics(endpoint: BrowseEndpoint): Result<List<TimedLyricLine>> =
-        runCatching {
-            timedLyricLines(innerTube.browse(ANDROID_MUSIC, endpoint.browseId, endpoint.params).body<JsonObject>())
-        }
-
     suspend fun lyrics(endpoint: BrowseEndpoint): Result<String?> =
         runCatching {
             val response = innerTube.browse(WEB_REMIX, endpoint.browseId, endpoint.params).body<BrowseResponse>()
@@ -2517,18 +2019,6 @@ object YouTube {
     /** A fresh visitorData, unrelated to the one in use; see [VisitorDataMint] for where it comes from. */
     suspend fun visitorData(): Result<String> = runCatching { visitorDataMint.mint() }
 
-    suspend fun accountInfo(): Result<AccountInfo> =
-        runCatching {
-            innerTube
-                .accountMenu(WEB_REMIX)
-                .body<AccountMenuResponse>()
-                .actions[0]
-                .openPopupAction.popup.multiPageMenuRenderer
-                .header
-                ?.activeAccountHeaderRenderer
-                ?.toAccountInfo()!!
-        }
-
     suspend fun getMediaInfo(videoId: String): Result<MediaInfo> =
         runCatching {
             return innerTube.getMediaInfo(videoId)
@@ -2546,25 +2036,7 @@ object YouTube {
         companion object {
             val FILTER_SONG = SearchFilter("EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D")
             val FILTER_VIDEO = SearchFilter("EgWKAQIQAWoKEAkQChAFEAMQBA%3D%3D")
-            val FILTER_ALBUM = SearchFilter("EgWKAQIYAWoKEAkQChAFEAMQBA%3D%3D")
-            val FILTER_ARTIST = SearchFilter("EgWKAQIgAWoKEAkQChAFEAMQBA%3D%3D")
             val FILTER_FEATURED_PLAYLIST = SearchFilter("EgeKAQQoADgBagwQDhAKEAMQBRAJEAQ%3D")
-            val FILTER_COMMUNITY_PLAYLIST = SearchFilter("EgeKAQQoAEABagoQAxAEEAoQCRAF")
-            val FILTER_PODCAST = SearchFilter("EgWKAQJQAWoKEAkQChAFEAMQBA%3D%3D")
-            val FILTER_EPISODE = SearchFilter("EgWKAQJIAWoKEAkQChAFEAMQBA%3D%3D")
-            val FILTER_PROFILE = SearchFilter("EgWKAQJYAWoSEAUQCRADEAQQEBAVEAoQDhAR")
-        }
-    }
-
-    @JvmInline
-    value class LibraryFilter(
-        val value: String,
-    ) {
-        companion object {
-            val FILTER_RECENT_ACTIVITY = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpYnJhcnlfbGFuZGluZxoQZ2dNR0tnUUlCaEFCb0FZQg%3D%3D")
-            val FILTER_RECENTLY_PLAYED = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpYnJhcnlfbGFuZGluZxoQZ2dNR0tnUUlCUkFCb0FZQg%3D%3D")
-            val FILTER_PLAYLISTS_ALPHABETICAL = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpa2VkX3BsYXlsaXN0cxoQZ2dNR0tnUUlBUkFBb0FZQg%3D%3D")
-            val FILTER_PLAYLISTS_RECENTLY_SAVED = LibraryFilter("4qmFsgIrEhdGRW11c2ljX2xpa2VkX3BsYXlsaXN0cxoQZ2dNR0tnUUlBQkFCb0FZQg%3D%3D")
         }
     }
 

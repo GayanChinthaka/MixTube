@@ -44,7 +44,7 @@ class NavigationDestinationsTest {
 
     @Test
     fun detailScreensAreNotTabRoots() {
-        listOf("settings", "settings/content", "playlists", "playlist/{playlistId}", "onboarding", null).forEach { route ->
+        listOf("settings", "settings/content", "playlists", "playlist/{playlistId}", null).forEach { route ->
             assertNull(flowTabForDestination(route, shortsSourceArg = null))
         }
     }
@@ -196,7 +196,7 @@ class NavigationDestinationsTest {
 
     @Test
     fun settingsPlayersAndFullScreenFlowsNeverGetTheBar() {
-        listOf("settings?target={target}", EQUALIZER_ROUTE, UPDATE_ROUTE, "player/{videoId}", "onboarding")
+        listOf("settings?target={target}", EQUALIZER_ROUTE, UPDATE_ROUTE, "player/{videoId}")
             .forEach { route -> assertFalse(route, navigationBarShown(null, route, onSearch = true, onInnerPages = true)) }
     }
 

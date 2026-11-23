@@ -2,10 +2,10 @@ package com.pokerlanka.flow.ui.components.shared
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.model.PlaylistInfo
 import com.pokerlanka.flow.data.model.Video
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,8 +28,7 @@ class SaveVideoViewModel
         private val _savedIds = MutableStateFlow<Set<String>>(emptySet())
         val savedIds: StateFlow<Set<String>> = _savedIds.asStateFlow()
 
-        private val _membershipLoaded = MutableStateFlow(false)
-        val membershipLoaded: StateFlow<Boolean> = _membershipLoaded.asStateFlow()
+        private val membershipLoaded = MutableStateFlow(false)
 
         private var loadedVideoId: String? = null
 
@@ -57,10 +56,10 @@ class SaveVideoViewModel
         fun loadMembership(videoId: String) {
             if (loadedVideoId == videoId) return
             loadedVideoId = videoId
-            _membershipLoaded.value = false
+            membershipLoaded.value = false
             viewModelScope.launch {
                 _savedIds.value = repository.getPlaylistIdsForVideo(videoId).toSet()
-                _membershipLoaded.value = true
+                membershipLoaded.value = true
             }
         }
 
@@ -68,7 +67,7 @@ class SaveVideoViewModel
             video: Video,
             collectionId: String,
         ) {
-            if (!_membershipLoaded.value) return
+            if (!membershipLoaded.value) return
             val wasSaved = collectionId in _savedIds.value
             _savedIds.update { if (wasSaved) it - collectionId else it + collectionId }
             viewModelScope.launch {

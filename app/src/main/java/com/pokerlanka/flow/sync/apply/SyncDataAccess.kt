@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.sync.apply
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.audio.eq.EqStateJson
 import com.pokerlanka.flow.data.audio.eq.EqualizerRepository
 import com.pokerlanka.flow.data.local.LikedVideosRepository
@@ -11,11 +10,9 @@ import com.pokerlanka.flow.data.local.dao.PlaylistDao
 import com.pokerlanka.flow.data.local.dao.SubscriptionGroupDao
 import com.pokerlanka.flow.data.local.dao.VideoDao
 import com.pokerlanka.flow.data.local.dao.WatchHistoryDao
-import com.pokerlanka.flow.data.local.entity.NoteEntity
 import com.pokerlanka.flow.data.local.readHistory
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
 import com.pokerlanka.flow.sync.canonical.CanonicalLike
-import com.pokerlanka.flow.sync.canonical.CanonicalNote
 import com.pokerlanka.flow.sync.canonical.CanonicalPlaylist
 import com.pokerlanka.flow.sync.canonical.CanonicalSetting
 import com.pokerlanka.flow.sync.canonical.CanonicalSubscribedChannel
@@ -28,6 +25,7 @@ import com.pokerlanka.flow.sync.mapping.SettingsMapper
 import com.pokerlanka.flow.sync.mapping.SubscribedChannelsMapper
 import com.pokerlanka.flow.sync.mapping.SubscriptionsMapper
 import com.pokerlanka.flow.sync.mapping.WatchHistoryMapper
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.util.UUID
 import javax.inject.Inject
@@ -48,7 +46,6 @@ class SyncDataAccess
         private val playlistDao: PlaylistDao,
         private val videoDao: VideoDao,
         private val subscriptionGroupDao: SubscriptionGroupDao,
-        private val noteDao: com.pokerlanka.flow.data.local.dao.NoteDao,
         private val subscriptions: SubscriptionRepository,
         private val equalizer: EqualizerRepository,
     ) {
@@ -157,56 +154,6 @@ class SyncDataAccess
             val toUpsert = merged.filter { !it.deleted }.map { SubscriptionsMapper.toEntity(it) }
             if (toUpsert.isNotEmpty()) subscriptionGroupDao.insertAll(toUpsert)
             for (g in merged) if (g.deleted) subscriptionGroupDao.deleteGroup(g.name)
-        }
-
-        // --- notes ---
-
-        suspend fun readNotes(): List<CanonicalNote> =
-            noteDao.getAll().map { note ->
-                CanonicalNote(
-                    id = note.id,
-                    targetId = note.targetId,
-                    kind = note.kind,
-                    text = note.text,
-                    updatedAt = note.updatedAt,
-                    title = note.title,
-                    channelName = note.channelName,
-                    channelId = note.channelId,
-                    thumbnailUrl = note.thumbnailUrl,
-                    durationSeconds = note.durationSeconds,
-                    channelAvatarUrl = note.channelAvatarUrl,
-                    channelHandle = note.channelHandle,
-                    subscriberCountText = note.subscriberCountText,
-                )
-            }
-
-        suspend fun writeNotes(merged: List<CanonicalNote>) {
-            val live = merged.filter { !it.deleted && it.text.isNotBlank() }
-            if (live.isNotEmpty()) {
-                // The hand-made order is this device's own; a peer's copy never carries it.
-                val positions = noteDao.getAll().associate { it.id to it.position }
-                noteDao.upsertAll(
-                    live.map { note ->
-                        NoteEntity(
-                            id = note.id,
-                            targetId = note.targetId,
-                            kind = note.kind,
-                            text = note.text,
-                            updatedAt = note.updatedAt,
-                            title = note.title,
-                            channelName = note.channelName,
-                            channelId = note.channelId,
-                            thumbnailUrl = note.thumbnailUrl,
-                            durationSeconds = note.durationSeconds,
-                            channelAvatarUrl = note.channelAvatarUrl,
-                            channelHandle = note.channelHandle,
-                            subscriberCountText = note.subscriberCountText,
-                            position = positions[note.id],
-                        )
-                    },
-                )
-            }
-            for (note in merged) if (note.deleted) noteDao.deleteById(note.id)
         }
 
         // --- playlists ---

@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.sync2.engine
 
-import com.pokerlanka.flow.sync.crypto.SyncBytes
 import com.pokerlanka.flow.sync2.crypto.MemberSecrets
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
 import com.pokerlanka.flow.sync2.data.toEntries

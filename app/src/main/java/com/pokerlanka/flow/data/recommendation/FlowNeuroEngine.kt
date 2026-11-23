@@ -45,7 +45,6 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import kotlin.math.ln
-import kotlin.math.log10
 
 /**
  * Flow Neuro Engine (V10.0 — Channel Intelligence + Shorts Vector + Anti-Rec + Momentum)
@@ -67,6 +66,7 @@ class FlowNeuroEngine internal constructor(
     private val categoryStore: NeuroCategoryStore = NeuroCategoryStore(appContext),
     private val coWatchStore: NeuroCoWatchStore = NeuroCoWatchStore(appContext),
     learningPaused: (suspend () -> Boolean)? = null,
+    private val rankRandom: java.util.Random? = null,
 ) {
     constructor(appContext: Context) : this(appContext, NeuroStorage(appContext), NeuroContentStore(appContext))
 
@@ -76,6 +76,7 @@ class FlowNeuroEngine internal constructor(
         // ── Orchestrator-only constants ──
         // Trace sections the startup and Home benchmarks read (#1301).
         const val TRACE_INIT = "neuro.init"
+        const val TRACE_RANK = "neuro.rank"
 
         // A refresh ranks about 600 candidates; a smaller cache missed on every one of them.
         private const val FEATURE_CACHE_MAX = 700
@@ -868,6 +869,8 @@ class FlowNeuroEngine internal constructor(
         passiveProfiledChannels.clear()
     }
 
+    fun getSessionDurationMinutes(): Long = (System.currentTimeMillis() - sessionStartTime) / 60_000L
+
     private val saveLock = Any()
     private var pendingSaveIsLearning = false
 
@@ -996,6 +999,8 @@ class FlowNeuroEngine internal constructor(
             storage.save(deepFlowBookkeeping.persistable(currentUserBrain))
         }
     }
+
+    suspend fun getBlockedChannels(): Set<String> = withBrainLock { currentUserBrain.blockedChannels }
 
     suspend fun blockChannel(channelId: String) {
         if (channelId.isBlank()) return
@@ -1739,12 +1744,73 @@ class FlowNeuroEngine internal constructor(
         maxSeeds: Int = 4,
         longTermCandidates: List<GraphSeedInput> = emptyList(),
     ): List<String> =
-        (candidates + longTermCandidates)
-            .sortedByDescending { it.timestamp }
-            .map { it.id }
-            .filter { it.isNotBlank() }
-            .distinct()
-            .take(maxSeeds)
+        withContext(Dispatchers.Default) {
+            if (candidates.isEmpty()) return@withContext emptyList()
+            val now = System.currentTimeMillis()
+            val seedCooldownCutoff = now - (NeuroScoring.RELATED_SEED_COOLDOWN_HOURS * 60 * 60 * 1000L)
+            val excludedChannelIds: Set<String>
+            val recentSeedIds: Set<String>
+            val topicScores: Map<String, Double>
+            val brainSnapshot: UserBrain
+            withBrainLock {
+                brainSnapshot = currentUserBrain
+                val channelSuppressionCutoff = now - (CHANNEL_SUPPRESSION_DAYS * 24 * 60 * 60 * 1000L)
+                excludedChannelIds = currentUserBrain.blockedChannels +
+                    currentUserBrain.suppressedChannels
+                        .filter { (_, ts) -> ts > channelSuppressionCutoff }
+                        .keys
+                recentSeedIds =
+                    currentUserBrain.recentRelatedSeeds
+                        .filter { (_, ts) -> ts > seedCooldownCutoff }
+                        .keys
+                topicScores = currentUserBrain.interests.topics
+            }
+            val hidden = brainSnapshot.suppressedVideoIds.keys
+
+            // Map seed topic keys to interest communities so the spread-first pick
+            // allocates one related seed per MAJOR interest (mma, android, anime…)
+            // before any interest gets a second one.
+            val clusters = clustersOf(brainSnapshot)
+            val topicToCommunity = clusters.flatMap { cluster -> cluster.topics.map { it to cluster.representative } }.toMap()
+            val communityOf = { key: String -> topicToCommunity[NeuroScoring.stripDomainTag(key)] ?: key }
+
+            // Seed rotation: newest-first selection kept picking the same seeds every
+            // refresh, making the RELATED lane byte-identical. Recently used seeds are
+            // cooled down unless that would starve the selection.
+            val selected =
+                GraphSeedSelector.selectWithLongTerm(
+                    candidates = candidates.filterNot { it.id in hidden },
+                    maxSeeds = maxSeeds,
+                    longTermCandidates = longTermCandidates.filterNot { it.id in hidden },
+                    communityMass = clusters.associate { it.representative to it.mass },
+                    communityOf = communityOf,
+                    now = now,
+                    cooledIds = recentSeedIds,
+                    excludedChannelIds = excludedChannelIds,
+                    topicScores = topicScores,
+                )
+            if (selected.isNotEmpty()) {
+                val deepFlow = isLearningPaused()
+                withBrainLock {
+                    syncBookkeeping(deepFlow)
+                    val updated = currentUserBrain.recentRelatedSeeds.toMutableMap()
+                    updated.entries.removeAll { it.value < seedCooldownCutoff }
+                    selected.forEach { updated[it] = now }
+                    val capped =
+                        if (updated.size > NeuroScoring.RECENT_RELATED_SEEDS_MAX) {
+                            updated.entries
+                                .sortedByDescending { it.value }
+                                .take(NeuroScoring.RECENT_RELATED_SEEDS_MAX)
+                                .associate { it.key to it.value }
+                        } else {
+                            updated
+                        }
+                    currentUserBrain = currentUserBrain.copy(recentRelatedSeeds = capped)
+                    scheduleDebouncedSave(bookkeeping = true)
+                }
+            }
+            selected
+        }
 
     /**
      * The reels a related reel chain is opened from, with the same six-hour rotation the video
@@ -1977,7 +2043,268 @@ class FlowNeuroEngine internal constructor(
         userSubs: Set<String>,
         minRelevance: Double = 0.0,
         trace: RankTrace? = null,
-    ): List<Video> = candidates
+    ): List<Video> = traced(TRACE_RANK) { rankTraced(candidates, userSubs, minRelevance, trace) }
+
+    private suspend fun rankTraced(
+        candidates: List<Video>,
+        userSubs: Set<String>,
+        minRelevance: Double,
+        trace: RankTrace?,
+    ): List<Video> =
+        withContext(Dispatchers.Default) {
+            if (candidates.isEmpty()) return@withContext emptyList()
+
+            // Session staleness auto-reset
+            val sessionAgeMinutes = getSessionDurationMinutes()
+            if (sessionAgeMinutes > NeuroScoring.SESSION_RESET_IDLE_MINUTES ||
+                (
+                    sessionAgeMinutes > NeuroScoring.SESSION_RESET_EMPTY_MINUTES &&
+                        sessionVideoCount == 0
+                )
+            ) {
+                withBrainLock { resetSessionInternal() }
+            }
+
+            // Take consistent snapshots under the lock
+            val brain: UserBrain
+            val idfSnapshot: IdfSnapshot
+            val sessionTopics: List<String>
+            val impressionSnapshot: Map<String, ImpressionEntry>
+            val watchHistorySnapshot: Map<String, WatchEntry>
+            val recentInteractionsSnapshot: List<MomentumEntry>
+
+            withBrainLock {
+                brain = currentUserBrain
+                idfSnapshot = takeIdfSnapshot()
+                sessionTopics = sessionTopicHistory.toList()
+                impressionSnapshot = impressionCache.toMap()
+                watchHistorySnapshot = watchHistory.toMap()
+                recentInteractionsSnapshot = recentInteractions.toList()
+            }
+
+            val random = rankRandom ?: java.util.Random()
+            val now = System.currentTimeMillis()
+
+            // Hard suppression: videos for good, channels for a rolling window
+            val channelSuppressionCutoff = now - (CHANNEL_SUPPRESSION_DAYS * 24 * 60 * 60 * 1000L)
+            val activeSuppressedVideos = brain.suppressedVideoIds.keys
+            val activeSuppressedChannels =
+                brain.suppressedChannels
+                    .filter { (_, ts) -> ts > channelSuppressionCutoff }
+                    .keys
+
+            // Precompute blocked matchers ONCE (precision blocking — see NeuroScoring).
+            val blockedMatchers =
+                NeuroScoring.buildBlockedMatchers(
+                    brain.blockedTopics,
+                    NeuroTopicCatalog.TOPIC_CATEGORIES,
+                    tokenizer::keyOf,
+                )
+
+            // ── Feed overlap ratio (for adaptive jitter + feed history penalty) ──
+            val feedOverlapRatio =
+                if (candidates.isEmpty() || brain.feedHistory.isEmpty()) {
+                    0.0
+                } else {
+                    val candidateIds = candidates.map { it.id }.toSet()
+                    val recentHistoryIds =
+                        brain.feedHistory
+                            .filter { (_, entry) ->
+                                (now - entry.lastShown) < 48L * 60 * 60 * 1000
+                            }.keys
+                    val overlap = candidateIds.intersect(recentHistoryIds).size
+                    (overlap.toDouble() / candidateIds.size).coerceIn(0.0, 1.0)
+                }
+
+            // Pre-filter blocked content
+            val aiList = aiListMatcher()
+            val filtered =
+                candidates.filter { video ->
+                    if (video.id in activeSuppressedVideos) return@filter false
+                    if (video.channelId in activeSuppressedChannels) return@filter false
+                    if (brain.blockedChannels.contains(video.channelId)) {
+                        return@filter false
+                    }
+                    if (aiList.blocks(video)) return@filter false
+                    !NeuroScoring.isBlockedByText(
+                        video.title,
+                        video.channelName,
+                        blockedMatchers,
+                        tokenizer::keyOf,
+                    )
+                }
+
+            if (filtered.isEmpty()) return@withContext emptyList()
+
+            // Hard seen-gate: recently over-shown items are removed, not just
+            // penalized — score penalties let high-scoring repeats punch back in.
+            val gated = NeuroScoring.applySeenGate(filtered, brain.feedHistory, now) { it.id }
+
+            // Extract all features with consistent IDF snapshot
+            val videoVectors =
+                gated.map { video ->
+                    val channelProfile = brain.channelTopicProfiles[video.channelId]
+                    video to getOrExtractFeatures(video, idfSnapshot, channelProfile)
+                }
+
+            // Vector-level topic blocking: remove videos whose top topics match blocked topics
+            val blockedTopicLemmas = brain.blockedTopics.map { tokenizer.keyOf(it) }.toSet()
+            val unblocked =
+                if (blockedTopicLemmas.isEmpty()) {
+                    videoVectors
+                } else {
+                    videoVectors.filter { (_, vector) ->
+                        val topVideoTopics =
+                            vector.topics.entries
+                                .sortedByDescending { it.value }
+                                .take(3)
+                                .map { it.key }
+                        // Token-precise: "art" must block "art", not "startup".
+                        !topVideoTopics.any { topic ->
+                            val base = NeuroScoring.stripDomainTag(topic)
+                            val parts = base.split(' ')
+                            blockedTopicLemmas.any { blocked ->
+                                base == blocked || parts.contains(blocked)
+                            }
+                        }
+                    }
+                }
+
+            val vectorFiltered =
+                if (minRelevance <= 0.0 || brain.totalInteractions < NeuroScoring.COLD_START_THRESHOLD) {
+                    unblocked
+                } else {
+                    NeuroScoring.keepRelevant(
+                        unblocked,
+                        NeuroVectorMath.PreparedVector(brain.interests),
+                        minRelevance,
+                        userSubs,
+                        brain.channelScores,
+                        tokenizer::specificity,
+                    )
+                }
+
+            // How many candidates carry a category decides whether a category probe is worth adding (D4, #907).
+            val categorized =
+                vectorFiltered.count { (video, _) ->
+                    video.category != null ||
+                        categoryStore.categoryOf(video.channelId) != null
+                }
+            Log.d(TAG, "Category known for $categorized of ${vectorFiltered.size} candidates")
+
+            // Time context
+            val bucket = TimeBucket.current()
+            val timeContextVector = brain.timeVectors[bucket] ?: ContentVector()
+
+            // Skipping several videos in a row earns an exploration slot (see applySmartDiversity); it
+            // never reweights scoring, where it once made less relevant videos outscore relevant ones (#907).
+            val tasteWeight = 0.8
+            val wContext = tasteWeight * 0.5 * NeuroScoring.timeBucketConfidence(brain, bucket)
+            val wPersonality = tasteWeight - wContext
+            val wNovelty = 0.2
+
+            // Onboarding warmup factor
+            val isColdStart = brain.totalInteractions < NeuroScoring.COLD_START_THRESHOLD
+            val isOnboarding = brain.totalInteractions < NeuroScoring.ONBOARDING_WARMUP_INTERACTIONS
+            val onboardingWarmup =
+                if (isOnboarding) {
+                    1.0 - (
+                        brain.totalInteractions /
+                            NeuroScoring.ONBOARDING_WARMUP_INTERACTIONS.toDouble()
+                    ) * 0.5
+                } else {
+                    0.5
+                }
+
+            // Precompute lemmatized preferred topics once (was per-candidate)
+            val lemmatizedPreferred = brain.preferredTopics.flatMapTo(HashSet(), tokenizer::keysOf)
+
+            // Persona sets exploration appetite: explorers roam, specialists stay focused.
+            val exploreWeight =
+                when (getPersona(brain)) {
+                    FlowPersona.EXPLORER -> 1.0
+                    FlowPersona.SPECIALIST -> 0.3
+                    FlowPersona.INITIATE -> 0.0
+                    else -> 0.6
+                }
+
+            val scoringParams =
+                ScoringParams(
+                    brain = brain,
+                    userSubs = userSubs,
+                    timeContextVector = timeContextVector,
+                    wPersonality = wPersonality,
+                    wContext = wContext,
+                    wNovelty = wNovelty,
+                    isColdStart = isColdStart,
+                    isOnboarding = isOnboarding,
+                    onboardingWarmup = onboardingWarmup,
+                    lemmatizedPreferred = lemmatizedPreferred,
+                    sessionTopics = sessionTopics,
+                    sessionVideoCount = sessionVideoCount,
+                    impressions = impressionSnapshot,
+                    watchHistory = watchHistorySnapshot,
+                    recentInteractions = recentInteractionsSnapshot,
+                    candidatePoolSize = gated.size,
+                    now = now,
+                    exploreWeight = exploreWeight,
+                    categoryOf = categoryStore::categoryOf,
+                    coWatchPrior = NeuroCoWatchStore.neighbours(coWatchEdges(brain, now)) { isWatchedChannel(brain, it) },
+                )
+
+            // Jitter magnitude is invariant across candidates in a single rank() call
+            val jitterMagnitude =
+                NeuroScoring.calculateAdaptiveJitter(
+                    brain.totalInteractions,
+                    feedOverlapRatio,
+                )
+
+            // Score first, then jitter RELATIVE to the live score distribution.
+            // Absolute jitter (0.12-0.20) frequently exceeded typical post-penalty
+            // scores, degrading ranking to a shuffle exactly when the feed was stale.
+            val baseScored =
+                vectorFiltered.map { (video, videoVector) ->
+                    Triple(video, videoVector, NeuroScoring.scoreCandidate(video, videoVector, scoringParams))
+                }
+            val medianScore =
+                baseScored
+                    .map { it.third }
+                    .sorted()
+                    .let { sortedScores ->
+                        if (sortedScores.isEmpty()) 0.0 else sortedScores[sortedScores.size / 2]
+                    }.coerceAtLeast(0.05)
+            val jitterUnit = jitterMagnitude * medianScore
+            val scored =
+                baseScored
+                    .map { (video, videoVector, base) ->
+                        ScoredVideo(video, base + random.nextDouble() * jitterUnit, videoVector)
+                    }.toMutableList()
+
+            // Apply diversity reranking
+            val extraExploration = if (brain.consecutiveSkips >= NeuroScoring.BOREDOM_SKIPS) 1 else 0
+            val viewer = NeuroVectorMath.PreparedVector(brain.interests)
+            // Every diversity phase asks, so each candidate is judged once.
+            val unrelated = HashMap<String, Boolean>()
+            val isUnrelated = { candidate: ScoredVideo ->
+                unrelated.getOrPut(candidate.video.id) {
+                    brain.totalInteractions >= NeuroScoring.COLD_START_THRESHOLD &&
+                        candidate.video.channelId !in userSubs &&
+                        (brain.channelScores[candidate.video.channelId] ?: 0.0) < NeuroScoring.KNOWN_CHANNEL_SCORE &&
+                        NeuroVectorMath.topicSimilarity(viewer, candidate.vector, tokenizer::specificity) <
+                        NeuroScoring.UNRELATED_SIMILARITY
+                }
+            }
+            // A Home lane under the relevance floor never fills with them; the Shorts feed, chips and channel
+            // memory still place them last, as they always did.
+            return@withContext NeuroScoring.applySmartDiversity(
+                scored,
+                tokenizer,
+                extraExploration,
+                isUnrelated,
+                trace,
+                dropUnrelated = minRelevance > 0.0,
+            )
+        }
 
     suspend fun recordFeedImpressions(ids: List<String>) {
         if (ids.isEmpty()) return

@@ -1,16 +1,13 @@
 package com.pokerlanka.flow.innertube.pages
 
-import com.pokerlanka.flow.innertube.models.AlbumItem
 import com.pokerlanka.flow.innertube.models.ArtistItem
 import com.pokerlanka.flow.innertube.models.PlaylistItem
 import com.pokerlanka.flow.innertube.models.SectionListRenderer
 import com.pokerlanka.flow.innertube.models.SongItem
-import com.pokerlanka.flow.innertube.pages.InnerTubeJson.ALBUM
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.PLAYLIST
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.UNKNOWN
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.bareBrowseRow
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.bareSongRow
-import com.pokerlanka.flow.innertube.pages.InnerTubeJson.itemSection
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.musicShelf
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.run
 import com.pokerlanka.flow.innertube.pages.InnerTubeJson.separator
@@ -36,14 +33,6 @@ class SearchReducedLayoutTest {
             playlistId = "RDAOZ0cOGJpu9D",
         )
     private val profile = bareBrowseRow("UCyWJwbVZGJEI_Lu", UNKNOWN, "Softcore", listOf(run("Profile")))
-    private val album =
-        bareBrowseRow(
-            "MPREb_WFTQ0WDl1n",
-            ALBUM,
-            "Softcore",
-            listOf(run("Album"), separator(), run("AtomTM"), separator(), run("1994")),
-            playlistId = "OLAK5uy_m9_cnU",
-        )
     private val playlist =
         bareBrowseRow(
             "VLPLX4j5WdRpmtSM",
@@ -53,33 +42,6 @@ class SearchReducedLayoutTest {
             playlistId = "PLX4j5WdRpmtSM",
             withMix = false,
         )
-
-    @Test
-    fun `the reduced summary keeps songs, artists, albums and playlists, and leaves out profiles`() {
-        val page =
-            SearchSummaryPage.fromSearchResponse(
-                InnerTubeJson.search(listOf(song, artist, profile, album, playlist).map(::itemSection)),
-            )
-        val items = page.summaries.flatMap { it.items }
-
-        assertEquals(listOf("NIma5XOxBq0"), items.filterIsInstance<SongItem>().map { it.id })
-        assertEquals(
-            "The Neighbourhood",
-            items
-                .filterIsInstance<SongItem>()
-                .single()
-                .artists
-                .single()
-                .name,
-        )
-        assertEquals(listOf("UCWJOI5Z5hO1v9mI4CsRlyBg"), items.filterIsInstance<ArtistItem>().map { it.id })
-        assertEquals("OLAK5uy_m9_cnU", items.filterIsInstance<AlbumItem>().single().playlistId)
-        val kept = items.filterIsInstance<PlaylistItem>().single()
-        assertEquals("PLX4j5WdRpmtSM", kept.id)
-        assertEquals("PLX4j5WdRpmtSM", kept.playEndpoint?.playlistId)
-        assertNull(kept.radioEndpoint)
-        assertTrue(items.none { it.id == "UCyWJwbVZGJEI_Lu" })
-    }
 
     @Test
     fun `the Songs filter keeps bare rows`() {
@@ -100,25 +62,6 @@ class SearchReducedLayoutTest {
                 .mapNotNull { it.musicResponsiveListItemRenderer }
 
         assertEquals(listOf("NIma5XOxBq0"), rows.mapNotNull(SearchPage::toYTItem).map { it.id })
-    }
-
-    @Test
-    fun `playlistItemData still wins when it is there`() {
-        val withItemData =
-            song.replaceFirst(
-                "{\"musicResponsiveListItemRenderer\":{",
-                "{\"musicResponsiveListItemRenderer\":{\"playlistItemData\":{\"videoId\":\"fromItemData\"},",
-            )
-        val page = SearchSummaryPage.fromSearchResponse(InnerTubeJson.search(listOf(itemSection(withItemData))))
-
-        assertEquals(
-            "fromItemData",
-            page.summaries
-                .single()
-                .items
-                .single()
-                .id,
-        )
     }
 
     private fun filtered(row: String) = SearchPage.toYTItem(InnerTubeJson.decodeRow(row))
@@ -151,17 +94,6 @@ class SearchReducedLayoutTest {
         assertEquals("UC9Qgl4YBSc_jg81", item.id)
         assertTrue(item.isProfile)
         assertNull(item.shuffleEndpoint)
-    }
-
-    @Test
-    fun `the summary keeps the chip params YouTube offers`() {
-        val response =
-            InnerTubeJson.searchWithChips(
-                listOf(itemSection(song)),
-                chipParams = listOf("EgWKAQIIAWoQ", "EgWKAQJQAWoQ"),
-            )
-
-        assertEquals(listOf("EgWKAQIIAWoQ", "EgWKAQJQAWoQ"), SearchSummaryPage.fromSearchResponse(response).filterParams)
     }
 
     @Test
