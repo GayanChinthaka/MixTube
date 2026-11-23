@@ -12,7 +12,6 @@ class RecapEntryTest {
     ) = PrivacyGate(
         deepFlowActive = { deepFlow },
         watchHistoryPaused = { historyPaused },
-        scrobbleDuringDeepFlow = { false },
     )
 
     @Test

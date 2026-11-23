@@ -8,11 +8,9 @@ class PrivacyGateTest {
     private fun gate(
         deepFlow: Boolean,
         historyPaused: Boolean = false,
-        scrobbleDuringDeepFlow: Boolean = false,
     ) = PrivacyGate(
         deepFlowActive = { deepFlow },
         watchHistoryPaused = { historyPaused },
-        scrobbleDuringDeepFlow = { scrobbleDuringDeepFlow },
     )
 
     @Test

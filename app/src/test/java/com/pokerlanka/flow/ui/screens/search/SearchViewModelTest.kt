@@ -47,7 +47,6 @@ class SearchViewModelTest {
         PrivacyGate(
             deepFlowActive = { deepFlow },
             watchHistoryPaused = { false },
-            scrobbleDuringDeepFlow = { false },
         )
 
     private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =

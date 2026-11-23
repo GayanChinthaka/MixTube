@@ -419,7 +419,6 @@ class PlayerPreferences(
         val DEEP_FLOW_ACTIVATED_AT = longPreferencesKey("deep_flow_activated_at")
         val DEEP_FLOW_EXPIRE_HOURS = intPreferencesKey("deep_flow_expire_hours")
         val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
-        val DEEP_FLOW_SCROBBLE = booleanPreferencesKey("deep_flow_scrobble")
         val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
 
         // Home subscription feed rotation cursor
@@ -4350,10 +4349,6 @@ class PlayerPreferences(
 
     suspend fun isDeepFlowSaveToHistoryEnabled(): Boolean =
         context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false
-
-    val deepFlowScrobble: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_SCROBBLE] ?: false }
 
     /** Off by default: the search screen shows its Deep Flow switch only once this is turned on. */
     val deepFlowOnSearch: Flow<Boolean> =

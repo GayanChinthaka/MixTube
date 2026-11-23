@@ -12,13 +12,11 @@ import javax.inject.Singleton
 class PrivacyGate internal constructor(
     private val deepFlowActive: suspend () -> Boolean,
     private val watchHistoryPaused: suspend () -> Boolean,
-    private val scrobbleDuringDeepFlow: suspend () -> Boolean,
 ) {
     @Inject
     constructor(preferences: PlayerPreferences) : this(
         deepFlowActive = preferences::isDeepFlowCurrentlyActive,
         watchHistoryPaused = { preferences.watchHistoryPaused.first() },
-        scrobbleDuringDeepFlow = { preferences.deepFlowScrobble.first() },
     )
 
     /** Deep Flow is on and its timer has not run out. */
