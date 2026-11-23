@@ -1,12 +1,14 @@
 # Working with Flow as an AI agent
 
-Flow (`com.pokerlanka.flow`) is an Android music/video app written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, casting, lyrics, a device-to-device sync feature, and an on-device recommendation engine (FlowNeuroEngine). It follows Material 3 design guidelines closely.
+Flow (`com.pokerlanka.flow`) is an Android video app for phones and Android TV, written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, DLNA casting, device-to-device sync (one-time QR sync and Linked devices), and an on-device recommendation engine (FlowNeuroEngine). It follows Material 3 design guidelines closely.
 
-Product flavors: `github` (default, in-app updater enabled) and `foss` (no updater). Always use flavor-prefixed Gradle tasks — e.g. `assembleGithubDebug`, `compileFossDebugKotlin` — never bare `assembleDebug`/`compileDebugKotlin`.
+There is one product flavor, `github`, with the in-app updater; it checks releases of `GayanChinthaka/Flow`. Always use flavor-prefixed Gradle tasks — e.g. `assembleGithubDebug`, `compileGithubDebugKotlin` — never bare `assembleDebug`/`compileDebugKotlin`. The app ships in English only (`values/strings.xml`); there are no translations.
 
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+This project can use a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+When `graphify` is not installed or graphify-out/ does not exist, use code search (grep) wherever these
+rules say `graphify query`, and skip `graphify update`.
 
 Rules:
 - For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
@@ -84,7 +86,7 @@ Before writing any component, effect, animation, formatter, parser, scheduler, o
 
 | Need | Use | Do not hand-roll |
 | --- | --- | --- |
-| Any UI component | `androidx.compose.material3` 1.5.0-alpha26 (M3 Expressive) | Custom buttons, chips, sheets, FABs, carousels, progress indicators, search fields |
+| Any UI component | `androidx.compose.material3` 1.5.0-rc01 (M3 Expressive, from the alpha Compose BOM) | Custom buttons, chips, sheets, FABs, carousels, progress indicators, search fields |
 | Motion | `MaterialTheme.motionScheme` specs | Bespoke `tween`/`spring` constants at call sites |
 | Shapes | `MaterialTheme.shapes`, `androidx.graphics.shapes` | Hand-drawn paths for standard shapes |
 | Haptics | `HapticFeedbackType` constants | `Vibrator` calls with hardcoded durations |
@@ -98,12 +100,10 @@ Before writing any component, effect, animation, formatter, parser, scheduler, o
 | HTTP | OkHttp 5.4.0 / Ktor 3.5.2 | Raw sockets or `HttpURLConnection` |
 | Dates and times | `java.time` — **core library desugaring is enabled, minSdk 26**, so all of it is available | `SimpleDateFormat`, `Calendar`, or manual millisecond arithmetic |
 | Images | Coil 3.5.0 | Custom loaders, caches, or decoders |
-| Widgets | Glance 1.1.1 + `glance-material3` | Hand-built `RemoteViews` |
+| Widgets | Glance 1.2.0 + `glance-material3` | Hand-built `RemoteViews` |
 
-Known debt in this table, to fix opportunistically when already in a file: 13 files still use
-`SimpleDateFormat` and 8 use `Calendar.getInstance()` against only 4 on `java.time`.
-`re2j` is declared in `app/build.gradle.kts` but referenced from no first-party source — verify
-whether it is a transitive requirement before either using or removing it.
+Known debt in this table, to fix opportunistically when already in a file: 5 files still use
+`SimpleDateFormat` and 3 use `Calendar.getInstance()`; 52 already use `java.time`.
 
 ### When hand-rolling is legitimate
 
@@ -144,8 +144,8 @@ hard constraints, not suggestions.
 ### Frame discipline — nothing animates that the user cannot see
 
 1. **The invisible-animation rule.** Several player surfaces deliberately stay composed while
-   hidden (the full player sheet is kept warm behind the mini player; the lyrics panel is
-   retained after first open; the mini bar stays composed under the expanded player). Anything
+   hidden (the full player sheet is kept warm behind the mini player; the mini bar stays
+   composed under the expanded player). Anything
    animating inside a hidden layer burns a full frame budget at 60–120 Hz for entire listening
    sessions — this exact pattern caused a 30%-battery-in-90-minutes overheating regression.
    EVERY continuous animation MUST be gated on its own layer's visibility and pause when the
@@ -171,12 +171,13 @@ hard constraints, not suggestions.
 
 ### Cadence contracts — polling and updates
 
-5. **Position cadence is a contract.** `EnhancedMusicPlayerManager` emits `playerState` at 1 Hz
-   (whole-second coarsening) and a precise 250 ms tick ONLY while a refcounted consumer
-   (`acquirePreciseProgress`/`releasePreciseProgress`, tied to the expanded sheet) is present.
-   Never widen these, never add a new high-frequency position StateFlow, and never collect the
-   precise tick from a surface that renders whole seconds. New sub-second consumers must use the
-   same refcounted acquire/release pattern with a `DisposableEffect`.
+5. **Position cadence is a contract.** `PositionTrackingEffect`
+   (`ui/screens/player/effects/PlayerPositionEffects.kt`) polls the video position at the fast
+   interval ONLY while playing and `showsPreciseProgress` is true (a surface that renders a moving
+   playhead, in practice the expanded controls' seek bar); otherwise it uses the slow 1 s interval,
+   reads once and suspends while paused, and stops below `Lifecycle.State.STARTED`. Never widen
+   these, never add a new high-frequency position StateFlow, and never pass
+   `showsPreciseProgress = true` from a surface that renders whole seconds.
 6. **Event-driven over polling.** Prefer player callbacks, Flow emissions, and
    `snapshotFlow`/`collect` chains to timer loops. Any unavoidable polling loop must suspend
    while paused (await a state change, as the position loop does), never busy-wait, and its
@@ -192,10 +193,11 @@ hard constraints, not suggestions.
    duplicated by a warm tree re-firing an effect the ViewModel already handled — that class of
    bug is a regression, not a nit). Effects in warm-kept trees fire on every key change even
    while invisible: gate their network side effects on visibility or dedupe in the ViewModel.
-9. **ViewModel scoping is a performance decision.** A bare `hiltViewModel<MusicViewModel>()` at a
-   navigation route creates a fresh backStackEntry-scoped instance whose `init` re-runs the full
-   home-load pipeline (~60 network calls) on every page open — this caused the 30-second Daily
-   Mix loads and device heat. Shared surfaces use the activity-scoped `sharedMusicViewModel()`;
+9. **ViewModel scoping is a performance decision.** A bare `hiltViewModel<T>()` at a navigation
+   route creates a fresh backStackEntry-scoped instance whose `init` re-runs its whole load
+   pipeline on every page open — this once caused ~60 network calls per page open, 30-second loads
+   and device heat. Shared surfaces use the activity-scoped accessors (`sharedSubscriptionsViewModel()`,
+   `sharedQuickActionsViewModel()`, `hiltViewModel(activity)` for `HomeViewModel`);
    never reintroduce per-route instances of ViewModels with expensive `init`. New ViewModels must
    not fire network floods from `init` at all — load lazily, cache, and refresh on staleness.
 10. **The shared pools are finite.** `PerformanceDispatcher.networkIO` is a fixed 4–16 thread
@@ -223,7 +225,7 @@ hard constraints, not suggestions.
 14. Never describe a change as faster, lighter, or cooler based on reasoning alone. State exactly
     what was measured or verified (frame counts, load times from logs, fetch counts, benchmark
     output) and what was not. Recommendation-engine changes require their offline benchmarks
-    (`MusicBenchmarkTest` / `NeuroBenchmarkTest` regression floors) before and after; startup
+    (`NeuroBenchmarkTest` / `NeuroLearningBenchmarkTest` regression floors) before and after; startup
     changes require `StartupBenchmark`, not baseline-profile size.
 15. Player-path changes (ExoPlayer/Media3 setup, buffering config, surface handling, track
     selection) must not introduce added latency, buffering stalls, or black-screen/flicker
@@ -278,7 +280,7 @@ and playback behavior.
    delegate to the legacy singleton, but consumers must inject the dependency so the global access
    is isolated and can later be removed.
 10. Player-path migration is high risk. Do not migrate `EnhancedPlayerManager`,
-    `EnhancedMusicPlayerManager`, `ShortsPlayerPool`, player services/media sessions, surfaces,
+    `ShortsPlayerPool`, player services/media sessions, surfaces,
     caches, or their app-start initialization as opportunistic cleanup. It requires an explicit
     task, a dedicated architecture plan, and end-to-end verification of audio/video playback,
     background playback, queue continuity, configuration changes, process recreation, PiP,
@@ -293,8 +295,8 @@ and playback behavior.
     Android entry points change, also add or run an integration test that constructs the affected
     path; unit tests that instantiate the class directly do not validate Hilt wiring.
 13. Minimum validation for a non-player DI migration is `ktlintCheck`,
-    `:app:testGithubDebugUnitTest`, `:app:compileGithubDebugKotlin`, and
-    `:app:compileFossDebugKotlin`, followed by the relevant flavor build. Exercise the affected UI
+    `:app:testGithubDebugUnitTest` and `:app:compileGithubDebugKotlin`, followed by
+    `:app:assembleGithubDebug`. Exercise the affected UI
     or background flow on a device/emulator, including configuration change and an error path. A
     player/startup migration additionally requires the player golden paths above and relevant
     startup/playback measurements. Do not describe a migration as safe, risk-free, or behaviorally
@@ -303,12 +305,12 @@ and playback behavior.
 
 ## Strings — no hardcoded strings
 
-All user-facing strings MUST be declared in `app/src/main/res/values/strings.xml` and referenced via `stringResource(R.string.xxx)` (or `context.getString(...)` outside Compose) — never inline string literals in UI code. When adding a string, add it to `strings.xml` first, then reference it. Do not touch other locales' `strings.xml` files — only the default (English) resource file.
+All user-facing strings MUST be declared in `app/src/main/res/values/strings.xml` and referenced via `stringResource(R.string.xxx)` (or `context.getString(...)` outside Compose) — never inline string literals in UI code. When adding a string, add it to `strings.xml` first, then reference it. The app is English only: do not add `values-<locale>` folders, and delete a string from `strings.xml` when its last reference goes.
 
 ## Code structure and modularization — where every file goes
 
 This is the authoritative placement guide. Follow it for every new file and every refactor. It is
-not aspirational: `ui/components/shared/`, `ui/components/library/`, `ui/components/music/*` and
+not aspirational: `ui/components/shared/`, `ui/components/library/`, `ui/components/videoplayer/*` and
 `ui/components/layout/topbar/` are already built this way, and new work must match them.
 
 ### The package map
@@ -317,7 +319,7 @@ not aspirational: `ui/components/shared/`, `ui/components/library/`, `ui/compone
 | --- | --- | --- |
 | `ui/screens/<feature>/` | The route entry composable, its ViewModel, and pure state/policy helpers for that feature only | `internal` or `private` |
 | `ui/components/<feature>/` | Composables owned by one feature but reused across several screens or routes inside it | `internal` |
-| `ui/components/shared/` | Cross-feature building blocks with no feature knowledge (music AND video AND library all use them) | `public` |
+| `ui/components/shared/` | Cross-feature building blocks with no feature knowledge (video AND shorts AND library all use them) | `public` |
 | `ui/components/layout/` | App chrome: top bars, scaffolds, navigation surfaces | `public` |
 | `ui/theme/` | Colour, type, shape and motion tokens. Every literal colour lives here, never at a call site | `public` |
 | `ui/utils/` | Compose-only helpers (modifiers, form factor, fading edges) | `public` |
@@ -352,7 +354,7 @@ Create `ui/components/<feature>/` when the feature owns **three or more** compon
 one screen's components exceed ~600 lines in total. Below that they stay as sibling files in the
 screen package.
 
-Sub-folder a feature package (as `ui/components/music/` already is) once it passes **eight files**.
+Sub-folder a feature package (as `ui/components/videoplayer/` already is) once it passes **eight files**.
 Split by *role*, not by screen: `card/`, `item/`, `row/`, `section/`, `header/`, `detail/`, `sheet/`,
 `common/`. Do **not** create `utils/`, `misc/`, `helpers/` or `other/` — a folder that cannot be
 named by role is a folder that should not exist.
@@ -389,9 +391,8 @@ Split by **responsibility**, never by line count. In order of preference:
 - `shared/` primitives with no domain meaning take the **`Flow`** prefix: `FlowFilterChip`,
   `FlowSearchField`, `FlowEmptyState`, `FlowLoadingIndicator`.
 - `shared/` components in the media vocabulary take the **`Media`** prefix: `MediaRow`,
-  `MediaThumbnail`, `MediaBadges`, `MediaKindSelector`.
-- Feature components take the **feature** prefix: `LibraryShelf`, `MusicTrackItem`,
-  `PlaylistDetailComponents`, `HistoryComponents`.
+  `MediaThumbnail`, `MediaBadges`, `MediaDownloadSheet`.
+- Feature components take the **feature** prefix: `LibraryShelf`, `ChannelCard`, `ChannelBanner`.
 - The file is named after its primary export. One dominant export per file; a file named
   `*Components.kt` or `*Rows.kt` may hold a small family of siblings and nothing else.
 - Private `const val` are `SCREAMING_SNAKE_CASE`; private `val` holding a `Dp`/`Color`/spec token
@@ -403,7 +404,7 @@ When two implementations differ, decide deliberately:
 
 - **Identical output, different call sites** → merge into one component. Delete the loser.
 - **Same shape, different values** → merge, and expose the difference as a **parameter whose default
-  preserves today's behaviour**. `VideoCardFullWidth(useInternalPadding = true)` and
+  preserves today's behaviour**. `MediaVideoCard(useInternalPadding = true)` and
   `PlaylistCard(useInternalPadding = true)` are the reference: the default keeps every existing call
   site pixel-identical, and the container-padded screens opt out explicitly.
 - **Same name, genuinely different purpose** → leave both. Two components serving two screens with
@@ -427,7 +428,7 @@ rows, bespoke empty/error states, bespoke badges, bespoke formatters, or a secon
 
 - One ViewModel per feature, in `ui/screens/<feature>/`, `@HiltViewModel` plus constructor injection.
 - A ViewModel shared by several routes is obtained through an explicit activity-scoped accessor
-  (`sharedMusicViewModel()`, `sharedMusicPlayerViewModel()`), never a bare `hiltViewModel<T>()` at
+  (`sharedSubscriptionsViewModel()`, `sharedQuickActionsViewModel()`), never a bare `hiltViewModel<T>()` at
   each route. See the performance rules above — this is a measured regression, not a style choice.
 - Pure logic (paging, filtering, normalization, policy) comes **out** of the ViewModel into its own
   file so it can be unit-tested without Android.
@@ -440,7 +441,7 @@ rows, bespoke empty/error states, bespoke badges, bespoke formatters, or a secon
 3. **Moving a file makes it ratchet-eligible.** Spotless `ratchetFrom` treats a moved or touched file
    as new, so it must now pass ktlint in full, including import order and property naming. Budget for
    that; it is the most common cause of a surprise red build during a move.
-4. **Strings move with the component**, and only in `values/strings.xml`. Never touch other locales.
+4. **Strings move with the component**, and only in `values/strings.xml` (the app is English only).
 5. **Run `graphify update .`** after each landed refactor step so the next query is accurate.
 
 ## Rules for working on the project
@@ -516,8 +517,8 @@ revision must pass the configured ktlint rules.
 The app ships a generated baseline profile at `app/src/main/generated/baselineProfiles/`
 (`baseline-prof.txt` drives ART's AOT compilation; `startup-prof.txt` drives dex layout). It is
 generated on a real device by the `:benchmark` module, and the generated files **are committed**.
-`baselineProfile { mergeIntoMain = true }` makes every shipped variant (github, foss, nightly) read
-the same files, so foss and nightly startup match github release.
+`baselineProfile { mergeIntoMain = true }` makes every shipped variant (github release and nightly)
+read the same files, so nightly startup matches github release.
 
 ```bash
 ./gradlew :app:generateGithubReleaseBaselineProfile

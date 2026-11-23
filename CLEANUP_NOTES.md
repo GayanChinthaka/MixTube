@@ -88,3 +88,10 @@ Keep: both sync systems, DLNA cast, Play on, TV UI, downloads, local media, back
 - **Updater points at `GayanChinthaka/Flow`:** `UpdateRepository` (latest release and the `nightly` tag) and the issue links in release notes. The updater only finds something once that repo has releases with a `flow*.apk` asset signed with the same key as the installed app.
 - Still pointing at `Flow-Tube/Flow`: the About page, changelog, "report a crash" links and the file header comments. `AGENTS.md` still mentions foss tasks; I did not edit it.
 - Verified: github build, benchmark and `androidTest` compile, 5,821 unit tests passing, ktlint clean.
+
+## 7. Round 5
+
+- About page (GitHub and licence links), changelog "all releases", crash "report a bug" links and `.github/ISSUE_TEMPLATE/config.yml` now point at `GayanChinthaka/Flow`. Still upstream on purpose: the website, Reddit and original-author credit links on the About page, and the copyright headers.
+- `AGENTS.md` updated: one `github` flavor, English only, graphify optional when not installed, current versions (material3 1.5.0-rc01, Glance 1.2.0), current debt counts, the real position-polling contract (`PositionTrackingEffect`), current shared ViewModel accessors, and example component names that exist. Removed foss, music player and lyrics references.
+- `build.gradle.kts`: Spotless `ratchetFrom` now points at `abe7696` (a commit that exists), so `./gradlew ktlintCheck` works again.
+- The committed baseline profile still lists removed classes (e.g. `EnhancedMusicPlayerManager`); regenerate it on a device before a release.

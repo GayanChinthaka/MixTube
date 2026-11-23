@@ -118,17 +118,15 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = rootDir.resolve("release.keystore")
-            storePassword = (project.findProperty("storePassword") as? String)
-                ?: localProperties.getProperty("storePassword")
+            storeFile = file("keystore/release.keystore").takeIf { it.exists() } ?: rootDir.resolve("release.keystore")
+            storePassword = localProperties.getProperty("STORE_PASSWORD")
                 ?: System.getenv("STORE_PASSWORD")
                 ?: ""
-            keyAlias = (project.findProperty("keyAlias") as? String)
-                ?: localProperties.getProperty("keyAlias")
+            keyAlias = localProperties.getProperty("STORE_ALIAS")
+                ?: System.getenv("STORE_ALIAS")
                 ?: System.getenv("KEY_ALIAS")
                 ?: ""
-            keyPassword = (project.findProperty("keyPassword") as? String)
-                ?: localProperties.getProperty("keyPassword")
+            keyPassword = localProperties.getProperty("KEY_PASSWORD")
                 ?: System.getenv("KEY_PASSWORD")
                 ?: ""
         }
