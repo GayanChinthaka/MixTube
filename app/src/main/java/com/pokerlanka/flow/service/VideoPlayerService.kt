@@ -12,7 +12,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import dagger.hilt.android.EntryPointAccessors
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.player.EnhancedPlayerManager
@@ -20,12 +19,10 @@ import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.PopupPlayerWindow
 import com.pokerlanka.flow.player.error.PlayerDiagnostics
 import com.pokerlanka.flow.utils.FlowCrashHandler
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @UnstableApi
@@ -38,8 +35,6 @@ class VideoPlayerService : MediaSessionService() {
 
         const val EXTRA_VIDEO_ID = "video_id"
         const val EXTRA_VIDEO_TITLE = "video_title"
-        const val EXTRA_VIDEO_CHANNEL = "video_channel"
-        const val EXTRA_VIDEO_THUMBNAIL = "video_thumbnail"
     }
 
     private var wakeLock: PowerManager.WakeLock? = null
@@ -109,16 +104,6 @@ class VideoPlayerService : MediaSessionService() {
                 serviceLog("playerState collect update")
                 updateLocks(isPlaybackActiveForLocks())
             }
-        }
-        lifecycleScope.launch {
-            // A headphone Play after a video must not start the saved music queue (#1450).
-            EnhancedPlayerManager
-                .getInstance()
-                .playerState
-                .map { it.isPlaying }
-                .distinctUntilChanged()
-                .filter { it }
-                .collect { HeadphoneResume.set(this@VideoPlayerService, allowed = false) }
         }
     }
 

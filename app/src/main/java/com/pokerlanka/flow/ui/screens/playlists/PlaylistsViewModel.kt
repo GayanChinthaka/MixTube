@@ -3,13 +3,13 @@ package com.pokerlanka.flow.ui.screens.playlists
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.model.PlaylistInfo
 import com.pokerlanka.flow.data.playlist.PlaylistImport
 import com.pokerlanka.flow.data.playlist.PlaylistListOrder
 import com.pokerlanka.flow.data.playlist.PlaylistTransfer
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -88,10 +88,6 @@ class PlaylistsViewModel
 
         fun setCompactLayout(compact: Boolean) {
             viewModelScope.launch { preferences.setPlaylistsCompactLayout(compact) }
-        }
-
-        fun setShowMusic(showMusic: Boolean) {
-            viewModelScope.launch { preferences.setPlaylistsShowMusic(showMusic) }
         }
 
         fun reorderPlaylists(orderedIds: List<String>) {

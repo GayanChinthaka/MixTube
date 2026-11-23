@@ -15,7 +15,6 @@ import com.pokerlanka.flow.data.local.ViewHistory
 import com.pokerlanka.flow.data.local.entity.WatchHistoryEntity
 import com.pokerlanka.flow.data.localmedia.LocalSubtitles
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.MusicTrack
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.LiveChatRepository
 import com.pokerlanka.flow.data.repository.SponsorBlockRepository
@@ -25,7 +24,6 @@ import com.pokerlanka.flow.data.video.AutoDownloadTrigger
 import com.pokerlanka.flow.data.video.OfflineSubtitleStore
 import com.pokerlanka.flow.data.video.VideoDownloadManager
 import com.pokerlanka.flow.innertube.YouTube
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.LifecyclePlaybackSettings
@@ -97,7 +95,6 @@ internal class VideoPlayerViewModelHarness(
     val playbackAbandonedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val queueVideos = MutableStateFlow<List<Video>>(emptyList())
     val videoQueueStore = mockk<com.pokerlanka.flow.data.video.VideoQueueStore>(relaxed = true)
-    val musicCurrentTrack = MutableStateFlow<MusicTrack?>(null)
     val autoplayEnabled = MutableStateFlow(true)
     val continueWatchingEnabled = MutableStateFlow(true)
     val rytdEnabled = MutableStateFlow(false)
@@ -121,11 +118,6 @@ internal class VideoPlayerViewModelHarness(
         GlobalPlayerState.setExplicitBackgroundPlaybackActive(false)
         GlobalPlayerState.hideMiniPlayer()
         mockkObject(GlobalPlayerState)
-
-        mockkObject(EnhancedMusicPlayerManager)
-        every { EnhancedMusicPlayerManager.currentTrack } returns musicCurrentTrack
-        every { EnhancedMusicPlayerManager.stop() } just Runs
-        every { EnhancedMusicPlayerManager.clearCurrentTrack() } just Runs
 
         mockkObject(NetworkState)
         every { NetworkState.isOnWifi(any()) } returns false
@@ -152,7 +144,6 @@ internal class VideoPlayerViewModelHarness(
 
         every { playerPreferences.shortsContentEnabled } returns flowOf(true)
         every { playerPreferences.originalTitles } returns flowOf(false)
-        every { playerPreferences.effectiveVideoNotesEnabled } returns flowOf(false)
         every { playerPreferences.miniPlayerContinueWatchingEnabled } returns continueWatchingEnabled
         every { playerPreferences.autoplayEnabled } returns autoplayEnabled
         every { playerPreferences.upcomingVideoReminderIds } returns flowOf(emptySet())
@@ -216,7 +207,6 @@ internal class VideoPlayerViewModelHarness(
                     networkDispatcher = testDispatcher,
                     ioDispatcher = testDispatcher,
                 ),
-            notesRepository = mockk(relaxed = true),
             videoStats = videoStats,
             localMediaDetails = mockk { coEvery { enrich(any()) } returns null },
             lifecyclePlayback = mockk { every { settings } answers { lifecyclePlaybackSettings() } },

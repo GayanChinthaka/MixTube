@@ -1,9 +1,6 @@
 package com.pokerlanka.flow.player.dlna
 
-import android.content.ContentResolver
-import android.net.Uri
 import android.util.Log
-import android.webkit.MimeTypeMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -185,19 +182,6 @@ class StreamProxyServer private constructor() {
         val proxyUrl = "http://$host:$localPort$path"
         Log.i(TAG, "Registered stream: $proxyUrl → ${realUrl.take(80)}...")
         return proxyUrl
-    }
-
-    /** Registers a song or download on this device (content:// or file://) and returns the URL a renderer fetches it at. */
-    fun registerLocal(
-        resolver: ContentResolver,
-        uri: Uri,
-        host: String,
-        contentType: String,
-    ): String {
-        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(contentType) ?: CastPlaylists.segmentFileExtension(contentType)
-        val path = "/l/${java.util.UUID.randomUUID().toString().take(8)}.$extension"
-        localFiles[path] = LocalCastFile(resolver, uri, contentType)
-        return "http://$host:$localPort$path"
     }
 
     // ── HLS Playlist Generation ───────────────────────────────────────────────

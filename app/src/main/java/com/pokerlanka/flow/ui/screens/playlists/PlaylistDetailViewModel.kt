@@ -294,8 +294,8 @@ class PlaylistDetailViewModel
                     loadWatchLater()
                     return@launch
                 }
-                if (playlistId == PlaylistRepository.LIKED_VIDEOS_ID) {
-                    loadLikedVideos()
+                if (playlistId == PlaylistRepository.LIKED_VIDEOS_ID || playlistId == PlaylistRepository.LIKED_MUSIC_ID) {
+                    loadLikes(music = playlistId == PlaylistRepository.LIKED_MUSIC_ID)
                     return@launch
                 }
 
@@ -338,10 +338,10 @@ class PlaylistDetailViewModel
             }
         }
 
-        private suspend fun loadLikedVideos() {
+        private suspend fun loadLikes(music: Boolean) {
             _uiState.update {
                 it.copy(
-                    playlistName = context.getString(R.string.liked_videos_playlist),
+                    playlistName = context.getString(if (music) R.string.liked_music_playlist else R.string.liked_videos_playlist),
                     description = "",
                     isPrivate = true,
                     isLocalPlaylist = true,
@@ -351,7 +351,7 @@ class PlaylistDetailViewModel
                     errorMessage = null,
                 )
             }
-            likedVideos.getLikedVideosFlow().collect { likes ->
+            (if (music) likedVideos.getLikedMusicFlow() else likedVideos.getLikedVideosFlow()).collect { likes ->
                 val videos = likes.map { it.toPlaylistVideo() }
                 _uiState.update { it.copy(videos = videos, thumbnailUrl = videos.firstOrNull()?.thumbnailUrl.orEmpty()) }
                 completeLikeDetails(likes)

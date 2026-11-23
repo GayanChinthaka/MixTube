@@ -142,10 +142,6 @@ class ShortsPlayerPool private constructor() {
         _currentVideo.value = video
     }
 
-    fun playbackPosition(): Long = findActivePlayer()?.currentPosition ?: 0L
-
-    fun playbackDuration(): Long = findActivePlayer()?.duration?.coerceAtLeast(0L) ?: 0L
-
     fun isPlaying(): Boolean = findActivePlayer()?.isPlaying == true
 
     /**
@@ -555,8 +551,6 @@ class ShortsPlayerPool private constructor() {
         basePlaybackSpeed = speed
         findActivePlayer()?.setPlaybackSpeed(speed)
     }
-
-    fun getBasePlaybackSpeed(): Float = basePlaybackSpeed
 
     /** Pause ALL players */
     fun pauseAll() {

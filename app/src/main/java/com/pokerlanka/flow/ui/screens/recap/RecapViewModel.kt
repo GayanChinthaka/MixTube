@@ -8,9 +8,7 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SearchHistoryRepository
 import com.pokerlanka.flow.data.local.dao.ChannelVideoCount
 import com.pokerlanka.flow.data.local.dao.WatchHistoryDao
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
-import com.pokerlanka.flow.data.recommendation.music.MusicStatsStorage
-import com.pokerlanka.flow.data.recommendation.music.graph.MusicGraphStore
+import com.pokerlanka.flow.data.stats.MusicRecapStats
 import com.pokerlanka.flow.data.stats.RecapAggregates
 import com.pokerlanka.flow.data.stats.RecapImageResolver
 import com.pokerlanka.flow.data.stats.RecapPeriod
@@ -58,21 +56,19 @@ class RecapViewModel
     @Inject
     constructor(
         private val videoStats: VideoStatsRecorder,
-        private val musicBrain: MusicBrainEngine,
         private val watchHistoryDao: WatchHistoryDao,
         private val searchHistory: SearchHistoryRepository,
         private val images: RecapImageResolver,
-        private val musicGraph: MusicGraphStore,
         private val preferences: PlayerPreferences,
     ) : ViewModel() {
         private val _state = MutableStateFlow(RecapUiState())
         val state: StateFlow<RecapUiState> = _state.asStateFlow()
 
         private var video = VideoStatsSnapshot()
-        private var music = MusicStatsStorage.SerializableStats()
+        private val music = MusicRecapStats.SerializableStats()
         private var queriesSince: YearMonth? = null
         private var portraits: Map<String, String> = emptyMap()
-        private var trackAlbums: Map<String, TrackAlbum> = emptyMap()
+        private val trackAlbums: Map<String, TrackAlbum> = emptyMap()
         private var historyLoaded = false
         private var loaded = false
 
@@ -84,11 +80,8 @@ class RecapViewModel
             viewModelScope.launch {
                 withContext(Dispatchers.Default) {
                     video = runCatching { videoStats.snapshot() }.getOrDefault(VideoStatsSnapshot())
-                    music = runCatching { musicBrain.listeningStats() }.getOrDefault(MusicStatsStorage.SerializableStats())
                     queriesSince = searchQueryCutoff()
                     portraits = runCatching { images.localImages() }.getOrDefault(emptyMap())
-                    val trackIds = music.months.values.flatMap { it.trackPlays.keys }
-                    trackAlbums = runCatching { musicGraph.albumsOfTracks(trackIds) }.getOrDefault(emptyMap())
                 }
                 val rememberedSource = RecapRoutes.decodeSource(runCatching { preferences.recapSource.first() }.getOrNull())
                 val months = RecapAggregates.availableMonths(video, music)
@@ -153,8 +146,8 @@ class RecapViewModel
 
         private fun VideoStatsSnapshot.forSource(source: RecapSource) = if (source == RecapSource.MUSIC) VideoStatsSnapshot() else this
 
-        private fun MusicStatsStorage.SerializableStats.forSource(source: RecapSource) =
-            if (source == RecapSource.VIDEO) MusicStatsStorage.SerializableStats() else this
+        private fun MusicRecapStats.SerializableStats.forSource(source: RecapSource) =
+            if (source == RecapSource.VIDEO) MusicRecapStats.SerializableStats() else this
 
         /** Search texts follow the search history's own auto-delete, so the recap never outlives it. */
         private suspend fun searchQueryCutoff(): YearMonth? {

@@ -1,36 +1,18 @@
 package com.pokerlanka.flow.ui.screens.settings.appearance.player
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import com.pokerlanka.flow.data.local.CoverShape
 import com.pokerlanka.flow.data.local.DEFAULT_FULLSCREEN_SEEKBAR_PADDING_DP
 import com.pokerlanka.flow.data.local.DEFAULT_PORTRAIT_SEEKBAR_PADDING_DP
-import com.pokerlanka.flow.data.local.DefaultCoverShapes
-import com.pokerlanka.flow.data.local.DefaultMiniBarButtons
 import com.pokerlanka.flow.data.local.FullscreenSidePanelWidth
 import com.pokerlanka.flow.data.local.GestureOverlayStyle
 import com.pokerlanka.flow.data.local.IdleProgressBar
-import com.pokerlanka.flow.data.local.LYRICS_ALIGN_CENTER
-import com.pokerlanka.flow.data.local.LyricsAnimationStyle
-import com.pokerlanka.flow.data.local.LyricsBackgroundStyle
-import com.pokerlanka.flow.data.local.LyricsGlow
-import com.pokerlanka.flow.data.local.MiniBarBackground
-import com.pokerlanka.flow.data.local.MiniBarButton
-import com.pokerlanka.flow.data.local.MiniBarProgress
 import com.pokerlanka.flow.data.local.MiniBarSwipeAction
-import com.pokerlanka.flow.data.local.MiniCoverMotion
-import com.pokerlanka.flow.data.local.MiniCoverShape
-import com.pokerlanka.flow.data.local.MiniCoverTap
-import com.pokerlanka.flow.data.local.MiniLongPress
-import com.pokerlanka.flow.data.local.MusicPlainControlColors
-import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
 import com.pokerlanka.flow.data.local.PlayerOverlayPreferences
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.local.QueueSwipeAction
 import com.pokerlanka.flow.data.local.ScrubPreviewStyle
 import com.pokerlanka.flow.data.local.SeekbarPaddingMode
 import com.pokerlanka.flow.data.local.ShortsPlayerUiMode
-import com.pokerlanka.flow.data.local.SliderStyle
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
@@ -41,7 +23,6 @@ class PlayerAppearanceViewModel
     ) : SettingsViewModel() {
         private val overlayDefaults = PlayerOverlayPreferences()
 
-        val sliderStyle = preferences.sliderStyle.asState(SliderStyle.COMPACT)
         val portraitSeekbarMode = preferences.portraitSeekbarPaddingMode.asState(SeekbarPaddingMode.FULL_WIDTH)
         val portraitSeekbarCustom = preferences.portraitSeekbarCustomPaddingDp.asState(DEFAULT_PORTRAIT_SEEKBAR_PADDING_DP)
         val fullscreenSeekbarMode = preferences.fullscreenSeekbarPaddingMode.asState(SeekbarPaddingMode.DEFAULT)
@@ -49,31 +30,6 @@ class PlayerAppearanceViewModel
         val idleProgressBar = preferences.idleProgressBar.asState(overlayDefaults.idleProgressBar)
         val scrubPreview = preferences.scrubPreviewStyle.asState(overlayDefaults.scrubPreviewStyle)
         val frameStepButtons = preferences.frameStepButtonsEnabled.asState(overlayDefaults.frameStepButtonsEnabled)
-        val musicBackground = preferences.musicPlayerBackgroundStyle.asState(MusicPlayerBackgroundStyle.BLUR_GRADIENT)
-        val hideMusicArtwork = preferences.hideMusicPlayerArtwork.asState(false)
-        val followLightTheme = preferences.musicPlayerFollowLightTheme.asState(false)
-        val lyricsOnCover = preferences.immersiveLyricsOnCover.asState(false)
-        val artworkControlColors = preferences.musicArtworkControlColors.asState(true)
-        val animatedArtwork = preferences.animatedArtwork.asState(false)
-        val animatedArtworkWifiOnly = preferences.animatedArtworkWifiOnly.asState(true)
-        val plainControlColors = preferences.musicPlainControlColors.asState(MusicPlainControlColors.MONOCHROME)
-        val sleepTimerButton = preferences.musicSleepTimerButton.asState(false)
-        val miniCoverShape = preferences.miniCoverShape.asState(MiniCoverShape.MORPHING)
-        val miniCoverMotion = preferences.miniCoverMotion.asState(MiniCoverMotion.ON_PLAY)
-        val miniCoverShapes = preferences.miniCoverShapes.asState(DefaultCoverShapes)
-        val miniCoverPausedShape = preferences.miniCoverPausedShape.asState(CoverShape.CIRCLE)
-        val miniBarProgress = preferences.miniBarProgress.asState(MiniBarProgress.NONE)
-        val miniCoverRing = preferences.miniCoverRing.asState(true)
-        val miniBarButtons = preferences.miniBarButtons.asState(DefaultMiniBarButtons)
-        val miniCoverTap = preferences.miniCoverTap.asState(MiniCoverTap.OPEN)
-        val miniLongPress = preferences.miniLongPress.asState(MiniLongPress.NOTHING)
-        val miniBarBackground = preferences.miniBarBackground.asState(MiniBarBackground.TINTED)
-        val lyricsAnimationStyle = preferences.lyricsAnimationStyle.asState(LyricsAnimationStyle.CADENCE)
-        val lyricsGlow = preferences.lyricsGlow.asState(LyricsGlow.NORMAL)
-        val lyricsBlurOtherLines = preferences.lyricsBlurOtherLines.asState(true)
-        val lyricsBackground = preferences.lyricsBackground.asState(LyricsBackgroundStyle.SOLID)
-        val lyricsTextAlign = preferences.lyricsTextAlign.asState(LYRICS_ALIGN_CENTER)
-        val splitTransport = preferences.musicSplitTransport.asState(true)
         val adaptivePlayerSize = preferences.adaptivePlayerSizeEnabled.asState(true)
         val playerScrollAway = preferences.playerScrollAwayEnabled.asState(false)
         val ambientMode = preferences.videoAmbientModeEnabled.asState(false)
@@ -94,10 +50,6 @@ class PlayerAppearanceViewModel
         val miniPlayerNextPrev = preferences.miniPlayerShowNextPrevControls.asState(false)
         val miniBarSwipeLeft = preferences.miniBarSwipeLeftAction.asState(MiniBarSwipeAction.CLOSE)
         val miniBarSwipeRight = preferences.miniBarSwipeRightAction.asState(MiniBarSwipeAction.CLOSE)
-        val queueSwipeLeft = preferences.queueSwipeLeftAction.asState(QueueSwipeAction.PLAY_NEXT)
-        val queueSwipeRight = preferences.queueSwipeRightAction.asState(QueueSwipeAction.REMOVE)
-
-        fun setSliderStyle(value: SliderStyle) = write { preferences.setSliderStyle(value) }
 
         fun setPortraitSeekbarMode(value: SeekbarPaddingMode) = write { preferences.setPortraitSeekbarPaddingMode(value) }
 
@@ -113,62 +65,7 @@ class PlayerAppearanceViewModel
 
         fun setFrameStepButtons(value: Boolean) = write { preferences.setFrameStepButtonsEnabled(value) }
 
-        fun setMusicBackground(value: MusicPlayerBackgroundStyle) = write { preferences.setMusicPlayerBackgroundStyle(value) }
-
-        fun setHideMusicArtwork(value: Boolean) = write { preferences.setHideMusicPlayerArtwork(value) }
-
-        fun setFollowLightTheme(value: Boolean) = write { preferences.setMusicPlayerFollowLightTheme(value) }
-
-        fun setLyricsOnCover(value: Boolean) = write { preferences.setImmersiveLyricsOnCover(value) }
-
-        fun setArtworkControlColors(value: Boolean) = write { preferences.setMusicArtworkControlColors(value) }
-
-        fun setAnimatedArtwork(value: Boolean) = write { preferences.setAnimatedArtwork(value) }
-
-        fun setAnimatedArtworkWifiOnly(value: Boolean) = write { preferences.setAnimatedArtworkWifiOnly(value) }
-
-        fun setPlainControlColors(value: MusicPlainControlColors) = write { preferences.setMusicPlainControlColors(value) }
-
-        fun setSleepTimerButton(value: Boolean) = write { preferences.setMusicSleepTimerButton(value) }
-
-        fun setMiniCoverShape(value: MiniCoverShape) = write { preferences.setMiniCoverShape(value) }
-
-        fun setMiniCoverMotion(value: MiniCoverMotion) = write { preferences.setMiniCoverMotion(value) }
-
         /** Adds or removes [shape]; the last one left can't be removed. */
-        fun toggleMiniCoverShape(shape: CoverShape) =
-            write {
-                val current = miniCoverShapes.value
-                val next = if (shape in current) current - shape else current + shape
-                if (next.isNotEmpty()) preferences.setMiniCoverShapes(next)
-            }
-
-        fun setMiniCoverPausedShape(shape: CoverShape?) = write { preferences.setMiniCoverPausedShape(shape) }
-
-        fun setMiniBarProgress(value: MiniBarProgress) = write { preferences.setMiniBarProgress(value) }
-
-        fun setMiniCoverRing(value: Boolean) = write { preferences.setMiniCoverRing(value) }
-
-        fun setMiniBarButtons(value: List<MiniBarButton>) = write { preferences.setMiniBarButtons(value) }
-
-        fun setMiniCoverTap(value: MiniCoverTap) = write { preferences.setMiniCoverTap(value) }
-
-        fun setMiniLongPress(value: MiniLongPress) = write { preferences.setMiniLongPress(value) }
-
-        fun setMiniBarBackground(value: MiniBarBackground) = write { preferences.setMiniBarBackground(value) }
-
-        fun setLyricsAnimationStyle(value: LyricsAnimationStyle) = write { preferences.setLyricsAnimationStyle(value) }
-
-        fun setLyricsGlow(value: LyricsGlow) = write { preferences.setLyricsGlow(value) }
-
-        fun setLyricsBlurOtherLines(value: Boolean) = write { preferences.setLyricsBlurOtherLines(value) }
-
-        fun setLyricsBackground(value: LyricsBackgroundStyle) = write { preferences.setLyricsBackground(value) }
-
-        fun setLyricsTextAlign(value: String) = write { preferences.setLyricsTextAlign(value) }
-
-        fun setSplitTransport(value: Boolean) = write { preferences.setMusicSplitTransport(value) }
-
         fun setAdaptivePlayerSize(value: Boolean) = write { preferences.setAdaptivePlayerSizeEnabled(value) }
 
         fun setPlayerScrollAway(value: Boolean) = write { preferences.setPlayerScrollAwayEnabled(value) }
@@ -208,10 +105,6 @@ class PlayerAppearanceViewModel
         fun setMiniBarSwipeLeft(value: MiniBarSwipeAction) = write { preferences.setMiniBarSwipeLeftAction(value) }
 
         fun setMiniBarSwipeRight(value: MiniBarSwipeAction) = write { preferences.setMiniBarSwipeRightAction(value) }
-
-        fun setQueueSwipeLeft(value: QueueSwipeAction) = write { preferences.setQueueSwipeLeftAction(value) }
-
-        fun setQueueSwipeRight(value: QueueSwipeAction) = write { preferences.setQueueSwipeRightAction(value) }
     }
 
 /** The three mini player sizes the setting offers, stored as the player's scale factor. */

@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.ui
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -125,9 +124,7 @@ fun OfflineMonitor(
             route == DOWNLOADS_ROUTE ||
                 route == DOWNLOADS_TAB_ROUTE ||
                 route.startsWith("player") ||
-                route.startsWith("musicPlayer") ||
-                route == "settings" ||
-                route == "notes"
+                route == "settings"
         if (isSafeRoute) return@LaunchedEffect
 
         delay(OFFLINE_NOTICE_DELAY_MS)

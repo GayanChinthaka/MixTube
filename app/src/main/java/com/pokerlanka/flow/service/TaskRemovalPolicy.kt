@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.service
 
 import androidx.media3.common.Player
-import com.pokerlanka.flow.ui.screens.lockscreen.LockScreenPlayerActivity
 import com.pokerlanka.flow.widget.config.WidgetConfigActivity
 
 /**
@@ -38,10 +37,9 @@ internal fun Player.keepsPlayingOnTaskRemoved(
 
 /**
  * Activities that sit in a task of their own and never lead into the app. Android reports the end of
- * that task to every running service as a task removal, the same call a swipe from recents makes, so
- * closing the lock screen player on unlock paused the music for anyone with the swipe switch off (#1973).
+ * that task to every running service as a task removal, the same call a swipe from recents makes (#1973).
  */
-private val sideTaskRoots = setOf(LockScreenPlayerActivity::class.java.name, WidgetConfigActivity::class.java.name)
+private val sideTaskRoots = setOf(WidgetConfigActivity::class.java.name)
 
 /** Whether the removed task, named by its root activity's class, was one of Flow's side tasks rather than the app. */
 internal fun isSideTaskRemoval(rootClassName: String?): Boolean = rootClassName in sideTaskRoots

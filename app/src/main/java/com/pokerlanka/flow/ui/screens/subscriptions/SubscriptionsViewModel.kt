@@ -3,7 +3,6 @@ package com.pokerlanka.flow.ui.screens.subscriptions
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.data.backup.BackupCoordinator
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.innertube.SubscriptionRefreshStage
@@ -24,8 +23,8 @@ import com.pokerlanka.flow.data.subscriptions.parseChannelSeenAt
 import com.pokerlanka.flow.data.subscriptions.withHighQualityThumbnails
 import com.pokerlanka.flow.data.subscriptions.withPlayerMetadata
 import com.pokerlanka.flow.utils.PerformanceDispatcher
-import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import com.pokerlanka.flow.utils.formatYouTubeRelativeTime
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -487,10 +486,6 @@ class SubscriptionsViewModel
             viewModelScope.launch {
                 backupCoordinator.importNewPipeForResult(uri).takeIf { it.isNotEmpty() }?.let { _importMessages.send(it) }
             }
-        }
-
-        fun selectChannel(channelId: String?) {
-            _uiState.update { it.copy(selectedChannelId = channelId) }
         }
 
         /** Explicit user refresh: every channel shown, regardless of how recently it was fetched. */

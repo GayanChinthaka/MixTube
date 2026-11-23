@@ -14,12 +14,6 @@ class FlowUriHandlerTest {
 
         override fun openChannel(channelId: String) = Unit
 
-        override fun openArtist(artistId: String) = Unit
-
-        override fun openAlbum(albumId: String) = Unit
-
-        override fun openMusicPlaylist(playlistId: String) = Unit
-
         override fun openEqualizer() = Unit
 
         override fun openLink(link: YouTubeLink): Boolean {

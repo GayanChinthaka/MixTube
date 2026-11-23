@@ -87,8 +87,6 @@ internal fun ChannelContent(
     subscribedChannelIds: Set<String>,
     notifyingChannelIds: Set<String>,
     onChannelNotificationChange: (String, Boolean) -> Unit,
-    channelNote: String?,
-    onEditNote: (() -> Unit)?,
     aiVerdict: AiVerdict,
     onShowAiChannel: () -> Unit,
     onSubscribeChannel: (com.pokerlanka.flow.data.model.Channel, Boolean) -> Unit,
@@ -436,8 +434,6 @@ internal fun ChannelContent(
                     onUnsubscribeClick = onUnsubscribeClick,
                     onNotificationChange = onNotificationChange,
                     onManageGroups = onManageGroups.takeIf { uiState.isSubscribed },
-                    note = channelNote,
-                    onEditNote = onEditNote,
                     aiVerdict = aiVerdict,
                     onShowAiChannel = onShowAiChannel,
                 )

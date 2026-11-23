@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ViewList
@@ -46,7 +45,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.localmedia.LocalMediaItem
-import com.pokerlanka.flow.data.localmedia.toMusicTrack
 import com.pokerlanka.flow.data.localmedia.toVideo
 import com.pokerlanka.flow.ui.components.layout.topbar.FlowTopBar
 import com.pokerlanka.flow.ui.components.library.LibraryKindHeader
@@ -63,7 +61,6 @@ import com.pokerlanka.flow.ui.components.shared.quickactions.QuickActionUndo
 import com.pokerlanka.flow.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import com.pokerlanka.flow.ui.components.shared.rememberFlowPaneState
 import com.pokerlanka.flow.ui.components.shared.shareMediaFiles
-import com.pokerlanka.flow.ui.screens.music.sharedMusicPlayerViewModel
 
 private val FolderPaneWidth = 360.dp
 
@@ -81,7 +78,6 @@ fun LocalMediaScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val quickActions = sharedQuickActionsViewModel()
-    val musicPlayer = sharedMusicPlayerViewModel()
     val isVideos = state.selection.kind == MediaKind.Videos
 
     var accessCheck by remember { mutableIntStateOf(0) }
@@ -167,8 +163,8 @@ fun LocalMediaScreen(
     }
     val fileActions =
         LocalFileActions(
-            onPlayNext = { if (it.isVideo) quickActions.playVideoNext(it.toVideo()) else musicPlayer.playNext(it.toMusicTrack()) },
-            onAddToQueue = { if (it.isVideo) quickActions.addVideoToQueue(it.toVideo()) else musicPlayer.addToQueue(it.toMusicTrack()) },
+            onPlayNext = { quickActions.playVideoNext(it.toVideo()) },
+            onAddToQueue = { quickActions.addVideoToQueue(it.toVideo()) },
             onShare = shareFiles,
             onHideFolder = { item ->
                 viewModel.hideFolder(item.folderId)

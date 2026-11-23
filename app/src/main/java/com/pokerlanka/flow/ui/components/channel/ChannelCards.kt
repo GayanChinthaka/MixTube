@@ -3,16 +3,12 @@ package com.pokerlanka.flow.ui.components.channel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,15 +22,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.pokerlanka.flow.data.model.Channel
-import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.ui.components.shared.FlowSubscribeButton
 import com.pokerlanka.flow.ui.components.shared.FlowSubscribeButtonSize
-import com.pokerlanka.flow.ui.components.shared.ShortWatchedIndicator
 import com.pokerlanka.flow.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.flow.ui.components.shared.toOrganizeTarget
 import com.pokerlanka.flow.ui.theme.extendedColors
 import com.pokerlanka.flow.utils.formatSubscriberCount
-import com.pokerlanka.flow.utils.formatViewCount
 
 /** Sister channels arrive as items on a channel's own tabs, so the grid has to be able to show one. */
 @Composable
@@ -95,7 +88,6 @@ internal fun ChannelRow(
                 isNotificationsEnabled = isNotificationsEnabled,
                 onNotificationChange = onNotificationChange,
                 size = FlowSubscribeButtonSize.Compact,
-                onAddNote = organize.onAddNote,
                 onManageGroups = organize.onManageGroups,
             )
         }

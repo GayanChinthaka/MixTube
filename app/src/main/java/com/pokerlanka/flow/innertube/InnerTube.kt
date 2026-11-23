@@ -34,8 +34,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import okhttp3.ConnectionPool
-import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import java.io.IOException
 import java.net.Proxy
@@ -919,12 +917,6 @@ class InnerTube {
                 header("Referer", "https://www.youtube.com")
             }.bodyAsText()
 
-    suspend fun accountMenu(client: YouTubeClient) =
-        httpClient.post("account/account_menu") {
-            ytClient(client, setLogin = true)
-            setBody(AccountMenuBody(client.toContext(locale, visitorData, dataSyncId)))
-        }
-
     suspend fun likeVideo(
         client: YouTubeClient,
         videoId: String,
@@ -1110,56 +1102,6 @@ class InnerTube {
                     listOf(
                         Action.RenamePlaylistAction(
                             playlistName = name,
-                        ),
-                    ),
-            ),
-        )
-    }
-
-    suspend fun getUploadCustomThumbnailLink(
-        client: YouTubeClient,
-        contentLength: Int,
-    ) = httpClient.post("https://music.youtube.com/playlist_image_upload/playlist_custom_thumbnail") {
-        ytClient(client, setLogin = true)
-        headers {
-            append("X-Goog-Upload-Command", "start")
-            append("X-Goog-Upload-Protocol", "resumable")
-            append("X-Goog-Upload-Header-Content-Length", contentLength.toString())
-        }
-    }
-
-    suspend fun uploadCustomThumbnail(
-        client: YouTubeClient,
-        uploadId: String,
-        image: ByteArray,
-    ) = httpClient.post("https://music.youtube.com/playlist_image_upload/playlist_custom_thumbnail") {
-        ytClient(client, setLogin = true)
-        parameter("upload_id", uploadId)
-        parameter("upload_protocol", "resumable")
-        headers {
-            append("X-Goog-Upload-Command", "upload, finalize")
-            append("X-Goog-Upload-Offset", "0")
-        }
-        setBody(image)
-    }
-
-    suspend fun setThumbnailPlaylist(
-        client: YouTubeClient,
-        playlistId: String,
-        blobId: String,
-    ) = httpClient.post("browse/edit_playlist") {
-        ytClient(client, setLogin = true)
-        setBody(
-            EditPlaylistBody(
-                context = client.toContext(locale, visitorData, dataSyncId),
-                playlistId = playlistId,
-                actions =
-                    listOf(
-                        Action.SetCustomThumbnailAction(
-                            addedCustomThumbnail =
-                                Action.SetCustomThumbnailAction.AddedCustomThumbnail(
-                                    playlistScottyEncryptedBlobId = blobId,
-                                ),
                         ),
                     ),
             ),

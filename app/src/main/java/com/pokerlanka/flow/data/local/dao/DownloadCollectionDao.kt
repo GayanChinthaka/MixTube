@@ -42,14 +42,8 @@ interface DownloadCollectionDao {
     @Query("SELECT * FROM download_collections WHERE id = :id")
     suspend fun getCollection(id: String): DownloadCollectionEntity?
 
-    @Query("SELECT * FROM download_collections WHERE id = :id")
-    fun observeCollection(id: String): Flow<DownloadCollectionEntity?>
-
     @Query("SELECT * FROM download_collection_items WHERE collectionId = :collectionId ORDER BY position")
     suspend fun itemsOf(collectionId: String): List<DownloadCollectionItemEntity>
-
-    @Query("SELECT * FROM download_collection_items WHERE collectionId = :collectionId ORDER BY position")
-    fun observeItems(collectionId: String): Flow<List<DownloadCollectionItemEntity>>
 
     @Query("SELECT * FROM download_collection_items WHERE videoId = :videoId")
     suspend fun membershipsOf(videoId: String): List<DownloadCollectionItemEntity>
@@ -66,19 +60,6 @@ interface DownloadCollectionDao {
         id: String,
         folderName: String,
         folderLocation: String?,
-    )
-
-    @Query("UPDATE download_collections SET lastSyncedAt = :syncedAt, remoteItemCount = :remoteItemCount WHERE id = :id")
-    suspend fun markSynced(
-        id: String,
-        syncedAt: Long,
-        remoteItemCount: Int,
-    )
-
-    @Query("UPDATE download_collections SET coverPath = :coverPath WHERE id = :id")
-    suspend fun setCover(
-        id: String,
-        coverPath: String?,
     )
 
     @Query("DELETE FROM download_collections WHERE id = :id")

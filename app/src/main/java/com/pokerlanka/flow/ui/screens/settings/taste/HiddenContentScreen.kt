@@ -56,7 +56,6 @@ internal fun HiddenContentScreen(
             viewModel::unblockTopic,
         )
         hiddenChannels(hidden.channels, hidden.resolvingNames, viewModel::unblockChannel)
-        hiddenGroup("hidden.artists", R.string.taste_hidden_artists, hidden.artists, viewModel::unblockArtist)
         hiddenGroup(
             key = "hidden.ai_allowed",
             header = R.string.ai_list_allowed_header,

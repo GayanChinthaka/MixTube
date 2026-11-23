@@ -26,18 +26,14 @@ class RouteKeysTest {
         assertEquals("channel", routeKeyFor("channel?url={channelUrl}"))
         assertEquals("playlist", routeKeyFor("playlist/{playlistId}"))
         assertEquals("playlists", routeKeyFor("playlists?kind={kind}"))
-        assertEquals("musicSearch", routeKeyFor("musicSearch?query={query}"))
-        assertEquals("youtube_browse", routeKeyFor("youtube_browse/{browseId}?params={params}"))
         assertEquals("recap", routeKeyFor(RecapRoutes.STATS))
         assertEquals("recap_story", routeKeyFor(RecapRoutes.STORY))
         assertEquals(UPDATE_ROUTE, routeKeyFor(UPDATE_ROUTE))
     }
 
     @Test
-    fun everyMusicPlayerEntryIsTheMusicPlayer() {
-        listOf(MUSIC_PLAYER_ROUTE_PATTERN, ON_REPEAT_SHUFFLE_ROUTE, WIDGET_PLAYLIST_ROUTE).forEach { route ->
-            assertEquals("musicPlayer", routeKeyFor(route))
-        }
+    fun theWidgetPlaylistEntryHasItsOwnKey() {
+        assertEquals("widgetPlaylist", routeKeyFor(WIDGET_PLAYLIST_ROUTE))
     }
 
     @Test
@@ -48,7 +44,6 @@ class RouteKeysTest {
 
     @Test
     fun pagesWithoutAKeyKeepThePreviousOne() {
-        assertNull(routeKeyFor(MUSIC_ARTIST_ROUTE_PATTERN))
         assertNull(routeKeyFor("player/{videoId}"))
         assertNull(routeKeyFor(null))
     }

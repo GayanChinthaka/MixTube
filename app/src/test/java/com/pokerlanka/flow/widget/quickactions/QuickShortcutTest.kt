@@ -14,7 +14,7 @@ class QuickShortcutTest {
     fun storedChoicesRoundTripAndDropUnknownKeys() {
         val chosen = listOf(QuickShortcut.SHORTS, QuickShortcut.LIBRARY)
         assertEquals(chosen, QuickShortcut.decode(QuickShortcut.encode(chosen)))
-        assertEquals(listOf(QuickShortcut.MUSIC), QuickShortcut.decode("gone,music,music"))
+        assertEquals(listOf(QuickShortcut.SHORTS), QuickShortcut.decode("gone,music,shorts,shorts"))
     }
 
     @Test

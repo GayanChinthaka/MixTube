@@ -1,13 +1,12 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
  */
 
 package com.pokerlanka.flow.data.music.model
 
 import com.google.common.truth.Truth.assertThat
-import com.pokerlanka.flow.data.recommendation.music.primaryArtistKey
 import org.junit.Test
 
 /**
@@ -41,7 +40,7 @@ class MusicTrackTypedArtistsTest {
         val poisoned = poisonedTrack()
         var thrown = false
         try {
-            poisoned.primaryArtistKey()
+            poisoned.artists.firstOrNull()?.id
         } catch (e: ClassCastException) {
             thrown = true
         }
@@ -52,7 +51,7 @@ class MusicTrackTypedArtistsTest {
     fun `withTypedArtists drops poisoned entries and restores the string fallbacks`() {
         val repaired = poisonedTrack().withTypedArtists()
         assertThat(repaired.artists).isEmpty()
-        assertThat(repaired.primaryArtistKey()).isEqualTo("UCfallback")
+        assertThat(repaired.artists.firstOrNull()?.id ?: repaired.channelId).isEqualTo("UCfallback")
     }
 
     @Test

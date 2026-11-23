@@ -18,10 +18,6 @@ internal fun LibrarySection.subtitle(counts: LibraryCounts?): String? =
             stringResource(R.string.library_settings_subtitle)
         }
 
-        LibrarySection.NOTES -> {
-            stringResource(R.string.notes_library_subtitle)
-        }
-
         LibrarySection.HISTORY -> {
             counts?.let { itemsSubtitle(it.history) }
         }

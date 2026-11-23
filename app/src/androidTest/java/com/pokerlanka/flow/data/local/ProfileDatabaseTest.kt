@@ -40,7 +40,7 @@ class ProfileDatabaseTest {
         try {
             val sqlite = database.openHelper.readableDatabase
             assertEquals(33, sqlite.version)
-            listOf("watch_history", "playlists", "videos", "notes", "downloads", "sync_log").forEach { table ->
+            listOf("watch_history", "playlists", "videos", "downloads", "sync_log").forEach { table ->
                 sqlite.query("SELECT COUNT(*) FROM $table").use { cursor ->
                     cursor.moveToFirst()
                     assertEquals(table, 0, cursor.getInt(0))

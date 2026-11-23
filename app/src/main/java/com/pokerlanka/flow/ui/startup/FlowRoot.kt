@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.ui.startup
 
 import android.os.Build
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -16,16 +15,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.pokerlanka.flow.applock.AppLock
 import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.AppUiModePreferences
 import com.pokerlanka.flow.data.local.PlayerPreferences
@@ -37,10 +33,8 @@ import com.pokerlanka.flow.platform.AppIconController
 import com.pokerlanka.flow.platform.AppUiMode
 import com.pokerlanka.flow.platform.AppUiRoot
 import com.pokerlanka.flow.platform.DeviceFormFactorDetector
-import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.ui.FlowApp
 import com.pokerlanka.flow.ui.IncomingLinks
-import com.pokerlanka.flow.ui.components.applock.AppLockScreen
 import com.pokerlanka.flow.ui.components.profiles.ProfileSwitchingOverlay
 import com.pokerlanka.flow.ui.components.shared.AppHaptics
 import com.pokerlanka.flow.ui.components.shared.ProvideChannelGroupLabels
@@ -71,15 +65,11 @@ internal fun FlowRoot(
     aiList: AiListRepository,
     watchProgress: WatchProgressStore,
     appIconController: AppIconController,
-    appLock: AppLock,
     onUiRoot: (AppUiRoot) -> Unit,
 ) {
     // Nothing is composed until the theme is known: the splash covers the wait, and the app
-    // composes once in the right theme instead of twice. The same for the app lock, so nothing
-    // shows for a frame before it.
+    // composes once in the right theme instead of twice.
     val theme = storedTheme.collectAsState().value ?: return
-    val locked = appLock.locked.collectAsState().value ?: return
-    val isInPip by GlobalPlayerState.isInPipMode.collectAsState()
 
     val context = LocalContext.current
     val applicationContext = context.applicationContext
@@ -115,7 +105,6 @@ internal fun FlowRoot(
                     report = pendingCrashLog!!,
                     onContinue = { pendingCrashLog = null },
                 )
-                if (locked) AppLockScreen(appLock)
             }
         }
         return
@@ -147,8 +136,7 @@ internal fun FlowRoot(
                                     .semantics { testTagsAsResourceId = true },
                         ) {
                             // PiP shows only what is already playing, so the lock waits for the full app.
-                            val showLock = locked && !isInPip
-                            Box(Modifier.fillMaxSize().hiddenBehindLock(showLock)) {
+                            Box(Modifier.fillMaxSize()) {
                                 if (appUiRoot == AppUiRoot.MOBILE) PreAndroid9FocusHolder()
                                 // 1. MAIN APP (Home/NavHost)
                                 // This loads *behind* the splash screen immediately.
@@ -156,7 +144,6 @@ internal fun FlowRoot(
                                 val deeplinkVideoId by links.videoId
                                 val isDeeplinkShort by links.isShort
                                 val isDeeplinkShared by links.isShared
-                                val openMusicPlayerRequest by links.musicPlayerRequest
                                 val pendingRoute by links.route
                                 val downloadVideoId by links.downloadVideoId
 
@@ -183,7 +170,6 @@ internal fun FlowRoot(
                                                     deeplinkVideoId = deeplinkVideoId,
                                                     isShort = isDeeplinkShort,
                                                     isSharedLink = isDeeplinkShared,
-                                                    openMusicPlayerRequest = openMusicPlayerRequest,
                                                     onDeeplinkConsumed = links::consumeVideo,
                                                     pendingRoute = pendingRoute,
                                                     onPendingRouteConsumed = links::consumeRoute,
@@ -207,7 +193,6 @@ internal fun FlowRoot(
                                     },
                                 )
                             }
-                            if (showLock) AppLockScreen(appLock)
                         }
                     }
                 }
@@ -215,16 +200,6 @@ internal fun FlowRoot(
         }
     }
 }
-
-/** While locked, the app underneath stays composed but can't be read out, focused or reached. */
-private fun Modifier.hiddenBehindLock(hidden: Boolean): Modifier =
-    if (hidden) {
-        clearAndSetSemantics {}
-            .focusProperties { onEnter = { cancelFocusChange() } }
-            .focusGroup()
-    } else {
-        this
-    }
 
 /**
  * Before Android 9, clearing focus makes the platform hand it straight to the first focusable node from the top, so a

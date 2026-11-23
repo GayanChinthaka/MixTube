@@ -48,9 +48,7 @@ class HomeRefreshBenchmark {
             iterations = 5,
             setupBlock = { pressHome() },
         ) {
-            startActivityAndWait { intent ->
-                intent.putExtra("com.pokerlanka.flow.extra.BENCHMARK_BYPASS_ONBOARDING", true)
-            }
+            startActivityAndWait()
             device.wait(Until.hasObject(By.res("home_video_card")), HOME_TIMEOUT_MS)
         }
     }

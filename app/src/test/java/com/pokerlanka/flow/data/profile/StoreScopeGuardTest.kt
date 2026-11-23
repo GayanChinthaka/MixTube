@@ -331,7 +331,7 @@ class StoreScopeGuardTest {
             .joinToString("\n") { it.replace(TRAILING_COMMENT, "") }
 
     private companion object {
-        val FLAVORS = listOf("main", "github", "foss")
+        val FLAVORS = listOf("main", "github")
         const val PACKAGE_PATH = "com/pokerlanka/flow"
         const val APP_DATABASE = "main:data/local/AppDatabase.kt"
         const val DATABASE_MODULE = "main:di/DatabaseModule.kt"

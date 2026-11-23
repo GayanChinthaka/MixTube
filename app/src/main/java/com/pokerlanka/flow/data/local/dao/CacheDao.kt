@@ -5,8 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import com.pokerlanka.flow.data.local.entity.MusicHomeCacheEntity
-import com.pokerlanka.flow.data.local.entity.MusicHomeChipEntity
 import com.pokerlanka.flow.data.local.entity.SubscriptionFeedEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -19,10 +17,6 @@ interface CacheDao {
     /** Returns how many rows are currently in the cache. */
     @Query("SELECT COUNT(*) FROM subscription_feed_cache")
     suspend fun getSubscriptionFeedCount(): Int
-
-    /** Returns the most-recent cachedAt timestamp, or null when the table is empty. */
-    @Query("SELECT MAX(cachedAt) FROM subscription_feed_cache")
-    suspend fun getLatestCachedAt(): Long?
 
     /**
      * A subscription group's rows, newest first, together with the collaborations found through its
@@ -123,9 +117,6 @@ interface CacheDao {
     )
     suspend fun pruneSubscriptionFeedOlderThan(cutoffMillis: Long)
 
-    @Query("DELETE FROM subscription_feed_cache")
-    suspend fun clearSubscriptionFeed()
-
     /** Swaps [feedChannelId]'s collaborations for [rows], leaving any video stored as an upload alone. */
     @Transaction
     suspend fun replaceCollaborations(
@@ -135,24 +126,4 @@ interface CacheDao {
         deleteCollaborationsFrom(feedChannelId)
         insertSubscriptionFeedIfAbsent(rows)
     }
-
-    // Music
-    @Query("SELECT * FROM music_home_cache ORDER BY orderBy ASC")
-    fun getMusicHomeSections(): Flow<List<MusicHomeCacheEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMusicHomeSections(sections: List<MusicHomeCacheEntity>)
-
-    @Query("DELETE FROM music_home_cache")
-    suspend fun clearMusicHomeCache()
-
-    // Music Chips
-    @Query("SELECT * FROM music_home_chips_cache ORDER BY orderBy ASC")
-    fun getMusicHomeChips(): Flow<List<MusicHomeChipEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMusicHomeChips(chips: List<MusicHomeChipEntity>)
-
-    @Query("DELETE FROM music_home_chips_cache")
-    suspend fun clearMusicHomeChips()
 }

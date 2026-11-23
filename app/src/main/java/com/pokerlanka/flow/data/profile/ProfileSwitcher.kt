@@ -4,7 +4,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class SwitchRefusal { UNKNOWN_PROFILE, ALREADY_ACTIVE, CAR_CONNECTED, SYNC_RUNNING, BACKUP_RUNNING }
+enum class SwitchRefusal { UNKNOWN_PROFILE, ALREADY_ACTIVE, SYNC_RUNNING, BACKUP_RUNNING }
 
 sealed interface SwitchResult {
     data object Restarting : SwitchResult
@@ -23,8 +23,6 @@ interface ProfileSwitchSteps {
     fun reopenGate()
 
     fun finishOpenSessions()
-
-    suspend fun saveQueue()
 
     suspend fun stopPlayback()
 
@@ -62,7 +60,6 @@ class ProfileSwitcher internal constructor(
         steps.closeGate(target)
         try {
             steps.finishOpenSessions()
-            steps.saveQueue()
             steps.stopPlayback()
             // A write that never finishes must not keep the user from switching; what landed is kept.
             withTimeoutOrNull(writeTimeoutMs) { steps.awaitWrites() }

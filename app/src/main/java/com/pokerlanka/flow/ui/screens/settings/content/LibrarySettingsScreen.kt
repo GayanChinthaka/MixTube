@@ -32,14 +32,12 @@ internal fun LibrarySettingsScreen(
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val separatePlaylists by viewModel.separatePlaylists.collectAsStateWithLifecycle()
     val shortsContent by viewModel.shortsContent.collectAsStateWithLifecycle()
-    val notes by viewModel.notes.collectAsStateWithLifecycle()
     val swipes by viewModel.playlistSwipes.collectAsStateWithLifecycle()
     var swipePicker by remember { mutableStateOf<SwipeSide?>(null) }
 
     fun enabled(section: LibrarySection): Boolean =
         when (section) {
             LibrarySection.SAVED_SHORTS -> shortsContent
-            LibrarySection.NOTES -> notes
             else -> true
         }
 

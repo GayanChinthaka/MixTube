@@ -1,11 +1,7 @@
 package com.pokerlanka.flow.ui.screens.settings.playback
 
-import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.local.CrossfadeCurve
 import com.pokerlanka.flow.data.local.DEFAULT_BACKGROUND_PLAY_ENABLED
-import com.pokerlanka.flow.data.local.DEFAULT_CROSSFADE_MS
 import com.pokerlanka.flow.data.local.DEFAULT_KEEP_PLAYING_AFTER_SWIPE
 import com.pokerlanka.flow.data.local.DEFAULT_SPEED_SWIPE_STEP
 import com.pokerlanka.flow.data.local.DEFAULT_VIDEO_VOLUME_NORMALIZATION
@@ -14,26 +10,16 @@ import com.pokerlanka.flow.data.local.PlayerOverlayPreferences
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.PlayerRelatedCardStyle
 import com.pokerlanka.flow.data.local.SpeedSwipeSide
-import com.pokerlanka.flow.data.lyrics.LyricsProviderOrder
 import com.pokerlanka.flow.player.stream.CaptionTrackResolver
-import com.pokerlanka.flow.service.HeadphoneResume
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-
-/** A lyrics provider as the provider sheet lists it: in the user's order, with its switch. */
-data class LyricsProviderState(
-    val name: String,
-    val enabled: Boolean,
-)
 
 /** Player & playback and its Buffer sub-page. */
 @HiltViewModel
 class PlaybackSettingsViewModel
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
         private val preferences: PlayerPreferences,
     ) : SettingsViewModel() {
         private val overlay = PlayerOverlayPreferences()
@@ -88,8 +74,6 @@ class PlaybackSettingsViewModel
         val autoPip = preferences.autoPipEnabled.asState(true)
         val continueWatchingMiniPlayer = preferences.miniPlayerContinueWatchingEnabled.asState(true)
         val minimizeToAudioBar = preferences.minimizeToAudioBar.asState(false)
-        val restoreMusicMiniPlayer = preferences.showRestoredMusicMiniPlayer.asState(true)
-        val openMusicPlayerOnPlay = preferences.openMusicPlayerOnPlay.asState(false)
 
         val audioLanguage = preferences.preferredAudioLanguage.asState(ORIGINAL_AUDIO)
         val subtitleLanguage = preferences.preferredSubtitleLanguage.asState(CaptionTrackResolver.NO_PREFERRED_LANGUAGE)
@@ -114,53 +98,13 @@ class PlaybackSettingsViewModel
         val shortsPip = preferences.shortsPipEnabled.asState(false)
         val shortsContinueIntoFeed = preferences.shortsQueueContinuesIntoFeed.asState(true)
 
-        val endlessRadio = preferences.musicEndlessRadioEnabled.asState(true)
-        val musicVideoSwitch = preferences.musicVideoSwitch.asState(false)
-        val pauseMusicWhenMuted = preferences.pauseMusicWhenMuted.asState(false)
         val pauseVideoWhenMuted = preferences.pauseVideoWhenMuted.asState(false)
-        val musicResume = preferences.musicResumeLongTracks.asState(false)
-        val crossfadeEnabled = preferences.musicCrossfadeEnabled.asState(false)
-        val crossfadeMs = preferences.musicCrossfadeMs.asState(DEFAULT_CROSSFADE_MS)
-        val crossfadeKeepAlbums = preferences.musicCrossfadeKeepAlbums.asState(true)
-        val crossfadeCurve = preferences.musicCrossfadeCurve.asState(CrossfadeCurve.EQUAL_POWER)
 
-        val crossfadeOnAutoAdvance = preferences.musicCrossfadeOnAutoAdvance.asState(true)
-        val crossfadeOnManualSkip = preferences.musicCrossfadeOnManualSkip.asState(true)
-
-        fun setCrossfadeCurve(curve: CrossfadeCurve) = write { preferences.setMusicCrossfadeCurve(curve) }
-
-        fun setCrossfadeOnAutoAdvance(enabled: Boolean) = write { preferences.setMusicCrossfadeOnAutoAdvance(enabled) }
-
-        fun setCrossfadeOnManualSkip(enabled: Boolean) = write { preferences.setMusicCrossfadeOnManualSkip(enabled) }
-
-        fun setCrossfadeEnabled(enabled: Boolean) = write { preferences.setMusicCrossfadeEnabled(enabled) }
-
-        fun setCrossfadeMs(ms: Long) = write { preferences.setMusicCrossfadeMs(ms.toInt()) }
-
-        fun setCrossfadeKeepAlbums(enabled: Boolean) = write { preferences.setMusicCrossfadeKeepAlbums(enabled) }
-
-        val resumeFromHeadphones = preferences.resumeFromHeadphones.asState(true)
-        val musicSideSwipes = preferences.musicSideSwipes.asState(false)
-        val lockScreenPlayer = preferences.lockScreenPlayer.asState(false)
-        val lyricsOnLockScreen = preferences.lyricsOnLockScreen.asState(false)
-        val lyricsInMiniPlayer = preferences.lyricsInMiniPlayer.asState(false)
-        val lyricsOnLockScreenDelayMs = preferences.lyricsOnLockScreenDelayMs.asState(0)
-        val lyricsSponsorBlockTiming = preferences.lyricsSponsorBlockTiming.asState(false)
-        val lyricsOnDemand = preferences.lyricsOnDemand.asState(false)
         val normalizeVolume = preferences.videoVolumeNormalizationEnabled.asState(DEFAULT_VIDEO_VOLUME_NORMALIZATION)
-        val lyricsProviders =
-            combine(preferences.lyricsProviderOrder, preferences.allLyricsProviderEnabledStates()) { order, enabled ->
-                LyricsProviderOrder.resolve(order).map { LyricsProviderState(it, enabled[it] ?: true) }
-            }.asState(LyricsProviderOrder.DEFAULT.map { LyricsProviderState(it, true) })
 
         fun setBackgroundPlay(value: Boolean) = write { preferences.setBackgroundPlayEnabled(value) }
 
         fun setKeepPlayingAfterSwipe(value: Boolean) = write { preferences.setKeepPlayingAfterSwipe(value) }
-
-        fun setResumeFromHeadphones(value: Boolean) {
-            if (!value) HeadphoneResume.set(context, allowed = false)
-            write { preferences.setResumeFromHeadphones(value) }
-        }
 
         fun setStartPaused(value: Boolean) = write { preferences.setStartVideosPaused(value) }
 
@@ -256,10 +200,6 @@ class PlaybackSettingsViewModel
 
         fun setMinimizeToAudioBar(value: Boolean) = write { preferences.setMinimizeToAudioBar(value) }
 
-        fun setRestoreMusicMiniPlayer(value: Boolean) = write { preferences.setShowRestoredMusicMiniPlayer(value) }
-
-        fun setOpenMusicPlayerOnPlay(value: Boolean) = write { preferences.setOpenMusicPlayerOnPlay(value) }
-
         fun setAudioLanguage(value: String) = write { preferences.setPreferredAudioLanguage(value) }
 
         fun setSubtitleLanguage(value: String) = write { preferences.setPreferredSubtitleLanguage(value) }
@@ -298,38 +238,9 @@ class PlaybackSettingsViewModel
 
         fun setShortsContinueIntoFeed(value: Boolean) = write { preferences.setShortsQueueContinuesIntoFeed(value) }
 
-        fun setEndlessRadio(value: Boolean) = write { preferences.setMusicEndlessRadioEnabled(value) }
-
-        fun setMusicVideoSwitch(value: Boolean) = write { preferences.setMusicVideoSwitch(value) }
-
-        fun setPauseMusicWhenMuted(value: Boolean) = write { preferences.setPauseMusicWhenMuted(value) }
-
         fun setPauseVideoWhenMuted(value: Boolean) = write { preferences.setPauseVideoWhenMuted(value) }
 
-        fun setMusicResume(value: Boolean) = write { preferences.setMusicResumeLongTracks(value) }
-
-        fun setMusicSideSwipes(value: Boolean) = write { preferences.setMusicSideSwipes(value) }
-
-        fun setLockScreenPlayer(value: Boolean) = write { preferences.setLockScreenPlayer(value) }
-
-        fun setLyricsOnLockScreen(value: Boolean) = write { preferences.setLyricsOnLockScreen(value) }
-
-        fun setLyricsInMiniPlayer(value: Boolean) = write { preferences.setLyricsInMiniPlayer(value) }
-
-        fun setLyricsOnLockScreenDelayMs(delayMs: Int) = write { preferences.setLyricsOnLockScreenDelayMs(delayMs) }
-
-        fun setLyricsSponsorBlockTiming(value: Boolean) = write { preferences.setLyricsSponsorBlockTiming(value) }
-
-        fun setLyricsOnDemand(value: Boolean) = write { preferences.setLyricsOnDemand(value) }
-
         fun setNormalizeVolume(value: Boolean) = write { preferences.setVideoVolumeNormalizationEnabled(value) }
-
-        fun setLyricsProviderEnabled(
-            name: String,
-            enabled: Boolean,
-        ) = write { preferences.setLyricsProviderEnabled(name, enabled) }
-
-        fun setLyricsProviderOrder(names: List<String>) = write { preferences.setLyricsProviderOrder(LyricsProviderOrder.serialize(names)) }
 
         companion object {
             const val ORIGINAL_AUDIO = "original"

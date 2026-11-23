@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.ui.screens.settings.index
 
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.components.settings.SettingAvailability
 import com.pokerlanka.flow.ui.components.settings.SettingEntry
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 
@@ -176,25 +175,6 @@ internal object IntegrationsIndex {
             summary = R.string.player_settings_rytd_subtitle,
             destination = page,
         )
-    val discord =
-        SettingEntry(
-            key = "integrations.discord",
-            title = R.string.discord_presence_enable,
-            summary = R.string.discord_presence_enable_description,
-            keywords = R.string.settings_keywords_discord,
-            section = R.string.discord_presence_title,
-            availability = SettingAvailability.GithubOnly,
-            destination = page,
-        )
-    val discordAccount =
-        SettingEntry(
-            key = "integrations.discord.account",
-            title = R.string.discord_presence_account,
-            keywords = R.string.settings_keywords_discord,
-            section = R.string.discord_presence_title,
-            availability = SettingAvailability.GithubOnly,
-            destination = page,
-        )
 
     val all =
         listOf(
@@ -218,7 +198,5 @@ internal object IntegrationsIndex {
             aiReport,
             aiReportName,
             dislikes,
-            discord,
-            discordAccount,
         )
 }

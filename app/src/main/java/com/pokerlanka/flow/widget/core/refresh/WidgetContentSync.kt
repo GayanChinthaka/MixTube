@@ -11,10 +11,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
 import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.widget.downloads.DownloadsSource
-import com.pokerlanka.flow.widget.onrepeat.OnRepeatSource
 import com.pokerlanka.flow.widget.playlist.PlaylistWidgetSource
 import com.pokerlanka.flow.widget.recent.RecentlyPlayedSource
-import com.pokerlanka.flow.widget.week.WeekSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,11 +53,9 @@ class WidgetContentSync
         @ApplicationContext private val context: Context,
         recentlyPlayed: RecentlyPlayedSource,
         downloads: DownloadsSource,
-        onRepeat: OnRepeatSource,
         playlists: PlaylistWidgetSource,
-        week: WeekSource,
     ) {
-        private val sources = listOf(recentlyPlayed, downloads, onRepeat, playlists, week)
+        private val sources = listOf(recentlyPlayed, downloads, playlists)
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val placementChanged = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
         private val requests = MutableSharedFlow<WidgetContentKey>(extraBufferCapacity = 8)

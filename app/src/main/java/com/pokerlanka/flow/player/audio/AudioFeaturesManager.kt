@@ -9,7 +9,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.pokerlanka.flow.data.local.DEFAULT_VIDEO_VOLUME_NORMALIZATION
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.player.state.EnhancedPlayerState
-import com.pokerlanka.flow.service.Media3MusicService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -22,11 +21,6 @@ import kotlin.math.log10
  * [SilenceSkippingAudioProcessor] to avoid audio-video desync. The built-in API
  * correctly adjusts the media clock when silence is removed, keeping audio and
  * video in perfect sync.
- *
- * **External Audio Processor Compatibility:**
- * This manager works with external audio processors like James DSP.
- * The audio session ID is exposed via [Media3MusicService.currentAudioSessionId]
- * which external apps can use to apply audio effects to Flow's output.
  */
 @UnstableApi
 class AudioFeaturesManager(
@@ -35,14 +29,6 @@ class AudioFeaturesManager(
 ) {
     companion object {
         private const val TAG = "AudioFeaturesManager"
-
-        /**
-         * Get the current audio session ID for external audio processors.
-         * Returns 0 if no active session exists.
-         *
-         * External apps like James DSP can use this to target Flow's audio output.
-         */
-        fun getAudioSessionId(): Int = Media3MusicService.currentAudioSessionId
     }
 
     private var playerRef: ExoPlayer? = null

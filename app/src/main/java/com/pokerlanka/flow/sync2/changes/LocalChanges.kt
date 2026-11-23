@@ -3,7 +3,6 @@ package com.pokerlanka.flow.sync2.changes
 import com.pokerlanka.flow.data.local.LikedVideosRepository
 import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.sync.mapping.LikesMapper
 import com.pokerlanka.flow.sync.mapping.SubscribedChannelsMapper
@@ -59,17 +58,11 @@ class LocalChanges
                     .changes(SyncCollection.SUBSCRIBED_CHANNELS),
             )
 
-        /** Each time a player pauses, stops or moves on to another video or song, until cancelled. */
+        /** Each time the player pauses, stops or moves on to another video, until cancelled. */
         fun historySettles(): Flow<Unit> =
-            merge(
-                combine(GlobalPlayerState.currentVideo, GlobalPlayerState.playerState) { video, state ->
-                    PlayerItem(video?.id, state.playWhenReady && !state.hasEnded)
-                }.settles(),
-                // The music player's state carries no intent to play; buffering is still playing.
-                combine(EnhancedMusicPlayerManager.currentTrack, EnhancedMusicPlayerManager.playerState) { track, state ->
-                    PlayerItem(track?.videoId, state.isPlaying || state.isBuffering)
-                }.settles(),
-            )
+            combine(GlobalPlayerState.currentVideo, GlobalPlayerState.playerState) { video, state ->
+                PlayerItem(video?.id, state.playWhenReady && !state.hasEnded)
+            }.settles()
 
         private fun Flow<PlayerItem>.settles(): Flow<Unit> =
             flow {

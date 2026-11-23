@@ -25,7 +25,6 @@ import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.session.MediaSession
-import dagger.hilt.android.EntryPointAccessors
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SponsorBlockAction
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
@@ -95,6 +94,7 @@ import com.pokerlanka.flow.player.surface.VideoSurfacePolicy
 import com.pokerlanka.flow.player.tracker.PlaybackTracker
 import com.pokerlanka.flow.utils.FlowCrashHandler
 import com.pokerlanka.flow.utils.NetworkState
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -3107,13 +3107,6 @@ class EnhancedPlayerManager private constructor() {
     fun toggleSkipSilence(isEnabled: Boolean) = audioFeaturesManager?.toggleSkipSilence(isEnabled, appContext)
 
     fun toggleVolumeNormalization(isEnabled: Boolean) = audioFeaturesManager?.toggleVolumeNormalization(isEnabled, appContext)
-
-    fun toggleSponsorBlock(isEnabled: Boolean) {
-        sponsorBlockHandler?.setEnabled(isEnabled)
-        appContext?.let { ctx ->
-            scope.launch { PlayerPreferences(ctx).setSponsorBlockEnabled(isEnabled) }
-        }
-    }
 
     /** The segments the seek bar and the skip button show; disabled categories are left out. */
     val sponsorSegments: StateFlow<List<SponsorBlockSegment>>

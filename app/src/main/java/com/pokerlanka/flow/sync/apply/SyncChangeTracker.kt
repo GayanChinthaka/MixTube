@@ -3,7 +3,6 @@ package com.pokerlanka.flow.sync.apply
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.GROUPS
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.GROUP_MEMBERS
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.LIKES
-import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.NOTES
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.PLAYLISTS
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.PLAYLIST_ITEMS
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.SETTINGS
@@ -11,7 +10,6 @@ import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.SETTINGS_R
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore.Companion.WATCH_HISTORY
 import com.pokerlanka.flow.sync.canonical.CanonicalGroupMember
 import com.pokerlanka.flow.sync.canonical.CanonicalLike
-import com.pokerlanka.flow.sync.canonical.CanonicalNote
 import com.pokerlanka.flow.sync.canonical.CanonicalPlaylist
 import com.pokerlanka.flow.sync.canonical.CanonicalPlaylistItem
 import com.pokerlanka.flow.sync.canonical.CanonicalSetting
@@ -88,27 +86,6 @@ class SyncChangeTracker
                 merged
                     .filter { it.state == CanonicalLike.STATE_NONE }
                     .associate { likeKey(it) to peer(it.hlc, it, CanonicalLike.serializer()) },
-            )
-
-        // --- notes ---
-
-        suspend fun notes(): List<CanonicalNote> {
-            val live = data.readNotes()
-            val at = now()
-            val ledger = store.update(NOTES) { it.observe(live.associate { n -> n.id to PRESENT }, at) }
-            return live +
-                ledger.tombstones().map { (id, e) ->
-                    peerRecord(e, CanonicalNote.serializer()) ?: CanonicalNote(id = id, updatedAt = e.atMs, deleted = true)
-                }
-        }
-
-        suspend fun settleNotes(merged: List<CanonicalNote>) =
-            settle(
-                NOTES,
-                merged.filter { !it.deleted && it.text.isNotBlank() }.associate { it.id to PRESENT },
-                merged
-                    .filter { it.deleted }
-                    .associate { it.id to PeerTombstone(it.updatedAt, json.encodeToString(CanonicalNote.serializer(), it)) },
             )
 
         // --- subscription groups ---

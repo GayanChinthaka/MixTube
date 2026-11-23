@@ -161,8 +161,6 @@ internal class ShortsFeedPager(
         items.forEach { item -> if (item.short.id !in usedIds) pools.getValue(item.lane).addLast(item) }
     }
 
-    fun poolSizes(): Map<ShortsFeedLane, Int> = pools.mapValues { (_, pool) -> pool.size }
-
     fun evictChannel(channelId: String) {
         if (channelId.isBlank()) return
         pools.values.forEach { pool -> pool.removeAll { it.short.channelId == channelId } }

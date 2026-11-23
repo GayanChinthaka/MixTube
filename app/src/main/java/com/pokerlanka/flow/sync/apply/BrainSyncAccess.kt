@@ -4,15 +4,11 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.recommendation.NeuroKeySpec
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainStorage
 import com.pokerlanka.flow.sync.canonical.BrainCounters
 import com.pokerlanka.flow.sync.canonical.CanonicalBrain
-import com.pokerlanka.flow.sync.canonical.CanonicalMusicBrain
 import com.pokerlanka.flow.sync.canonical.GCounter
 import com.pokerlanka.flow.sync.identity.Hlc
 import com.pokerlanka.flow.sync.mapping.BrainMapper
-import com.pokerlanka.flow.sync.mapping.MusicBrainMapper
 import com.pokerlanka.flow.sync.merge.BrainCrdtState
 import com.pokerlanka.flow.sync.merge.BrainCrdtStore
 import com.pokerlanka.flow.sync.merge.BrainKeyRekey
@@ -20,17 +16,14 @@ import com.pokerlanka.flow.sync.merge.BrainMerger
 import com.pokerlanka.flow.sync.merge.BrainVectorBlend
 import com.pokerlanka.flow.sync.merge.CounterOwnership
 import com.pokerlanka.flow.sync.merge.DeviceVectors
-import com.pokerlanka.flow.sync.merge.MusicBrainCrdtState
-import com.pokerlanka.flow.sync.merge.MusicBrainCrdtStore
-import com.pokerlanka.flow.sync.merge.MusicBrainMerger
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The two stateful brain collections. Both keep a CRDT sidecar next to the engine's own file, and
- * both credit local counter growth to this device's HLC node id ([myNode]) on send and receive
+ * The stateful brain collection. It keeps a CRDT sidecar next to the engine's own file, and
+ * credits local counter growth to this device's HLC node id ([myNode]) on send and receive
  * alike: earlier builds credited the full device id on receive, so that entry stays frozen and is
  * still treated as this device's own.
  */
@@ -40,8 +33,6 @@ class BrainSyncAccess
     constructor(
         @ApplicationContext private val context: Context,
         private val brainCrdtStore: BrainCrdtStore,
-        private val musicBrainCrdtStore: MusicBrainCrdtStore,
-        private val musicBrainEngine: MusicBrainEngine,
     ) {
         private val neuroEngine: FlowNeuroEngine by lazy { FlowNeuroEngine.getInstance(context) }
 
@@ -170,68 +161,4 @@ class BrainSyncAccess
                 hlc = hlc,
             )
         }
-
-        // --- music brain (the music twin of the neuro path; no learned vectors to blend) ---
-
-        suspend fun exportMusicBrain(
-            myNode: String,
-            hlc: String,
-        ): CanonicalMusicBrain {
-            val local = exportLocalMusicBrain()
-            val sidecar = attributeLocalMusic(musicBrainCrdtStore.load(), myNode, local, hlc)
-            musicBrainCrdtStore.save(sidecar)
-            return MusicBrainMapper.toCanonical(local, myNode, hlc, sidecar)
-        }
-
-        suspend fun mergeMusicBrain(
-            remote: CanonicalMusicBrain,
-            senderId: String,
-            myNode: String,
-            myDeviceId: String,
-            hlc: String,
-        ) {
-            val local = exportLocalMusicBrain()
-            val sidecar = attributeLocalMusic(musicBrainCrdtStore.load(), myNode, local, hlc)
-            val own = MusicBrainMapper.toCanonical(local, myNode, hlc, sidecar)
-            val merged =
-                CounterOwnership.music(
-                    merged = MusicBrainMerger.merge(own, remote),
-                    local = own,
-                    remote = remote,
-                    own = setOf(myNode, myDeviceId),
-                    sender = setOf(senderId, Hlc.nodeFromDeviceId(senderId)),
-                )
-            val mergedBrain = MusicBrainMapper.writeBack(merged, local)
-            musicBrainEngine.importBrainFromStream(ByteArrayInputStream(MusicBrainMapper.serialize(mergedBrain)))
-            musicBrainCrdtStore.save(MusicBrainCrdtState.afterMerge(merged))
-        }
-
-        private suspend fun exportLocalMusicBrain(): MusicBrainStorage.SerializableMusicBrain {
-            val bytes =
-                ByteArrayOutputStream().use { bos ->
-                    musicBrainEngine.exportBrainToStream(bos)
-                    bos.toByteArray()
-                }
-            return runCatching { MusicBrainMapper.parse(bytes) }
-                .getOrElse { throw IllegalStateException("the local music brain could not be parsed", it) }
-        }
-
-        private fun attributeLocalMusic(
-            state: MusicBrainCrdtState,
-            myNode: String,
-            brain: MusicBrainStorage.SerializableMusicBrain,
-            hlc: String,
-        ): MusicBrainCrdtState =
-            MusicBrainCrdtState.attributeLocal(
-                state = state,
-                myDevice = myNode,
-                totalPlaysScalar = brain.totalPlays.toLong(),
-                artistPlayScalars = brain.artistAffinity.mapValues { it.value.plays.toLong() },
-                artistScores = brain.artistAffinity.mapValues { it.value.score },
-                seenArtists = brain.seenArtists.toSet(),
-                blockedArtists = brain.blockedArtists.toSet(),
-                dislikedArtists = brain.dislikedArtists,
-                appetite = brain.discoveryAppetite,
-                hlc = hlc,
-            )
     }

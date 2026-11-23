@@ -20,7 +20,6 @@ import com.pokerlanka.flow.sync2.crypto.seal
 import com.pokerlanka.flow.sync2.crypto.sign
 import com.pokerlanka.flow.sync2.crypto.u32
 import com.pokerlanka.flow.sync2.crypto.u64
-import com.pokerlanka.flow.sync2.engine.LinkedException
 import com.pokerlanka.flow.sync2.engine.Session
 import com.pokerlanka.flow.sync2.lan.LanLink
 import com.pokerlanka.flow.sync2.lan.MAX_LAN_CONTENT

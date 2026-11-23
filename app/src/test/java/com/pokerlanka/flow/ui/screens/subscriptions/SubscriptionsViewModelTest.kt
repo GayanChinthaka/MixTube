@@ -165,14 +165,6 @@ class SubscriptionsViewModelTest {
         }
 
     @Test
-    fun `selectChannel updates selectedChannelId in state`() =
-        runTest {
-            viewModel.selectChannel("channel_123")
-
-            assertThat(viewModel.uiState.value.selectedChannelId).isEqualTo("channel_123")
-        }
-
-    @Test
     fun `unsubscribe calls subscription repository`() =
         runTest {
             val channelId = "channel_abc"

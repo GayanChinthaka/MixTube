@@ -102,11 +102,6 @@ android {
             dimension = "version"
             isDefault = true
             buildConfigField("Boolean", "UPDATER_ENABLED", "true")
-            buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1526515771021328514\"")
-        }
-        create("foss") {
-            dimension = "version"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 
@@ -123,17 +118,15 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = rootDir.resolve("release.keystore")
-            storePassword = (project.findProperty("storePassword") as? String)
-                ?: localProperties.getProperty("storePassword")
+            storeFile = file("keystore/release.keystore").takeIf { it.exists() } ?: rootDir.resolve("release.keystore")
+            storePassword = localProperties.getProperty("STORE_PASSWORD")
                 ?: System.getenv("STORE_PASSWORD")
                 ?: ""
-            keyAlias = (project.findProperty("keyAlias") as? String)
-                ?: localProperties.getProperty("keyAlias")
+            keyAlias = localProperties.getProperty("STORE_ALIAS")
+                ?: System.getenv("STORE_ALIAS")
                 ?: System.getenv("KEY_ALIAS")
                 ?: ""
-            keyPassword = (project.findProperty("keyPassword") as? String)
-                ?: localProperties.getProperty("keyPassword")
+            keyPassword = localProperties.getProperty("KEY_PASSWORD")
                 ?: System.getenv("KEY_PASSWORD")
                 ?: ""
         }
@@ -247,8 +240,8 @@ configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") || it.name
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-// One profile for every shipped variant: foss, nightly and github run the same startup code, and
-// a per-variant profile left foss and nightly with library profiles only (#1301).
+// One profile for every shipped variant: nightly and github run the same startup code, and
+// a per-variant profile left nightly with library profiles only (#1301).
 baselineProfile {
     mergeIntoMain = true
 }
@@ -325,8 +318,6 @@ dependencies {
     implementation(libs.androidx.material3.adaptive.navigation)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.biometric)
-    implementation(libs.androidx.biometric.compose)
 
     // --- Image Loading ---
     implementation(libs.coil.compose)

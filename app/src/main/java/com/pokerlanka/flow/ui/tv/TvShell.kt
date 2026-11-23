@@ -22,20 +22,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,22 +37,18 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.MusicTrack
 import com.pokerlanka.flow.ui.TabScrollEventBus
 import com.pokerlanka.flow.ui.components.layout.FlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.components.shared.MediaMiniBarDefaults
 import com.pokerlanka.flow.ui.screens.home.HomeViewModel
-import com.pokerlanka.flow.ui.screens.music.MusicPlayerViewModel
-import com.pokerlanka.flow.ui.screens.music.MusicViewModel
 import com.pokerlanka.flow.ui.screens.playon.LocalPlayOn
 import com.pokerlanka.flow.ui.screens.search.SearchViewModel
 import com.pokerlanka.flow.ui.screens.subscriptions.SubscriptionsViewModel
 import com.pokerlanka.flow.ui.tv.components.TvNavRail
 import com.pokerlanka.flow.ui.tv.components.TvRailProfile
 import com.pokerlanka.flow.ui.tv.components.railFocusDirection
-import com.pokerlanka.flow.ui.tv.music.TvMiniPlayer
 import com.pokerlanka.flow.ui.tv.navigation.TvNavHost
 import com.pokerlanka.flow.ui.tv.navigation.TvNavigation
 import com.pokerlanka.flow.ui.tv.navigation.TvRoutes
@@ -69,8 +57,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * TV browse shell: content laid out against the collapsed rail width, with the mini player floating
- * over its bottom edge; the rail lies over both, so its focus expansion never reflows the page. Coming
+ * TV browse shell: content laid out against the collapsed rail width; the rail lies over it, so its
+ * focus expansion never reflows the page. Coming
  * back from the rail returns focus to the item it left.
  */
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -79,16 +67,11 @@ fun TvShell(
     navigation: TvNavigation,
     navController: NavHostController,
     homeViewModel: HomeViewModel,
-    musicViewModel: MusicViewModel,
-    musicPlayerViewModel: MusicPlayerViewModel,
     subscriptionsViewModel: SubscriptionsViewModel,
     searchViewModel: SearchViewModel,
     onPlayVideo: (Video) -> Unit,
     onPlayPlaylist: (videos: List<Video>, startIndex: Int, title: String, shuffle: Boolean) -> Unit,
     onPlayVideoId: (String) -> Unit,
-    activeMusicTrack: MusicTrack?,
-    onExpandMusic: () -> Unit,
-    onDismissMusic: () -> Unit,
     modifier: Modifier = Modifier,
     startSettings: SettingsTarget? = null,
 ) {
@@ -103,10 +86,9 @@ fun TvShell(
         if (currentRoute != null && currentRoute in rootRoutes) lastRoot = currentRoute
     }
     val currentRoot = currentRoute?.takeIf { it in rootRoutes } ?: lastRoot
-    val miniPlayerShown = rememberUpdatedState(activeMusicTrack != null)
     val playOn = LocalPlayOn.current
     val elsewhere = playOn?.elsewhere?.collectAsStateWithLifecycle()?.value
-    // Phone pages pad their ends by these insets, so they scroll clear of the floating mini player here too.
+    // Phone pages pad their ends by these insets; the TV shell has no bar or mini player under them.
     val bottomInsets =
         remember(dimens) {
             FlowBottomInsets(
@@ -114,9 +96,9 @@ fun TvShell(
                 barHeight = mutableStateOf(0.dp),
                 barShown = mutableStateOf(false),
                 miniPlayerHeight = mutableStateOf(MediaMiniBarDefaults.Height + dimens.overscanVertical),
-                miniPlayerShown = miniPlayerShown,
+                miniPlayerShown = mutableStateOf(false),
                 barFraction = { 0f },
-                miniPlayerFraction = { if (miniPlayerShown.value) 1f else 0f },
+                miniPlayerFraction = { 0f },
             )
         }
     var railHasFocus by remember { mutableStateOf(false) }
@@ -126,8 +108,6 @@ fun TvShell(
     var contentHasFocus by remember { mutableStateOf(false) }
     val railFocusRequester = remember { FocusRequester() }
     val pageFocusRequester = remember { FocusRequester() }
-    val miniPlayerFocusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
     val layoutDirection = LocalLayoutDirection.current
     val contentFocusRequester = remember { FocusRequester() }
 
@@ -223,8 +203,6 @@ fun TvShell(
                     navController = navController,
                     startRoute = navigation.startTab.route,
                     homeViewModel = homeViewModel,
-                    musicViewModel = musicViewModel,
-                    musicPlayerViewModel = musicPlayerViewModel,
                     subscriptionsViewModel = subscriptionsViewModel,
                     searchViewModel = searchViewModel,
                     onPlayVideo = onPlayVideo,
@@ -236,34 +214,7 @@ fun TvShell(
                             .fillMaxSize()
                             .focusRequester(pageFocusRequester)
                             .focusRestorer()
-                            .focusGroup()
-                            // A page's last row can sit under the floating mini player, where the D-pad
-                            // finds nothing below it, so Down that moves nowhere goes to the mini player.
-                            .onKeyEvent { event ->
-                                if (activeMusicTrack == null || !event.isPress(Key.DirectionDown)) return@onKeyEvent false
-                                if (!focusManager.moveFocus(FocusDirection.Down)) miniPlayerFocusRequester.requestFocus()
-                                true
-                            },
-                )
-            }
-            activeMusicTrack?.let { track ->
-                TvMiniPlayer(
-                    track = track,
-                    onExpand = onExpandMusic,
-                    onDismiss = onDismissMusic,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(horizontal = dimens.overscanHorizontal)
-                            .padding(bottom = dimens.overscanVertical)
-                            .focusRequester(miniPlayerFocusRequester)
-                            // An item under the bar is not above it either, so Up that moves nowhere goes back
-                            // into the page, which pivots the item it lands on into view above the bar.
-                            .onKeyEvent { event ->
-                                if (!event.isPress(Key.DirectionUp)) return@onKeyEvent false
-                                if (!focusManager.moveFocus(FocusDirection.Up)) pageFocusRequester.requestFocus()
-                                true
-                            },
+                            .focusGroup(),
                 )
             }
         }
@@ -289,8 +240,6 @@ fun TvShell(
             },
             focusRequester = railFocusRequester,
             onOtherEntry = { contentFocusRequester.requestFocus().also { taken -> railHoldsFocusForPage = !taken } },
-            nowPlayingTitle = activeMusicTrack?.title,
-            onOpenNowPlaying = onExpandMusic,
             playingOnDevice = elsewhere?.name,
             playingOnTitle = elsewhere?.now?.title.orEmpty(),
             onOpenPlayOn = { playOn?.open?.value = true },
@@ -305,8 +254,6 @@ fun TvShell(
         )
     }
 }
-
-private fun KeyEvent.isPress(key: Key): Boolean = this.key == key && type == KeyEventType.KeyDown
 
 /** The longest a rail reselect waits for the page to report it is back at the top. */
 private const val PAGE_SCROLL_WAIT_MS = 1_000L

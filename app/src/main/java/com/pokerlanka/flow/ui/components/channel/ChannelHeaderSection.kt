@@ -40,7 +40,6 @@ import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.contentfilter.aislist.AiVerdict
 import com.pokerlanka.flow.innertube.pages.channel.ChannelHeader
 import com.pokerlanka.flow.ui.components.shared.ChannelAvatarImage
-import com.pokerlanka.flow.ui.components.shared.FlowNoteCard
 import com.pokerlanka.flow.ui.components.shared.FlowNoticeBanner
 import com.pokerlanka.flow.ui.components.shared.FlowSubscribeButton
 import com.pokerlanka.flow.ui.components.shared.FullSizeImageDialog
@@ -58,8 +57,6 @@ internal fun ChannelHeaderSection(
     onUnsubscribeClick: () -> Unit,
     onNotificationChange: (Boolean) -> Unit,
     onManageGroups: (() -> Unit)?,
-    note: String?,
-    onEditNote: (() -> Unit)?,
     aiVerdict: AiVerdict = AiVerdict.NONE,
     onShowAiChannel: () -> Unit = {},
 ) {
@@ -112,7 +109,6 @@ internal fun ChannelHeaderSection(
                 onUnsubscribeClick = onUnsubscribeClick,
                 onNotificationChange = onNotificationChange,
                 onManageGroups = onManageGroups,
-                onAddNote = onEditNote,
             )
         }
 
@@ -155,13 +151,6 @@ internal fun ChannelHeaderSection(
                 )
             }
 
-            if (!note.isNullOrBlank() && onEditNote != null) {
-                FlowNoteCard(
-                    text = note,
-                    onEdit = onEditNote,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
         }
     }
 }

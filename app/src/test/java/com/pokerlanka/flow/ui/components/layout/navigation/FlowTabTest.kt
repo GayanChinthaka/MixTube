@@ -9,7 +9,7 @@ import org.junit.Test
 class FlowTabTest {
     @Test
     fun hiddenHomeFallsBackToFirstVisibleDestination() {
-        val visibility = NavigationVisibility(home = false, shorts = false, music = false)
+        val visibility = NavigationVisibility(home = false, shorts = false)
 
         val resolved =
             resolveDefaultFlowTab(
@@ -38,12 +38,12 @@ class FlowTabTest {
     fun tabsFollowTheSavedOrder() {
         val tabs =
             visibleFlowTabs(
-                order = listOf(4, 3, 2, 1, 0),
+                order = listOf(4, 3, 1, 0),
                 visibility = NavigationVisibility(),
             )
 
         assertEquals(
-            listOf(FlowTab.Library, FlowTab.Subscriptions, FlowTab.Music, FlowTab.Shorts, FlowTab.Home),
+            listOf(FlowTab.Library, FlowTab.Subscriptions, FlowTab.Shorts, FlowTab.Home),
             tabs,
         )
     }
@@ -61,7 +61,6 @@ class FlowTabTest {
                 FlowTab.Subscriptions,
                 FlowTab.Home,
                 FlowTab.Shorts,
-                FlowTab.Music,
                 FlowTab.Library,
                 FlowTab.Search,
                 FlowTab.Explore,
@@ -94,7 +93,7 @@ class FlowTabTest {
         val orders =
             listOf(
                 DEFAULT_NAV_TAB_ORDER,
-                listOf(6, 5, 4, 3, 2, 1, 0),
+                listOf(6, 5, 4, 3, 1, 0),
                 listOf(4, 3),
                 emptyList(),
             )
@@ -104,7 +103,6 @@ class FlowTabTest {
                 NavigationVisibility(
                     home = bits and 1 != 0,
                     shorts = bits and 2 != 0,
-                    music = bits and 4 != 0,
                     search = bits and 8 != 0,
                     categories = bits and 16 != 0,
                 )

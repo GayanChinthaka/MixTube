@@ -2,7 +2,6 @@ package com.pokerlanka.flow.ui.components.shared.quickactions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.contentfilter.aislist.AiChannelReporter
 import com.pokerlanka.flow.data.contentfilter.aislist.AiReportCheck
@@ -13,16 +12,15 @@ import com.pokerlanka.flow.data.engagement.VideoFeedbackUseCase
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.local.entity.DownloadItemStatus
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.MusicTrack
 import com.pokerlanka.flow.data.music.video.MusicVideoVersions
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.data.video.AutoDownloadTrigger
 import com.pokerlanka.flow.data.video.VideoDownloadManager
 import com.pokerlanka.flow.data.video.VideoDownloadOptions
 import com.pokerlanka.flow.data.video.VideoDownloadOptionsLoader
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -337,10 +335,6 @@ class QuickActionsViewModel
                             playerManager.get().restoreRemovedVideo(undo.entry)
                         }
 
-                        is QuickActionUndo.MusicQueueRemoval -> {
-                            EnhancedMusicPlayerManager.restoreToQueue(undo.removed)
-                        }
-
                         is QuickActionUndo.AutoDownload -> {
                             autoDownload.undo(undo.videoId)
                         }
@@ -365,22 +359,6 @@ class QuickActionsViewModel
                 throw e
             } catch (e: Exception) {
                 emit(R.string.quick_action_failed)
-            }
-        }
-
-        /** Opens [track] as a video: itself when it is one, its official music video otherwise. */
-        fun watchVideo(
-            track: MusicTrack,
-            open: (videoId: String) -> Unit,
-        ) {
-            viewModelScope.launch {
-                try {
-                    musicVideos.videoFor(track)?.let { open(it.videoId) } ?: emit(R.string.music_video_unavailable)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    emit(R.string.music_video_failed)
-                }
             }
         }
 

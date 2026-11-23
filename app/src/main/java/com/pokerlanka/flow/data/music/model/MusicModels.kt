@@ -7,13 +7,6 @@ import kotlinx.serialization.Serializable
 
 enum class MusicItemType { SONG, ALBUM, PLAYLIST, ARTIST }
 
-/**
- * Play-source prefix marking a genre/mood-scoped surface (genre rows, mood
- * chips). The player strips it for the "Playing from" label and hands the genre
- * to the music brain as listen-context provenance.
- */
-const val MUSIC_GENRE_SOURCE_PREFIX = "genre:"
-
 /** A song listed as a video (a YouTube Music playlist, a queued download) as the music player's track. */
 fun Video.toMusicTrack(): MusicTrack =
     MusicTrack(
@@ -93,16 +86,6 @@ fun MusicTrack.withTypedArtists(): MusicTrack {
     if (raw == null) return copy(artists = emptyList())
     return if (raw.all { it is MusicArtist }) this else copy(artists = raw.filterIsInstance<MusicArtist>())
 }
-
-data class DailyDiscoverItem(
-    val seed: MusicTrack,
-    val recommendation: MusicTrack,
-)
-
-data class CommunityMusicPlaylist(
-    val playlist: MusicPlaylist,
-    val tracks: List<MusicTrack>,
-)
 
 data class MusicPlaylist(
     val id: String,

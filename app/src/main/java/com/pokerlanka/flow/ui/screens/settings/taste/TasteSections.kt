@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ClearAll
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.RestartAlt
@@ -44,15 +43,11 @@ internal class TasteActions(
     val onForgetChannel: (String) -> Unit,
     val onClearChannelMemory: () -> Unit,
     val onOpenHidden: () -> Unit,
-    val onOpenFavouriteArtists: () -> Unit,
     val onOpenDiscoverChannels: () -> Unit,
     val onOpenRecap: () -> Unit,
     val onExportVideo: () -> Unit,
     val onImportVideo: () -> Unit,
     val onResetVideo: () -> Unit,
-    val onExportMusic: () -> Unit,
-    val onImportMusic: () -> Unit,
-    val onResetMusic: () -> Unit,
 )
 
 internal fun SettingsListScope.tasteContent(
@@ -68,15 +63,9 @@ internal fun SettingsListScope.tasteContent(
     interests(state.groups, actions)
     channels(state.channels, actions)
     remembered(state.remembered, actions)
-    state.music?.let(::music)
     group(key = "taste.more") {
         nav(TasteIndex.recap, onClick = actions.onOpenRecap, icon = Icons.Outlined.Insights)
         nav(TasteIndex.hidden, onClick = actions.onOpenHidden, value = hiddenLabel, icon = Icons.Outlined.VisibilityOff)
-        nav(
-            DestinationIndex.entry(SettingsDestination.FAVOURITE_ARTISTS),
-            onClick = actions.onOpenFavouriteArtists,
-            icon = Icons.Outlined.LibraryMusic,
-        )
         nav(
             DestinationIndex.entry(SettingsDestination.DISCOVER_CHANNELS),
             onClick = actions.onOpenDiscoverChannels,
@@ -273,55 +262,11 @@ private fun channelStrength(score: Float): Int =
         else -> R.string.channel_affinity_cooling
     }
 
-private fun SettingsListScope.music(music: MusicTaste) {
-    group(key = TasteIndex.music.key, header = R.string.taste_music_header) {
-        row("taste.music.stage") { shape ->
-            TasteMeterRow(
-                title = stringResource(R.string.taste_music_stage),
-                value = musicStageProgress(music.maturity),
-                shape = shape,
-                detail = stringResource(musicStageLabel(music.maturity)),
-            )
-        }
-        row(TasteIndex.appetite.key) { shape ->
-            TasteMeterRow(
-                title = stringResource(R.string.music_discovery_appetite),
-                value = music.appetite,
-                shape = shape,
-                detail = stringResource(R.string.music_discovery_appetite_detail),
-                trailing = { Text(music.appetite.percentLabel()) },
-            )
-        }
-    }
-    group(key = "taste.genres", header = R.string.music_genre_affinity_title) {
-        music.genres.forEach { (genre, share) ->
-            row("taste.genre.$genre") { shape -> TasteMeterRow(title = genre.readableTopic(), value = share, shape = shape) }
-        }
-    }
-}
-
-private fun musicStageLabel(maturity: String): Int =
-    when (maturity) {
-        "mature" -> R.string.music_persona_maturity_mature
-        "warming" -> R.string.music_persona_maturity_warming
-        else -> R.string.music_persona_maturity_cold
-    }
-
-private fun musicStageProgress(maturity: String): Float =
-    when (maturity) {
-        "mature" -> 1f
-        "warming" -> 0.5f
-        else -> 0.15f
-    }
-
 private fun SettingsListScope.data(actions: TasteActions) {
     group(key = "taste.data", header = R.string.taste_data_header) {
         nav(TasteIndex.exportVideo, onClick = actions.onExportVideo, showChevron = false, icon = Icons.Outlined.Upload)
         nav(TasteIndex.importVideo, onClick = actions.onImportVideo, showChevron = false, icon = Icons.Outlined.Download)
         nav(TasteIndex.resetVideo, onClick = actions.onResetVideo, showChevron = false, icon = Icons.Outlined.RestartAlt)
-        nav(TasteIndex.exportMusic, onClick = actions.onExportMusic, showChevron = false, icon = Icons.Outlined.Upload)
-        nav(TasteIndex.importMusic, onClick = actions.onImportMusic, showChevron = false, icon = Icons.Outlined.Download)
-        nav(TasteIndex.resetMusic, onClick = actions.onResetMusic, showChevron = false, icon = Icons.Outlined.RestartAlt)
     }
 }
 

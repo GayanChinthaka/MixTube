@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import com.pokerlanka.flow.data.local.LikedVideoInfo
 import com.pokerlanka.flow.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.RemovedQueueEntry
 
 /**
@@ -53,11 +52,6 @@ sealed interface QuickActionUndo {
     /** A video swiped out of the player's queue. */
     data class QueueRemoval(
         val entry: RemovedQueueEntry,
-    ) : QuickActionUndo
-
-    /** A song swiped out of the music queue. */
-    data class MusicQueueRemoval(
-        val removed: EnhancedMusicPlayerManager.RemovedQueueTrack,
     ) : QuickActionUndo
 
     /** A download queued because the viewer opened the video. */

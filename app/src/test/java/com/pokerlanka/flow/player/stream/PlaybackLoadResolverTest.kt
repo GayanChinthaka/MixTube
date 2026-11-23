@@ -11,7 +11,6 @@ import com.pokerlanka.flow.data.video.DownloadedVideo
 import com.pokerlanka.flow.data.video.VideoDownloadManager
 import com.pokerlanka.flow.innertube.models.response.PlayerResponse
 import com.pokerlanka.flow.player.error.PlayerDiagnostics
-import com.pokerlanka.flow.player.stream.model.StreamType
 import com.pokerlanka.flow.utils.NetworkState
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -24,7 +23,6 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher

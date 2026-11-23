@@ -129,7 +129,6 @@ internal fun ShortsMetadataOverlay(
                         onNotificationChange = onNotificationChange,
                         size = FlowSubscribeButtonSize.Compact,
                         showSubscribedLabel = false,
-                        onAddNote = organize.onAddNote,
                         onManageGroups = organize.onManageGroups,
                     )
                 }

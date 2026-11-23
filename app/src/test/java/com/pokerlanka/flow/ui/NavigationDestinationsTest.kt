@@ -28,7 +28,7 @@ class NavigationDestinationsTest {
 
     @Test
     fun aVideoOpenedFromShortsPlaysOverTheFirstOtherTab() {
-        assertEquals(FlowTab.Music, exitTab(listOf(FlowTab.Shorts, FlowTab.Music, FlowTab.Library), FlowTab.Shorts))
+        assertEquals(FlowTab.Explore, exitTab(listOf(FlowTab.Shorts, FlowTab.Explore, FlowTab.Library), FlowTab.Shorts))
         assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Home, FlowTab.Shorts), FlowTab.Shorts))
         assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Shorts), FlowTab.Shorts))
         assertEquals(FlowTab.Home, exitTab(emptyList(), FlowTab.Shorts))
@@ -37,14 +37,14 @@ class NavigationDestinationsTest {
     @Test
     fun backFromSearchAsTheOpeningTabLandsOnAVisibleTab() {
         val homeHidden =
-            visibleFlowTabs(listOf(5, 0, 3, 4), NavigationVisibility(home = false, shorts = false, music = false, search = true))
+            visibleFlowTabs(listOf(5, 0, 3, 4), NavigationVisibility(home = false, shorts = false, search = true))
         assertEquals(FlowTab.Search, homeHidden.first())
         assertEquals(FlowTab.Subscriptions, exitTab(homeHidden, FlowTab.Search))
     }
 
     @Test
     fun detailScreensAreNotTabRoots() {
-        listOf("settings", "settings/content", "playlists", "playlist/{playlistId}", "onboarding", null).forEach { route ->
+        listOf("settings", "settings/content", "playlists", "playlist/{playlistId}", null).forEach { route ->
             assertNull(flowTabForDestination(route, shortsSourceArg = null))
         }
     }
@@ -52,8 +52,7 @@ class NavigationDestinationsTest {
     @Test
     fun routesFromOutsideTheGraphResolveToTheirTab() {
         assertEquals(FlowTab.Search, flowTabForRoute("search", downloadsTab = false))
-        assertEquals(FlowTab.Music, flowTabForRoute("music", downloadsTab = false))
-        listOf("downloads", "history", "musicRecognize", "musicPlayer/abc", "settings").forEach { route ->
+        listOf("downloads", "history", "music", "musicPlayer/abc", "settings").forEach { route ->
             assertNull(flowTabForRoute(route, downloadsTab = false))
         }
     }
@@ -132,7 +131,7 @@ class NavigationDestinationsTest {
     fun withASearchTabInTheBarOtherTabsSwitchAndKeepItsResults() {
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(FlowTab.Music, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
+            tabTapAction(FlowTab.Explore, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
@@ -148,7 +147,7 @@ class NavigationDestinationsTest {
         )
         assertEquals(
             TabTap.LEAVE_SEARCH,
-            tabTapAction(FlowTab.Music, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Music),
+            tabTapAction(FlowTab.Explore, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Explore),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
@@ -164,7 +163,7 @@ class NavigationDestinationsTest {
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(FlowTab.Music, FlowTab.Music, selectedTab = FlowTab.Music, searchIsTab = true, startTab = FlowTab.Home),
+            tabTapAction(FlowTab.Explore, FlowTab.Explore, selectedTab = FlowTab.Explore, searchIsTab = true, startTab = FlowTab.Home),
         )
     }
 
@@ -176,7 +175,7 @@ class NavigationDestinationsTest {
         )
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(FlowTab.Music, currentTab = null, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+            tabTapAction(FlowTab.Explore, currentTab = null, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
         )
     }
 
@@ -184,20 +183,20 @@ class NavigationDestinationsTest {
     fun anotherTabSwitches() {
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(FlowTab.Music, FlowTab.Home, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+            tabTapAction(FlowTab.Explore, FlowTab.Home, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
         )
     }
 
     @Test
     fun innerPagesKeepTheBarOnlyWhenAskedFor() {
         assertTrue(navigationBarShown(null, "channel?url={channelUrl}", onSearch = false, onInnerPages = true))
-        assertTrue(navigationBarShown(null, MUSIC_ARTIST_ROUTE_PATTERN, onSearch = false, onInnerPages = true))
+        assertTrue(navigationBarShown(null, "playlist/{playlistId}", onSearch = false, onInnerPages = true))
         assertFalse(navigationBarShown(null, "channel?url={channelUrl}", onSearch = false, onInnerPages = false))
     }
 
     @Test
     fun settingsPlayersAndFullScreenFlowsNeverGetTheBar() {
-        listOf("settings?target={target}", EQUALIZER_ROUTE, UPDATE_ROUTE, MUSIC_PLAYER_ROUTE_PATTERN, "player/{videoId}", "onboarding")
+        listOf("settings?target={target}", EQUALIZER_ROUTE, UPDATE_ROUTE, "player/{videoId}")
             .forEach { route -> assertFalse(route, navigationBarShown(null, route, onSearch = true, onInnerPages = true)) }
     }
 

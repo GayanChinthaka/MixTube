@@ -2,7 +2,6 @@ package com.pokerlanka.flow.sync.merge
 
 import com.pokerlanka.flow.sync.canonical.BrainCounters
 import com.pokerlanka.flow.sync.canonical.CanonicalBrain
-import com.pokerlanka.flow.sync.canonical.CanonicalMusicBrain
 import com.pokerlanka.flow.sync.canonical.GCounter
 
 /**
@@ -60,28 +59,4 @@ object CounterOwnership {
                     .filterValues { it.perDevice.isNotEmpty() },
         )
     }
-
-    fun music(
-        merged: CanonicalMusicBrain,
-        local: CanonicalMusicBrain,
-        remote: CanonicalMusicBrain,
-        own: Set<String>,
-        sender: Set<String>,
-    ): CanonicalMusicBrain =
-        merged.copy(
-            totalPlays = reconcile(merged.totalPlays, local.totalPlays, listOf(remote.totalPlays), own, sender),
-            artistAffinity =
-                merged.artistAffinity.mapValues { (artist, affinity) ->
-                    affinity.copy(
-                        plays =
-                            reconcile(
-                                affinity.plays,
-                                local.artistAffinity[artist]?.plays ?: GCounter(),
-                                listOfNotNull(remote.artistAffinity[artist]?.plays),
-                                own,
-                                sender,
-                            ),
-                    )
-                },
-        )
 }

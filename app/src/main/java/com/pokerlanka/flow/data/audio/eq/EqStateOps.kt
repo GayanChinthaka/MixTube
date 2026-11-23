@@ -161,15 +161,6 @@ fun EqState.removeBand(index: Int): EqState {
     return withActiveCurve(active.curve.copy(bands = bands.filterIndexed { i, _ -> i != index }))
 }
 
-fun EqState.insertBand(
-    index: Int,
-    band: EqBand,
-): EqState {
-    val bands = active.curve.bands
-    if (mode != EqMode.PARAMETRIC || bands.size >= EqLimits.MAX_BANDS) return this
-    return withActiveCurve(active.curve.copy(bands = bands.toMutableList().apply { add(index.coerceIn(0, size), band) }))
-}
-
 /** True when [name] is free among the user's presets and the built-in names shown to them. */
 fun EqState.isNameAvailable(
     name: String,

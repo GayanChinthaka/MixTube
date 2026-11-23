@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
  */
 
 package com.pokerlanka.flow.data.recommendation
@@ -88,8 +88,6 @@ internal object NeuroStemmer {
 
     // Snowball stemmers keep state between calls, so each thread has its own.
     private val stemmers = ThreadLocal.withInitial { HashMap<String, SnowballStemmer>() }
-
-    fun isUnstemmed(word: String): Boolean = word in unstemmed
 
     /** [word], already folded and lemmatized, as a key spec 2 key under [profile]. */
     fun key(

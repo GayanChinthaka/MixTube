@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import androidx.room.Update
 import androidx.room.Upsert
 import com.pokerlanka.flow.data.local.entity.DownloadEntity
 import com.pokerlanka.flow.data.local.entity.DownloadItemEntity
@@ -70,9 +69,6 @@ interface DownloadDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertItems(items: List<DownloadItemEntity>)
 
-    @Update
-    suspend fun updateItem(item: DownloadItemEntity)
-
     @Query("UPDATE download_items SET downloadedBytes = :downloadedBytes, status = :status WHERE id = :itemId")
     suspend fun updateProgress(
         itemId: Int,
@@ -107,15 +103,6 @@ interface DownloadDao {
         fileName: String,
     )
 
-    @Query("SELECT * FROM download_items WHERE id = :itemId")
-    suspend fun getItemById(itemId: Int): DownloadItemEntity?
-
-    @Query("SELECT * FROM download_items WHERE videoId = :videoId")
-    suspend fun getItemsByVideoId(videoId: String): List<DownloadItemEntity>
-
-    @Query("DELETE FROM download_items WHERE id = :itemId")
-    suspend fun deleteItem(itemId: Int)
-
     // ===== Combined Queries =====
 
     @Transaction
@@ -129,10 +116,6 @@ interface DownloadDao {
     @Transaction
     @Query("SELECT * FROM downloads WHERE videoId = :videoId")
     suspend fun getDownloadWithItems(videoId: String): DownloadWithItems?
-
-    @Transaction
-    @Query("SELECT * FROM downloads WHERE videoId = :videoId")
-    fun getDownloadWithItemsFlow(videoId: String): Flow<DownloadWithItems?>
 
     /** Get downloads that have at least one item with VIDEO fileType */
     @Transaction
@@ -172,20 +155,6 @@ interface DownloadDao {
     """,
     )
     fun getActiveDownloads(): Flow<List<DownloadWithItems>>
-
-    /**
-     * Where the finished audio-only download of [videoId] was saved. Blocking, for the player's
-     * loader thread, which has to answer before it opens the stream.
-     */
-    @Query(
-        """
-        SELECT filePath FROM download_items
-        WHERE videoId = :videoId AND fileType = 'AUDIO' AND status = 'COMPLETED'
-        AND videoId NOT IN (SELECT videoId FROM download_items WHERE fileType = 'VIDEO')
-        LIMIT 1
-    """,
-    )
-    fun completedAudioPathBlocking(videoId: String): String?
 
     /** Check if a completed download exists for a video */
     @Query(
@@ -293,10 +262,6 @@ interface DownloadDao {
     /** Get total download storage size */
     @Query("SELECT COALESCE(SUM(totalBytes), 0) FROM download_items WHERE status = 'COMPLETED'")
     suspend fun getTotalDownloadSize(): Long
-
-    /** Count completed downloads */
-    @Query("SELECT COUNT(DISTINCT videoId) FROM download_items WHERE status = 'COMPLETED'")
-    suspend fun getCompletedDownloadCount(): Int
 
     /** Check if a download item already exists for a given file path */
     @Query("SELECT EXISTS(SELECT 1 FROM download_items WHERE filePath = :filePath)")

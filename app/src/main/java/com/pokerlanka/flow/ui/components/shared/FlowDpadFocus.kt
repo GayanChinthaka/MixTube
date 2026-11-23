@@ -82,14 +82,6 @@ fun Modifier.focusLift(
 fun Modifier.skipDpadFocus(): Modifier = if (LocalDpadNavigation.current) focusProperties { canFocus = false } else this
 
 /**
- * Sends Down from a button on a bar laid over scrolling content into [target], that content. The
- * content runs under the bar, so its focus area starts above the bar's buttons and the D-pad finds
- * nothing below them. A no-op unless [LocalDpadNavigation] is on.
- */
-@Composable
-fun Modifier.dpadDownTo(target: FocusRequester): Modifier = if (LocalDpadNavigation.current) focusProperties { down = target } else this
-
-/**
  * Lets a remote reach a shelf's full-width header from the row of cards under it. The D-pad picks the
  * nearest item by centre, and a card always lines up better with the cards of the next shelf than with
  * a header spanning the page, so the header was skipped both ways. Down into the row from above stops

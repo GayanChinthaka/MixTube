@@ -4,41 +4,8 @@ import androidx.annotation.StringRes
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.local.FullscreenSidePanelWidth
 import com.pokerlanka.flow.data.local.GestureOverlayStyle
-import com.pokerlanka.flow.data.local.MiniBarBackground
-import com.pokerlanka.flow.data.local.MusicPlayerBackgroundStyle
 import com.pokerlanka.flow.data.local.SeekbarPaddingMode
 import com.pokerlanka.flow.data.local.ShortsPlayerUiMode
-import com.pokerlanka.flow.data.local.SliderStyle
-
-/**
- * Enum names predate the current slider drawings: SQUIGGLY draws the wave and EXPRESSIVE_WAVY the
- * squiggle, and stored preferences hold the old names, so the labels map across on purpose.
- */
-@StringRes
-internal fun sliderStyleLabel(style: SliderStyle): Int =
-    when (style) {
-        SliderStyle.DEFAULT -> R.string.style_default
-        SliderStyle.THICK -> R.string.style_thick
-        SliderStyle.COMPACT -> R.string.style_compact
-        SliderStyle.SQUIGGLY -> R.string.style_wavy
-        SliderStyle.EXPRESSIVE_WAVY -> R.string.style_squiggly
-        SliderStyle.SLIM -> R.string.style_slim
-    }
-
-@StringRes
-internal fun musicBackgroundLabel(style: MusicPlayerBackgroundStyle): Int =
-    when (style) {
-        MusicPlayerBackgroundStyle.BLUR_GRADIENT -> R.string.player_background_style_blur_gradient
-        MusicPlayerBackgroundStyle.BLUR -> R.string.player_background_style_blur
-        MusicPlayerBackgroundStyle.GRADIENT -> R.string.player_background_style_gradient
-        MusicPlayerBackgroundStyle.IMMERSIVE -> R.string.player_background_style_immersive
-        MusicPlayerBackgroundStyle.DEFAULT -> R.string.player_background_style_default
-        MusicPlayerBackgroundStyle.COLOR -> R.string.player_background_style_color
-        MusicPlayerBackgroundStyle.COVER_COLOURS -> R.string.player_background_style_cover_colours
-        MusicPlayerBackgroundStyle.MOVING_COLOURS -> R.string.player_background_style_moving_colours
-        MusicPlayerBackgroundStyle.SHAPES -> R.string.player_background_style_shapes
-        MusicPlayerBackgroundStyle.BLACK -> R.string.player_background_style_black
-    }
 
 @StringRes
 internal fun shortsUiModeLabel(mode: ShortsPlayerUiMode): Int =
@@ -81,15 +48,4 @@ internal fun miniPlayerSizeLabel(size: MiniPlayerSize): Int =
         MiniPlayerSize.SMALL -> R.string.mini_player_small
         MiniPlayerSize.NORMAL -> R.string.mini_player_normal
         MiniPlayerSize.LARGE -> R.string.mini_player_large
-    }
-
-@StringRes
-internal fun miniBackgroundLabel(background: MiniBarBackground): Int =
-    when (background) {
-        MiniBarBackground.TINTED -> R.string.mini_background_tinted
-        MiniBarBackground.VIVID -> R.string.mini_background_vivid
-        MiniBarBackground.APP_THEME -> R.string.mini_background_app_theme
-        MiniBarBackground.COVER_COLOURS -> R.string.mini_background_cover_colours
-        MiniBarBackground.BLACK -> R.string.mini_background_black
-        MiniBarBackground.OUTLINED -> R.string.mini_background_outlined
     }

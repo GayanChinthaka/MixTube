@@ -133,15 +133,6 @@ class DownloadStreamPolicyTest {
     }
 
     @Test
-    fun `track type labels map original and dubbed to the given strings`() {
-        fun label(format: Format) = DownloadStreamPolicy.audioTrackTypeLabel(format, originalLabel = "Original", dubbedLabel = "Dubbed")
-
-        assertThat(label(audio(140))).isEqualTo("Original")
-        assertThat(label(audio(140, trackId = "en.4"))).isEqualTo("Original")
-        assertThat(label(audio(140, trackId = "fr.3", isAutoDubbed = true))).isEqualTo("Dubbed")
-    }
-
-    @Test
     fun `the audio list keeps only aac with a url, since every download is an mp4 or m4a`() {
         val kept = audio(141, averageBitrate = 256_000)
 

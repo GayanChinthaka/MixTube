@@ -22,11 +22,9 @@ internal object SettingsIndex {
             BufferIndex.all +
             QualityIndex.all +
             ContentIndex.all +
-            MusicHomeIndex.all +
             LibrarySectionsIndex.all +
             TopicsIndex.all +
             IntegrationsIndex.all +
-            ScrobblingIndex.all +
             ProfilesIndex.all +
             BackupIndex.all +
             DownloadsIndex.all +
@@ -34,8 +32,6 @@ internal object SettingsIndex {
             NotificationsIndex.all +
             NetworkIndex.all +
             HistoryIndex.all +
-            WellbeingIndex.all +
-            SecurityIndex.all +
             WidgetsIndex.all +
             DiagnosticsIndex.all +
             AboutIndex.all

@@ -43,23 +43,10 @@ class PlaybackTargetTest {
     }
 
     @Test
-    fun `the music player's actions go to the driven device`() {
-        PlaybackTarget.remote = remote
-
-        EnhancedMusicPlayerManager.togglePlayPause()
-        EnhancedMusicPlayerManager.playNext()
-        EnhancedMusicPlayerManager.playPrevious()
-        EnhancedMusicPlayerManager.seekTo(5_000)
-        EnhancedMusicPlayerManager.play()
-
-        assertThat(sent).containsExactly("pause", "next", "previous", "seek 5000", "play").inOrder()
-    }
-
-    @Test
     fun `a request from another device runs here`() {
         PlaybackTarget.remote = remote
 
-        PlaybackTarget.here { EnhancedMusicPlayerManager.playNext() }
+        PlaybackTarget.here { PlaybackTarget.current?.command("next", null) }
 
         assertThat(sent).isEmpty()
         assertThat(PlaybackTarget.current).isSameInstanceAs(remote)

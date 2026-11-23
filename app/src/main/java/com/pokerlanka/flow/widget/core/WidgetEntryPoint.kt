@@ -7,10 +7,8 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import com.pokerlanka.flow.widget.core.refresh.WidgetContentSync
 import com.pokerlanka.flow.widget.downloads.DownloadsSource
-import com.pokerlanka.flow.widget.onrepeat.OnRepeatSource
 import com.pokerlanka.flow.widget.playlist.PlaylistWidgetSource
 import com.pokerlanka.flow.widget.recent.RecentlyPlayedSource
-import com.pokerlanka.flow.widget.week.WeekSource
 
 /**
  * Glance widgets can't use constructor injection (the framework instantiates them),
@@ -23,11 +21,7 @@ interface WidgetEntryPoint {
 
     fun downloadsSource(): DownloadsSource
 
-    fun onRepeatSource(): OnRepeatSource
-
     fun playlistWidgetSource(): PlaylistWidgetSource
-
-    fun weekSource(): WeekSource
 
     fun widgetContentSync(): WidgetContentSync
 }

@@ -10,8 +10,6 @@ import androidx.compose.ui.unit.Dp
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.music.model.MusicTrack
-import com.pokerlanka.flow.ui.components.music.item.MusicTrackItem
-import com.pokerlanka.flow.ui.components.music.sheet.LocalMusicMenus
 import com.pokerlanka.flow.ui.components.shared.MediaRow
 import com.pokerlanka.flow.ui.components.shared.MediaThumbnail
 import com.pokerlanka.flow.ui.components.shared.MediaThumbnailDefaults
@@ -43,41 +41,29 @@ internal fun LibraryMediaListRow(
     action: @Composable () -> Unit,
 ) {
     val isLocal = LocalMediaIds.isLocal(track.videoId)
-    if (isMusic) {
-        val musicMenus = LocalMusicMenus.current
-        MusicTrackItem(
-            track = track,
-            onClick = onMusicClick,
-            modifier = modifier,
-            showMenu = false,
-            trailingContent = { action() },
-            onLongClick = if (isLocal) null else ({ musicMenus.openSong(track) }),
+    var showMenu by remember { mutableStateOf(false) }
+    MediaRow(
+        title = title,
+        modifier = modifier,
+        subtitle = subtitle,
+        onClick = if (isMusic) onMusicClick else onVideoClick,
+        onLongClick = if (isLocal) null else ({ showMenu = true }),
+        trailing = { action() },
+    ) {
+        MediaThumbnail(
+            videoId = track.videoId,
+            thumbnailUrl = thumbnailUrl,
+            durationSeconds = durationSeconds,
+            showWatchProgress = showWatchProgress,
+            width = thumbnailWidth,
         )
-    } else {
-        var showMenu by remember { mutableStateOf(false) }
-        MediaRow(
-            title = title,
-            modifier = modifier,
-            subtitle = subtitle,
-            onClick = onVideoClick,
-            onLongClick = if (isLocal) null else ({ showMenu = true }),
-            trailing = { action() },
-        ) {
-            MediaThumbnail(
-                videoId = track.videoId,
-                thumbnailUrl = thumbnailUrl,
-                durationSeconds = durationSeconds,
-                showWatchProgress = showWatchProgress,
-                width = thumbnailWidth,
-            )
-        }
-        if (showMenu) {
-            VideoQuickActionsBottomSheet(
-                video = video,
-                onDismiss = { showMenu = false },
-                onRemoveFromCollection = onRemove,
-                removeFromCollectionLabel = removeLabel,
-            )
-        }
+    }
+    if (showMenu) {
+        VideoQuickActionsBottomSheet(
+            video = video,
+            onDismiss = { showMenu = false },
+            onRemoveFromCollection = onRemove,
+            removeFromCollectionLabel = removeLabel,
+        )
     }
 }

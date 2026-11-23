@@ -36,7 +36,6 @@ object PictureInPictureHelper {
     private const val REQUEST_CODE_PAUSE = 2
     private const val REQUEST_CODE_PREVIOUS = 3
     private const val REQUEST_CODE_NEXT = 4
-    private const val REQUEST_CODE_CLOSE = 5
     private const val REQUEST_CODE_BACKGROUND = 6
     private const val ACTION_PICTURE_IN_PICTURE_SETTINGS = "android.settings.PICTURE_IN_PICTURE_SETTINGS"
 

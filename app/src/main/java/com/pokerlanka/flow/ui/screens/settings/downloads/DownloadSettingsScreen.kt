@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -53,7 +52,6 @@ import com.pokerlanka.flow.data.local.MAX_CONCURRENT_DOWNLOADS
 import com.pokerlanka.flow.data.local.MusicAudioQuality
 import com.pokerlanka.flow.data.local.VideoCodec
 import com.pokerlanka.flow.data.repository.MediaCacheType
-import com.pokerlanka.flow.data.video.downloader.work.RetagStatus
 import com.pokerlanka.flow.data.video.storage.DownloadFiles
 import com.pokerlanka.flow.data.video.storage.DownloadLocation
 import com.pokerlanka.flow.data.video.storage.StorageAccess

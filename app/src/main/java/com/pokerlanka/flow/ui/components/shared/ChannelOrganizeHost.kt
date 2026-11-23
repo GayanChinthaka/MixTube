@@ -13,14 +13,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
 
-/** The note and group items a channel menu shows; null hides an item. */
+/** The group item a channel menu shows; null hides it. */
 @Immutable
 class ChannelOrganizeActions(
-    val onAddNote: (() -> Unit)?,
     val onManageGroups: (() -> Unit)?,
 ) {
     companion object {
-        val None = ChannelOrganizeActions(onAddNote = null, onManageGroups = null)
+        val None = ChannelOrganizeActions(onManageGroups = null)
     }
 }
 
@@ -38,8 +37,8 @@ fun ProvideChannelOrganizer(content: @Composable () -> Unit) {
 }
 
 /**
- * Add note follows the channel notes switch. Add to group needs a subscription, since groups only
- * sort the subscription feed. A null [target] (a music artist) has neither. [beforeOpen] runs first,
+ * Add to group needs a subscription, since groups only sort the subscription feed. A null [target]
+ * has none. [beforeOpen] runs first,
  * for a sheet that should close under the dialog.
  */
 @Composable
@@ -49,20 +48,10 @@ fun rememberChannelOrganizeActions(
     beforeOpen: () -> Unit = {},
 ): ChannelOrganizeActions {
     val organizer = LocalChannelOrganizer.current ?: return ChannelOrganizeActions.None
-    val notesEnabled by organizer.notesEnabled.collectAsStateWithLifecycle()
     val currentBeforeOpen by rememberUpdatedState(beforeOpen)
-    return remember(target, isSubscribed, notesEnabled, organizer) {
+    return remember(target, isSubscribed, organizer) {
         val channel = target?.takeIf { it.channelId.isNotBlank() }
         ChannelOrganizeActions(
-            onAddNote =
-                if (channel != null && notesEnabled) {
-                    {
-                        currentBeforeOpen()
-                        organizer.editNote(channel)
-                    }
-                } else {
-                    null
-                },
             onManageGroups =
                 if (channel != null && isSubscribed) {
                     {
@@ -82,15 +71,6 @@ private fun ChannelOrganizeHost(organizer: ChannelOrganizeViewModel) {
     val current = request ?: return
     val channelId = current.target.channelId
     when (current.kind) {
-        ChannelOrganizeKind.Note -> {
-            FlowNoteEditorDialog(
-                initialText = current.noteText,
-                title = stringResource(R.string.note_channel_title),
-                onSave = organizer::saveNote,
-                onDismiss = organizer::dismiss,
-            )
-        }
-
         ChannelOrganizeKind.Groups -> {
             val groups by organizer.groups.collectAsStateWithLifecycle()
             ChannelGroupSheet(

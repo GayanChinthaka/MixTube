@@ -53,10 +53,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.components.PlayingWaveform
 import com.pokerlanka.flow.ui.components.layout.navigation.FlowTab
 import com.pokerlanka.flow.ui.components.layout.navigation.icon
-import com.pokerlanka.flow.ui.components.music.common.LocalMusicNowPlayingAnimates
 import com.pokerlanka.flow.ui.tv.navigation.TV_SETTINGS_ROUTE
 
 /**
@@ -80,8 +78,6 @@ fun TvNavRail(
     focusRequester: FocusRequester,
     onOtherEntry: () -> Boolean,
     modifier: Modifier = Modifier,
-    nowPlayingTitle: String? = null,
-    onOpenNowPlaying: () -> Unit = {},
     playingOnDevice: String? = null,
     playingOnTitle: String = "",
     onOpenPlayOn: () -> Unit = {},
@@ -122,7 +118,7 @@ fun TvNavRail(
         Column {
             // Music keeps playing under the browse screens; its entry sits right under Music (after the last
             // tab when Music is hidden) and is the one stop away from the full player.
-            val nowPlayingAfter = tabs.lastOrNull { it == FlowTab.Music } ?: tabs.lastOrNull()
+            val nowPlayingAfter = tabs.lastOrNull()
             tabs.forEach { tab ->
                 val selected = tab.route == selectedRoute
                 TvRailItem(
@@ -135,8 +131,6 @@ fun TvNavRail(
                 )
                 if (tab == nowPlayingAfter && playingOnDevice != null) {
                     TvRailPlayingOnItem(device = playingOnDevice, title = playingOnTitle, expanded = expanded, onClick = onOpenPlayOn)
-                } else if (tab == nowPlayingAfter && nowPlayingTitle != null) {
-                    TvRailNowPlayingItem(title = nowPlayingTitle, expanded = expanded, onClick = onOpenNowPlaying)
                 }
             }
         }
@@ -181,27 +175,6 @@ private fun TvRailItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/**
- * The rail's entry for the music that is playing: the music lists' playing bars in the accent colour
- * (they move only while it plays and nothing covers the screens), and "Now playing" over the song.
- */
-@Composable
-private fun TvRailNowPlayingItem(
-    title: String,
-    expanded: Boolean,
-    onClick: () -> Unit,
-) {
-    TvRailSessionItem(
-        heading = stringResource(R.string.tv_rail_now_playing),
-        title = title,
-        description = stringResource(R.string.tv_rail_now_playing_description, title),
-        expanded = expanded,
-        onClick = onClick,
-    ) {
-        PlayingWaveform(color = MaterialTheme.colorScheme.primary, animate = LocalMusicNowPlayingAnimates.current)
     }
 }
 

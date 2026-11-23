@@ -29,10 +29,13 @@ class LinkDestinationTest {
     }
 
     @Test
-    fun `youtube music songs play in the music player`() {
-        assertEquals(page("musicPlayer/$video"), destinationOf("https://music.youtube.com/watch?v=$video&si=x"))
-        assertEquals(page("musicPlayer/$video?list=PLabcdef"), destinationOf("https://music.youtube.com/watch?v=$video&list=PLabcdef"))
-        assertEquals(page("musicPlayer/$video"), destinationOf("https://music.youtube.com/watch?v=$video&list=LM"))
+    fun `youtube music songs play in the video player`() {
+        assertEquals(LinkDestination.Video(video), destinationOf("https://music.youtube.com/watch?v=$video&si=x"))
+        assertEquals(
+            LinkDestination.Page("linkedPlaylist/PLabcdef/$video", playsVideo = true),
+            destinationOf("https://music.youtube.com/watch?v=$video&list=PLabcdef"),
+        )
+        assertEquals(LinkDestination.Video(video), destinationOf("https://music.youtube.com/watch?v=$video&list=LM"))
     }
 
     @Test
@@ -53,17 +56,20 @@ class LinkDestinationTest {
     @Test
     fun `playlists open their page`() {
         assertEquals(page("playlist/PLabcdef"), destinationOf("https://www.youtube.com/playlist?list=PLabcdef"))
-        assertEquals(page("musicPlaylist/PLabcdef"), destinationOf("https://music.youtube.com/playlist?list=PLabcdef"))
-        assertEquals(page("musicPlaylist/OLAK5uy_abc"), destinationOf("https://www.youtube.com/playlist?list=OLAK5uy_abc"))
-        assertEquals(page("musicPlaylist/RDCLAK5uy_abc"), destinationOf("https://music.youtube.com/playlist?list=RDCLAK5uy_abc"))
-        assertEquals(page("musicPlaylist/MPREb_abc"), destinationOf("https://music.youtube.com/browse/MPREb_abc"))
+        assertEquals(page("playlist/PLabcdef"), destinationOf("https://music.youtube.com/playlist?list=PLabcdef"))
+        assertEquals(page("playlist/OLAK5uy_abc"), destinationOf("https://www.youtube.com/playlist?list=OLAK5uy_abc"))
+    }
+
+    @Test
+    fun `a youtube music album has no page`() {
+        assertNull(destinationOf("https://music.youtube.com/browse/MPREb_abc"))
     }
 
     @Test
     fun `the account's own lists open the library copies`() {
         assertEquals(page("playlist/liked_videos"), destinationOf("https://www.youtube.com/playlist?list=LL"))
         assertEquals(page("playlist/watch_later"), destinationOf("https://www.youtube.com/playlist?list=WL"))
-        assertEquals(page("musicPlaylist/liked_music"), destinationOf("https://music.youtube.com/playlist?list=LM"))
+        assertEquals(page("playlist/liked_music"), destinationOf("https://music.youtube.com/playlist?list=LM"))
     }
 
     @Test
@@ -74,12 +80,15 @@ class LinkDestinationTest {
     }
 
     @Test
-    fun `channels open the channel page and music channels the artist page`() {
+    fun `channels open the channel page, music channels too`() {
         assertEquals(
             page("channel?url=https%3A%2F%2Fwww.youtube.com%2Fchannel%2F$channel"),
             destinationOf("https://m.youtube.com/channel/$channel?si=abc"),
         )
-        assertEquals(page("artist/$channel"), destinationOf("https://music.youtube.com/channel/$channel"))
+        assertEquals(
+            page("channel?url=https%3A%2F%2Fwww.youtube.com%2Fchannel%2F$channel"),
+            destinationOf("https://music.youtube.com/channel/$channel"),
+        )
         assertEquals(
             page("channel?url=https%3A%2F%2Fwww.youtube.com%2F%40LinusTechTips"),
             destinationOf("https://www.youtube.com/@LinusTechTips/videos"),

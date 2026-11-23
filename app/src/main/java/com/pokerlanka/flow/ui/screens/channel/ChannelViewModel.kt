@@ -17,8 +17,6 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.model.distinctByNonBlankKey
-import com.pokerlanka.flow.data.notes.NoteKind
-import com.pokerlanka.flow.data.notes.NotesRepository
 import com.pokerlanka.flow.data.shorts.withoutShorts
 import com.pokerlanka.flow.data.subscriptions.markChannelSeen
 import com.pokerlanka.flow.innertube.YouTube
@@ -51,7 +49,6 @@ class ChannelViewModel
     constructor(
         @ApplicationContext private val appContext: Context,
         private val subscriptionRepository: SubscriptionRepository,
-        private val notesRepository: NotesRepository,
         private val playerPreferences: PlayerPreferences,
         private val aiList: AiListRepository,
         hiddenContent: HiddenContentStore,
@@ -97,28 +94,9 @@ class ChannelViewModel
             }
         }
 
-        val notesEnabled: StateFlow<Boolean> =
-            playerPreferences.effectiveChannelNotesEnabled
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GROUPS_SUBSCRIPTION_TIMEOUT_MS), false)
-
         val showShortsTab: StateFlow<Boolean> =
             playerPreferences.effectiveChannelShortsTabEnabled
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(GROUPS_SUBSCRIPTION_TIMEOUT_MS), true)
-
-        private val _channelNote = MutableStateFlow<String?>(null)
-        val channelNote: StateFlow<String?> = _channelNote.asStateFlow()
-
-        private var noteJob: Job? = null
-
-        private fun observeNote(channelId: String) {
-            noteJob?.cancel()
-            noteJob =
-                viewModelScope.launch(PerformanceDispatcher.diskIO) {
-                    notesRepository.observe(NoteKind.Channel, channelId).collect { note ->
-                        _channelNote.value = note?.text
-                    }
-                }
-        }
 
         private val _uiState = MutableStateFlow(ChannelUiState())
         val uiState: StateFlow<ChannelUiState> = _uiState.asStateFlow()
@@ -220,7 +198,6 @@ class ChannelViewModel
                         communityController.reset(channelId, header.title, header.avatarUrl)
                         postComments.close()
                         loadSubscriptionState(channelId)
-                        observeNote(channelId)
                         markSeen(channelId)
                         onTabsResolved()
                     },

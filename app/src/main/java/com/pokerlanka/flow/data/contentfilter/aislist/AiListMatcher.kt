@@ -89,12 +89,6 @@ class AiListMatcher internal constructor(
     /** [verdict] for a music item known only by the IDs it credits, such as an album or playlist row. */
     fun musicVerdict(ids: List<String>): AiVerdict = if (isMusicActive) verdictOfIds(ids) else AiVerdict.NONE
 
-    /** An artist page: which list it is on, for the banner. */
-    fun artistVerdict(channelId: String): AiVerdict = musicVerdict(listOf(channelId))
-
-    /** True when the music artist list, rather than AiSList, is why [artistVerdict] flags this artist. */
-    fun isOnMusicList(channelId: String): Boolean = musicEnabled && channelId !in exemptChannelIds && channelId in music.ids
-
     private fun verdictOfIds(ids: List<String>): AiVerdict {
         var result = AiVerdict.NONE
         for (raw in ids) {

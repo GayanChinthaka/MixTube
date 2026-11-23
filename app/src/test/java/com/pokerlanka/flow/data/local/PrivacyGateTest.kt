@@ -16,24 +16,6 @@ class PrivacyGateTest {
     )
 
     @Test
-    fun `scrobbling runs while Deep Flow is off`() =
-        runTest {
-            assertThat(gate(deepFlow = false).allowsScrobbling()).isTrue()
-        }
-
-    @Test
-    fun `Deep Flow stops scrobbling by default`() =
-        runTest {
-            assertThat(gate(deepFlow = true).allowsScrobbling()).isFalse()
-        }
-
-    @Test
-    fun `Deep Flow scrobbles when the user chose to`() =
-        runTest {
-            assertThat(gate(deepFlow = true, scrobbleDuringDeepFlow = true).allowsScrobbling()).isTrue()
-        }
-
-    @Test
     fun `searches are saved while Deep Flow is off`() =
         runTest {
             assertThat(gate(deepFlow = false).allowsSearchHistory()).isTrue()

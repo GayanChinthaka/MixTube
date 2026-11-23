@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.benchmark
 
-import android.content.Intent
 import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.ExperimentalMetricApi
@@ -60,9 +59,7 @@ class StartupBenchmark {
                 pressHome()
             },
         ) {
-            startActivityAndWait { intent ->
-                intent.putExtra("com.pokerlanka.flow.extra.BENCHMARK_BYPASS_ONBOARDING", true)
-            }
+            startActivityAndWait()
 
             device.wait(Until.hasObject(By.res("home_feed")), 5000)
         }

@@ -3,7 +3,6 @@ package com.pokerlanka.flow.ui.screens.subscriptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -47,19 +46,8 @@ internal fun SubscriptionChannelMenu(
                 },
             )
         }
-        val onAddNote = organize?.onAddNote
         val onManageGroups = organize?.onManageGroups
-        if (onAddNote != null || onManageGroups != null) HorizontalDivider()
-        if (onAddNote != null) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.note_add)) },
-                leadingIcon = { Icon(Icons.Outlined.StickyNote2, contentDescription = null) },
-                onClick = {
-                    onDismiss()
-                    onAddNote()
-                },
-            )
-        }
+        if (onManageGroups != null) HorizontalDivider()
         if (onManageGroups != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.channel_add_to_group)) },

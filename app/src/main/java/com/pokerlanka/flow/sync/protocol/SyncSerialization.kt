@@ -2,14 +2,11 @@ package com.pokerlanka.flow.sync.protocol
 
 import com.pokerlanka.flow.sync.canonical.CanonicalBrain
 import com.pokerlanka.flow.sync.canonical.CanonicalLike
-import com.pokerlanka.flow.sync.canonical.CanonicalMusicBrain
-import com.pokerlanka.flow.sync.canonical.CanonicalNote
 import com.pokerlanka.flow.sync.canonical.CanonicalPlaylist
 import com.pokerlanka.flow.sync.canonical.CanonicalSetting
 import com.pokerlanka.flow.sync.canonical.CanonicalSubscribedChannel
 import com.pokerlanka.flow.sync.canonical.CanonicalSubscriptionGroup
 import com.pokerlanka.flow.sync.canonical.CanonicalWatchHistory
-import com.pokerlanka.flow.sync.merge.MusicBrainMerger
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -150,12 +147,6 @@ object SyncSerialization {
     fun decodeSubscriptions(lines: List<String>): List<CanonicalSubscriptionGroup> =
         lines.filter { it.isNotBlank() }.map { json.decodeFromString(CanonicalSubscriptionGroup.serializer(), it) }
 
-    // --- notes ---
-    fun encodeNotes(records: List<CanonicalNote>) = wire(records.sortedBy { it.id }, CanonicalNote.serializer())
-
-    fun decodeNotes(lines: List<String>): List<CanonicalNote> =
-        lines.filter { it.isNotBlank() }.map { json.decodeFromString(CanonicalNote.serializer(), it) }
-
     private val recordSerializers: Map<String, KSerializer<*>> =
         mapOf(
             SyncCollection.WATCH_HISTORY to CanonicalWatchHistory.serializer(),
@@ -164,9 +155,7 @@ object SyncSerialization {
             SyncCollection.SETTINGS to CanonicalSetting.serializer(),
             SyncCollection.SUBSCRIBED_CHANNELS to CanonicalSubscribedChannel.serializer(),
             SyncCollection.SUBSCRIPTIONS to CanonicalSubscriptionGroup.serializer(),
-            SyncCollection.NOTES to CanonicalNote.serializer(),
             SyncCollection.FLOW_NEURO_BRAIN to CanonicalBrain.serializer(),
-            SyncCollection.MUSIC_BRAIN to CanonicalMusicBrain.serializer(),
         )
 
     /** Decodes each record of a known [collection] as the merges will, throwing on one they can't read. */
@@ -182,19 +171,6 @@ object SyncSerialization {
 
     /** One line per device snapshot, the sender's own carrying the shared CRDT state. */
     fun encodeBrain(snapshots: List<CanonicalBrain>) = wire(snapshots.sortedBy { it.deviceId }, CanonicalBrain.serializer())
-
-    // --- music brain ---
-    fun encodeMusicBrain(brain: CanonicalMusicBrain): CollectionWire {
-        val line = enc(CanonicalMusicBrain.serializer(), brain)
-        return CollectionWire(listOf(line), 1)
-    }
-
-    /** Fold every record (one snapshot per device the peer knows) so a third device converges. */
-    fun decodeMusicBrain(lines: List<String>): CanonicalMusicBrain? =
-        lines
-            .filter { it.isNotBlank() }
-            .map { json.decodeFromString(CanonicalMusicBrain.serializer(), it) }
-            .reduceOrNull(MusicBrainMerger::merge)
 
     /**
      * Every record, kept apart: the desktop ships one snapshot per device it knows about

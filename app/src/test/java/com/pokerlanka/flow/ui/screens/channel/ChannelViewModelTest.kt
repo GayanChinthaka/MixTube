@@ -7,7 +7,6 @@ import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.engagement.HiddenContentStore
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SubscriptionRepository
-import com.pokerlanka.flow.data.notes.NotesRepository
 import com.pokerlanka.flow.innertube.pages.channel.ChannelTabKind
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -32,7 +31,6 @@ class ChannelViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val context: Context = mockk(relaxed = true)
     private val subscriptionRepository: SubscriptionRepository = mockk(relaxed = true)
-    private val notesRepository: NotesRepository = mockk(relaxed = true)
     private val playerPreferences: PlayerPreferences = mockk(relaxed = true)
     private val aiList: AiListRepository = mockk(relaxed = true) { every { matcher } returns MutableStateFlow(AiListMatcher.NONE) }
 
@@ -43,14 +41,11 @@ class ChannelViewModelTest {
         Dispatchers.setMain(testDispatcher)
         coEvery { subscriptionRepository.getSubscription(any()) } returns flowOf(null)
         coEvery { subscriptionRepository.getAllSubscriptions() } returns flowOf(emptyList())
-        every { playerPreferences.effectiveChannelNotesEnabled } returns flowOf(true)
         every { playerPreferences.effectiveChannelShortsTabEnabled } returns flowOf(true)
-        coEvery { notesRepository.observe(any(), any()) } returns flowOf(null)
         viewModel =
             ChannelViewModel(
                 appContext = context,
                 subscriptionRepository = subscriptionRepository,
-                notesRepository = notesRepository,
                 playerPreferences = playerPreferences,
                 aiList = aiList,
                 hiddenContent = HiddenContentStore(CoroutineScope(Dispatchers.Unconfined)),

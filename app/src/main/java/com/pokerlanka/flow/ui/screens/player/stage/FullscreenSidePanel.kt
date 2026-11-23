@@ -23,11 +23,9 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.media3.common.util.UnstableApi
 import com.pokerlanka.flow.data.local.FullscreenSidePanelWidth
-import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.ui.components.videoplayer.motion.PlayerGestureThresholds
 import com.pokerlanka.flow.ui.screens.player.dialogs.PlayerChaptersSheetHost
 import com.pokerlanka.flow.ui.screens.player.dialogs.PlayerCommentsPanelHost

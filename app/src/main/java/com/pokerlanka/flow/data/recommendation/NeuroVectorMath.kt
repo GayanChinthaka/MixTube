@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
  *
  * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -561,18 +561,6 @@ internal object NeuroVectorMath {
                 .filterIndexed { index, entry -> index < max || NeuroScoring.stripDomainTag(entry.key) in protected }
                 .associate { it.key to it.value }
         return vector.copy(topics = kept)
-    }
-
-    fun normalizeTopicVector(topics: MutableMap<String, Double>): Map<String, Double> {
-        if (topics.isEmpty()) return topics
-        var magnitude = 0.0
-        topics.values.forEach { magnitude += it * it }
-        magnitude = sqrt(magnitude)
-        return if (magnitude > 0) {
-            topics.mapValues { (_, v) -> v / magnitude }
-        } else {
-            topics
-        }
     }
 
     fun calculateTitleSimilarity(

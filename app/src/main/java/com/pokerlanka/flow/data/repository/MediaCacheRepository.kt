@@ -9,7 +9,6 @@ import androidx.media3.datasource.cache.SimpleCache
 import coil3.ImageLoader
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.lyrics.LyricsCacheManager
 import com.pokerlanka.flow.di.MusicCache
 import com.pokerlanka.flow.di.PlayerCache
 import com.pokerlanka.flow.innertube.YouTube
@@ -44,7 +43,7 @@ data class MediaCacheUsage(
 
 /**
  * Measures and empties the app's caches: videos and Shorts, songs, images, and the rest (network
- * responses and lyrics). The caches are only opened when asked, on [Dispatchers.IO].
+ * responses). The caches are only opened when asked, on [Dispatchers.IO].
  *
  * Clearing removes resources the same way Media3's own evictor does while a player is running, so a
  * playing item simply fetches what it needs again; nothing is torn down under it.
@@ -69,8 +68,7 @@ class MediaCacheRepository
                     artwork = safely { imageLoader.get().diskCache?.size ?: 0L },
                     other =
                         safely { okHttpClient.cache?.size() ?: 0L } +
-                            safely { youTube.cacheDirectory?.contentSize() ?: 0L } +
-                            LyricsCacheManager.cacheSizeBytes(context),
+                            safely { youTube.cacheDirectory?.contentSize() ?: 0L },
                 )
             }
 
@@ -94,7 +92,6 @@ class MediaCacheRepository
                     MediaCacheType.OTHER -> {
                         runCatching { okHttpClient.cache?.evictAll() }.onFailure { Log.w(TAG, "Could not clear the network cache", it) }
                         youTube.cacheDirectory?.listFiles()?.forEach { it.deleteRecursively() }
-                        LyricsCacheManager.clearAllCache(context)
                     }
                 }
             }

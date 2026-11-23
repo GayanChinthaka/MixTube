@@ -27,7 +27,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.ui.musicPlayerRoute
 import com.pokerlanka.flow.utils.formatDuration
 import com.pokerlanka.flow.widget.core.action.WidgetDeepLink
 import com.pokerlanka.flow.widget.core.component.WidgetEmptyState
@@ -111,9 +110,7 @@ private fun WidgetDownload.toItem(
     title = title,
     subtitle = subtitle,
     open =
-        actionStartActivity(
-            if (isMusic) WidgetDeepLink.openRoute(context, musicPlayerRoute(id)) else WidgetDeepLink.playVideo(context, id),
-        ),
+        actionStartActivity(WidgetDeepLink.playVideo(context, id)),
     thumbnail = images[id],
     badge = durationSeconds.takeIf { it > 0 && !isMusic }?.let { formatDuration(it.toInt()) },
     isSquare = isMusic,

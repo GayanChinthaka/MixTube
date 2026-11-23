@@ -18,10 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,24 +30,19 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.LiveChatMessage
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.model.toVideo
 import com.pokerlanka.flow.innertube.models.response.VideoChapter
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.state.EnhancedPlayerState
 import com.pokerlanka.flow.ui.components.layout.navigation.LocalMediaNavigator
 import com.pokerlanka.flow.ui.components.shared.FlowDescriptionBottomSheet
-import com.pokerlanka.flow.ui.components.shared.FlowNoteEditorDialog
 import com.pokerlanka.flow.ui.components.shared.MediaDownloadPrompt
 import com.pokerlanka.flow.ui.components.shared.MediaSheetSlot
 import com.pokerlanka.flow.ui.components.shared.MediaSleepTimerSheet
-import com.pokerlanka.flow.ui.components.shared.commentTimestampToMs
 import com.pokerlanka.flow.ui.components.shared.defaultSheetExpandedHeight
 import com.pokerlanka.flow.ui.components.shared.quickactions.QuickActionUndo
 import com.pokerlanka.flow.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import com.pokerlanka.flow.ui.components.shared.rememberDateDisplaySettings
 import com.pokerlanka.flow.ui.components.videoplayer.sheet.FlowChaptersBottomSheet
 import com.pokerlanka.flow.ui.components.videoplayer.sheet.FlowPlaylistQueueBottomSheet
 import com.pokerlanka.flow.ui.components.videoplayer.sheet.FlowTranscriptBottomSheet
@@ -66,7 +59,6 @@ import com.pokerlanka.flow.ui.screens.player.state.rememberPlayerCommentsTimedFo
 import com.pokerlanka.flow.ui.screens.player.state.selectCommentSort
 import com.pokerlanka.flow.ui.screens.player.state.transcriptTrackUrl
 import com.pokerlanka.flow.ui.screens.player.state.visibleComments
-import com.pokerlanka.flow.utils.DateContext
 import kotlinx.coroutines.launch
 
 /**
@@ -163,9 +155,6 @@ internal fun PlayerDescriptionSheetHost(
     onSheetProgressChange: (Float) -> Unit = {},
 ) {
     val descriptionPage by viewModel.descriptionState.collectAsStateWithLifecycle()
-    val videoNote by viewModel.videoNote.collectAsStateWithLifecycle()
-    val videoNotesEnabled by viewModel.videoNotesEnabled.collectAsStateWithLifecycle()
-    var showNoteEditor by rememberSaveable(video.id) { mutableStateOf(false) }
     val navigator = LocalMediaNavigator.current
     LaunchedEffect(video.id) {
         viewModel.loadDescription(video.id)
@@ -178,8 +167,6 @@ internal fun PlayerDescriptionSheetHost(
         chapterCount = uiState.chapters.size,
         onChaptersClick = onChaptersClick,
         onTranscriptClick = onTranscriptClick?.takeIf { hasTranscriptTrack },
-        note = videoNote.takeIf { videoNotesEnabled },
-        onEditNote = { showNoteEditor = true }.takeIf { videoNotesEnabled },
         onChannelClick = onChannelClick,
         artworkUrl = video.thumbnailUrl,
         onSeekMs = { EnhancedPlayerManager.getInstance().seekTo(it, exact = true) },
@@ -190,17 +177,6 @@ internal fun PlayerDescriptionSheetHost(
         onDismiss = onDismiss,
         modifier = if (asSidePanel) Modifier.fillMaxSize() else Modifier,
     )
-
-    if (showNoteEditor && videoNotesEnabled) {
-        val insertPositionMs = remember { EnhancedPlayerManager.getInstance().getCurrentPosition().takeUnless { video.isLive } }
-        FlowNoteEditorDialog(
-            initialText = videoNote.orEmpty(),
-            title = stringResource(R.string.note_video_title),
-            onSave = { text -> viewModel.saveVideoNote(video.id, text) },
-            onDismiss = { showNoteEditor = false },
-            insertPositionMs = insertPositionMs,
-        )
-    }
 }
 
 @Composable

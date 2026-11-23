@@ -11,7 +11,7 @@ class PushPlanTest {
     private val all = SyncCollection.ANDROID_SYNCABLE
     private val hour = 60 * 60 * 1000L
     private val now = 100 * hour
-    private val tracked = setOf(SyncCollection.WATCH_HISTORY, SyncCollection.PLAYLISTS, SyncCollection.SUBSCRIPTIONS, SyncCollection.NOTES)
+    private val tracked = setOf(SyncCollection.WATCH_HISTORY, SyncCollection.PLAYLISTS, SyncCollection.SUBSCRIPTIONS)
 
     @Test
     fun everything_goes_while_the_ledger_is_empty() {
@@ -32,21 +32,21 @@ class PushPlanTest {
     fun a_brain_goes_again_once_six_hours_passed() {
         val lastSent = all.associateWith { now - 6 * hour }
         val pushed = collectionsToPush(all, unchanged = tracked, lastSent = lastSent, nowMs = now)
-        assertEquals(true, SyncCollection.FLOW_NEURO_BRAIN in pushed && SyncCollection.MUSIC_BRAIN in pushed)
+        assertEquals(true, SyncCollection.FLOW_NEURO_BRAIN in pushed)
     }
 
     @Test
     fun a_room_collection_the_ledger_lost_goes_though_its_tables_stayed() {
-        val lastSent = (all - SyncCollection.NOTES).associateWith { now }
-        assertEquals(true, SyncCollection.NOTES in collectionsToPush(all, unchanged = tracked, lastSent = lastSent, nowMs = now))
+        val lastSent = (all - SyncCollection.SUBSCRIPTIONS).associateWith { now }
+        assertEquals(true, SyncCollection.SUBSCRIPTIONS in collectionsToPush(all, unchanged = tracked, lastSent = lastSent, nowMs = now))
     }
 
     @Test
     fun a_table_names_the_collections_exported_from_it() {
         assertEquals(setOf(SyncCollection.PLAYLISTS), collectionsOf(setOf("videos")))
         assertEquals(
-            setOf(SyncCollection.WATCH_HISTORY, SyncCollection.NOTES),
-            collectionsOf(setOf("watch_history", "notes", "search_history")),
+            setOf(SyncCollection.WATCH_HISTORY, SyncCollection.SUBSCRIPTIONS),
+            collectionsOf(setOf("watch_history", "subscription_groups", "search_history")),
         )
     }
 }

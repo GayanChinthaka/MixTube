@@ -6,7 +6,6 @@ import com.pokerlanka.flow.sync2.crypto.Purpose
 import com.pokerlanka.flow.sync2.crypto.open
 import com.pokerlanka.flow.sync2.crypto.reject
 import com.pokerlanka.flow.sync2.crypto.seal
-import com.pokerlanka.flow.sync2.crypto.sealWithSalt
 import com.pokerlanka.flow.sync2.crypto.sha256
 import com.pokerlanka.flow.sync2.crypto.sign
 import com.pokerlanka.flow.sync2.crypto.tag
@@ -88,15 +87,6 @@ fun sealObject(
     payload: ByteArray,
     sigSeed: ByteArray,
 ): ByteArray = header.encode().let { finish(it, seal(purposeKey, it, payload), sigSeed) }
-
-/** Only for reproducing test vectors; production objects take a fresh random salt. */
-fun sealObjectWithSalt(
-    header: Header,
-    purposeKey: ByteArray,
-    payload: ByteArray,
-    sigSeed: ByteArray,
-    salt: ByteArray,
-): ByteArray = header.encode().let { finish(it, sealWithSalt(purposeKey, it, payload, salt), sigSeed) }
 
 /** Structural checks only; the caller then finds the sender, verifies, and opens the box. */
 fun parseObject(

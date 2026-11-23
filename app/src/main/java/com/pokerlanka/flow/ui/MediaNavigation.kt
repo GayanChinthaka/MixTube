@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.ui
 
-import android.net.Uri
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.pokerlanka.flow.data.local.SearchFilter
@@ -10,27 +9,7 @@ import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.screens.search.searchRoute
 import com.pokerlanka.flow.utils.YouTubeLink
 
-internal const val MUSIC_ARTIST_ROUTE_PATTERN = "artist/{channelId}"
-internal const val MUSIC_PLAYLIST_ROUTE_PATTERN = "musicPlaylist/{playlistId}"
-internal const val MUSIC_PLAYER_ROUTE_PATTERN = "musicPlayer/{videoId}?list={list}"
-internal const val MUSIC_PLAYER_ROUTE_ARG = "videoId"
-internal const val MUSIC_PLAYER_LIST_ARG = "list"
 internal const val EQUALIZER_ROUTE = "equalizer"
-
-internal fun musicArtistRoute(artistId: String): String? = artistId.trim().takeIf(String::isNotEmpty)?.let { "artist/${Uri.encode(it)}" }
-
-/**
- * Plays a song in the music player from its id alone, the way a YouTube Music link names it, with
- * the playlist the link plays it from as the queue.
- */
-internal fun musicPlayerRoute(
-    videoId: String,
-    playlistId: String? = null,
-): String = "musicPlayer/${Uri.encode(videoId)}" + playlistId?.let { "?list=${Uri.encode(it)}" }.orEmpty()
-
-/** Albums and playlists share one page; InnerTube tells them apart by the browse id itself. */
-internal fun musicCollectionRoute(collectionId: String): String? =
-    collectionId.trim().takeIf(String::isNotEmpty)?.let { "musicPlaylist/${Uri.encode(it)}" }
 
 internal enum class PageOpen { PUSH, STAY, RETURN }
 
@@ -78,12 +57,6 @@ internal class FlowMediaNavigator(
         beforeNavigate()
         navController.navigateToYoutubeChannel(channelId)
     }
-
-    override fun openArtist(artistId: String) = open(musicArtistRoute(artistId))
-
-    override fun openAlbum(albumId: String) = openCollection(albumId)
-
-    override fun openMusicPlaylist(playlistId: String) = openCollection(playlistId)
 
     override fun openSettings(target: SettingsTarget) {
         beforeNavigate()
@@ -147,12 +120,4 @@ internal class FlowMediaNavigator(
     }
 
     private fun isShortsOnTop() = navController.currentBackStackEntry?.destination?.route == SHORTS_ROUTE_PATTERN
-
-    private fun openCollection(id: String) = open(musicCollectionRoute(id))
-
-    private fun open(route: String?) {
-        if (route == null) return
-        beforeNavigate()
-        navController.openPage(route)
-    }
 }

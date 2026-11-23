@@ -28,14 +28,11 @@ internal enum class PlaybackDialog {
     AUDIO_LANGUAGE,
     SUBTITLE_LANGUAGE,
     SHORTS_MODE,
-    LYRICS,
-    CROSSFADE_DURATION,
-    CROSSFADE_CURVE,
 }
 
 /**
  * What the players do: autoplay, speeds, gestures, the buttons on the player, captions, the watch
- * page, the Shorts player and music. How the players look is Appearance › Player appearance.
+ * page and the Shorts player. How the players look is Appearance › Player appearance.
  */
 @Composable
 internal fun PlaybackSettingsScreen(
@@ -48,14 +45,10 @@ internal fun PlaybackSettingsScreen(
     val customSpeeds by viewModel.customSpeeds.collectAsStateWithLifecycle()
     val doubleTapSeek by viewModel.doubleTapSeek.collectAsStateWithLifecycle()
     val speedSwipeSide by viewModel.speedSwipeSide.collectAsStateWithLifecycle()
-    val musicSideSwipes by viewModel.musicSideSwipes.collectAsStateWithLifecycle()
     val comments by viewModel.comments.collectAsStateWithLifecycle()
     val commentGifs by viewModel.commentGifs.collectAsStateWithLifecycle()
     val shortsContent by viewModel.shortsContent.collectAsStateWithLifecycle()
     val disableShortsPlayer by viewModel.disableShortsPlayer.collectAsStateWithLifecycle()
-    val crossfadeEnabled by viewModel.crossfadeEnabled.collectAsStateWithLifecycle()
-    val lyricsOnLockScreen by viewModel.lyricsOnLockScreen.collectAsStateWithLifecycle()
-    val lyricsOnLockScreenDelayMs by viewModel.lyricsOnLockScreenDelayMs.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<PlaybackDialog?>(null) }
     val context = LocalContext.current
     var backgroundAllowed by remember { mutableStateOf(BackgroundWorkPolicy.isBackgroundWorkUnrestricted(context)) }
@@ -77,15 +70,11 @@ internal fun PlaybackSettingsScreen(
                     customSpeeds,
                     doubleTapSeek > 0,
                     speedSwipeSide,
-                    musicSideSwipes,
                     comments,
                     commentGifs,
                     shortsContent,
                     disableShortsPlayer,
                     backgroundRestricted = !backgroundAllowed,
-                    crossfadeEnabled = crossfadeEnabled,
-                    lyricsOnLockScreen = lyricsOnLockScreen,
-                    lyricsOnLockScreenDelayMs = lyricsOnLockScreenDelayMs,
                 ),
             openDialog = { dialog = it },
             onNavigate = onNavigate,
@@ -104,13 +93,9 @@ internal data class PlaybackStructure(
     val customSpeeds: Boolean,
     val doubleTapSeek: Boolean,
     val speedSwipeSide: SpeedSwipeSide,
-    val musicSideSwipes: Boolean,
     val comments: Boolean,
     val commentGifs: Boolean,
     val shortsContent: Boolean,
     val disableShortsPlayer: Boolean,
     val backgroundRestricted: Boolean,
-    val crossfadeEnabled: Boolean,
-    val lyricsOnLockScreen: Boolean,
-    val lyricsOnLockScreenDelayMs: Int,
 )

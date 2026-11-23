@@ -66,12 +66,6 @@ internal fun JsonElement?.toFeedItem(owner: FeedItemOwner): FeedItem? {
     }
 }
 
-internal fun JsonElement?.toFeedItems(owner: FeedItemOwner): List<FeedItem> =
-    arrayOrNull()
-        .orEmpty()
-        .mapNotNull { it.toFeedItem(owner) }
-        .distinctBy { it.distinctKey() }
-
 private fun JsonObject.toVideoRendererItem(owner: FeedItemOwner): FeedItem? {
     val videoId = this["videoId"].stringOrNull()?.takeIf(String::isNotBlank) ?: return null
     val title = this["title"].youtubeText()?.takeIf(String::isNotBlank) ?: return null

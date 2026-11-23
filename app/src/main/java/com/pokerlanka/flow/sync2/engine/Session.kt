@@ -32,7 +32,6 @@ import com.pokerlanka.flow.sync2.roster.Op
 import com.pokerlanka.flow.sync2.roster.Role
 import com.pokerlanka.flow.sync2.roster.RosterState
 import com.pokerlanka.flow.sync2.roster.Settlement
-import com.pokerlanka.flow.sync2.roster.applyEntry
 import com.pokerlanka.flow.sync2.roster.checkSender
 import com.pokerlanka.flow.sync2.roster.entryHash
 import com.pokerlanka.flow.sync2.roster.replayRoster

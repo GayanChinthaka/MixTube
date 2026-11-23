@@ -18,22 +18,12 @@ import com.pokerlanka.flow.widget.core.theme.writeWidgetPreviewStamp
 import com.pokerlanka.flow.widget.core.theme.writeWidgetThemeSignature
 import com.pokerlanka.flow.widget.downloads.DownloadsWidget
 import com.pokerlanka.flow.widget.downloads.DownloadsWidgetReceiver
-import com.pokerlanka.flow.widget.nowplaying.NowPlayingWidget
-import com.pokerlanka.flow.widget.nowplaying.NowPlayingWidgetReceiver
-import com.pokerlanka.flow.widget.onrepeat.OnRepeatWidget
-import com.pokerlanka.flow.widget.onrepeat.OnRepeatWidgetReceiver
 import com.pokerlanka.flow.widget.playlist.PlaylistWidget
 import com.pokerlanka.flow.widget.playlist.PlaylistWidgetReceiver
 import com.pokerlanka.flow.widget.quickactions.QuickActionsWidget
 import com.pokerlanka.flow.widget.quickactions.QuickActionsWidgetReceiver
 import com.pokerlanka.flow.widget.recent.RecentlyPlayedWidget
 import com.pokerlanka.flow.widget.recent.RecentlyPlayedWidgetReceiver
-import com.pokerlanka.flow.widget.recognize.RecognizeWidget
-import com.pokerlanka.flow.widget.recognize.RecognizeWidgetReceiver
-import com.pokerlanka.flow.widget.turntable.TurntableWidget
-import com.pokerlanka.flow.widget.turntable.TurntableWidgetReceiver
-import com.pokerlanka.flow.widget.week.WeekWidget
-import com.pokerlanka.flow.widget.week.WeekWidgetReceiver
 import kotlin.reflect.KClass
 
 /** Registry of every Flow widget: re-renders them on theme changes, publishes previews, lists them in Settings. */
@@ -103,44 +93,12 @@ object FlowWidgets {
     val catalog: List<FlowWidgetEntry> =
         listOf(
             FlowWidgetEntry(
-                id = "now_playing",
-                receiver = NowPlayingWidgetReceiver::class,
-                widget = ::NowPlayingWidget,
-                label = R.string.widget_now_playing_label,
-                description = R.string.widget_now_playing_description,
-                icon = R.drawable.ic_widget_music,
-            ),
-            FlowWidgetEntry(
-                id = "turntable",
-                receiver = TurntableWidgetReceiver::class,
-                widget = ::TurntableWidget,
-                label = R.string.widget_turntable_label,
-                description = R.string.widget_turntable_description,
-                icon = R.drawable.ic_music_note,
-            ),
-            FlowWidgetEntry(
-                id = "on_repeat",
-                receiver = OnRepeatWidgetReceiver::class,
-                widget = ::OnRepeatWidget,
-                label = R.string.widget_on_repeat_label,
-                description = R.string.widget_on_repeat_description,
-                icon = R.drawable.ic_repeat,
-            ),
-            FlowWidgetEntry(
                 id = "playlist",
                 receiver = PlaylistWidgetReceiver::class,
                 widget = ::PlaylistWidget,
                 label = R.string.widget_playlist_label,
                 description = R.string.widget_playlist_description,
                 icon = R.drawable.ic_widget_library,
-            ),
-            FlowWidgetEntry(
-                id = "week",
-                receiver = WeekWidgetReceiver::class,
-                widget = ::WeekWidget,
-                label = R.string.widget_week_label,
-                description = R.string.widget_week_description,
-                icon = R.drawable.ic_widget_history,
             ),
             FlowWidgetEntry(
                 id = "continue_watching",
@@ -165,14 +123,6 @@ object FlowWidgets {
                 label = R.string.widget_quick_actions_label,
                 description = R.string.widget_quick_actions_description,
                 icon = R.drawable.ic_widget_search,
-            ),
-            FlowWidgetEntry(
-                id = "recognize",
-                receiver = RecognizeWidgetReceiver::class,
-                widget = ::RecognizeWidget,
-                label = R.string.widget_recognize_label,
-                description = R.string.widget_recognize_description,
-                icon = R.drawable.ic_widget_mic,
             ),
         )
 }

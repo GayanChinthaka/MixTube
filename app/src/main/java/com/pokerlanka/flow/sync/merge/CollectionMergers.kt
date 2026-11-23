@@ -3,7 +3,6 @@ package com.pokerlanka.flow.sync.merge
 import com.pokerlanka.flow.sync.canonical.CanonicalGroupMember
 import com.pokerlanka.flow.sync.canonical.CanonicalLike
 import com.pokerlanka.flow.sync.canonical.CanonicalLikeMeta
-import com.pokerlanka.flow.sync.canonical.CanonicalNote
 import com.pokerlanka.flow.sync.canonical.CanonicalSetting
 import com.pokerlanka.flow.sync.canonical.CanonicalSubscribedChannel
 import com.pokerlanka.flow.sync.canonical.CanonicalSubscriptionGroup
@@ -149,41 +148,6 @@ object SubscribedChannelsMerger {
     }
 
     private fun contentKey(c: CanonicalSubscribedChannel) = "${c.subscribedAtMs}|${c.deleted}|${c.name}"
-}
-
-/**
- * A note is one field the user typed, so the later edit wins outright. Deletion is a tombstone
- * carrying its own time — dropping the row instead would let a peer resurrect a note the user cleared.
- */
-object NotesMerger {
-    fun merge(
-        local: List<CanonicalNote>,
-        remote: List<CanonicalNote>,
-    ): List<CanonicalNote> {
-        val byId = LinkedHashMap<String, CanonicalNote>(local.size + remote.size)
-        for (note in local) byId[note.id] = note
-        for (note in remote) {
-            val existing = byId[note.id]
-            byId[note.id] = if (existing == null) note else mergeOne(existing, note)
-        }
-        return byId.values.sortedBy { it.id }
-    }
-
-    fun mergeOne(
-        x: CanonicalNote,
-        y: CanonicalNote,
-    ): CanonicalNote =
-        when {
-            x.updatedAt != y.updatedAt -> if (x.updatedAt > y.updatedAt) x else y
-
-            // Same instant on two devices: deletion wins, so a clear is never undone by a stale edit.
-            x.deleted != y.deleted -> if (x.deleted) x else y
-
-            x.text != y.text -> if (x.text > y.text) x else y
-
-            // Filling in what a note is about leaves its time alone, so the copy that knows wins.
-            else -> if (x.title != null || y.title == null) x else y
-        }
 }
 
 object SubscriptionsMerger {

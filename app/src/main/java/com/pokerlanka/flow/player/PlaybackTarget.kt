@@ -2,9 +2,6 @@ package com.pokerlanka.flow.player
 
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Marks the app's own controller of the music session, so the session tells its requests from others'. */
-const val APP_CONTROLLER_HINT = "com.pokerlanka.flow.APP_CONTROLLER"
-
 /** Another device the app's playback goes to while the user drives it from here ("Play on"). */
 interface RemotePlayer {
     val playing: Boolean
@@ -39,9 +36,7 @@ data class Followed(
     val playing: Boolean,
     val position: Long,
     val at: Long,
-) {
-    fun positionAt(now: Long): Long = if (playing) position + (now - at) else position
-}
+)
 
 /**
  * Where the app's playback actions go: this device's players, or [remote] while the user drives

@@ -2,7 +2,6 @@ package com.pokerlanka.flow.player.factory
 
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.analytics.PlayerId
 import com.pokerlanka.flow.player.config.PlayerConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -20,27 +19,6 @@ class LoadControlFactoryTest {
     @Test
     fun `shorts profile is accepted by the load control`() {
         LoadControlFactory.forShorts()
-    }
-
-    @Test
-    fun `music profile is accepted by the load control`() {
-        LoadControlFactory.forMusic()
-    }
-
-    @Test
-    fun `whole-song music profile is accepted by the load control`() {
-        LoadControlFactory.forMusic(wholeSong = true)
-    }
-
-    @Test
-    fun `whole-song music keeps what has played and the lean profile keeps nothing`() {
-        val playerId = PlayerId("test")
-
-        assertEquals(
-            PlayerConfig.MUSIC_BACK_BUFFER_MS * 1_000L,
-            LoadControlFactory.forMusic(wholeSong = true).getBackBufferDurationUs(playerId),
-        )
-        assertEquals(0L, LoadControlFactory.forMusic().getBackBufferDurationUs(playerId))
     }
 
     @Test

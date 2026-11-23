@@ -179,19 +179,18 @@ class AiListMatcherMusicTest {
     }
 
     @Test
-    fun `an allowed or subscribed artist is exempt, but a listed co-artist still counts`() {
-        val matcher = matcher(exemptIds = setOf(aiArtist))
-
-        assertThat(matcher.hides(track(aiArtist))).isFalse()
-        assertThat(matcher.artistVerdict(aiArtist)).isEqualTo(AiVerdict.NONE)
-        assertThat(matcher(block = true, exemptIds = setOf(aiArtist)).hides(track(aiArtist, channelId = listedUploader))).isTrue()
-    }
-
-    @Test
     fun `an album or playlist row known only by its ids gets the warn verdict for a warn-list uploader`() {
         assertThat(matcher(music = false, warn = true).musicVerdict(listOf(warnUploader))).isEqualTo(AiVerdict.WARN)
         assertThat(matcher(music = true).musicVerdict(listOf(aiArtist))).isEqualTo(AiVerdict.BLOCK)
         assertThat(AiListMatcher.NONE.musicVerdict(listOf(aiArtist))).isEqualTo(AiVerdict.NONE)
+    }
+
+    @Test
+    fun `an allowed or subscribed artist is exempt, but a listed co-artist still counts`() {
+        val matcher = matcher(exemptIds = setOf(aiArtist))
+
+        assertThat(matcher.hides(track(aiArtist))).isFalse()
+        assertThat(matcher(block = true, exemptIds = setOf(aiArtist)).hides(track(aiArtist, channelId = listedUploader))).isTrue()
     }
 
     @Test
@@ -216,34 +215,6 @@ class AiListMatcherMusicTest {
         assertThat(matcher.hides(album)).isTrue()
         assertThat(matcher.hides(album.copy(authorId = null))).isFalse()
         assertThat(matcher.hides(artist)).isTrue()
-        assertThat(matcher.artistVerdict(aiArtist)).isEqualTo(AiVerdict.BLOCK)
         assertThat(AiListMatcher.NONE.hides(artist)).isFalse()
-    }
-}
-
-class AiListMatcherArtistNoticeTest {
-    private val aiArtist = "UCaiaiaiaiaiaiaiaiaiaiai"
-
-    @Test
-    fun `the music list is named as the reason only while its switch is on and the artist is not allowed`() {
-        fun matcher(
-            music: Boolean,
-            exempt: Set<String> = emptySet(),
-        ) = AiListMatcher(
-            blockEnabled = true,
-            warnEnabled = false,
-            block = AiListSets(handles = emptySet(), ids = setOf(aiArtist)),
-            warn = AiListSets.EMPTY,
-            exemptChannelIds = exempt,
-            exemptHandles = emptySet(),
-            index = null,
-            musicEnabled = music,
-            music = AiListSets(handles = emptySet(), ids = setOf(aiArtist)),
-        )
-
-        assertThat(matcher(music = true).isOnMusicList(aiArtist)).isTrue()
-        assertThat(matcher(music = false).isOnMusicList(aiArtist)).isFalse()
-        assertThat(matcher(music = false).artistVerdict(aiArtist)).isEqualTo(AiVerdict.BLOCK)
-        assertThat(matcher(music = true, exempt = setOf(aiArtist)).isOnMusicList(aiArtist)).isFalse()
     }
 }

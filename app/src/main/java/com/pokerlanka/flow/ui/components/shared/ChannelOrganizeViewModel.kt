@@ -8,16 +8,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.dao.SubscriptionGroupDao
 import com.pokerlanka.flow.data.local.entity.SubscriptionGroupEntity
 import com.pokerlanka.flow.data.model.Channel
 import com.pokerlanka.flow.data.model.SubscriptionGroup
 import com.pokerlanka.flow.data.model.toUiModel
 import com.pokerlanka.flow.data.model.withMember
-import com.pokerlanka.flow.data.notes.NoteKind
-import com.pokerlanka.flow.data.notes.NoteSubject
-import com.pokerlanka.flow.data.notes.NotesRepository
 import com.pokerlanka.flow.utils.PerformanceDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +26,7 @@ import javax.inject.Inject
 
 private const val ORGANIZE_SUBSCRIPTION_TIMEOUT_MS = 5_000L
 
-/** The channel a note or group action is about, with what its note remembers of it. */
+/** The channel a group action is about. */
 @Immutable
 data class ChannelOrganizeTarget(
     val channelId: String,
@@ -43,44 +39,29 @@ data class ChannelOrganizeTarget(
 fun Channel.toOrganizeTarget(): ChannelOrganizeTarget =
     ChannelOrganizeTarget(channelId = id, title = name, avatarUrl = thumbnailUrl, handle = handle)
 
-internal enum class ChannelOrganizeKind { Note, Groups, NewGroup }
+internal enum class ChannelOrganizeKind { Groups, NewGroup }
 
 @Immutable
 internal data class ChannelOrganizeRequest(
     val target: ChannelOrganizeTarget,
     val kind: ChannelOrganizeKind,
-    val noteText: String = "",
 )
 
-/** Notes and subscription groups for any channel menu, drawn once by [ChannelOrganizeHost]. */
+/** Subscription groups for any channel menu, drawn once by [ChannelOrganizeHost]. */
 @HiltViewModel
 class ChannelOrganizeViewModel
     @Inject
     constructor(
         private val subscriptionGroupDao: SubscriptionGroupDao,
-        private val notesRepository: NotesRepository,
-        playerPreferences: PlayerPreferences,
     ) : ViewModel() {
         private val pending = MutableStateFlow<ChannelOrganizeRequest?>(null)
         internal val request: StateFlow<ChannelOrganizeRequest?> = pending.asStateFlow()
-
-        val notesEnabled: StateFlow<Boolean> =
-            playerPreferences.effectiveChannelNotesEnabled
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(ORGANIZE_SUBSCRIPTION_TIMEOUT_MS), false)
 
         val groups: StateFlow<List<SubscriptionGroup>> =
             subscriptionGroupDao
                 .getAllGroups()
                 .map { entities -> entities.map { it.toUiModel() } }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(ORGANIZE_SUBSCRIPTION_TIMEOUT_MS), emptyList())
-
-        fun editNote(target: ChannelOrganizeTarget) {
-            if (target.channelId.isBlank()) return
-            viewModelScope.launch(PerformanceDispatcher.diskIO) {
-                val text = notesRepository.get(NoteKind.Channel, target.channelId)?.text.orEmpty()
-                pending.value = ChannelOrganizeRequest(target, ChannelOrganizeKind.Note, text)
-            }
-        }
 
         fun manageGroups(target: ChannelOrganizeTarget) {
             if (target.channelId.isBlank()) return
@@ -93,24 +74,6 @@ class ChannelOrganizeViewModel
 
         internal fun dismiss() {
             pending.value = null
-        }
-
-        internal fun saveNote(text: String) {
-            val target = pending.value?.target ?: return
-            val subject =
-                target.takeIf { it.title.isNotBlank() }?.let {
-                    NoteSubject(
-                        title = it.title,
-                        channelId = it.channelId,
-                        thumbnailUrl = it.avatarUrl,
-                        channelAvatarUrl = it.avatarUrl,
-                        channelHandle = it.handle,
-                        subscriberCountText = it.subscriberCountText,
-                    )
-                }
-            viewModelScope.launch(PerformanceDispatcher.diskIO) {
-                notesRepository.save(NoteKind.Channel, target.channelId, text, subject)
-            }
         }
 
         internal fun setInGroup(

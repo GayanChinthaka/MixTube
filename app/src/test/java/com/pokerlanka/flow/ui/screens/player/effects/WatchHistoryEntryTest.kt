@@ -2,7 +2,6 @@ package com.pokerlanka.flow.ui.screens.player.effects
 
 import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.player.stream.model.StreamType
 import com.pokerlanka.flow.ui.screens.player.state.VideoPlayerUiState
 import org.junit.Test
 

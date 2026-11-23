@@ -5,10 +5,10 @@ import android.os.Build
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
 import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.util.UUID
 import javax.inject.Inject
@@ -47,10 +47,6 @@ class DeviceIdentity
         }
 
         suspend fun deviceName(): String = store.data.first()[KEY_DEVICE_NAME]?.takeIf { it.isNotBlank() } ?: defaultDeviceName()
-
-        suspend fun setDeviceName(name: String) {
-            store.edit { it[KEY_DEVICE_NAME] = name.trim().take(64) }
-        }
 
         /**
          * When a local edit happens, for its stamp: never before a stamp this device has applied, so an

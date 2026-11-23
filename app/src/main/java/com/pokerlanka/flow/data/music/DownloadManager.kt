@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.download.CachedSongMigration
 import com.pokerlanka.flow.data.download.LegacySongDownloads
 import com.pokerlanka.flow.data.local.dao.DownloadDao
@@ -26,6 +25,7 @@ import com.pokerlanka.flow.data.video.downloader.request.toDownloadRequest
 import com.pokerlanka.flow.data.video.downloader.tags.DownloadKind
 import com.pokerlanka.flow.data.video.downloader.work.DownloadController
 import com.pokerlanka.flow.data.video.storage.DownloadFiles
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -89,13 +89,6 @@ class DownloadManager
                 files + cachedOnly
             }.onStart { migrateStoredMetadata() }
                 .flowOn(Dispatchers.IO)
-
-        /** Queues [track]; a song already downloaded or waiting is left as it is. */
-        suspend fun downloadTrack(track: MusicTrack): Result<String> =
-            runCatching {
-                controller.enqueue(track.toDownloadRequest())
-                track.videoId
-            }.onFailure { Log.e(TAG, "Could not queue ${track.videoId}", it) }
 
         suspend fun isDownloaded(videoId: String): Boolean =
             getDownloadedTrackPath(videoId) != null || videoId in legacySongs.completedIds()

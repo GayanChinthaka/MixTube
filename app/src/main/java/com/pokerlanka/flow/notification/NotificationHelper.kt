@@ -83,16 +83,9 @@ object NotificationHelper {
         runningId: String,
     ): Boolean = stamped == null || stamped == runningId
 
-    // Notification IDs
-    const val NOTIFICATION_DOWNLOAD_PROGRESS = 1001
-    const val NOTIFICATION_DOWNLOAD_COMPLETE = 1002
-    const val NOTIFICATION_DOWNLOAD_FAILED = 1003
     const val NOTIFICATION_NEW_VIDEO = 2000 // Base ID, per-video IDs are this + (videoId hash & 0xFFFF)
     const val NOTIFICATION_NEW_VIDEO_SUMMARY = 1999 // Group summary; kept below the per-video range
-    private const val GROUP_NEW_VIDEOS = "new_videos"
     const val NOTIFICATION_PLAYBACK = 3001
-    const val NOTIFICATION_MUSIC_PLAYBACK = 3002
-    const val NOTIFICATION_GENERAL = 4000
     const val NOTIFICATION_REMINDER = 5000
     const val NOTIFICATION_IMPORT_PROGRESS = 6001
     const val NOTIFICATION_IMPORT_COMPLETE = 6002
@@ -332,166 +325,6 @@ object NotificationHelper {
 
     // ========== DOWNLOAD NOTIFICATIONS ==========
 
-    /**
-     * Show download progress notification
-     */
-    fun showDownloadProgress(
-        context: Context,
-        videoTitle: String,
-        progress: Int,
-        downloadSpeed: String? = null,
-        largeIcon: Bitmap? = null,
-        downloadId: Long = -1,
-        notificationId: Int = NOTIFICATION_DOWNLOAD_PROGRESS,
-    ) {
-        if (!hasNotificationPermission(context)) return
-
-        val cancelIntent =
-            Intent(context, NotificationActionReceiver::class.java).apply {
-                action = NotificationActionReceiver.ACTION_CANCEL_DOWNLOAD
-                putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
-                putExtra(NotificationActionReceiver.EXTRA_DOWNLOAD_ID, downloadId)
-            }
-        val cancelPendingIntent =
-            PendingIntent.getBroadcast(
-                context,
-                notificationId,
-                cancelIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val contentText =
-            if (downloadSpeed != null) {
-                "$progress% • $downloadSpeed"
-            } else {
-                "$progress%"
-            }
-
-        val builder =
-            NotificationCompat
-                .Builder(context, CHANNEL_DOWNLOADS)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.notification_downloading, videoTitle))
-                .setContentText(contentText)
-                .setProgress(100, progress, false)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .addAction(
-                    android.R.drawable.ic_delete,
-                    context.getString(R.string.cancel),
-                    cancelPendingIntent,
-                ).setPriority(NotificationCompat.PRIORITY_LOW)
-                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-
-        if (largeIcon != null) {
-            builder.setLargeIcon(largeIcon)
-        }
-
-        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
-    }
-
-    /**
-     * Show download complete notification
-     */
-    suspend fun showDownloadComplete(
-        context: Context,
-        videoTitle: String,
-        filePath: String? = null,
-        thumbnailUrl: String? = null,
-        notificationId: Int = NOTIFICATION_DOWNLOAD_COMPLETE,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        if (!PlayerPreferences(context).notifDownloadsEnabled.first()) return
-
-        // Intent to open the downloaded file or app
-        val openIntent =
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("open_downloads", true)
-            }
-        val openPendingIntent =
-            PendingIntent.getActivity(
-                context,
-                notificationId,
-                openIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val builder =
-            NotificationCompat
-                .Builder(context, CHANNEL_DOWNLOADS)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.notification_download_complete))
-                .setContentText(videoTitle)
-                .setContentIntent(openPendingIntent)
-                .setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
-
-        // Cancel progress notification
-        NotificationManagerCompat.from(context).cancel(NOTIFICATION_DOWNLOAD_PROGRESS)
-
-        // Load thumbnail if provided
-        if (!thumbnailUrl.isNullOrEmpty()) {
-            val bitmap = getBitmapFromUrl(context, thumbnailUrl)
-            if (bitmap != null) {
-                builder.setLargeIcon(bitmap)
-            }
-        }
-
-        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
-    }
-
-    /**
-     * Show download failed notification
-     */
-    fun showDownloadFailed(
-        context: Context,
-        videoTitle: String,
-        errorMessage: String? = null,
-        notificationId: Int = NOTIFICATION_DOWNLOAD_FAILED,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifDownloadsEnabled.first() }) return
-
-        // Intent to retry download
-        val retryIntent =
-            Intent(context, NotificationActionReceiver::class.java).apply {
-                action = NotificationActionReceiver.ACTION_RETRY_DOWNLOAD
-                putExtra(NotificationActionReceiver.EXTRA_VIDEO_TITLE, videoTitle)
-            }
-        val retryPendingIntent =
-            PendingIntent.getBroadcast(
-                context,
-                notificationId,
-                retryIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val notification =
-            NotificationCompat
-                .Builder(context, CHANNEL_DOWNLOADS)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.notification_download_failed))
-                .setContentText(videoTitle)
-                .setStyle(
-                    NotificationCompat
-                        .BigTextStyle()
-                        .bigText("$videoTitle\n${errorMessage ?: context.getString(R.string.error_generic_hint)}"),
-                ).addAction(
-                    android.R.drawable.ic_menu_rotate,
-                    context.getString(R.string.retry),
-                    retryPendingIntent,
-                ).setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setCategory(NotificationCompat.CATEGORY_ERROR)
-                .build()
-
-        // Cancel progress notification
-        NotificationManagerCompat.from(context).cancel(NOTIFICATION_DOWNLOAD_PROGRESS)
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
-    }
-
     // ========== UPDATE NOTIFICATIONS ==========
 
     /**
@@ -573,85 +406,6 @@ object NotificationHelper {
 
     // ========== GENERAL NOTIFICATIONS ==========
 
-    /**
-     * Show a simple notification
-     */
-    fun showSimpleNotification(
-        context: Context,
-        title: String,
-        message: String,
-        notificationId: Int = NOTIFICATION_GENERAL,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifGeneralEnabled.first() }) return
-
-        val intent =
-            profileIntent(context).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-        val pendingIntent =
-            PendingIntent.getActivity(
-                context,
-                notificationId,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val notification =
-            NotificationCompat
-                .Builder(context, CHANNEL_GENERAL)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(title)
-                .setContentText(message)
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .build()
-
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
-    }
-
-    /**
-     * Show watch later reminder notification
-     */
-    fun showWatchLaterReminder(
-        context: Context,
-        videoTitle: String,
-        videoId: String,
-        thumbnailUrl: String? = null,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifGeneralEnabled.first() }) return
-
-        val notificationId = NOTIFICATION_GENERAL + videoId.hashCode().and(0xFFF)
-
-        val watchIntent =
-            profileIntent(context).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("video_id", videoId)
-            }
-        val watchPendingIntent =
-            PendingIntent.getActivity(
-                context,
-                notificationId,
-                watchIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val notification =
-            NotificationCompat
-                .Builder(context, CHANNEL_GENERAL)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.notification_watch_later_reminder))
-                .setContentText(videoTitle)
-                .setContentIntent(watchPendingIntent)
-                .setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .build()
-
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
-    }
-
     // ========== UTILITY FUNCTIONS ==========
 
     /**
@@ -662,50 +416,6 @@ object NotificationHelper {
         notificationId: Int,
     ) {
         NotificationManagerCompat.from(context).cancel(notificationId)
-    }
-
-    /**
-     * Show reminder notification (Bedtime, Take a break)
-     */
-    fun showReminderNotification(
-        context: Context,
-        title: String,
-        message: String,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifRemindersEnabled.first() }) return
-
-        val intent =
-            profileIntent(context).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-
-        val pendingIntent =
-            PendingIntent.getActivity(
-                context,
-                0,
-                intent,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0,
-            )
-
-        val builder =
-            NotificationCompat
-                .Builder(context, CHANNEL_REMINDERS)
-                .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle(title)
-                .setContentText(message)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-
-        try {
-            with(NotificationManagerCompat.from(context)) {
-                notify(NOTIFICATION_REMINDER, builder.build())
-            }
-        } catch (e: SecurityException) {
-            // Should be covered by hasNotificationPermission check, but safety first
-            e.printStackTrace()
-        }
     }
 
     fun showUpcomingVideoLiveNotification(
@@ -759,13 +469,6 @@ object NotificationHelper {
         } catch (e: SecurityException) {
             e.printStackTrace()
         }
-    }
-
-    /**
-     * Cancel all notifications
-     */
-    fun cancelAllNotifications(context: Context) {
-        NotificationManagerCompat.from(context).cancelAll()
     }
 
     /**

@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.ui
 
-import com.pokerlanka.flow.ui.components.layout.navigation.FlowTab
 import com.pokerlanka.flow.ui.screens.search.SEARCH_ROUTE_PATTERN
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -21,8 +20,8 @@ class NavTransitionKindTest {
     @Test
     fun switchingTabsFadesThrough() {
         assertEquals(NavTransitionKind.TAB, kind("home", "library"))
-        assertEquals(NavTransitionKind.TAB, kind("subscriptions", "music"))
-        assertEquals(NavTransitionKind.TAB, kind("music", SHORTS_ROUTE_PATTERN))
+        assertEquals(NavTransitionKind.TAB, kind("subscriptions", "library"))
+        assertEquals(NavTransitionKind.TAB, kind("subscriptions", SHORTS_ROUTE_PATTERN))
     }
 
     @Test
@@ -44,9 +43,7 @@ class NavTransitionKindTest {
     fun routesThatLeaveAtOnceDoNotMove() {
         assertEquals(NavTransitionKind.NONE, kind("home", PLAYER_ROUTE_PATTERN))
         assertEquals(NavTransitionKind.NONE, kind(PLAYER_ROUTE_PATTERN, "home"))
-        assertEquals(NavTransitionKind.NONE, kind("library", MUSIC_PLAYER_ROUTE_PATTERN))
         assertEquals(NavTransitionKind.NONE, kind("home", WIDGET_PLAYLIST_ROUTE))
-        assertEquals(NavTransitionKind.NONE, kind("home", ON_REPEAT_SHUFFLE_ROUTE))
         assertEquals(NavTransitionKind.NONE, kind("home", LINKED_PLAYLIST_ROUTE_PATTERN))
     }
 

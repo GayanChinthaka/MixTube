@@ -6,8 +6,7 @@ import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.utils.YouTubeLink
 
 /**
- * The app-wide way to open the page behind a piece of media: its channel, artist, album or playlist,
- * the equalizer the players' audio settings link to, a settings page a menu links to, and whatever a
+ * The app-wide way to open the page behind a piece of media: its channel, the equalizer the players' audio settings link to, a settings page a menu links to, and whatever a
  * pasted YouTube link points at.
  *
  * Cards and quick action sheets call this directly instead of taking a callback from every screen
@@ -17,12 +16,6 @@ import com.pokerlanka.flow.utils.YouTubeLink
 @Stable
 interface MediaNavigator {
     fun openChannel(channelId: String)
-
-    fun openArtist(artistId: String)
-
-    fun openAlbum(albumId: String)
-
-    fun openMusicPlaylist(playlistId: String)
 
     fun openEqualizer()
 
@@ -38,12 +31,6 @@ interface MediaNavigator {
 
 private object NoOpMediaNavigator : MediaNavigator {
     override fun openChannel(channelId: String) = Unit
-
-    override fun openArtist(artistId: String) = Unit
-
-    override fun openAlbum(albumId: String) = Unit
-
-    override fun openMusicPlaylist(playlistId: String) = Unit
 
     override fun openEqualizer() = Unit
 

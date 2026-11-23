@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.ui
 
 import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.pokerlanka.flow.utils.parseYouTubeLink
 
@@ -20,8 +19,6 @@ internal class IncomingLinks {
     private val _isShared = mutableStateOf(false)
     val isShared: State<Boolean> = _isShared
 
-    private val _musicPlayerRequest = mutableIntStateOf(0)
-    val musicPlayerRequest: State<Int> = _musicPlayerRequest
 
     private val _route = mutableStateOf<String?>(null)
     val route: State<String?> = _route
@@ -42,11 +39,6 @@ internal class IncomingLinks {
 
     fun openRoute(route: String?) {
         _route.value = route
-    }
-
-    fun openMusicPlayer() {
-        consumeVideo()
-        _musicPlayerRequest.intValue += 1
     }
 
     fun consumeVideo() {

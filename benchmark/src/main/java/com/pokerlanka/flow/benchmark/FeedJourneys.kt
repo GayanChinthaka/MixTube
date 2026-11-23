@@ -60,8 +60,7 @@ internal object FeedJourneys {
     private fun MacrobenchmarkScope.openLink(url: String) {
         startActivityAndWait(
             Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                .setPackage(packageName)
-                .putExtra(NavigationJourneys.BYPASS_ONBOARDING, true),
+                .setPackage(packageName),
         )
     }
 

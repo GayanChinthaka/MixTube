@@ -347,7 +347,6 @@ private fun channelRow(
                             onNotificationChange = { bell.setNotifications(video.channelId, it) },
                             size = FlowSubscribeButtonSize.Compact,
                             showSubscribedLabel = false,
-                            onAddNote = organize.onAddNote,
                             onManageGroups = organize.onManageGroups,
                         )
                     }

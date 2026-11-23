@@ -3,8 +3,6 @@ package com.pokerlanka.flow.ui.screens.player
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.engagement.VideoEngagementUseCase
 import com.pokerlanka.flow.data.local.*
@@ -29,6 +27,8 @@ import com.pokerlanka.flow.player.stream.PlaybackLoadResolver
 import com.pokerlanka.flow.player.stream.ResetYouTubeSession
 import com.pokerlanka.flow.player.stream.UpcomingPremiereProbe
 import com.pokerlanka.flow.ui.screens.player.state.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
@@ -71,7 +71,6 @@ class VideoPlayerViewModel
         private val playerManager: EnhancedPlayerManager,
         private val upcomingPremiereProbe: UpcomingPremiereProbe,
         private val playbackResolver: PlaybackLoadResolver,
-        notesRepository: com.pokerlanka.flow.data.notes.NotesRepository,
         private val videoStats: com.pokerlanka.flow.data.stats.VideoStatsRecorder,
         private val localMediaDetails: LocalMediaDetails,
         private val lifecyclePlayback: LifecyclePlaybackPreferences,
@@ -82,16 +81,6 @@ class VideoPlayerViewModel
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(VideoPlayerUiState())
         val uiState: StateFlow<VideoPlayerUiState> = _uiState.asStateFlow()
-
-        private val notes = PlayerNotes(notesRepository, playerPreferences, viewModelScope)
-
-        val videoNote: StateFlow<String?> = notes.note
-        val videoNotesEnabled: StateFlow<Boolean> = notes.enabled
-
-        fun saveVideoNote(
-            videoId: String,
-            text: String,
-        ) = notes.save(videoId, text, _uiState.value.cachedVideo)
 
         private val collaborators: PlayerCollaborators =
             PlayerCollaborators(
@@ -116,7 +105,6 @@ class VideoPlayerViewModel
                 ioDispatcher = ioDispatcher,
                 playbackResolver = playbackResolver,
                 localMediaDetails = localMediaDetails,
-                notes = notes,
                 autoDownload = autoDownload,
                 resumePlayback = ::playVideo,
                 savedQueue = videoQueueStore::load,
@@ -169,9 +157,6 @@ class VideoPlayerViewModel
         val fullscreenOpen: StateFlow<String?> = presence.fullscreenOpen
 
         fun consumeFullscreenOpen(videoId: String) = presence.consumeFullscreenOpen(videoId)
-
-        /** Arms the live chat for [videoId]; the drip loop itself waits for a visible panel. */
-        fun maybeStartLiveChat(videoId: String) = liveChat.start(videoId)
 
         fun stopLiveChat() = liveChat.stop()
 

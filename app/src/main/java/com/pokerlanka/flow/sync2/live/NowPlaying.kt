@@ -5,7 +5,6 @@ import android.media.AudioManager
 import androidx.annotation.MainThread
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.profile.ActiveProfile
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.PlaybackTarget
@@ -14,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -44,21 +42,15 @@ class NowPlaying
         private val lock = Mutex()
         private var last: LiveMessage.Now? = null
 
-        /** Whether either player is playing, which keeps live running in the background. */
-        val playing: Flow<Boolean> =
-            combine(GlobalPlayerState.playerState, EnhancedMusicPlayerManager.playerState) { video, music ->
-                video.isPlaying || music.isPlaying
-            }.distinctUntilChanged()
+        /** Whether the player is playing, which keeps live running in the background. */
+        val playing: Flow<Boolean> = GlobalPlayerState.playerState.map { it.isPlaying }.distinctUntilChanged()
 
-        /** Each time what plays here changes: the video or song, playing or paused, the queue, or following another device. */
+        /** Each time what plays here changes: the video, playing or paused, the queue, or following another device. */
         val changes: Flow<Unit> =
             merge(
                 GlobalPlayerState.currentVideo.map { it?.id },
                 GlobalPlayerState.playerState.map { it.isPlaying },
                 video.currentQueueIndexState,
-                EnhancedMusicPlayerManager.currentTrack.map { it?.videoId },
-                EnhancedMusicPlayerManager.playerState.map { it.isPlaying },
-                EnhancedMusicPlayerManager.queue.map { it.size },
                 PlaybackTarget.followed.map { it != null },
             ).map { }
 
@@ -69,13 +61,13 @@ class NowPlaying
                     merge(
                         changes.map { false },
                         // A seek always goes out, however short.
-                        merge(video.seekEvent, EnhancedMusicPlayerManager.seekEvent).map { true },
+                        video.seekEvent.map { true },
                     ).collect { publish(force = it) }
                 }
                 while (true) {
                     delay(REPEAT_MS)
-                    // The players' state flows tell without touching a player, which only the main thread may.
-                    val playing = GlobalPlayerState.playerState.value.isPlaying || EnhancedMusicPlayerManager.playerState.value.isPlaying
+                    // The state flow tells without touching the player, which only the main thread may.
+                    val playing = GlobalPlayerState.playerState.value.isPlaying
                     if (playing && PlaybackTarget.followed.value == null) {
                         publish(force = true)
                     }
@@ -97,34 +89,16 @@ class NowPlaying
             now: LiveMessage.Now,
         ): Boolean = previous.copy(pos = now.pos) != now
 
-        /** What plays here now, read on the main thread where the players live; the only way to read them. */
+        /** What plays here now, read on the main thread where the player lives; the only way to read it. */
         suspend fun snapshot(): LiveMessage.Now =
             withContext(Dispatchers.Main.immediate) { readOnMain() }.copy(link = db.profiles().linkOf(ActiveProfile.get(context).id))
 
-        /** Reads both players; ExoPlayer and the Media3 controller throw anywhere but the main thread. */
+        /** Reads the player; ExoPlayer throws anywhere but the main thread. */
         @MainThread
         private fun readOnMain(): LiveMessage.Now {
-            // Music shown here only follows the device this one drives; nothing is loaded here.
+            // What is shown here only follows the device this one drives; nothing is loaded here.
             if (PlaybackTarget.followed.value != null) return LiveMessage.Now(video = null)
-            val track = EnhancedMusicPlayerManager.currentTrack.value
-            val music = EnhancedMusicPlayerManager.playerState.value
             val vol = volume()
-            if (track != null && musicInUse()) {
-                val queue = EnhancedMusicPlayerManager.queue.value
-                val (ids, index) = window(queue.map { it.videoId }, queue.indexOfFirst { it.videoId == track.videoId })
-                return LiveMessage.Now(
-                    video = track.videoId,
-                    title = track.title,
-                    by = track.artist,
-                    music = true,
-                    pos = music.position,
-                    dur = music.duration,
-                    state = if (music.isPlaying) LiveMessage.PLAYING else LiveMessage.PAUSED,
-                    vol = vol,
-                    queue = ids,
-                    index = index,
-                )
-            }
             val current = GlobalPlayerState.currentVideo.value ?: return LiveMessage.Now(video = null)
             val (ids, index) = window(video.queueVideos.value.map { it.id }, video.currentQueueIndexState.value)
             return LiveMessage.Now(

@@ -2,8 +2,6 @@ package com.pokerlanka.flow.ui.screens.player
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.pokerlanka.flow.data.music.model.MusicTrack
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.state.EnhancedPlayerState
 import com.pokerlanka.flow.player.stream.InnerTubeVideoStreamExtractor
@@ -14,7 +12,6 @@ import io.mockk.Called
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.Dispatchers
@@ -76,14 +73,9 @@ class VideoPlayerViewModelEntryPointsTest {
         }
 
     @Test
-    fun `construction skips the history read when continue watching is disabled or music is playing`() =
+    fun `construction skips the history read when continue watching is disabled`() =
         runTest {
             harness.continueWatchingEnabled.value = false
-            newViewModel()
-            coVerify(exactly = 0) { harness.viewHistory.getLatestUnfinishedVideo() }
-
-            harness.continueWatchingEnabled.value = true
-            harness.musicCurrentTrack.value = mockk<MusicTrack>(relaxed = true)
             newViewModel()
             coVerify(exactly = 0) { harness.viewHistory.getLatestUnfinishedVideo() }
         }
@@ -168,8 +160,6 @@ class VideoPlayerViewModelEntryPointsTest {
             verifyOrder {
                 harness.playerManager.pause()
                 harness.playerManager.clearAll()
-                EnhancedMusicPlayerManager.stop()
-                EnhancedMusicPlayerManager.clearCurrentTrack()
                 harness.playerManager.startBackgroundService("local_1", video.title, video.channelName, video.thumbnailUrl)
                 harness.playerManager.initialize(harness.context)
                 harness.playerManager.playLocalFile("local_1", "content://media/external/video/1", any(), any(), any())

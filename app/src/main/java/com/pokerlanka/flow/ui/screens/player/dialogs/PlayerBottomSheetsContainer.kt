@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.Video

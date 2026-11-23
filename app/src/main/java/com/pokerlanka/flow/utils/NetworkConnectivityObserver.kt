@@ -38,11 +38,6 @@ class NetworkConnectivityObserver(
      */
     fun checkCurrentConnectivity(): Boolean = NetworkState.isOnline(context)
 
-    /**
-     * Check if the network is metered (e.g., mobile data).
-     */
-    fun isNetworkMetered(): Boolean = connectivityManager.isActiveNetworkMetered
-
     private fun networkRequest(): NetworkRequest =
         NetworkRequest
             .Builder()

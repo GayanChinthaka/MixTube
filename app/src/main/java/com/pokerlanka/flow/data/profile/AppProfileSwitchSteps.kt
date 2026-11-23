@@ -8,23 +8,14 @@ import android.window.SplashScreen
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.backup.BackupCoordinator
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
-import com.pokerlanka.flow.data.scrobble.Scrobbler
 import com.pokerlanka.flow.data.stats.VideoStatsRecorder
-import com.pokerlanka.flow.discord.DiscordPresenceController
 import com.pokerlanka.flow.notification.NotificationHelper
-import com.pokerlanka.flow.notification.WellbeingAlarms
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
-import com.pokerlanka.flow.player.MusicResumeTracker
 import com.pokerlanka.flow.player.PlaybackShutdown
-import com.pokerlanka.flow.service.MusicServiceState
 import com.pokerlanka.flow.sync.SyncManager
 import com.pokerlanka.flow.sync2.service.LinkedSync
 import com.pokerlanka.flow.utils.potoken.PoTokenGenerator
-import com.pokerlanka.flow.widget.core.state.clearNowPlayingSnapshot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import javax.inject.Inject
 
@@ -33,15 +24,11 @@ class AppProfileSwitchSteps
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        private val musicResumeTracker: MusicResumeTracker,
-        private val scrobbler: Scrobbler,
-        private val musicBrainEngine: MusicBrainEngine,
         private val neuroEngine: FlowNeuroEngine,
         private val videoStats: VideoStatsRecorder,
         private val sync: dagger.Lazy<SyncManager>,
         private val linked: dagger.Lazy<LinkedSync>,
         private val backups: dagger.Lazy<BackupCoordinator>,
-        private val discord: DiscordPresenceController,
         private val slices: dagger.Lazy<ProfileSlices>,
     ) : ProfileSwitchSteps {
         private val registry: ProfileRegistry get() = ActiveProfile.registry(context)
@@ -49,9 +36,6 @@ class AppProfileSwitchSteps
         override suspend fun refusal(target: String): SwitchRefusal? =
             when {
                 target == ActiveProfile.get(context).id -> SwitchRefusal.ALREADY_ACTIVE
-
-                // The car shows this profile's library and would drop its connection mid-drive.
-                MusicServiceState.isCarConnected -> SwitchRefusal.CAR_CONNECTED
 
                 // Both write this profile's data until they finish; the restart would cut them off halfway.
                 sync.get().isBusy || linked.get().syncing.value -> SwitchRefusal.SYNC_RUNNING
@@ -80,15 +64,9 @@ class AppProfileSwitchSteps
 
         override fun finishOpenSessions() = BeforeProfileSwitch.run()
 
-        override suspend fun saveQueue() = EnhancedMusicPlayerManager.persistQueueNow()
+        override suspend fun stopPlayback() = PlaybackShutdown.stopForSwitch()
 
-        override suspend fun stopPlayback() = PlaybackShutdown.stopForSwitch(context)
-
-        // The music brain goes after the service has stopped: stopping finalizes the listen session it learns from.
         override suspend fun awaitWrites() {
-            musicResumeTracker.awaitWrites()
-            scrobbler.awaitWrites()
-            musicBrainEngine.awaitWrites()
             neuroEngine.awaitWrites()
             videoStats.awaitWrites()
         }
@@ -97,12 +75,7 @@ class AppProfileSwitchSteps
 
         override suspend fun cancelProfileWork() {
             ProfileWork.cancelAll(context)
-            WellbeingAlarms.cancel(context)
             NotificationHelper.cancelProfileNotifications(context)
-            // The Now Playing widgets would keep this profile's last track until the next one plays something.
-            context.clearNowPlayingSnapshot()
-            // Discord would show this profile's last track until its gateway noticed the process was gone.
-            withTimeoutOrNull(DISCORD_TIMEOUT_MS) { discord.endForSwitch() }
         }
 
         override suspend fun clearCaches() {
@@ -130,7 +103,5 @@ class AppProfileSwitchSteps
             Runtime.getRuntime().exit(0)
         }
     }
-
-private const val DISCORD_TIMEOUT_MS = 2_000L
 
 private const val MIN_SWITCHING_SCREEN_MS = 500L

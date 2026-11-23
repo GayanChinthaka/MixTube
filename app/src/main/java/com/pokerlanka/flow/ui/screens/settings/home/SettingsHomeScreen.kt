@@ -5,13 +5,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +27,6 @@ import com.pokerlanka.flow.ui.components.settings.SettingEntry
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsPage
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
-import com.pokerlanka.flow.ui.components.shared.FlowAlertDialog
 import com.pokerlanka.flow.ui.components.shared.FlowChoice
 import com.pokerlanka.flow.ui.components.shared.FlowChoiceDialog
 import com.pokerlanka.flow.ui.components.shared.FlowSearchField
@@ -50,7 +44,6 @@ private val SearchFieldBottomPadding = 8.dp
 internal fun SettingsHomeScreen(
     selected: SettingsDestination?,
     onOpen: (SettingsTarget) -> Unit,
-    onOpenDonations: () -> Unit,
     onOpenUpdate: () -> Unit,
     onBack: () -> Unit,
     selectedRowFocus: FocusRequester? = null,
@@ -84,7 +77,6 @@ internal fun SettingsHomeScreen(
         query = ""
         val page = DestinationIndex.destinationOf(entry)
         when {
-            entry.key == HomeIndex.support.key -> onOpenDonations()
             entry.key == HomeIndex.checkForUpdates.key -> viewModel.checkForUpdates()
             page != null -> onOpen(SettingsTarget(page))
             entry.destination == SettingsDestination.HOME -> highlight = entry.key
@@ -126,11 +118,9 @@ internal fun SettingsHomeScreen(
                 actions =
                     SettingsHomeActions(
                         onOpen = onOpen,
-                        onOpenDonations = onOpenDonations,
                         onDeepFlowChange = viewModel::setDeepFlowEnabled,
                         onDurationClick = { showDurationDialog = true },
                         onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
-                        onScrobbleChange = viewModel::setDeepFlowScrobble,
                         onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
                         onCheckForUpdates = viewModel::checkForUpdates,
                     ),

@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
  *
  * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,7 +14,6 @@
 
 package com.pokerlanka.flow.data.recommendation
 
-import com.pokerlanka.flow.data.model.Video
 import java.util.Calendar
 
 /**

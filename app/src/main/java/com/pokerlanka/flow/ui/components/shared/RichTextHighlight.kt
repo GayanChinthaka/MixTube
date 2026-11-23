@@ -15,9 +15,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.utils.RICH_TEXT_HIGHLIGHT
 
-/** How strongly a chip tints the surface under it; the same weight YouTube uses. */
-const val RICH_TEXT_HIGHLIGHT_ALPHA = 0.12f
-
 private const val HIGHLIGHT_INSET_PX = 1f
 
 /** Room either side of marked text that has none, so a two-digit timestamp is not painted edge to edge. */

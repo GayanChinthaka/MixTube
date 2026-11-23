@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/Flow-Tube/Flow).
+ * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
  *
  * Flow is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -45,7 +45,6 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import kotlin.math.ln
-import kotlin.math.log10
 
 /**
  * Flow Neuro Engine (V10.0 — Channel Intelligence + Shorts Vector + Anti-Rec + Momentum)
@@ -1046,24 +1045,6 @@ class FlowNeuroEngine internal constructor(
     suspend fun hasCompletedOnboarding(): Boolean = withBrainLock { currentUserBrain.hasCompletedOnboarding }
 
     suspend fun getPreferredTopics(): Set<String> = withBrainLock { currentUserBrain.preferredTopics }
-
-    suspend fun setPreferredTopics(topics: Set<String>) {
-        withBrainLock {
-            val newTopics = currentUserBrain.globalVector.topics.toMutableMap()
-            topics.forEach { topic ->
-                newTopics[tokenizer.keyOf(topic)] = 0.5
-            }
-            currentUserBrain =
-                currentUserBrain.copy(
-                    preferredTopics = topics,
-                    globalVector =
-                        currentUserBrain.globalVector.copy(
-                            topics = newTopics,
-                        ),
-                )
-            storage.save(deepFlowBookkeeping.persistable(currentUserBrain))
-        }
-    }
 
     suspend fun restoreContentPreferences(
         preferredTopics: Set<String>,

@@ -6,15 +6,15 @@ import com.pokerlanka.flow.ui.components.layout.navigation.NavigationVisibility
 import org.junit.Test
 
 class TvTabsTest {
-    private val allOn = NavigationVisibility(home = true, shorts = true, music = true, search = true, categories = true)
+    private val allOn = NavigationVisibility(home = true, shorts = true, search = true, categories = true)
 
     @Test
     fun `follows the user's order and leaves Shorts and Explore off`() {
-        val order = listOf(FlowTab.Library, FlowTab.Shorts, FlowTab.Music, FlowTab.Explore, FlowTab.Home).map(FlowTab::id)
+        val order = listOf(FlowTab.Library, FlowTab.Shorts, FlowTab.Subscriptions, FlowTab.Explore, FlowTab.Home).map(FlowTab::id)
 
         val tabs = tvNavigation(order, defaultTabId = FlowTab.Home.id, visibility = allOn).tabs
 
-        assertThat(tabs.take(3)).containsExactly(FlowTab.Library, FlowTab.Music, FlowTab.Home).inOrder()
+        assertThat(tabs.take(3)).containsExactly(FlowTab.Library, FlowTab.Subscriptions, FlowTab.Home).inOrder()
         assertThat(tabs).containsNoneOf(FlowTab.Shorts, FlowTab.Explore)
     }
 
@@ -27,9 +27,9 @@ class TvTabsTest {
 
     @Test
     fun `hides the tabs the user hid`() {
-        val tabs = tvNavigation(emptyList(), FlowTab.Home.id, NavigationVisibility(home = false, music = false)).tabs
+        val tabs = tvNavigation(emptyList(), FlowTab.Home.id, NavigationVisibility(home = false)).tabs
 
-        assertThat(tabs).containsNoneOf(FlowTab.Home, FlowTab.Music)
+        assertThat(tabs).doesNotContain(FlowTab.Home)
     }
 
     @Test

@@ -1,7 +1,7 @@
 package com.pokerlanka.flow.data.stats
 
 import com.google.common.truth.Truth.assertThat
-import com.pokerlanka.flow.data.recommendation.music.MusicStatsStorage
+import com.pokerlanka.flow.data.stats.MusicRecapStats
 import org.junit.Test
 import java.time.LocalDate
 import java.time.YearMonth
@@ -38,8 +38,8 @@ class RecapAggregatesTest {
     private fun video(vararg months: Pair<YearMonth, VideoMonthRecord>) =
         VideoStatsSnapshot(months = months.associate { LedgerTime.monthKey(it.first) to it.second })
 
-    private fun music(vararg months: Pair<YearMonth, MusicStatsStorage.SerializableMonth>) =
-        MusicStatsStorage.SerializableStats(months = months.associate { LedgerTime.monthKey(it.first) to it.second })
+    private fun music(vararg months: Pair<YearMonth, MusicRecapStats.SerializableMonth>) =
+        MusicRecapStats.SerializableStats(months = months.associate { LedgerTime.monthKey(it.first) to it.second })
 
     @Test
     fun `a month shows only its own numbers and compares with the month before`() {
@@ -47,7 +47,7 @@ class RecapAggregatesTest {
             RecapAggregates.summarize(
                 RecapPeriod.Month(september),
                 video(september to videoMonth(views = 5, watchedMs = 3_000_000L), august to videoMonth(views = 2, watchedMs = 1_000_000L)),
-                music(september to MusicStatsStorage.SerializableMonth(plays = 4, listenedMs = 600_000L)),
+                music(september to MusicRecapStats.SerializableMonth(plays = 4, listenedMs = 600_000L)),
             )
 
         assertThat(summary.video.views).isEqualTo(5)
@@ -106,7 +106,7 @@ class RecapAggregatesTest {
             RecapAggregates.summarize(
                 RecapPeriod.Month(september),
                 video(september to videoMonth(dayMs = mapOf(3 to 60_000L))),
-                music(september to MusicStatsStorage.SerializableMonth(dayMs = mapOf(3 to 30_000L, 4 to 10_000L))),
+                music(september to MusicRecapStats.SerializableMonth(dayMs = mapOf(3 to 30_000L, 4 to 10_000L))),
             )
 
         assertThat(summary.combined.dayMs[LocalDate.of(2026, 9, 3)]).isEqualTo(90_000L)
@@ -119,7 +119,7 @@ class RecapAggregatesTest {
             RecapAggregates.summarize(
                 RecapPeriod.Month(september),
                 video(),
-                music(september to MusicStatsStorage.SerializableMonth(plays = 4, listenedMs = 400_000L, dayPlays = mapOf(1 to 3, 2 to 1))),
+                music(september to MusicRecapStats.SerializableMonth(plays = 4, listenedMs = 400_000L, dayPlays = mapOf(1 to 3, 2 to 1))),
             )
 
         assertThat(summary.music.activity.dayMs[LocalDate.of(2026, 9, 1)]).isEqualTo(300_000L)
@@ -187,8 +187,8 @@ class RecapAggregatesTest {
             RecapAggregates.availableMonths(
                 video(august to videoMonth(views = 1)),
                 music(
-                    september to MusicStatsStorage.SerializableMonth(plays = 1),
-                    august to MusicStatsStorage.SerializableMonth(plays = 1),
+                    september to MusicRecapStats.SerializableMonth(plays = 1),
+                    august to MusicRecapStats.SerializableMonth(plays = 1),
                 ),
             )
 
@@ -216,7 +216,7 @@ class RecapAggregatesTest {
                 ),
                 music(
                     september to
-                        MusicStatsStorage.SerializableMonth(
+                        MusicRecapStats.SerializableMonth(
                             plays = 1,
                             artistPlays = mapOf("a1" to 1),
                             artistArt = mapOf("a1" to "https://art/a1"),
@@ -251,7 +251,7 @@ class RecapAggregatesTest {
     @Test
     fun `a month that straddles per-day minutes keeps its older days`() {
         val month =
-            MusicStatsStorage.SerializableMonth(
+            MusicRecapStats.SerializableMonth(
                 plays = 6,
                 listenedMs = 460_000L,
                 dayPlays = mapOf(1 to 3, 2 to 1, 23 to 2),
@@ -269,7 +269,7 @@ class RecapAggregatesTest {
     @Test
     fun `a view count is never listed as an artist`() {
         val month =
-            MusicStatsStorage.SerializableMonth(
+            MusicRecapStats.SerializableMonth(
                 plays = 3,
                 artistPlays = mapOf("34m views" to 2, "a1" to 1),
                 artistNames = mapOf("34m views" to "34M views", "a1" to "Real Artist"),
@@ -284,7 +284,7 @@ class RecapAggregatesTest {
     @Test
     fun `top albums sum the plays of every track placed on an album`() {
         val month =
-            MusicStatsStorage.SerializableMonth(
+            MusicRecapStats.SerializableMonth(
                 plays = 9,
                 trackPlays = mapOf("a1" to 3, "a2" to 2, "b1" to 4, "loose" to 7),
             )

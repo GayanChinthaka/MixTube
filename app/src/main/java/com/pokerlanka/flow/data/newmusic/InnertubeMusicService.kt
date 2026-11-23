@@ -17,14 +17,9 @@ import com.pokerlanka.flow.innertube.models.SearchSuggestions
 import com.pokerlanka.flow.innertube.models.SongItem
 import com.pokerlanka.flow.innertube.models.WatchEndpoint
 import com.pokerlanka.flow.innertube.models.YTItem
-import com.pokerlanka.flow.innertube.models.YouTubeLocale
-import com.pokerlanka.flow.innertube.pages.AlbumPage
 import com.pokerlanka.flow.innertube.pages.ArtistSectionKind
 import com.pokerlanka.flow.innertube.pages.ChartsPage
-import com.pokerlanka.flow.innertube.pages.ExplorePage
-import com.pokerlanka.flow.innertube.pages.MoodAndGenres
 import com.pokerlanka.flow.innertube.pages.RelatedShelfType
-import com.pokerlanka.flow.innertube.pages.SearchSummaryPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -57,46 +52,6 @@ object InnertubeMusicService {
             }
         }
 
-    suspend fun fetchExplore(): ExplorePage? =
-        withContext(Dispatchers.IO) {
-            try {
-                YouTube.explore().getOrNull()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                null
-            }
-        }
-
-    private class CachedMoods(
-        val locale: YouTubeLocale,
-        val fetchedAtMs: Long,
-        val moods: List<MoodAndGenres>,
-    )
-
-    private const val MOODS_TTL_MS = 6 * 60 * 60 * 1000L
-
-    @Volatile
-    private var cachedMoods: CachedMoods? = null
-
-    /** Moods change rarely; home and music search share one fetch per locale. */
-    suspend fun fetchMoodAndGenres(): List<MoodAndGenres> =
-        withContext(Dispatchers.IO) {
-            val locale = YouTube.locale
-            val now = System.currentTimeMillis()
-            cachedMoods
-                ?.takeIf { it.locale == locale && now - it.fetchedAtMs < MOODS_TTL_MS }
-                ?.let { return@withContext it.moods }
-            val moods =
-                try {
-                    YouTube.moodAndGenres().getOrNull().orEmpty()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    emptyList()
-                }
-            if (moods.isNotEmpty()) cachedMoods = CachedMoods(locale, now, moods)
-            moods
-        }
-
     /**
      * Search for songs using Innertube
      */
@@ -118,19 +73,6 @@ object InnertubeMusicService {
         withContext(Dispatchers.IO) {
             try {
                 YouTube.searchSuggestions(query).getOrNull()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                null
-            }
-        }
-
-    /**
-     * Search with summary (Top result + categories)
-     */
-    suspend fun searchWithSummary(query: String): SearchSummaryPage? =
-        withContext(Dispatchers.IO) {
-            try {
-                YouTube.searchSummary(query).getOrNull()
             } catch (e: Exception) {
                 e.printStackTrace()
                 null
@@ -360,49 +302,6 @@ object InnertubeMusicService {
         }
 
     /**
-     * The songs of a watch playlist such as an artist's shuffle or mix. Sent without a video id:
-     * with one, `next` answers these playlists with an empty queue.
-     */
-    suspend fun fetchWatchPlaylist(
-        playlistId: String,
-        params: String?,
-    ): List<MusicTrack> =
-        withContext(Dispatchers.IO) {
-            YouTube
-                .next(WatchEndpoint(playlistId = playlistId, params = params))
-                .getOrNull()
-                ?.items
-                .orEmpty()
-                .mapNotNull { convertToMusicTrack(it) }
-                .distinctBy { it.videoId }
-        }
-
-    /**
-     * Fetch all items (Albums, Singles, etc.) for a specific artist section
-     */
-    suspend fun fetchArtistItems(
-        browseId: String,
-        params: String?,
-    ): List<MusicPlaylist> =
-        withContext(Dispatchers.IO) {
-            try {
-                val result =
-                    YouTube.artistItems(
-                        com.pokerlanka.flow.innertube.models
-                            .BrowseEndpoint(browseId, params),
-                    )
-                result
-                    .getOrNull()
-                    ?.items
-                    ?.filterIsInstance<com.pokerlanka.flow.innertube.models.AlbumItem>()
-                    ?.map { convertAlbumToPlaylist(it) } ?: emptyList()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                emptyList()
-            }
-        }
-
-    /**
      * Fetch continuation items for a playlist
      */
     suspend fun fetchPlaylistContinuation(
@@ -419,24 +318,6 @@ object InnertubeMusicService {
             } catch (e: Exception) {
                 e.printStackTrace()
                 emptyList<MusicTrack>() to null
-            }
-        }
-
-    /**
-     * Fetch queue metadata for video IDs or a playlist
-     * Uses YouTube.queue() for faster queue loading compared to next()
-     */
-    suspend fun fetchQueue(
-        videoIds: List<String>? = null,
-        playlistId: String? = null,
-    ): List<MusicTrack> =
-        withContext(Dispatchers.IO) {
-            try {
-                val result = YouTube.queue(videoIds, playlistId)
-                result.getOrNull()?.mapNotNull { convertToMusicTrack(it) } ?: emptyList()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                emptyList()
             }
         }
 

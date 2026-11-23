@@ -78,7 +78,6 @@ fun MediaChannelSubscribeRow(
                 isNotificationsEnabled = notifying,
                 onNotificationChange = onNotificationsChange,
                 size = FlowSubscribeButtonSize.Compact,
-                onAddNote = organize?.onAddNote,
                 onManageGroups = organize?.onManageGroups,
             )
         },

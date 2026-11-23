@@ -8,7 +8,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.player.EnhancedPlayerManager
-import com.pokerlanka.flow.player.state.SubtitleLoadFailure
 import com.pokerlanka.flow.player.state.SubtitleOption
 import com.pokerlanka.flow.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.flow.ui.screens.player.state.PlayerScreenState

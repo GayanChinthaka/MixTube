@@ -7,9 +7,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.profile.ProfileFiles
 import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -60,7 +60,6 @@ class SyncChangeLedgerStore
         companion object {
             const val WATCH_HISTORY = "watch_history"
             const val LIKES = "likes"
-            const val NOTES = "notes"
             const val GROUPS = "subscriptions"
             const val GROUP_MEMBERS = "subscription_members"
             const val PLAYLISTS = "playlists"
@@ -68,7 +67,7 @@ class SyncChangeLedgerStore
             const val SETTINGS = "settings"
             const val SETTINGS_RELAY = "settings_relay"
 
-            val LEDGERED = listOf(WATCH_HISTORY, LIKES, NOTES, GROUPS, GROUP_MEMBERS, PLAYLISTS, PLAYLIST_ITEMS, SETTINGS, SETTINGS_RELAY)
+            val LEDGERED = listOf(WATCH_HISTORY, LIKES, GROUPS, GROUP_MEMBERS, PLAYLISTS, PLAYLIST_ITEMS, SETTINGS, SETTINGS_RELAY)
         }
     }
 

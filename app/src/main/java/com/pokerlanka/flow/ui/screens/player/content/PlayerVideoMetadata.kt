@@ -10,14 +10,12 @@ import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.model.VideoCollaborator
 import com.pokerlanka.flow.data.model.needsCollaboratorResolution
-import com.pokerlanka.flow.data.model.toVideo
 import com.pokerlanka.flow.data.repository.VideoCollaboratorResolver
 import com.pokerlanka.flow.ui.components.rememberDeArrowResult
 import com.pokerlanka.flow.ui.components.shared.card.LocalVideoCardPreferences
 import com.pokerlanka.flow.ui.components.shared.card.rememberKnownOriginalTitle
 import com.pokerlanka.flow.ui.components.shared.rememberDateDisplaySettings
 import com.pokerlanka.flow.ui.screens.player.state.VideoPlayerUiState
-import com.pokerlanka.flow.utils.DateContext
 
 /**
  * Display values derived from the played [Video] and the loaded stream info.

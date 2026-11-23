@@ -21,9 +21,7 @@ data class DownloadStorage(
     val videoBytes: Long = 0L,
     val musicBytes: Long = 0L,
     val freeBytes: Long = 0L,
-) {
-    val usedBytes: Long get() = videoBytes + musicBytes
-}
+)
 
 internal fun List<DownloadedVideo>.filterAndSort(
     query: String,

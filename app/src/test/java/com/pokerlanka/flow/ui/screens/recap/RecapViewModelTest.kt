@@ -3,9 +3,6 @@ package com.pokerlanka.flow.ui.screens.recap
 import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SearchHistoryRepository
-import com.pokerlanka.flow.data.recommendation.music.MusicBrainEngine
-import com.pokerlanka.flow.data.recommendation.music.MusicStatsStorage
-import com.pokerlanka.flow.data.recommendation.music.graph.MusicGraphStore
 import com.pokerlanka.flow.data.stats.RecapImageResolver
 import com.pokerlanka.flow.data.stats.RecapPeriod
 import com.pokerlanka.flow.data.stats.VideoMonthRecord
@@ -35,10 +32,8 @@ class RecapViewModelTest {
     private val september = YearMonth.of(2026, 9)
     private val gate = CompletableDeferred<Unit>()
     private val videoStats: VideoStatsRecorder = mockk()
-    private val musicBrain: MusicBrainEngine = mockk()
     private val searchHistory: SearchHistoryRepository = mockk()
     private val images: RecapImageResolver = mockk()
-    private val musicGraph: MusicGraphStore = mockk()
     private val preferences: PlayerPreferences = mockk(relaxed = true)
 
     @Before
@@ -49,18 +44,16 @@ class RecapViewModelTest {
             gate.await()
             VideoStatsSnapshot(months = mapOf("2026-08" to month, "2026-09" to month))
         }
-        coEvery { musicBrain.listeningStats() } returns MusicStatsStorage.SerializableStats()
         every { searchHistory.isAutoDeleteHistoryEnabledFlow() } returns flowOf(false)
         coEvery { images.localImages() } returns emptyMap()
         coEvery { images.fetchMissing(any()) } returns emptyMap()
-        coEvery { musicGraph.albumsOfTracks(any()) } returns emptyMap()
         every { preferences.recapSource } returns flowOf(null)
     }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = RecapViewModel(videoStats, musicBrain, mockk(relaxed = true), searchHistory, images, musicGraph, preferences)
+    private fun viewModel() = RecapViewModel(videoStats, mockk(relaxed = true), searchHistory, images, preferences)
 
     @Test
     fun `a period asked for while the ledgers load wins over the newest month`() =

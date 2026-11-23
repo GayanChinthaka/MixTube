@@ -12,12 +12,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.data.update.UpdateRepository
 import com.pokerlanka.flow.data.update.UpdateSchedule
-import com.pokerlanka.flow.ui.startup.LaunchPrompts
 import com.pokerlanka.flow.updater.AppUpdateInstaller
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +43,6 @@ class UpdateLaunchViewModel
     constructor(
         private val updates: UpdateRepository,
         private val installer: AppUpdateInstaller,
-        private val prompts: LaunchPrompts,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         private val _openUpdate = MutableStateFlow(false)
@@ -54,7 +52,6 @@ class UpdateLaunchViewModel
             if (savedState.get<Boolean>(KEY_CHECKED) == true) return
             savedState[KEY_CHECKED] = true
             if (BuildConfig.DEBUG || !BuildConfig.UPDATER_ENABLED || openedForContent) {
-                prompts.updateCheckFinished(shownUpdate = false)
                 return
             }
             viewModelScope.launch {
@@ -66,7 +63,6 @@ class UpdateLaunchViewModel
                             updates.skippedVersion(),
                             installer.state(release.version).first(),
                         )
-                prompts.updateCheckFinished(shownUpdate = open)
                 if (open) _openUpdate.value = true
             }
         }
@@ -76,10 +72,10 @@ class UpdateLaunchViewModel
         }
     }
 
-/** Checks for an update once onboarding is done, and opens the update page when there is one to show. */
+/** Checks for an update once the start destination is ready, and opens the update page when there is one to show. */
 @Composable
 fun UpdateLaunchEffect(
-    needsOnboarding: Boolean?,
+    startReady: Boolean,
     onOpenUpdate: () -> Unit,
 ) {
     val activity = LocalContext.current as? ComponentActivity ?: return
@@ -87,7 +83,7 @@ fun UpdateLaunchEffect(
     val openUpdate by viewModel.openUpdate.collectAsStateWithLifecycle()
     // Read once: incoming-intent handling strips extras later, but the launch's action and data stay.
     val openedForContent = remember(activity) { launchOpensContent(activity.intent?.action, activity.intent?.data != null) }
-    LaunchedEffect(needsOnboarding) { if (needsOnboarding == false) viewModel.check(openedForContent) }
+    LaunchedEffect(startReady) { if (startReady) viewModel.check(openedForContent) }
     LaunchedEffect(openUpdate) {
         if (openUpdate) {
             viewModel.consumeOpenUpdate()

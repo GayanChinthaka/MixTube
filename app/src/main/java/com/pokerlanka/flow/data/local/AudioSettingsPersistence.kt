@@ -3,7 +3,6 @@ package com.pokerlanka.flow.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import com.pokerlanka.flow.data.profile.StoreScope
 import kotlinx.coroutines.flow.Flow
@@ -44,12 +43,4 @@ class AudioSettingsPersistence private constructor(
                     speed = preferences[SPEED_KEY] ?: 1.0f,
                 )
             }
-
-    suspend fun savePitch(pitch: Float) {
-        context.audioSettingsDataStore.edit { it[PITCH_KEY] = pitch }
-    }
-
-    suspend fun saveSpeed(speed: Float) {
-        context.audioSettingsDataStore.edit { it[SPEED_KEY] = speed }
-    }
 }

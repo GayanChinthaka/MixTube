@@ -68,20 +68,6 @@ class PlaylistQueueOrderTest {
     }
 
     @Test
-    fun `remove matching deletes the selected item from original order`() {
-        val original = listOf("a", "b", "c")
-
-        val result =
-            PlaylistQueueOrder.removeMatching(
-                items = original,
-                target = "a",
-                keySelector = { it },
-            )
-
-        assertEquals(listOf("b", "c"), result)
-    }
-
-    @Test
     fun `move current item updates its index`() {
         val result =
             requireNotNull(
@@ -113,29 +99,6 @@ class PlaylistQueueOrderTest {
         assertEquals(listOf("b", "c", "d", "a"), result.items)
         assertEquals(1, result.currentIndex)
         assertEquals("c", result.items[result.currentIndex])
-    }
-
-    @Test
-    fun `moves turn the player's order into the target`() {
-        val current = listOf("a", "b", "c", "d", "e")
-        val target = listOf("c", "e", "a", "d", "b")
-
-        val moves = PlaylistQueueOrder.movesTo(current, target)!!
-        val applied = current.toMutableList()
-        moves.forEach { (from, to) -> applied.add(to, applied.removeAt(from)) }
-
-        assertEquals(target, applied)
-    }
-
-    @Test
-    fun `moves handle repeated items and refuse different ones`() {
-        val moves = PlaylistQueueOrder.movesTo(listOf("a", "b", "a"), listOf("a", "a", "b"))!!
-        val applied = mutableListOf("a", "b", "a")
-        moves.forEach { (from, to) -> applied.add(to, applied.removeAt(from)) }
-
-        assertEquals(listOf("a", "a", "b"), applied)
-        assertEquals(null, PlaylistQueueOrder.movesTo(listOf("a", "b"), listOf("a", "c")))
-        assertEquals(emptyList<Pair<Int, Int>>(), PlaylistQueueOrder.movesTo(listOf("a", "b"), listOf("a", "b")))
     }
 
     @Test

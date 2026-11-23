@@ -16,7 +16,6 @@ import coil3.toBitmap
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import com.google.common.util.concurrent.SettableFuture
-import com.pokerlanka.flow.service.auto.AutoArtworkProvider
 import com.pokerlanka.flow.utils.PerformanceDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -47,8 +46,7 @@ internal class CoilArtworkBitmapLoader(
 
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> {
         val future = SettableFuture.create<Bitmap>()
-        // Session items carry web artwork in the car's content:// form; Coil loads the web address directly.
-        val url = AutoArtworkProvider.webUrlOf(uri.toString())
+        val url = uri.toString()
         val web = url.startsWith("http://") || url.startsWith("https://")
         val delays = if (web) SESSION_ARTWORK_RETRY_DELAYS_MS else emptyList()
         val job =

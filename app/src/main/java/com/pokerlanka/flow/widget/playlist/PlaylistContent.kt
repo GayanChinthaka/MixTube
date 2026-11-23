@@ -92,7 +92,7 @@ internal fun PlaylistContent(
         }
         return
     }
-    val open = actionStartActivity(WidgetDeepLink.openPlaylist(context, playlist.id, playlist.isMusic))
+    val open = actionStartActivity(WidgetDeepLink.openPlaylist(context, playlist.id))
     when (PlaylistLayout.forSize(LocalSize.current)) {
         PlaylistLayout.LIST -> PlaylistList(playlist, content.items, images, open, refreshing)
         PlaylistLayout.WIDE -> WideCover(playlist, cover, open)

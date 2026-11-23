@@ -5,8 +5,6 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.feed.FeedPrefetchQueue
@@ -18,7 +16,6 @@ import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.local.ViewHistory
 import com.pokerlanka.flow.data.local.WatchProgressStore
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.model.toVideo
 import com.pokerlanka.flow.data.recommendation.ChannelMemoryRepository
 import com.pokerlanka.flow.data.recommendation.FeedExclusions
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
@@ -39,6 +36,8 @@ import com.pokerlanka.flow.ui.screens.home.chips.HomeChipsState
 import com.pokerlanka.flow.utils.PerformanceDispatcher
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import com.pokerlanka.flow.utils.traced
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.FlowPreview
@@ -1802,14 +1801,6 @@ class HomeViewModel
                         relatedSeedId = metadata[video.id]?.seedId,
                     )
                 }.toList()
-
-        private fun addUnique(
-            video: Video?,
-            targetList: MutableList<Video>,
-            channelCounts: MutableMap<String, Int>,
-            usedVideoIds: MutableSet<String>,
-            maxPerChannel: Int = 2,
-        ): Boolean = addUniqueVideo(video, targetList, channelCounts, usedVideoIds, maxPerChannel)
 
         /**
          * The load-more seed universe: saved interests (history, liked, playlists)

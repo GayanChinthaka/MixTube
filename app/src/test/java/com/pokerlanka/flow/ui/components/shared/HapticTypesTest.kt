@@ -34,7 +34,7 @@ class HapticTypesTest {
     }
 
     private companion object {
-        val FLAVORS = listOf("main", "github", "foss", "nightly", "debug")
+        val FLAVORS = listOf("main", "github", "nightly", "debug")
         val TEXT_HANDLE_FILES = emptySet<String>()
     }
 }

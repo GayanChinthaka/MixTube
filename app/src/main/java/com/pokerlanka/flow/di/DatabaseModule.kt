@@ -1,15 +1,15 @@
 package com.pokerlanka.flow.di
 
 import android.content.Context
+import com.pokerlanka.flow.data.local.AppDatabase
+import com.pokerlanka.flow.data.local.dao.NotificationDao
+import com.pokerlanka.flow.data.local.dao.PlaylistDao
+import com.pokerlanka.flow.data.local.dao.VideoDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import com.pokerlanka.flow.data.local.AppDatabase
-import com.pokerlanka.flow.data.local.dao.NotificationDao
-import com.pokerlanka.flow.data.local.dao.PlaylistDao
-import com.pokerlanka.flow.data.local.dao.VideoDao
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -54,11 +54,6 @@ object DatabaseModule {
     fun provideNotificationDao(
         @ProfileDb database: AppDatabase,
     ): NotificationDao = database.notificationDao()
-
-    @Provides
-    fun provideNoteDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.NoteDao = database.noteDao()
 
     @Provides
     fun provideCacheDao(

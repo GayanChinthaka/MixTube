@@ -5,9 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.pokerlanka.flow.MainActivity
-import com.pokerlanka.flow.ui.ON_REPEAT_SHUFFLE_ROUTE
-import com.pokerlanka.flow.ui.musicCollectionRoute
-import com.pokerlanka.flow.ui.musicPlayerRoute
 import com.pokerlanka.flow.ui.widgetPlaylistRoute
 import com.pokerlanka.flow.widget.config.WidgetConfigActivity
 
@@ -24,29 +21,17 @@ object WidgetDeepLink {
     const val ROUTE_SEARCH = "search"
     const val ROUTE_DOWNLOADS = "downloads"
     const val ROUTE_HISTORY = "history"
-    const val ROUTE_RECOGNIZE = "musicRecognize"
-    const val ROUTE_MUSIC = "music"
     const val ROUTE_SHORTS = "shorts"
     const val ROUTE_SUBSCRIPTIONS = "subscriptions"
     const val ROUTE_LIBRARY = "library"
 
     fun openApp(context: Context): Intent = base(context, "open")
 
-    /** Expands the full music player over whatever screen the app opens on. */
-    fun openMusicPlayer(context: Context): Intent = base(context, "music_player").putExtra("open_music_player", true)
-
     /** Navigates to an existing FlowNavigation route (search, downloads, history, …). */
     fun openRoute(
         context: Context,
         route: String,
     ): Intent = base(context, "route/$route").putExtra(EXTRA_WIDGET_ROUTE, route)
-
-    fun playSong(
-        context: Context,
-        videoId: String,
-    ): Intent = openRoute(context, musicPlayerRoute(videoId))
-
-    fun shuffleOnRepeat(context: Context): Intent = openRoute(context, ON_REPEAT_SHUFFLE_ROUTE)
 
     /** Plays a playlist from the top, or from [startVideoId] when a row of it was tapped. */
     fun playPlaylist(
@@ -56,12 +41,11 @@ object WidgetDeepLink {
         startVideoId: String? = null,
     ): Intent = openRoute(context, widgetPlaylistRoute(playlistId, shuffle, startVideoId))
 
-    /** The playlist's own page: music playlists open in the music collection page. */
+    /** The playlist's own page. */
     fun openPlaylist(
         context: Context,
         playlistId: String,
-        isMusic: Boolean,
-    ): Intent = openRoute(context, if (isMusic) musicCollectionRoute(playlistId) ?: ROUTE_LIBRARY else "playlist/$playlistId")
+    ): Intent = openRoute(context, "playlist/$playlistId")
 
     /** The launcher's configure screen for one widget, reached from the widget itself. */
     fun configure(

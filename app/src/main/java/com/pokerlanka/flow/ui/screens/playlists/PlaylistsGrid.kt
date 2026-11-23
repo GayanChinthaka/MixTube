@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,10 +22,8 @@ import com.pokerlanka.flow.data.model.PlaylistInfo
 import com.pokerlanka.flow.ui.components.PlaylistCard
 import com.pokerlanka.flow.ui.components.PlaylistCardLayout
 import com.pokerlanka.flow.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.flow.ui.components.library.MusicPlaylistLibraryCard
 import com.pokerlanka.flow.ui.components.library.libraryGridLayoutFor
 import com.pokerlanka.flow.ui.components.shared.FlowEmptyState
-import com.pokerlanka.flow.ui.components.shared.MediaKind
 
 private val GridCellMinWidth = 160.dp
 private val CompactCellMinWidth = 360.dp
@@ -36,24 +33,18 @@ private val GridTopPadding = 8.dp
 
 internal class PlaylistsGridActions(
     val onVideoClick: (PlaylistInfo) -> Unit,
-    val onMusicClick: (PlaylistInfo) -> Unit,
     val onVideoDelete: (PlaylistInfo) -> Unit,
-    val onMusicDownload: (PlaylistInfo) -> Unit,
-    val onMusicRename: (PlaylistInfo) -> Unit,
-    val onMusicDelete: (PlaylistInfo) -> Unit,
 )
 
 @Composable
 internal fun PlaylistsGrid(
-    kind: MediaKind,
     playlists: List<PlaylistInfo>,
-    ownedMusicIds: Set<String>,
     compact: Boolean,
     actions: PlaylistsGridActions,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val videoGrid = remember(maxWidth) { libraryGridLayoutFor(maxWidth) }
-        val videoCards = !compact && kind == MediaKind.Videos && videoGrid.isGrid
+        val videoCards = !compact && videoGrid.isGrid
         val sidePadding =
             when {
                 compact -> 0.dp
@@ -80,57 +71,41 @@ internal fun PlaylistsGrid(
             horizontalArrangement = Arrangement.spacedBy(if (videoCards) videoGrid.spacing else GridSpacing),
         ) {
             when {
-                playlists.isEmpty() -> emptyPlaylists(kind)
-                compact -> compactPlaylists(kind, playlists, ownedMusicIds, actions)
-                kind == MediaKind.Videos -> videoPlaylistCards(playlists, videoCards, partialRows, actions)
-                else -> musicPlaylistCards(playlists, ownedMusicIds, actions)
+                playlists.isEmpty() -> emptyPlaylists()
+                compact -> compactPlaylists(playlists, actions)
+                else -> videoPlaylistCards(playlists, videoCards, partialRows, actions)
             }
         }
     }
 }
 
-private fun LazyGridScope.emptyPlaylists(kind: MediaKind) {
-    item(
-        key = if (kind == MediaKind.Videos) "empty-video-playlists" else "empty-music-playlists",
-        span = { GridItemSpan(maxLineSpan) },
-        contentType = "empty",
-    ) {
-        if (kind == MediaKind.Videos) {
-            FlowEmptyState(
-                title = stringResource(R.string.no_playlists_found),
-                icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
-            )
-        } else {
-            FlowEmptyState(
-                title = stringResource(R.string.empty_music_playlists),
-                icon = Icons.Default.MusicNote,
-            )
-        }
+private fun LazyGridScope.emptyPlaylists() {
+    item(key = "empty-video-playlists", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
+        FlowEmptyState(
+            title = stringResource(R.string.no_playlists_found),
+            icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
+        )
     }
 }
 
 private fun LazyGridScope.compactPlaylists(
-    kind: MediaKind,
     playlists: List<PlaylistInfo>,
-    ownedMusicIds: Set<String>,
     actions: PlaylistsGridActions,
 ) {
-    val isMusic = kind == MediaKind.Music
     items(
         items = playlists,
-        key = { "${kind.name}-compact-${it.id}" },
+        key = { "Videos-compact-${it.id}" },
         contentType = { "compact-playlist" },
     ) { playlist ->
-        val isOwned = playlist.id in ownedMusicIds
         PlaylistCompactRow(
             playlist = playlist,
-            isMusic = isMusic,
-            onClick = { if (isMusic) actions.onMusicClick(playlist) else actions.onVideoClick(playlist) },
+            isMusic = false,
+            onClick = { actions.onVideoClick(playlist) },
             trailing = {
                 PlaylistRowMenuButton(
-                    onDownload = if (isMusic && isOwned) ({ actions.onMusicDownload(playlist) }) else null,
-                    onRename = if (isMusic && isOwned) ({ actions.onMusicRename(playlist) }) else null,
-                    onDelete = { if (isMusic) actions.onMusicDelete(playlist) else actions.onVideoDelete(playlist) },
+                    onDownload = null,
+                    onRename = null,
+                    onDelete = { actions.onVideoDelete(playlist) },
                 )
             },
         )
@@ -162,27 +137,6 @@ private fun LazyGridScope.videoPlaylistCards(
                     PlaylistCardLayout.LIST
                 },
             useInternalPadding = false,
-        )
-    }
-}
-
-private fun LazyGridScope.musicPlaylistCards(
-    playlists: List<PlaylistInfo>,
-    ownedMusicIds: Set<String>,
-    actions: PlaylistsGridActions,
-) {
-    items(
-        items = playlists,
-        key = { "music-${it.id}" },
-        contentType = { "music-playlist" },
-    ) { playlist ->
-        val isOwned = playlist.id in ownedMusicIds
-        MusicPlaylistLibraryCard(
-            playlist = playlist,
-            onClick = { actions.onMusicClick(playlist) },
-            onDownload = if (isOwned) ({ actions.onMusicDownload(playlist) }) else null,
-            onRename = if (isOwned) ({ actions.onMusicRename(playlist) }) else null,
-            onDelete = { actions.onMusicDelete(playlist) },
         )
     }
 }

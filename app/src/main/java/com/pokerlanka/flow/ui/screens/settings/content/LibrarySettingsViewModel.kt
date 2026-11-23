@@ -18,7 +18,6 @@ class LibrarySettingsViewModel
         internal val hidden = preferences.hiddenLibrarySections.map(LibrarySection::fromStored).asState(emptySet())
         val separatePlaylists = preferences.separatePlaylistKinds.asState(false)
         val shortsContent = preferences.shortsContentEnabled.asState(true)
-        val notes = preferences.notesEnabled.asState(true)
         val playlistSwipes = preferences.playlistSwipeActions.asState(PlaylistSwipes())
 
         internal fun setShown(

@@ -37,11 +37,6 @@ data class ShortLinkedVideo(
     val title: String?,
 )
 
-data class ShortsSequenceResult(
-    val shorts: List<ShortVideo>,
-    val continuation: String?,
-)
-
 fun ReelEntry.toShortVideo(): ShortVideo =
     ShortVideo(
         id = videoId,

@@ -206,7 +206,6 @@ private fun ChannelActions(
             onUnsubscribeClick = onSubscribeToggle,
             isNotificationsEnabled = isNotificationsEnabled,
             onNotificationChange = onNotificationChange,
-            onAddNote = organize.onAddNote,
             onManageGroups = organize.onManageGroups,
             size = FlowSubscribeButtonSize.Wide,
             tint = tint,

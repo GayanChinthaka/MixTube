@@ -6,7 +6,6 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.video.AutoDownloadTrigger
-import com.pokerlanka.flow.player.EnhancedMusicPlayerManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.LifecyclePlaybackPreferences
@@ -124,14 +123,12 @@ internal class PlaybackRequestController(
         presence.armFullscreenOpen(videoId.takeIf { userOpened && lifecyclePlayback.settings.openVideosFullscreen })
     }
 
-    /** Drops the load, the queue and the music player so this screen owns playback outright. */
+    /** Drops the load and the queue so this screen owns playback outright. */
     private fun takeOverPlayback() {
         loads.cancel()
         recovery.onPlaybackRequested()
         playerManager.pause()
         playerManager.clearAll()
-        EnhancedMusicPlayerManager.stop()
-        EnhancedMusicPlayerManager.clearCurrentTrack()
     }
 
     fun clearVideo() {
@@ -196,9 +193,6 @@ internal class PlaybackRequestController(
                 return remote.play(videos.map(Video::id), videos.indexOf(startVideo), music = false)
             }
         }
-
-        EnhancedMusicPlayerManager.stop()
-        EnhancedMusicPlayerManager.clearCurrentTrack()
 
         playerManager.armStartPaused(null)
         presence.armFullscreenOpen(startVideo.id.takeIf { lifecyclePlayback.settings.openVideosFullscreen })
