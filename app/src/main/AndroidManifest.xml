@@ -125,6 +125,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+            <!-- Lets a TV remote app open Flow with com.pokerlanka.flow://open.
+                 The remote protocol sends only links, and a sideloaded app has no Play Store link. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.pokerlanka.flow" android:host="open" />
+            </intent-filter>
         </activity>
 
         <!-- singleTask: a share or link from another app must reach this instance through
