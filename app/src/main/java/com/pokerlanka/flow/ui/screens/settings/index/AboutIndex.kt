@@ -21,7 +21,6 @@ internal object AboutIndex {
         destination = page,
     )
 
-    val changelog = entry("changelog", R.string.about_changelog, R.string.section_app, R.string.whats_new_in_flow)
     val website = entry("website", R.string.about_website, R.string.section_contact, R.string.about_website_address)
     val github = entry("github", R.string.github_label, R.string.section_contact, R.string.github_subtitle)
     val reddit = entry("reddit", R.string.about_reddit, R.string.section_contact, R.string.about_reddit_subtitle)
@@ -31,5 +30,5 @@ internal object AboutIndex {
     val notices = entry("notices", R.string.about_notices, R.string.section_legal, R.string.about_notices_summary)
     val deviceInfo = entry("device_info", R.string.about_device_info, R.string.section_device)
 
-    val all = listOf(changelog, website, github, reddit, creator, license, newPipe, notices, deviceInfo)
+    val all = listOf(website, github, reddit, creator, license, newPipe, notices, deviceInfo)
 }

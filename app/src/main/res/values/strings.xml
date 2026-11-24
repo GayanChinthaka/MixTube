@@ -1524,11 +1524,8 @@
     <string name="about_notices">Open source notices</string>
     <string name="about_notices_summary">Word lists and code from other projects</string>
     <string name="about_license_name">GNU GPL v3</string>
-    <string name="about_changelog">Changelog</string>
-    <string name="whats_new_in_flow">What\'s new in Flow</string>
     <string name="about_device_info">Device Info</string>
     <string name="loading_ellipsis">Loading...</string>
-    <string name="no_changelog_found_message">No changelog found.</string>
     <string name="v_version_template">v%1$s (%2$s)</string>
     <string name="section_app">App</string>
     <string name="section_contact">Contact</string>
@@ -3249,13 +3246,7 @@
     <string name="diagnostics_snapshot_exported">Snapshot exported</string>
     <string name="diagnostics_snapshot_export_failed">Couldn\'t export the snapshot</string>
     <string name="settings_keywords_diagnostics">logs, crash, bug report, debug, support, logcat</string>
-    <string name="settings_keywords_about">version, license, open source, github, reddit, contact, changelog</string>
-    <string name="settings_changelog_version">Version %1$s</string>
-    <string name="settings_changelog_installed">Installed</string>
-    <string name="settings_changelog_prerelease">Pre-release</string>
-    <string name="settings_changelog_all_releases">All releases on GitHub</string>
-    <string name="settings_changelog_expand">Show changes</string>
-    <string name="settings_changelog_collapse">Hide changes</string>
+    <string name="settings_keywords_about">version, license, open source, github, reddit, contact</string>
     <string name="settings_creator_role">Creator and developer of Flow</string>
     <string name="device_info_section_device">Device</string>
     <string name="device_info_section_system">System</string>

@@ -1,9 +1,0 @@
-FLOW CHANGE LOG
-VERSION: 3.0.6
-DATE: 2026-11-24
-STATUS: stable
-
-HIGHLIGHTS
-- Removed obsolete YouTube Music player residue, unused preferences and dead caches
-- Cleaned up quality and download settings
-- Maintained core video playback, offline downloads and local media features

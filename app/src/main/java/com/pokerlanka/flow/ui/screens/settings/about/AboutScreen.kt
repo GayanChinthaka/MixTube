@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Gavel
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.SettingsRemote
@@ -50,7 +49,7 @@ import com.pokerlanka.flow.ui.components.settings.nav
 import com.pokerlanka.flow.ui.screens.settings.index.AboutIndex
 import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 
-private enum class AboutDialog { CHANGELOG, DEVICE, NOTICES }
+private enum class AboutDialog { DEVICE, NOTICES }
 
 private const val WEBSITE_URL = "https://flow-tube.org"
 private const val GITHUB_URL = "https://github.com/GayanChinthaka/Flow"
@@ -86,7 +85,6 @@ internal fun AboutScreen(
             row(AboutIndex.creator.key) { shape -> CreatorRow(shape = shape, onClick = { open(CREATOR_URL) }) }
         }
         group(key = "about.app", header = R.string.section_app) {
-            nav(AboutIndex.changelog, icon = Icons.Outlined.History, showChevron = false, onClick = { dialog = AboutDialog.CHANGELOG })
             nav(
                 DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE),
                 icon = Icons.Outlined.SettingsRemote,
@@ -115,7 +113,6 @@ internal fun AboutScreen(
     }
 
     when (dialog) {
-        AboutDialog.CHANGELOG -> ChangelogSheet(onDismiss = { dialog = null })
         AboutDialog.DEVICE -> DeviceInfoDialog(onDismiss = { dialog = null })
         AboutDialog.NOTICES -> NoticesDialog(onDismiss = { dialog = null })
         null -> Unit
