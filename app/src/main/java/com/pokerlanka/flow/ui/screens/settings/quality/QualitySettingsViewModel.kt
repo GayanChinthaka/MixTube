@@ -1,11 +1,11 @@
 package com.pokerlanka.flow.ui.screens.settings.quality
 
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.ThumbnailQuality
 import com.pokerlanka.flow.data.local.VideoCodec
 import com.pokerlanka.flow.data.local.VideoQuality
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel

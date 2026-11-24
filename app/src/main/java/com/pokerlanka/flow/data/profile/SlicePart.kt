@@ -22,7 +22,6 @@ private val ProfileStateKeys =
         "upcoming_video_reminders",
         "deep_flow_active",
         "deep_flow_activated_at",
-        "app_icon_suffix",
     )
 
 /**

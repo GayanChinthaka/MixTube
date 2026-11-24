@@ -29,7 +29,6 @@ import com.pokerlanka.flow.data.local.WatchProgressStore
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.DeArrowRepository
 import com.pokerlanka.flow.data.repository.OriginalTitleRepository
-import com.pokerlanka.flow.platform.AppIconController
 import com.pokerlanka.flow.platform.AppUiMode
 import com.pokerlanka.flow.platform.AppUiRoot
 import com.pokerlanka.flow.platform.DeviceFormFactorDetector
@@ -64,7 +63,6 @@ internal fun FlowRoot(
     deArrow: DeArrowRepository,
     aiList: AiListRepository,
     watchProgress: WatchProgressStore,
-    appIconController: AppIconController,
     onUiRoot: (AppUiRoot) -> Unit,
 ) {
     // Nothing is composed until the theme is known: the splash covers the wait, and the app
@@ -117,8 +115,7 @@ internal fun FlowRoot(
 
     FlowTheme(theme) {
         val splashTone = splashTone(MaterialTheme.colorScheme.background)
-        val selectedIcon by appIconController.selected.collectAsState(initial = null)
-        LaunchedEffect(splashTone, selectedIcon) { splashController.rememberTheme(splashTone, appIconController.activeSuffix()) }
+        LaunchedEffect(splashTone) { splashController.rememberTheme(splashTone) }
 
         // Date preferences: five DataStore flows used to be opened per video card,
         // metadata line, info section, description sheet and info dialog.
@@ -185,10 +182,7 @@ internal fun FlowRoot(
                                     currentTone = splashTone.name,
                                     onSplashTone = { name ->
                                         SplashTone.entries.firstOrNull { it.name == name }?.let {
-                                            splashController.rememberTheme(
-                                                it,
-                                                appIconController.activeSuffix(),
-                                            )
+                                            splashController.rememberTheme(it)
                                         }
                                     },
                                 )

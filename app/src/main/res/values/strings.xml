@@ -590,8 +590,6 @@
     <string name="notif_interval_12h">12 hours</string>
     <string name="notif_interval_24h">24 hours</string>
     <string name="settings_item_theme">Theme</string>
-    <string name="settings_item_app_icon">App Icon</string>
-    <string name="settings_item_app_icon_subtitle">Customize your launcher icon</string>
     <string name="settings_item_app_language">App Language</string>
     <string name="settings_item_app_language_subtitle">Use your device language or choose one manually</string>
     <string name="settings_item_buffer_subtitle">Configure video buffering behavior</string>
@@ -616,26 +614,6 @@
     <string name="appearance_color_alpha">Opacity</string>
     <string name="appearance_system_light_theme">Light mode theme</string>
     <string name="appearance_system_dark_theme">Dark mode theme</string>
-    <!-- App Icon Picker -->
-    <string name="app_icon_picker_warning">Changing the icon may remove Flow from your home screen for a moment. Add it back from the app drawer if needed.</string>
-    <string name="app_icon_apply_toast">Icon updated - your launcher will refresh</string>
-    <string name="icon_name_flow_red">Flow Red</string>
-    <string name="icon_name_flow_light">Flow Light</string>
-    <string name="icon_name_flow_play">Flow Play</string>
-    <string name="icon_name_amoled">AMOLED Dark</string>
-    <string name="icon_name_monochrome">Monochrome</string>
-    <string name="icon_name_ghost">Ghost</string>
-    <string name="icon_name_dynamic">Material You</string>
-    <string name="icon_name_material_sky">Material Sky</string>
-    <string name="icon_name_material_mint">Material Mint</string>
-    <string name="icon_name_expressive_scallop">Scallop</string>
-    <string name="icon_name_expressive_segmented">Segmented F</string>
-    <string name="icon_name_expressive_play">Sunny Play</string>
-    <string name="icon_name_expressive_sky">Sky Clover</string>
-    <string name="icon_name_expressive_mint">Mint Flower</string>
-    <string name="icon_name_expressive_cookie">Night Cookie</string>
-    <string name="icon_name_expressive_oval">Oval</string>
-    <string name="icon_name_expressive_pill">Pill</string>
     <!-- Player Appearance -->
     <string name="player_appearance_title">Player Appearance</string>
     <string name="player_appearance_haptics_title">Vibration</string>
@@ -3041,7 +3019,6 @@
     <string name="settings_theme_palettes">Palettes</string>
     <string name="settings_keywords_theme">dark mode, night mode, light mode, colours, palette, accent</string>
     <string name="settings_keywords_style">dark mode, night mode, light mode, amoled, pure black, oled</string>
-    <string name="settings_keywords_app_icon">launcher, home screen icon, logo</string>
     <string name="settings_keywords_interface_mode">tv, television, leanback, tablet layout</string>
     <string name="settings_keywords_nav_bar">bottom bar, tabs, navigation rail</string>
     <string name="settings_keywords_nav_labels">labels, names, icons only, text</string>

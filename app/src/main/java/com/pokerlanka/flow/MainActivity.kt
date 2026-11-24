@@ -28,7 +28,6 @@ import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.DeArrowRepository
 import com.pokerlanka.flow.data.repository.OriginalTitleRepository
 import com.pokerlanka.flow.data.translation.TextTranslator
-import com.pokerlanka.flow.platform.AppIconController
 import com.pokerlanka.flow.platform.AppUiRoot
 import com.pokerlanka.flow.platform.PlayerKeyboardShortcutHelp
 import com.pokerlanka.flow.player.BackgroundPlaybackPolicy
@@ -83,9 +82,6 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var lifecyclePlaybackPreferences: LifecyclePlaybackPreferences
-
-    @Inject
-    lateinit var appIconController: AppIconController
 
     @Inject
     lateinit var appFontPreferences: AppFontPreferences
@@ -212,7 +208,6 @@ class MainActivity : ComponentActivity() {
                     deArrow = deArrow,
                     aiList = aiList,
                     watchProgress = watchProgress,
-                    appIconController = appIconController,
                     onUiRoot = { cachedAppUiRoot = it },
                 )
             }

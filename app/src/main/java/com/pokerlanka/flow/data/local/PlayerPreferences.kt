@@ -555,9 +555,6 @@ class PlayerPreferences(
         val MUSIC_CACHE_SIZE_MB = device(intPreferencesKey("music_cache_size_mb"))
         val ARTWORK_CACHE_SIZE_MB = device(intPreferencesKey("artwork_cache_size_mb"))
 
-        // App icon — stores the component suffix of the currently selected launcher icon
-        val APP_ICON_SUFFIX = device(stringPreferencesKey("app_icon_suffix"))
-
         // Newest-first, newline-delimited so the list can be trimmed to a bounded size.
         val UNPLAYABLE_VIDEO_IDS = device(stringPreferencesKey("unplayable_video_ids"))
 
@@ -3593,19 +3590,6 @@ class PlayerPreferences(
     }
 
     // Show region picker globe icon in CategoriesScreen top bar
-    // Selected app icon — component suffix string saved on each icon switch so it can be backed up/restored
-    val selectedAppIcon: Flow<String?> =
-        context.devicePreferencesDataStore.data
-            .map { preferences ->
-                preferences[DeviceKeys.APP_ICON_SUFFIX]
-            }
-
-    suspend fun setSelectedAppIcon(suffix: String) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.APP_ICON_SUFFIX] = suffix
-        }
-    }
-
     // Video title max lines in the player info section — 0 means no limit (Int.MAX_VALUE)
 
     /**

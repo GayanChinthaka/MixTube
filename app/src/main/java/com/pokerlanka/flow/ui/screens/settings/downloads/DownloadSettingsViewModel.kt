@@ -5,8 +5,6 @@ import android.os.Environment
 import android.os.StatFs
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.AutoDownloadMode
 import com.pokerlanka.flow.data.local.DEFAULT_CONCURRENT_DOWNLOADS
 import com.pokerlanka.flow.data.local.DownloadDialogStyle
@@ -22,6 +20,8 @@ import com.pokerlanka.flow.data.video.storage.DownloadDestination
 import com.pokerlanka.flow.data.video.storage.DownloadFiles
 import com.pokerlanka.flow.data.video.storage.DownloadLocation
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

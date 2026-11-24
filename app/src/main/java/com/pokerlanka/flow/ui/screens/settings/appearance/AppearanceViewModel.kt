@@ -1,6 +1,5 @@
 package com.pokerlanka.flow.ui.screens.settings.appearance
 
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.data.local.AppFontPreferences
 import com.pokerlanka.flow.data.local.AppFontSelection
 import com.pokerlanka.flow.data.local.AppUiModePreferences
@@ -15,13 +14,12 @@ import com.pokerlanka.flow.data.local.NavBarScroll
 import com.pokerlanka.flow.data.local.NavBarStyle
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.VideoCardStyle
-import com.pokerlanka.flow.platform.AppIconController
 import com.pokerlanka.flow.platform.AppUiMode
 import com.pokerlanka.flow.ui.components.layout.navigation.NavigationVisibility
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import com.pokerlanka.flow.ui.theme.ThemeVariant
-import com.pokerlanka.flow.util.AppIcons
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +34,6 @@ class AppearanceViewModel
     constructor(
         private val preferences: PlayerPreferences,
         private val uiModePreferences: AppUiModePreferences,
-        private val appIconController: AppIconController,
         private val localDataManager: LocalDataManager,
         fontPreferences: AppFontPreferences,
     ) : SettingsViewModel() {
@@ -83,20 +80,7 @@ class AppearanceViewModel
         val navTabOrder = preferences.navTabOrder.asState(DEFAULT_NAV_TAB_ORDER)
         val defaultNavTabIndex = preferences.defaultNavTabIndex.asState(0)
 
-        private val _appIcon = MutableStateFlow(AppIcons.DEFAULT_SUFFIX)
-        val appIcon: StateFlow<String> = _appIcon.asStateFlow()
-
-        init {
-            write { _appIcon.value = appIconController.activeSuffix() }
-        }
-
         fun setInterfaceMode(mode: AppUiMode) = write { uiModePreferences.setMode(mode) }
-
-        fun setAppIcon(suffix: String) =
-            write {
-                appIconController.apply(suffix)
-                _appIcon.value = suffix
-            }
 
         val skeletonGradient = localDataManager.skeletonGradient.asState(false)
         val marqueeEnabled = localDataManager.marqueeEnabled.asState(true)

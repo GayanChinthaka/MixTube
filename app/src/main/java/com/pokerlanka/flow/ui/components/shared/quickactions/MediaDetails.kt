@@ -24,7 +24,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.innertube.YouTube
 import com.pokerlanka.flow.innertube.models.MediaInfo
@@ -34,6 +33,7 @@ import com.pokerlanka.flow.ui.components.shared.rememberDateDisplaySettings
 import com.pokerlanka.flow.ui.components.shared.rememberDateLabels
 import com.pokerlanka.flow.utils.DateContext
 import com.pokerlanka.flow.utils.formatDuration
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

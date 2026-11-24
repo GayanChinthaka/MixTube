@@ -25,9 +25,7 @@ import com.pokerlanka.flow.data.profile.seedFor
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.innertube.YouTube
 import com.pokerlanka.flow.notification.AutoBackupWorker
-import com.pokerlanka.flow.platform.AppIconEntryPoint
 import com.pokerlanka.flow.player.audio.AudioEffectsEntryPoint
-import com.pokerlanka.flow.util.AppIcons
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
@@ -151,11 +149,6 @@ class BackupRepository(
             .fromApplication(context.applicationContext, AudioEffectsEntryPoint::class.java)
             .equalizerRepository()
     }
-    private val appIconController by lazy {
-        EntryPointAccessors
-            .fromApplication(context.applicationContext, AppIconEntryPoint::class.java)
-            .appIconController()
-    }
     private val localDataManager = LocalDataManager(context)
     private val appFontPreferences = AppFontPreferences(context)
     private val gson =
@@ -203,19 +196,9 @@ class BackupRepository(
         val localSettings = localDataManager.getExportData()
         val searchSettings = searchHistoryRepo.getSettingsBackup()
         val fontSettings = appFontPreferences.getSettingsBackup()
-        val activeIconSuffix = detectActiveIconSuffix().takeIf { includeDevice }
         val equalizerSettings = mapOf(EqStateJson.KEY to equalizer.exportJson())
         val exportedStrings =
-            if (activeIconSuffix != null) {
-                playerSettings.strings +
-                    mapOf("app_icon_suffix" to activeIconSuffix) +
-                    localSettings.strings +
-                    searchSettings.strings +
-                    fontSettings.strings +
-                    equalizerSettings
-            } else {
-                playerSettings.strings + localSettings.strings + searchSettings.strings + fontSettings.strings + equalizerSettings
-            }
+            playerSettings.strings + localSettings.strings + searchSettings.strings + fontSettings.strings + equalizerSettings
         return SettingsBackup(
             strings = exportedStrings,
             booleans = playerSettings.booleans + localSettings.booleans + searchSettings.booleans,
@@ -269,17 +252,6 @@ class BackupRepository(
 
         if (videos.isNotEmpty()) {
             FlowNeuroEngine.bootstrapFromWatchHistory(context, videos)
-        }
-    }
-
-    /** Detect which launcher icon alias is currently enabled via PackageManager. */
-    private fun detectActiveIconSuffix(): String? {
-        val pm = context.packageManager
-        val pkg = context.packageName
-        return AppIcons.ALL_SUFFIXES.firstOrNull { suffix ->
-            pm.getComponentEnabledSetting(
-                ComponentName(pkg, "${AppIcons.NAMESPACE}$suffix"),
-            ) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         }
     }
 
@@ -1713,10 +1685,6 @@ class BackupRepository(
             searchHistoryRepo.restoreSettings(settings)
             appFontPreferences.restoreSettings(settings)
             AutoBackupWorker.applySchedule(context)
-            val savedIconSuffix = settings.strings["app_icon_suffix"]
-            if (!savedIconSuffix.isNullOrEmpty() && AppIcons.ALL_SUFFIXES.contains(savedIconSuffix)) {
-                appIconController.apply(savedIconSuffix)
-            }
         }
     }
 

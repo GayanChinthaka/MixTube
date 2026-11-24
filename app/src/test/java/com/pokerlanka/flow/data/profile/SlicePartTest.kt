@@ -31,7 +31,7 @@ class SlicePartTest {
             contentPreferences = ContentPreferencesBackup(blockedChannels = setOf("UCx")),
             settings =
                 SettingsBackup(
-                    strings = mapOf("app_icon_suffix" to "Red", "theme_mode" to "DARK", "upcoming_video_reminders" to "[]"),
+                    strings = mapOf("theme_mode" to "DARK", "upcoming_video_reminders" to "[]"),
                     booleans = mapOf("deep_flow_active" to true, "autoplay_enabled" to false),
                     longs = mapOf("deep_flow_activated_at" to 5L),
                     stringSets =

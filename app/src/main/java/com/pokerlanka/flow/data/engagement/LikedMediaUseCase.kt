@@ -13,9 +13,7 @@ class LikedMediaUseCase
         private val likes: LikedVideosRepository,
     ) {
         /** Unlikes [videoIds]; the result is what [restore] needs to undo it. */
-        suspend fun unlike(videoIds: Collection<String>): List<LikedVideoInfo> {
-            return likes.takeLikes(videoIds)
-        }
+        suspend fun unlike(videoIds: Collection<String>): List<LikedVideoInfo> = likes.takeLikes(videoIds)
 
         suspend fun restore(taken: List<LikedVideoInfo>) {
             likes.restoreLikes(taken)
