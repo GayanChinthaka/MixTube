@@ -44,7 +44,6 @@ object NotificationHelper {
     const val CHANNEL_DOWNLOADS = "downloads_channel"
     const val CHANNEL_SUBSCRIPTIONS = "subscriptions_channel"
     const val CHANNEL_PLAYBACK = "playback_channel"
-    const val CHANNEL_MUSIC_PLAYBACK = "music_playback_channel"
     const val CHANNEL_GENERAL = "general_channel"
     const val CHANNEL_REMINDERS = "reminders_channel"
     const val CHANNEL_UPDATES = "updates_channel"
@@ -159,19 +158,6 @@ object NotificationHelper {
                     enableVibration(false)
                 }
 
-            // Music playback channel - Low importance for background music
-            val musicPlaybackChannel =
-                NotificationChannel(
-                    CHANNEL_MUSIC_PLAYBACK,
-                    context.getString(R.string.notification_channel_music_playback),
-                    NotificationManager.IMPORTANCE_LOW,
-                ).apply {
-                    description = context.getString(R.string.notification_channel_music_playback_description)
-                    setShowBadge(false)
-                    enableLights(false)
-                    enableVibration(false)
-                }
-
             // General notifications channel
             val generalChannel =
                 NotificationChannel(
@@ -234,7 +220,6 @@ object NotificationHelper {
                     downloadsChannel,
                     subscriptionsChannel,
                     playbackChannel,
-                    musicPlaybackChannel,
                     generalChannel,
                     remindersChannel,
                     updatesChannel,

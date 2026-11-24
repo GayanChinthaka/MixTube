@@ -134,13 +134,8 @@ fun NavGraphBuilder.flowAppGraph(
         )
     }
 
-    page("subscriptions") { backStackEntry ->
-        val openMusic by backStackEntry.savedStateHandle
-            .getStateFlow(OPEN_MUSIC_SUBSCRIPTIONS, false)
-            .collectAsStateWithLifecycle()
+    page("subscriptions") {
         SubscriptionsScreen(
-            openMusicSubscriptions = openMusic,
-            onMusicSubscriptionsOpened = { backStackEntry.savedStateHandle[OPEN_MUSIC_SUBSCRIPTIONS] = false },
             onVideoClick = { video ->
                 navController.openVideoOrShorts(video, disableShortsPlayer) {
                     playerViewModel.playVideo(it)

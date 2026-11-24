@@ -19,7 +19,6 @@ import com.pokerlanka.flow.platform.AppIconController
 import com.pokerlanka.flow.platform.AppUiMode
 import com.pokerlanka.flow.ui.components.layout.navigation.NavigationVisibility
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
-import com.pokerlanka.flow.ui.theme.GridItemSize
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import com.pokerlanka.flow.ui.theme.ThemeVariant
 import com.pokerlanka.flow.util.AppIcons
@@ -49,10 +48,6 @@ class AppearanceViewModel
 
         val homeViewMode = preferences.homeViewMode.asState(HomeViewMode.GRID)
         val homeColumns = preferences.homeFeedColumns.asState(HomeFeedColumns.AUTO)
-        val gridItemSize =
-            preferences.gridItemSize
-                .map { raw -> GridItemSize.entries.firstOrNull { it.name == raw } ?: GridItemSize.BIG }
-                .asState(GridItemSize.BIG)
         val libraryPreviews = preferences.libraryShelfPreviewsEnabled.asState(true)
         val separatePlaylists = preferences.separatePlaylistKinds.asState(false)
         val appLogo = preferences.showAppLogoIcon.asState(true)
@@ -128,8 +123,6 @@ class AppearanceViewModel
         fun setHomeViewMode(mode: HomeViewMode) = write { preferences.setHomeViewMode(mode) }
 
         fun setHomeColumns(columns: HomeFeedColumns) = write { preferences.setHomeFeedColumns(columns) }
-
-        fun setGridItemSize(size: GridItemSize) = write { preferences.setGridItemSize(size.name) }
 
         fun setLibraryPreviews(enabled: Boolean) = write { preferences.setLibraryShelfPreviewsEnabled(enabled) }
 

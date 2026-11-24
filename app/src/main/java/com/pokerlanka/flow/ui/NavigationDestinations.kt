@@ -43,9 +43,6 @@ internal fun NavController.openDownloads(
     }
 }
 
-/** Set on the Subscriptions entry to open its management view on the Music tab once. */
-internal const val OPEN_MUSIC_SUBSCRIPTIONS = "open_music_subscriptions"
-
 /** Switches tabs the way the bar does: one copy per tab, each keeping its own saved state. */
 internal fun NavController.navigateToTab(
     tab: FlowTab,

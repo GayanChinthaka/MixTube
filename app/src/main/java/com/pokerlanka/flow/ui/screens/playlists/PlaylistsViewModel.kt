@@ -37,9 +37,6 @@ class PlaylistsViewModel
 
         val compactLayout: StateFlow<Boolean> = preferences.playlistsCompactLayout.stateIn(viewModelScope, sharing, false)
 
-        /** Null until read, so the page never flashes Videos before switching to a remembered Music. */
-        val showMusic: StateFlow<Boolean?> = preferences.playlistsShowMusic.stateIn(viewModelScope, sharing, null)
-
         init {
             observePlaylists()
         }

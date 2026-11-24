@@ -12,7 +12,6 @@ import com.pokerlanka.flow.data.engagement.VideoFeedbackUseCase
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.local.entity.DownloadItemStatus
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.video.MusicVideoVersions
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.data.video.AutoDownloadTrigger
 import com.pokerlanka.flow.data.video.VideoDownloadManager
@@ -62,7 +61,6 @@ class QuickActionsViewModel
         private val downloadOptions: VideoDownloadOptionsLoader,
         private val likedMedia: LikedMediaUseCase,
         private val playerManager: Provider<EnhancedPlayerManager>,
-        private val musicVideos: MusicVideoVersions,
         private val autoDownload: AutoDownloadTrigger,
         private val aiReporter: AiChannelReporter,
     ) : ViewModel() {

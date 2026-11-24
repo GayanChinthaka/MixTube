@@ -8,12 +8,9 @@ import com.pokerlanka.flow.data.engagement.VideoFeedbackUseCase
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.music.model.MusicTrack
-import com.pokerlanka.flow.data.music.video.MusicVideoVersions
 import com.pokerlanka.flow.data.video.AutoDownloadTrigger
 import com.pokerlanka.flow.data.video.VideoDownloadOptions
 import com.pokerlanka.flow.data.video.VideoDownloadOptionsLoader
-import com.pokerlanka.flow.innertube.models.SongItem
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -63,9 +60,6 @@ class QuickActionsMessagesTest {
         unmockkAll()
     }
 
-    private var videoSearch: suspend (String) -> List<SongItem> = { emptyList() }
-    private val song = MusicTrack("song", "Anti-Hero", "Taylor Swift", "", 201, channelId = "ts")
-
     private val playlistRepository: PlaylistRepository = mockk(relaxed = true)
     private val autoDownloads = MutableSharedFlow<String>(extraBufferCapacity = 1)
     private val autoDownload: AutoDownloadTrigger = mockk(relaxed = true) { every { queued } returns autoDownloads }
@@ -80,7 +74,6 @@ class QuickActionsMessagesTest {
             downloadOptions = loader,
             likedMedia = mockk(relaxed = true),
             playerManager = { mockk(relaxed = true) },
-            musicVideos = MusicVideoVersions { videoSearch(it) },
             autoDownload = autoDownload,
             aiReporter = mockk(relaxed = true),
         )

@@ -26,7 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.newmusic.InnertubeMusicService
+import com.pokerlanka.flow.innertube.YouTube
 import com.pokerlanka.flow.innertube.models.MediaInfo
 import com.pokerlanka.flow.ui.components.shared.FlowLoadingIndicator
 import com.pokerlanka.flow.ui.components.shared.FlowNavRow
@@ -79,7 +79,7 @@ class MediaDetailsViewModel
             }
             _state.value = MediaDetailsState(durationSeconds = subject.durationSeconds?.takeIf { it > 0 })
             viewModelScope.launch {
-                val info = runCatching { InnertubeMusicService.getMediaInfo(subject.videoId) }.getOrNull()
+                val info = runCatching { YouTube.getMediaInfo(subject.videoId).getOrNull() }.getOrNull()
                 val duration =
                     info?.durationSeconds?.takeIf { it > 0 }
                         ?: subject.durationSeconds?.takeIf { it > 0 }

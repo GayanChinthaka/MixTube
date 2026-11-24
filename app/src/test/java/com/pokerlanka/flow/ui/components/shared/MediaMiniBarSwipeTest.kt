@@ -23,10 +23,4 @@ class MediaMiniBarSwipeTest {
         assertThat(MiniBarSwipeAction.fromString("SOMETHING_OLD")).isEqualTo(MiniBarSwipeAction.CLOSE)
         assertThat(MiniBarSwipeAction.fromString("NEXT")).isEqualTo(MiniBarSwipeAction.NEXT)
     }
-
-    @Test
-    fun `the music bar acts only on close, next and previous`() {
-        assertThat(MiniBarSwipeAction.entries.filter { it.appliesToMusic })
-            .containsExactly(MiniBarSwipeAction.CLOSE, MiniBarSwipeAction.NEXT, MiniBarSwipeAction.PREVIOUS)
-    }
 }

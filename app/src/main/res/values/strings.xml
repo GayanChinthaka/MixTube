@@ -707,7 +707,7 @@
     <string name="mini_player_action_tuck">Tuck away</string>
     <string name="mini_bar_swipe_left">Swipe left</string>
     <string name="mini_bar_swipe_right">Swipe right</string>
-    <string name="mini_bar_swipe_subtitle">For the music bar and the background video bar</string>
+    <string name="mini_bar_swipe_subtitle">For the mini bar and background player</string>
     <string name="playlist_swipe_left">Playlist swipe left</string>
     <string name="playlist_swipe_right">Playlist swipe right</string>
     <string name="playlist_swipe_subtitle">For videos in your playlists</string>
@@ -875,7 +875,7 @@
     <string name="settings_profile_menu_settings_summary">Hide the settings icon and open Settings from your profile</string>
     <string name="settings_top_bar_profile_keywords">profile, avatar, account, top bar, settings icon, gear</string>
     <string name="settings_top_bar_hide_on_scroll_title">Hide top bar on scroll</string>
-    <string name="settings_top_bar_hide_on_scroll_summary">On Home, Subscriptions and Music</string>
+    <string name="settings_top_bar_hide_on_scroll_summary">On Home and Subscriptions</string>
     <string name="settings_top_bar_hide_on_scroll_keywords">top bar, header, chips, scroll, hide, status bar</string>
     <string name="settings_video_card_style_title">Card style</string>
     <string name="settings_video_card_style_summary">Full width takes the corners off thumbnails on Home and Subscriptions</string>
@@ -1896,7 +1896,7 @@
     <string name="import_engine_failed">Failed to import engine profile</string>
     <!-- Master Backup -->
     <string name="master_backup_title">Master Backup</string>
-    <string name="master_backup_subtitle">App data, the video engine and the music engine in one file</string>
+    <string name="master_backup_subtitle">App data and the recommendation engine in one file</string>
     <string name="master_backup_export_success">Master backup saved successfully</string>
     <string name="master_backup_export_failed">Failed to export master backup</string>
     <string name="import_master_backup_title">Import Master Backup</string>
@@ -2776,7 +2776,6 @@
     <string name="notification_channel_downloads_description">Shows download progress and completion</string>
     <string name="notification_channel_new_videos_description">Notifications when subscribed channels upload new videos</string>
     <string name="notification_channel_video_playback_description">Video playback controls</string>
-    <string name="notification_channel_music_playback_description">Music playback controls</string>
     <string name="notification_download_progress_description">Video and audio download progress</string>
     <string name="notification_channel_general_description">General app notifications</string>
     <string name="notification_channel_break_reminders_description">Bedtime and break reminders</string>
@@ -2785,7 +2784,6 @@
     <string name="notification_channel_downloads">Downloads</string>
     <string name="notification_channel_new_videos">New Videos</string>
     <string name="notification_channel_video_playback">Video Playback</string>
-    <string name="notification_channel_music_playback">Music Playback</string>
     <string name="notification_channel_general">General</string>
     <string name="notification_channel_reminders">Reminders</string>
     <string name="notification_channel_updates">App Updates</string>
@@ -3039,8 +3037,6 @@
     <string name="settings_section_layout">Layout</string>
     <string name="settings_section_video_cards">Video cards</string>
     <string name="settings_section_more">More</string>
-    <string name="settings_music_artwork_size_title">Music artwork size</string>
-    <string name="settings_music_artwork_size_summary">Size of album art and cards on music pages</string>
     <string name="settings_section_tabs">Tabs</string>
     <string name="settings_section_tab_order">Order and default tab</string>
     <string name="settings_theme_follow_system">Follow system</string>
@@ -3135,7 +3131,6 @@
     <string name="settings_seconds_value">%1$s s</string>
     <string name="settings_quality_tab_video">Video</string>
     <string name="settings_quality_tab_shorts">Shorts</string>
-    <string name="settings_quality_tab_music">Music</string>
     <string name="settings_section_thumbnails">Thumbnails</string>
     <string name="thumbnail_quality_high">High</string>
     <string name="thumbnail_quality_medium">Medium</string>
@@ -3151,7 +3146,6 @@
     <string name="settings_quality_mobile">On mobile data</string>
     <string name="settings_section_resolution">Resolution</string>
     <string name="settings_section_codec">Codec</string>
-    <string name="settings_music_quality_auto_summary">High on Wi-Fi, medium on mobile data</string>
     <string name="settings_keywords_quality">resolution, 1080p, 4k, hd, data usage</string>
     <string name="settings_keywords_codec">h264, avc, vp9, av1, hardware decoding</string>
     <string name="settings_quality_preferred_codec">Preferred codec</string>
@@ -3641,8 +3635,6 @@
     <string name="discover_channels_suggested_footer">Channels you have watched a few times without subscribing.</string>
     <string name="discover_channels_like_yours">Channels like yours</string>
     <string name="discover_channels_like_yours_footer">Channels YouTube lists next to several of the ones you follow or watch.</string>
-    <string name="settings_auto_download_likes_title">Download liked songs</string>
-    <string name="settings_auto_download_likes_summary">Songs you like are saved for offline</string>
     <string name="settings_auto_download_opened_title">Download videos you open</string>
     <string name="settings_auto_download_opened_summary">Uses your default quality and codec</string>
     <string name="auto_download_wifi">On Wi-Fi</string>

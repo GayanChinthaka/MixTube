@@ -69,8 +69,6 @@ fun SubscriptionsScreen(
     onShortClick: (ShortsQueueSource) -> Unit = {},
     onChannelClick: (Channel) -> Unit = {},
     modifier: Modifier = Modifier,
-    openMusicSubscriptions: Boolean = false,
-    onMusicSubscriptionsOpened: () -> Unit = {},
     viewModel: SubscriptionsViewModel = sharedSubscriptionsViewModel(),
 ) {
     val context = LocalContext.current
@@ -90,12 +88,6 @@ fun SubscriptionsScreen(
 
     var isManagingSubs by rememberSaveable { mutableStateOf(false) }
     var manageShowsMusic by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(openMusicSubscriptions) {
-        if (!openMusicSubscriptions) return@LaunchedEffect
-        manageShowsMusic = true
-        isManagingSubs = true
-        onMusicSubscriptionsOpened()
-    }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showSortMenu by remember { mutableStateOf(false) }
     var showGroupsDialog by remember { mutableStateOf(false) }

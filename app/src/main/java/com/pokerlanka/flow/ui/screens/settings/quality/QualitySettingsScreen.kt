@@ -3,7 +3,6 @@ package com.pokerlanka.flow.ui.screens.settings.quality
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DataUsage
-import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.runtime.Composable
@@ -17,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.local.MusicAudioQuality
 import com.pokerlanka.flow.data.local.ThumbnailQuality
 import com.pokerlanka.flow.data.local.VideoCodec
 import com.pokerlanka.flow.data.local.VideoQuality
@@ -58,7 +56,6 @@ internal fun QualitySettingsScreen(
     val videoMobile by viewModel.videoMobile.collectAsStateWithLifecycle()
     val shortsWifi by viewModel.shortsWifi.collectAsStateWithLifecycle()
     val shortsMobile by viewModel.shortsMobile.collectAsStateWithLifecycle()
-    val music by viewModel.music.collectAsStateWithLifecycle()
     val codec by viewModel.codec.collectAsStateWithLifecycle()
     val fallbackCodec by viewModel.fallbackCodec.collectAsStateWithLifecycle()
     val thumbnailsWifi by viewModel.thumbnailsWifi.collectAsStateWithLifecycle()
@@ -70,7 +67,6 @@ internal fun QualitySettingsScreen(
         listOf(
             FlowToggleOption(SettingsTabs.QUALITY_VIDEO, stringResource(R.string.settings_quality_tab_video), Icons.Outlined.SmartDisplay),
             FlowToggleOption(SettingsTabs.QUALITY_SHORTS, stringResource(R.string.settings_quality_tab_shorts), Icons.Outlined.Slideshow),
-            FlowToggleOption(SettingsTabs.QUALITY_MUSIC, stringResource(R.string.settings_quality_tab_music), Icons.Outlined.MusicNote),
         )
     val videoWifiLabel = stringResource(videoQualityLabel(videoWifi))
     val videoMobileLabel = stringResource(videoQualityLabel(videoMobile))
@@ -80,8 +76,6 @@ internal fun QualitySettingsScreen(
     val fallbackLabel = codecLabel(fallbackCodec)
     val thumbnailsWifiLabel = stringResource(thumbnailQualityLabel(thumbnailsWifi))
     val thumbnailsMobileLabel = stringResource(thumbnailQualityLabel(thumbnailsMobile))
-    val musicLabels = MusicQualities.associateWith { stringResource(musicQualityLabel(it)) }
-    val musicAutoSummary = stringResource(R.string.settings_music_quality_auto_summary)
 
     SettingsPage(
         title = stringResource(R.string.quality),
@@ -109,20 +103,6 @@ internal fun QualitySettingsScreen(
                     })
                 }
                 notice("quality.shorts.notice", text = { stringResource(R.string.shorts_quality_warning) }, icon = Icons.Outlined.DataUsage)
-            }
-
-            SettingsTabs.QUALITY_MUSIC -> {
-                group(key = QualityIndex.music.key, header = R.string.music_quality_header) {
-                    MusicQualities.forEach { quality ->
-                        option(
-                            key = "quality.music.${quality.name}",
-                            label = musicLabels.getValue(quality),
-                            supportingText = musicAutoSummary.takeIf { quality == MusicAudioQuality.AUTO },
-                            selected = music == quality,
-                            onClick = { viewModel.setMusic(quality) },
-                        )
-                    }
-                }
             }
 
             else -> {

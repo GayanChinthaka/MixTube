@@ -68,13 +68,6 @@ internal object DownloadsIndex {
             R.string.settings_section_download_defaults,
             summary = R.string.download_ask_every_time_summary,
         )
-    val autoDownloadLikes =
-        entry(
-            "auto_download_likes",
-            R.string.settings_auto_download_likes_title,
-            R.string.settings_section_download_defaults,
-            summary = R.string.settings_auto_download_likes_summary,
-        )
     val autoDownloadOpened =
         entry(
             "auto_download_opened",
@@ -157,7 +150,6 @@ internal object DownloadsIndex {
             musicQuality,
             menuStyle,
             askEveryTime,
-            autoDownloadLikes,
             autoDownloadOpened,
             wifiOnly,
             subtitleFile,

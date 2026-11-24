@@ -67,7 +67,6 @@ enum class SettingsDestination(
 object SettingsTabs {
     const val QUALITY_VIDEO = "video"
     const val QUALITY_SHORTS = "shorts"
-    const val QUALITY_MUSIC = "music"
     const val BACKUP_EXPORT = "export"
     const val BACKUP_IMPORT = "import"
     const val BACKUP_AUTO = "auto"

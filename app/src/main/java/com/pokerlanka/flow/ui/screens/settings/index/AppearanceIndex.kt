@@ -42,14 +42,6 @@ internal object AppearanceIndex {
             section = R.string.settings_section_layout,
             destination = page,
         )
-    val musicArtworkSize =
-        SettingEntry(
-            key = "appearance.music_artwork_size",
-            title = R.string.settings_music_artwork_size_title,
-            summary = R.string.settings_music_artwork_size_summary,
-            section = R.string.settings_section_layout,
-            destination = page,
-        )
     val libraryPreviews =
         SettingEntry(
             key = "appearance.library_previews",
@@ -222,7 +214,6 @@ internal object AppearanceIndex {
             highlightNewSettingsDays,
             homeViewMode,
             homeColumns,
-            musicArtworkSize,
             libraryPreviews,
             separatePlaylists,
             appLogo,

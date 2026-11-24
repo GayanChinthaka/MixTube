@@ -7,7 +7,6 @@ prefs_datastore	app_ui_mode	main:data/local/AppUiModePreferences.kt	DEVICE	-	TV 
 prefs_datastore	local_media	main:data/localmedia/LocalMediaPreferences.kt	DEVICE	-	Describes the device's media folders.
 prefs_datastore	subscriptions	main:data/local/SubscriptionRepository.kt	PROFILE	library	Followed channels.
 prefs_datastore	liked_videos	main:data/local/LikedVideosRepository.kt	PROFILE	library	Likes.
-prefs_datastore	playlists	main:data/music/PlaylistRepository.kt	PROFILE	library	Music playlists.
 prefs_datastore	view_history	main:data/local/ViewHistory.kt	PROFILE	library	Watch progress.
 prefs_datastore	search_history	main:data/local/SearchHistoryRepository.kt	PROFILE	library	Searches.
 prefs_datastore	watch_later_metadata_migration	main:data/local/WatchLaterMetadataMigrationStore.kt	PROFILE	library	Progress over one profile's Watch Later; seeded as done for new profiles.

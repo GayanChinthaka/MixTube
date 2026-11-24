@@ -97,7 +97,6 @@ class PlayerPreferences(
         val QUEUE_AUTOPLAY_ENABLED = booleanPreferencesKey("queue_autoplay_enabled")
         val START_VIDEOS_PAUSED = booleanPreferencesKey("start_videos_paused")
         val OPEN_VIDEOS_FULLSCREEN = booleanPreferencesKey("open_videos_fullscreen")
-        val MUSIC_ENDLESS_RADIO_ENABLED = booleanPreferencesKey("music_endless_radio_enabled")
         val AUTOPLAY_COUNTDOWN_SECONDS = intPreferencesKey("autoplay_countdown_seconds")
         val VIDEO_LOOP_ENABLED = booleanPreferencesKey("video_loop_enabled")
         val VIDEO_AMBIENT_MODE_ENABLED = booleanPreferencesKey("video_ambient_mode_enabled")
@@ -121,7 +120,6 @@ class PlayerPreferences(
         val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val SLEEP_TIMER_CLOSE_APP_ON_EXPIRY = booleanPreferencesKey("sleep_timer_close_app_on_expiry")
         val ORIGINAL_TITLES = booleanPreferencesKey("original_titles")
-        val MUSIC_LOUDNESS_NORMALIZATION_ENABLED = booleanPreferencesKey("music_loudness_normalization_enabled")
         val SKIP_SILENCE_ENABLED = booleanPreferencesKey("skip_silence_enabled")
         val SPONSOR_BLOCK_ENABLED = booleanPreferencesKey("sponsor_block_enabled")
         val AUTO_PIP_ENABLED = booleanPreferencesKey("auto_pip_enabled")
@@ -135,14 +133,8 @@ class PlayerPreferences(
         val AUTO_ENABLE_SUBTITLES = booleanPreferencesKey("auto_enable_subtitles")
 
         // UI preferences
-        val GRID_ITEM_SIZE = stringPreferencesKey("grid_item_size")
         val SLIDER_STYLE = stringPreferencesKey("slider_style")
-        val MUSIC_PLAYER_BACKGROUND_STYLE = stringPreferencesKey("music_player_background_style")
-        val HIDE_MUSIC_PLAYER_ARTWORK = booleanPreferencesKey("hide_music_player_artwork")
-        val MUSIC_ARTWORK_CONTROL_COLORS = booleanPreferencesKey("music_artwork_control_colors")
         val VIDEO_ARTWORK_COLORS = booleanPreferencesKey("video_artwork_colors")
-        val MUSIC_PLAIN_CONTROL_COLORS = stringPreferencesKey("music_plain_control_colors")
-        val MUSIC_SLEEP_TIMER_BUTTON = booleanPreferencesKey("music_sleep_timer_button")
         val MINI_COVER_SHAPE = stringPreferencesKey("mini_cover_shape")
         val MINI_COVER_MOTION = stringPreferencesKey("mini_cover_motion")
         val MINI_COVER_SHAPES = stringPreferencesKey("mini_cover_shapes")
@@ -153,8 +145,6 @@ class PlayerPreferences(
         val MINI_BAR_BUTTONS = stringPreferencesKey("mini_bar_buttons")
         val MINI_COVER_TAP = stringPreferencesKey("mini_cover_tap")
         val MINI_LONG_PRESS = stringPreferencesKey("mini_long_press")
-        val MUSIC_SPLIT_TRANSPORT = booleanPreferencesKey("music_split_transport")
-        val MUSIC_PLAYER_FOLLOW_LIGHT_THEME = booleanPreferencesKey("music_player_follow_light_theme")
         val SHORTS_PLAYER_UI_MODE = stringPreferencesKey("shorts_player_ui_mode")
         val GESTURE_OVERLAY_STYLE = stringPreferencesKey("gesture_overlay_style")
         val GROUPED_QUALITY_SELECTOR_ENABLED = booleanPreferencesKey("grouped_quality_selector_enabled")
@@ -166,7 +156,6 @@ class PlayerPreferences(
         val SEPARATE_PLAYLIST_KINDS = booleanPreferencesKey("separate_playlist_kinds")
         val PLAYLIST_LIST_ORDER = stringPreferencesKey("playlist_list_order")
         val PLAYLISTS_COMPACT_LAYOUT = booleanPreferencesKey("playlists_compact_layout")
-        val PLAYLISTS_SHOW_MUSIC = booleanPreferencesKey("playlists_show_music")
         val HOME_SHORTS_SHELF_ENABLED = booleanPreferencesKey("home_shorts_shelf_enabled")
         val HOME_SUBSCRIPTIONS_ENABLED = booleanPreferencesKey("home_subscriptions_enabled")
         val HOME_SNAPSHOT_RECORDING = booleanPreferencesKey("home_snapshot_recording")
@@ -186,7 +175,6 @@ class PlayerPreferences(
         val BOTTOM_NAV_MINI_BESIDE = booleanPreferencesKey("bottom_nav_mini_beside")
         val SEARCH_SHOWS_NAV_BAR = booleanPreferencesKey("search_shows_nav_bar")
         val INNER_PAGES_SHOW_NAV_BAR = booleanPreferencesKey("inner_pages_show_nav_bar")
-        val MUSIC_NAVIGATION_ENABLED = booleanPreferencesKey("music_navigation_enabled")
         val SEARCH_NAV_TAB_ENABLED = booleanPreferencesKey("search_nav_tab_enabled")
         val CATEGORIES_NAV_TAB_ENABLED = booleanPreferencesKey("categories_nav_tab_enabled")
         val DOWNLOADS_NAV_TAB_ENABLED = booleanPreferencesKey("downloads_nav_tab_enabled")
@@ -295,8 +283,6 @@ class PlayerPreferences(
         val MINI_PLAYER_SHOW_NEXT_PREV_CONTROLS = booleanPreferencesKey("mini_player_show_next_prev_controls")
         val MINI_PLAYER_CONTINUE_WATCHING_ENABLED = booleanPreferencesKey("mini_player_continue_watching_enabled")
         val MINIMIZE_TO_AUDIO_BAR = booleanPreferencesKey("minimize_to_audio_bar")
-        val SHOW_RESTORED_MUSIC_MINI_PLAYER = booleanPreferencesKey("show_restored_music_mini_player")
-        val OPEN_MUSIC_PLAYER_ON_PLAY = booleanPreferencesKey("open_music_player_on_play")
 
         // Subscriptions feed view mode
         val SUBS_FULL_WIDTH_VIEW = booleanPreferencesKey("subs_full_width_view")
@@ -324,19 +310,8 @@ class PlayerPreferences(
         // Remember playback speed
         val REMEMBER_PLAYBACK_SPEED = booleanPreferencesKey("remember_playback_speed")
         val MUSIC_AT_NORMAL_SPEED = booleanPreferencesKey("music_at_normal_speed")
-        val MUSIC_VIDEO_SWITCH = booleanPreferencesKey("music_video_switch")
         val ANIMATED_ARTWORK = booleanPreferencesKey("animated_artwork")
-        val MUSIC_REPEAT_MODE = intPreferencesKey("music_repeat_mode")
-        val MUSIC_RESUME_LONG_TRACKS = booleanPreferencesKey("music_resume_long_tracks")
-        val MUSIC_CROSSFADE_SECONDS = intPreferencesKey("music_crossfade_seconds")
-        val MUSIC_CROSSFADE_ENABLED = booleanPreferencesKey("music_crossfade_enabled")
-        val MUSIC_CROSSFADE_MS = intPreferencesKey("music_crossfade_ms")
-        val MUSIC_CROSSFADE_KEEP_ALBUMS = booleanPreferencesKey("music_crossfade_keep_albums")
-        val MUSIC_CROSSFADE_CURVE = stringPreferencesKey("music_crossfade_curve")
-        val MUSIC_CROSSFADE_AUTO_ADVANCE = booleanPreferencesKey("music_crossfade_auto_advance")
-        val MUSIC_CROSSFADE_MANUAL_SKIP = booleanPreferencesKey("music_crossfade_manual_skip")
         val RECAP_SOURCE = stringPreferencesKey("recap_source")
-        val HIDDEN_MUSIC_HOME_SHELVES = stringSetPreferencesKey("hidden_music_home_shelves")
         val HIDDEN_LIBRARY_SECTIONS = stringSetPreferencesKey("hidden_library_sections")
         val SPEED_PER_CHANNEL = booleanPreferencesKey("speed_per_channel")
         val CHANNEL_PLAYBACK_SPEEDS = stringSetPreferencesKey("channel_playback_speeds")
@@ -460,7 +435,6 @@ class PlayerPreferences(
         val TRENDING_REGION = device(stringPreferencesKey("trending_region"))
         val APP_LANGUAGE = device(stringPreferencesKey("app_language"))
         val CONTENT_LANGUAGE = device(stringPreferencesKey("content_language"))
-        val MUSIC_AUDIO_OFFLOAD_ENABLED = device(booleanPreferencesKey("music_audio_offload_enabled"))
 
         // Buffer settings
         val MIN_BUFFER_MS = device(intPreferencesKey("min_buffer_ms"))
@@ -507,9 +481,6 @@ class PlayerPreferences(
         val PROXY_PASSWORD = device(stringPreferencesKey("proxy_password"))
         val PROXY_BYPASS_ON_VPN = device(booleanPreferencesKey("proxy_bypass_on_vpn"))
         val SURFACE_READY_TIMEOUT_MS = device(longPreferencesKey("surface_ready_timeout_ms"))
-
-        // Audio track preference
-        val MUSIC_AUDIO_QUALITY = device(stringPreferencesKey("music_audio_quality"))
 
         // Shorts quality preferences
         val SHORTS_QUALITY_WIFI = device(stringPreferencesKey("shorts_quality_wifi"))
@@ -570,13 +541,9 @@ class PlayerPreferences(
         val PLAY_DURING_CALLS = device(booleanPreferencesKey("play_during_calls"))
 
         // Remember playback speed
-        val PAUSE_MUSIC_WHEN_MUTED = device(booleanPreferencesKey("pause_music_when_muted"))
         val PAUSE_VIDEO_WHEN_MUTED = device(booleanPreferencesKey("pause_video_when_muted"))
-        val MUSIC_SIDE_SWIPES = device(booleanPreferencesKey("music_side_swipes"))
-        val LOCK_SCREEN_PLAYER = device(booleanPreferencesKey("lock_screen_player"))
         val ANIMATED_ARTWORK_WIFI_ONLY = device(booleanPreferencesKey("animated_artwork_wifi_only"))
         val COMMENT_GIFS_WIFI_ONLY = device(booleanPreferencesKey("comment_gifs_wifi_only"))
-        val AUTO_DOWNLOAD_LIKED_MUSIC = device(booleanPreferencesKey("auto_download_liked_music"))
 
         // Custom playback speeds
         val LONG_PRESS_PLAYBACK_SPEED = device(floatPreferencesKey("long_press_playback_speed"))
@@ -624,19 +591,6 @@ class PlayerPreferences(
     companion object {
         /** Names of the keys that moved to the device store, for the one-time copy. */
         internal val DEVICE_KEY_NAMES: Set<String> get() = DeviceKeys.NAMES
-    }
-
-    // Grid item size preference
-    val gridItemSize: Flow<String> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.GRID_ITEM_SIZE] ?: "BIG"
-            }
-
-    suspend fun setGridItemSize(size: String) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.GRID_ITEM_SIZE] = size
-        }
     }
 
     // ── Volume boost (#491): opt-in, default OFF ──
@@ -1238,12 +1192,6 @@ class PlayerPreferences(
             preferences[Keys.PLAYLISTS_COMPACT_LAYOUT] = compact
         }
     }
-
-    /** The Videos/Music choice on the playlists page, kept between visits. */
-    val playlistsShowMusic: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.PLAYLISTS_SHOW_MUSIC] ?: false }
-            .distinctUntilChanged()
 
     // Shorts shelf enabled preference
     val shortsShelfEnabled: Flow<Boolean> =
@@ -1905,18 +1853,6 @@ class PlayerPreferences(
     /** The level for the network the device is on now, for work that has no composition to read it from. */
     suspend fun currentThumbnailQuality(): ThumbnailQuality =
         ThumbnailQuality.effective(NetworkState.isOnWifi(context), thumbnailQualityWifi.first(), thumbnailQualityCellular.first())
-
-    val musicAudioQuality: Flow<MusicAudioQuality> =
-        context.devicePreferencesDataStore.data
-            .map { preferences ->
-                MusicAudioQuality.fromString(preferences[DeviceKeys.MUSIC_AUDIO_QUALITY] ?: MusicAudioQuality.AUTO.label)
-            }
-
-    suspend fun setMusicAudioQuality(quality: MusicAudioQuality) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.MUSIC_AUDIO_QUALITY] = quality.label
-        }
-    }
 
     // Background play
     val backgroundPlayEnabled: Flow<Boolean> =
@@ -2799,17 +2735,6 @@ class PlayerPreferences(
     suspend fun setRecapSource(source: String) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.RECAP_SOURCE] = source
-        }
-    }
-
-    val autoDownloadLikedMusic: Flow<Boolean> =
-        context.devicePreferencesDataStore.data
-            .map { preferences -> preferences[DeviceKeys.AUTO_DOWNLOAD_LIKED_MUSIC] ?: false }
-            .distinctUntilChanged()
-
-    suspend fun setAutoDownloadLikedMusic(enabled: Boolean) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.AUTO_DOWNLOAD_LIKED_MUSIC] = enabled
         }
     }
 
@@ -4676,19 +4601,6 @@ enum class LyricsBackgroundStyle {
     }
 }
 
-enum class MusicPlayerBackgroundStyle {
-    BLUR_GRADIENT,
-    BLUR,
-    GRADIENT,
-    IMMERSIVE,
-    DEFAULT,
-    COLOR,
-    COVER_COLOURS,
-    MOVING_COLOURS,
-    SHAPES,
-    BLACK,
-}
-
 /** Which side of the fullscreen player a vertical swipe changes the playback speed on, in place of brightness or volume. */
 enum class SpeedSwipeSide {
     OFF,
@@ -4739,25 +4651,8 @@ enum class MiniBarSwipeAction {
     REMOVE_FROM_QUEUE,
     ;
 
-    val appliesToMusic: Boolean get() = this == CLOSE || this == NEXT || this == PREVIOUS
-
     companion object {
         fun fromString(value: String?): MiniBarSwipeAction = entries.firstOrNull { it.name == value } ?: CLOSE
-    }
-}
-
-/** A swipe on a song in the music queue. */
-enum class QueueSwipeAction {
-    PLAY_NEXT,
-    MOVE_TO_END,
-    REMOVE,
-    ;
-
-    companion object {
-        fun fromString(
-            value: String?,
-            default: QueueSwipeAction,
-        ): QueueSwipeAction = entries.firstOrNull { it.name == value } ?: default
     }
 }
 

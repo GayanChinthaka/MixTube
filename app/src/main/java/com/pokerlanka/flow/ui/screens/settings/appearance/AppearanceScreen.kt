@@ -46,7 +46,6 @@ import com.pokerlanka.flow.ui.screens.settings.index.AppearanceIndex
 import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.NewSettingsPolicy
 import com.pokerlanka.flow.ui.theme.AppFont
-import com.pokerlanka.flow.ui.theme.GridItemSize
 import com.pokerlanka.flow.ui.theme.ThemeCatalog
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -68,7 +67,6 @@ internal fun AppearanceScreen(
     val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
     val homeViewMode by viewModel.homeViewMode.collectAsStateWithLifecycle()
     val homeColumns by viewModel.homeColumns.collectAsStateWithLifecycle()
-    val gridItemSize by viewModel.gridItemSize.collectAsStateWithLifecycle()
     val libraryPreviews by viewModel.libraryPreviews.collectAsStateWithLifecycle()
     val separatePlaylists by viewModel.separatePlaylists.collectAsStateWithLifecycle()
     val appLogo by viewModel.appLogo.collectAsStateWithLifecycle()
@@ -120,11 +118,6 @@ internal fun AppearanceScreen(
         listOf(
             FlowToggleOption(VideoCardStyle.ROUNDED, stringResource(R.string.settings_video_card_style_rounded)),
             FlowToggleOption(VideoCardStyle.FULL_WIDTH, stringResource(R.string.settings_video_card_style_full_width)),
-        )
-    val artworkOptions =
-        listOf(
-            FlowToggleOption(GridItemSize.BIG, stringResource(R.string.content_settings_grid_big_title)),
-            FlowToggleOption(GridItemSize.SMALL, stringResource(R.string.content_settings_grid_small_title)),
         )
 
     SettingsPage(
@@ -204,7 +197,6 @@ internal fun AppearanceScreen(
             if (homeViewMode == HomeViewMode.GRID) {
                 toggleGroup(AppearanceIndex.homeColumns, columnOptions, homeColumns, viewModel::setHomeColumns)
             }
-            toggleGroup(AppearanceIndex.musicArtworkSize, artworkOptions, gridItemSize, viewModel::setGridItemSize)
             switch(AppearanceIndex.libraryPreviews, libraryPreviews, viewModel::setLibraryPreviews)
             switch(AppearanceIndex.separatePlaylists, separatePlaylists, viewModel::setSeparatePlaylists)
             switch(AppearanceIndex.appLogo, appLogo, viewModel::setAppLogo)

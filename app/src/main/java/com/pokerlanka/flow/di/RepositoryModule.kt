@@ -49,14 +49,6 @@ object RepositoryModule {
         com.pokerlanka.flow.data.local
             .HomeFeedCacheRepository(context)
 
-    @Provides
-    @Singleton
-    fun provideMusicPlaylistRepository(
-        @ApplicationContext context: Context,
-    ): com.pokerlanka.flow.data.music.PlaylistRepository =
-        com.pokerlanka.flow.data.music
-            .PlaylistRepository(context)
-
     // VideoDownloadManager is now @Singleton @Inject — Hilt provides it automatically
     @Provides
     @Singleton
