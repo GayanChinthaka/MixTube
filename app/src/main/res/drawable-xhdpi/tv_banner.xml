@@ -1,26 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android TV launcher banner: the Flow red play badge + white "F" from the
-     launcher icon, centered large on the launcher background color (no
-     wordmark). Badge stays inside the 5% overscan-safe area of the 320x180
-     canvas (x 90-230, y 37-143). -->
+<!-- Android TV launcher banner: the Flow Play emblem centered on the launcher
+     background color (#C22525), inside the 5% overscan-safe area of the
+     320x180 canvas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="160dp"
     android:height="90dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
     <path
-        android:fillColor="#0F0F0F"
+        android:fillColor="@color/ic_launcher_background"
         android:pathData="M0,0h320v180h-320z" />
     <group
-        android:scaleX="7"
-        android:scaleY="7"
-        android:translateX="76"
-        android:translateY="3.4">
-        <path
-            android:fillColor="#FF0000"
-            android:pathData="M21.58 7.16C21.33 6.22 20.59 5.48 19.65 5.23C17.96 4.77 12 4.77 12 4.77C12 4.77 6.04 4.77 4.35 5.23C3.41 5.48 2.67 6.22 2.42 7.16C1.96 8.85 1.96 12.38 1.96 12.38C1.96 12.38 1.96 15.91 2.42 17.6C2.67 18.54 3.41 19.28 4.35 19.53C6.04 19.99 12 19.99 12 19.99C12 19.99 17.96 19.99 19.65 19.53C20.59 19.28 21.33 18.54 21.58 17.6C22.04 15.91 22.04 12.38 22.04 12.38C22.04 12.38 22.04 8.85 21.58 7.16Z" />
+        android:scaleX="2.8"
+        android:scaleY="2.8"
+        android:translateX="-113.59"
+        android:translateY="-320.90">
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M10 7L18 7L17.2 9.5H12.8L12.2 11.5H16L15.2 14H11.5L10.5 17H7.5L10 7Z" />
+            android:pathData="m 68.428411,139.90424 c 1.315932,0 33.244569,-1.59297 33.244569,-1.59297 0,0 -0.0956,-4.54527 -0.0693,-4.7789 0.1804,-1.60212 1.61436,-1.80297 3.46298,-0.6926 0,0 20.36032,12.27861 21.33193,12.81301 0.97161,0.5344 1.67207,1.91087 -0.0693,2.97816 -1.74137,1.06729 -20.52057,11.98285 -21.19341,12.25894 -0.67284,0.27609 -3.35501,1.31693 -3.38506,-0.47616 l -0.0779,-4.64904 -17.107099,-1.59297 17.107099,-1.66223 v -3.53224 l -24.448607,-2.07778 24.379347,-1.80075 v -3.46298 z" />
     </group>
 </vector>
