@@ -146,8 +146,8 @@ internal fun PlayOnContent(
     if (current != null) {
         PlayOnNowCard(
             session = current,
-            buffering = busy && movingTo == null,
-            onControl = { cmd, vol -> viewModel.control(current, cmd, vol = vol) },
+            buffering = movingTo != null && movingTo == current.device.did,
+            onControl = { cmd, pos, vol -> viewModel.control(current, cmd, pos = pos, vol = vol) },
             modifier = cardModifier,
         )
     } else {

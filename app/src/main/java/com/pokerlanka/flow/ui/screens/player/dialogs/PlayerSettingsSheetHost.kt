@@ -61,6 +61,7 @@ internal fun PlayerSettingsSheetHost(
     collapsedHeight: Dp = 0.dp,
     pipAspectRatio: Float? = null,
     onSheetProgressChange: (Float) -> Unit = {},
+    isTvMode: Boolean = false,
 ) {
     val context = LocalContext.current
     val playerManager = EnhancedPlayerManager.getInstance()
@@ -174,6 +175,7 @@ internal fun PlayerSettingsSheetHost(
         enableVerticalDismiss = !asSidePanel,
         useGroupedQualitySelector = groupedQualitySelectorEnabled,
         onSheetProgressChange = onSheetProgressChange,
+        isTvMode = isTvMode,
         modifier = if (asSidePanel) Modifier.fillMaxSize() else Modifier,
     )
 }

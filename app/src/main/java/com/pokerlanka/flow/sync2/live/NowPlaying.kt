@@ -3,12 +3,13 @@ package com.pokerlanka.flow.sync2.live
 import android.content.Context
 import android.media.AudioManager
 import androidx.annotation.MainThread
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.profile.ActiveProfile
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.PlaybackTarget
+import com.pokerlanka.flow.player.state.EnhancedPlayerState
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -43,13 +44,16 @@ class NowPlaying
         private var last: LiveMessage.Now? = null
 
         /** Whether the player is playing, which keeps live running in the background. */
-        val playing: Flow<Boolean> = GlobalPlayerState.playerState.map { it.isPlaying }.distinctUntilChanged()
+        val playing: Flow<Boolean> = GlobalPlayerState.playerState.map(::isActivelyPlaying).distinctUntilChanged()
+
+        /** Emits whenever the local player finishes a seek. */
+        val seekEvent: Flow<Unit> = video.seekEvent
 
         /** Each time what plays here changes: the video, playing or paused, the queue, or following another device. */
         val changes: Flow<Unit> =
             merge(
                 GlobalPlayerState.currentVideo.map { it?.id },
-                GlobalPlayerState.playerState.map { it.isPlaying },
+                GlobalPlayerState.playerState.map(::isActivelyPlaying),
                 video.currentQueueIndexState,
                 PlaybackTarget.followed.map { it != null },
             ).map { }
@@ -67,7 +71,7 @@ class NowPlaying
                 while (true) {
                     delay(REPEAT_MS)
                     // The state flow tells without touching the player, which only the main thread may.
-                    val playing = GlobalPlayerState.playerState.value.isPlaying
+                    val playing = isActivelyPlaying(GlobalPlayerState.playerState.value)
                     if (playing && PlaybackTarget.followed.value == null) {
                         publish(force = true)
                     }
@@ -107,7 +111,7 @@ class NowPlaying
                 by = current.channelName,
                 pos = video.getCurrentPosition(),
                 dur = video.getDuration().coerceAtLeast(0),
-                state = if (GlobalPlayerState.playerState.value.isPlaying) LiveMessage.PLAYING else LiveMessage.PAUSED,
+                state = if (isActivelyPlaying(GlobalPlayerState.playerState.value)) LiveMessage.PLAYING else LiveMessage.PAUSED,
                 vol = vol,
                 queue = ids,
                 index = index,
@@ -121,6 +125,10 @@ class NowPlaying
             return audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max
         }
     }
+
+/** Whether playback is active or actively starting (buffering to play) and has not ended. */
+private fun isActivelyPlaying(state: EnhancedPlayerState): Boolean =
+    (state.isPlaying || (state.playWhenReady && state.isBuffering)) && !state.hasEnded
 
 /** The part of [queue] a `now` names, around [index], or none when [index] is outside it. */
 private fun window(

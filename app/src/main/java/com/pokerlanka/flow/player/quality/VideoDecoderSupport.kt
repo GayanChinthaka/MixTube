@@ -41,6 +41,7 @@ internal object VideoDecoderSupport {
     private val PrewarmMimeTypes = listOf(MimeTypes.VIDEO_H264, MimeTypes.VIDEO_VP9, MimeTypes.VIDEO_AV1, MimeTypes.VIDEO_H265)
 
     private val answers = ConcurrentHashMap<String, Boolean>()
+    private val hardwareCodecs = ConcurrentHashMap<String, Boolean>()
 
     @Volatile
     private var appContext: Context? = null
@@ -94,6 +95,27 @@ internal object VideoDecoderSupport {
             Log.w(TAG, "Decoder query failed for $mime", e)
             true
         }
+
+    /** Whether this device reports a hardware-accelerated decoder for [codecKey] (e.g. "av1", "vp9", "h264"). */
+    fun hasHardwareDecoder(codecKey: String): Boolean {
+        if (appContext == null) return false
+        val mime =
+            when (codecKey.lowercase()) {
+                "av1" -> MimeTypes.VIDEO_AV1
+                "vp9" -> MimeTypes.VIDEO_VP9
+                "hevc" -> MimeTypes.VIDEO_H265
+                "h264" -> MimeTypes.VIDEO_H264
+                "vp8" -> MimeTypes.VIDEO_VP8
+                else -> return false
+            }
+        return hardwareCodecs.getOrPut(mime) {
+            try {
+                MediaCodecUtil.getDecoderInfos(mime, false, false).any { it.hardwareAccelerated }
+            } catch (_: MediaCodecUtil.DecoderQueryException) {
+                false
+            }
+        }
+    }
 
     /** Auto's candidates: the decodable ones, or all of them when the device says none is. */
     fun forAuto(streams: List<VideoStream>): List<VideoStream> = streams.filter(::canDecode).ifEmpty { streams }

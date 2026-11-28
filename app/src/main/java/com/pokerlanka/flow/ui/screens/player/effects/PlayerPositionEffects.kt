@@ -11,6 +11,7 @@ import androidx.media3.common.Timeline
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.ui.screens.player.state.PlayerScreenState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToLong
 
 private const val LIVE_DISPLAY_BACKWARD_DRIFT_TOLERANCE_MS = 1_500L
@@ -187,22 +188,38 @@ internal fun PositionTrackingEffect(
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(isPlaying, showsPreciseProgress, lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            val keepPolling = isPlaying || showsPreciseProgress
-            do {
-                EnhancedPlayerManager.getInstance().getPlayer()?.let { player ->
-                    if (player.playbackState != Player.STATE_IDLE) {
-                        updateScreenPositionFromPlayer(player, screenState)
+            val manager = EnhancedPlayerManager.getInstance()
+            // External or remote seeks while paused with controls hidden must still update the UI position.
+            val seekJob =
+                launch {
+                    manager.seekEvent.collect {
+                        manager.getPlayer()?.let { player ->
+                            if (player.playbackState != Player.STATE_IDLE) {
+                                updateScreenPositionFromPlayer(player, screenState)
+                            }
+                        }
                     }
                 }
-                if (!keepPolling) break
-                delay(
-                    if (isPlaying && showsPreciseProgress) {
-                        ACTIVE_POSITION_TRACKING_INTERVAL_MS
-                    } else {
-                        IDLE_POSITION_TRACKING_INTERVAL_MS
-                    },
-                )
-            } while (true)
+            try {
+                val keepPolling = isPlaying || showsPreciseProgress
+                do {
+                    manager.getPlayer()?.let { player ->
+                        if (player.playbackState != Player.STATE_IDLE) {
+                            updateScreenPositionFromPlayer(player, screenState)
+                        }
+                    }
+                    if (!keepPolling) break
+                    delay(
+                        if (isPlaying && showsPreciseProgress) {
+                            ACTIVE_POSITION_TRACKING_INTERVAL_MS
+                        } else {
+                            IDLE_POSITION_TRACKING_INTERVAL_MS
+                        },
+                    )
+                } while (true)
+            } finally {
+                seekJob.cancel()
+            }
         }
     }
 }

@@ -7,8 +7,6 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.sync2.lan.LanSync
 import com.pokerlanka.flow.sync2.live.ConsentAnswer
 import com.pokerlanka.flow.sync2.live.ConsentRequest
@@ -25,6 +23,8 @@ import com.pokerlanka.flow.sync2.live.TrackDetails
 import com.pokerlanka.flow.sync2.live.deviceKind
 import com.pokerlanka.flow.sync2.service.LinkedActions
 import com.pokerlanka.flow.sync2.service.LinkedDevice
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -47,6 +47,9 @@ import javax.inject.Singleton
 
 /** How long a device's row says a move to it failed. */
 private const val FAILED_MS = 4_000L
+
+/** How long an optimistic Play/Pause/Seek/Volume override lasts before falling back to device state. */
+private const val OPTIMISTIC_TTL_MS = 4_000L
 
 /** Whether the "Play on" sheet is open, shared by the buttons that open it and the shell that shows it. */
 @Singleton
@@ -87,6 +90,23 @@ data class Elsewhere(
 data class PlayOnSession(
     val device: PlayOnDevice,
     val now: LiveMessage.Now,
+    val nowAt: Long = 0L,
+) {
+    fun estimatedPositionAt(atMs: Long): Long {
+        if (now.state != LiveMessage.PLAYING || nowAt <= 0L) return now.pos.coerceAtLeast(0L)
+        val moved = now.pos + (atMs - nowAt).coerceAtLeast(0L)
+        return if (now.dur > 0L) moved.coerceIn(0L, now.dur) else moved.coerceAtLeast(0L)
+    }
+}
+
+private data class OptimisticControl(
+    val id: Long,
+    val did: String,
+    val baseNowAt: Long,
+    val appliedAtMs: Long,
+    val state: String? = null,
+    val pos: Long? = null,
+    val vol: Int? = null,
 )
 
 /** The "Play on" sheet: the active session, the devices, and moving playback between them. */
@@ -108,12 +128,15 @@ class PlayOnViewModel
         sheet: PlayOnSheet,
     ) : ViewModel() {
         private val local = MutableStateFlow<LiveMessage.Now?>(null)
+        private val localAt = MutableStateFlow(0L)
         private val roster = MutableStateFlow<List<LinkedDevice>>(emptyList())
         private val moving = MutableStateFlow(false)
         private val target = MutableStateFlow<String?>(null)
         private val failure = MutableStateFlow<String?>(null)
         private val me = MutableStateFlow<String?>(null)
         private val closedHints = MutableStateFlow<Map<String, String?>>(emptyMap())
+        private val optimistic = MutableStateFlow<OptimisticControl?>(null)
+        private var nextOptimisticId = 0L
 
         private val names = MutableStateFlow<Map<String, String>>(emptyMap())
 
@@ -128,8 +151,11 @@ class PlayOnViewModel
          * and control (Spotify Connect style).
          */
         val elsewhere: StateFlow<Elsewhere?> =
-            combine(remote.did, live.devices, names) { did, peers, known ->
-                did?.let { peers[it]?.now }?.takeIf { it.video != null }?.let { Elsewhere(did, known[did] ?: did.take(8), it) }
+            combine(remote.did, live.devices, names, optimistic) { did, peers, known, opt ->
+                val peer = did?.let { peers[it] } ?: return@combine null
+                val rawNow = peer.now?.takeIf { it.video != null } ?: return@combine null
+                val (effectiveNow, _) = applyOptimistic(did, rawNow, peer.nowAt, opt)
+                Elsewhere(did, known[did] ?: did.take(8), effectiveNow)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         /**
@@ -164,7 +190,7 @@ class PlayOnViewModel
         /** Drives the device the players show as playing elsewhere. */
         fun controlElsewhere(cmd: String) {
             val did = remote.did.value ?: return
-            act { handoff.control(did, cmd) }
+            sendRemoteCommand(did, cmd)
         }
 
         /** Shown when the group can reach a device: the server's live channel is up, or a LAN peer is near. */
@@ -199,8 +225,9 @@ class PlayOnViewModel
 
         /** The active device's session: this device playing, else the device driven from here, else what this one holds. */
         val session: StateFlow<PlayOnSession?> =
-            combine(devices, remote.did, live.devices) { list, driven, _ -> sessionOf(list, driven) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            combine(devices, remote.did, live.devices, localAt, optimistic) { list, driven, peers, mineAt, opt ->
+                sessionOf(list, driven, peers, mineAt, opt)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         /** The device the sheet checks: the session's, else this one. */
         val activeDevice: StateFlow<String?> =
@@ -210,32 +237,42 @@ class PlayOnViewModel
         private fun sessionOf(
             list: List<PlayOnDevice>,
             driven: String?,
+            peers: Map<String, LivePeer>,
+            mineAt: Long,
+            opt: OptimisticControl?,
         ): PlayOnSession? {
             val mine = list.firstOrNull { it.thisDevice }
             val here = mine?.now?.takeIf { it.video != null }
-            if (mine != null && here?.state == LiveMessage.PLAYING) return PlayOnSession(mine, here)
+            if (mine != null && here?.state == LiveMessage.PLAYING) return PlayOnSession(mine, here, mineAt)
             live.controlled(driven)?.let { peer ->
-                val now = peer.now ?: return@let
+                val rawNow = peer.now ?: return@let
                 // Before the sheet reads the roster, the live channel says enough about the device.
                 val device =
                     list.firstOrNull { it.did == peer.did }
-                        ?: PlayOnDevice(peer.did, nameOf(peer.did), peer.kind ?: "phone", false, PlayOnGroup.PLAYING, now, peer.heardAt)
-                return PlayOnSession(device, now)
+                        ?: PlayOnDevice(peer.did, nameOf(peer.did), peer.kind ?: "phone", false, PlayOnGroup.PLAYING, rawNow, peer.heardAt)
+                val peerNowAt = peers[peer.did]?.nowAt ?: peer.nowAt
+                val (effectiveNow, effectiveAt) = applyOptimistic(peer.did, rawNow, peerNowAt, opt)
+                return PlayOnSession(device, effectiveNow, effectiveAt)
             }
-            return if (mine != null && here != null) PlayOnSession(mine, here) else null
+            return if (mine != null && here != null) PlayOnSession(mine, here, mineAt) else null
         }
 
         /**
-         * Reads the devices once and what plays here, then again each time playback or the media
-         * volume changes here, until the sheet closes. Other devices tell their own changes.
+         * Reads the devices once and what plays here, then again each time playback, seeks, or the
+         * media volume change here, until the sheet closes. Other devices tell their own changes.
          */
         suspend fun watch() {
             me.value = channel.me()
-            local.value = nowPlaying.snapshot()
+            refreshLocalSnapshot()
             roster.value = runCatching { actions.devices() }.getOrDefault(roster.value)
-            merge(nowPlaying.changes, volumeChanges(context))
+            merge(nowPlaying.changes, nowPlaying.seekEvent, volumeChanges(context))
                 .conflate()
-                .collect { local.value = nowPlaying.snapshot() }
+                .collect { refreshLocalSnapshot() }
+        }
+
+        private suspend fun refreshLocalSnapshot() {
+            local.value = nowPlaying.snapshot()
+            localAt.value = System.currentTimeMillis()
         }
 
         /**
@@ -265,19 +302,132 @@ class PlayOnViewModel
                 }
             }
 
-        /** Drives the active session, here or on another device. */
+        /** Drives the active session, here or on another device without blocking subsequent taps. */
         fun control(
             session: PlayOnSession,
             cmd: String,
             pos: Long? = null,
             vol: Int? = null,
-        ) = act {
+        ) {
             if (session.device.thisDevice) {
-                playback.command(LiveMessage.Cmd(session.device.did, cmd, pos, vol)) == null
+                viewModelScope.launch {
+                    playback.command(LiveMessage.Cmd(session.device.did, cmd, pos, vol))
+                    refreshLocalSnapshot()
+                }
             } else {
                 remote.choose(session.device.did)
-                handoff.control(session.device.did, cmd, pos, vol)
+                sendRemoteCommand(session.device.did, cmd, pos, vol)
             }
+        }
+
+        private fun sendRemoteCommand(
+            did: String,
+            cmd: String,
+            pos: Long? = null,
+            vol: Int? = null,
+        ) {
+            val peer = live.devices.value[did]
+            val peerNow = peer?.now
+            val baseNowAt = peer?.nowAt ?: 0L
+            val atMs = System.currentTimeMillis()
+            val optimisticId = ++nextOptimisticId
+            val previous = optimistic.value?.takeIf { it.did == did && baseNowAt <= it.baseNowAt }
+            val currentEstimatedPos =
+                when {
+                    previous?.pos != null && (previous.state ?: peerNow?.state) == LiveMessage.PLAYING -> {
+                        val moved = previous.pos + (atMs - previous.appliedAtMs).coerceAtLeast(0L)
+                        peerNow?.dur?.takeIf { it > 0L }?.let { moved.coerceIn(0L, it) } ?: moved
+                    }
+
+                    previous?.pos != null -> {
+                        previous.pos
+                    }
+
+                    else -> {
+                        peer?.position(atMs)
+                    }
+                }
+
+            val nextOptimistic =
+                when (cmd) {
+                    "play" -> {
+                        OptimisticControl(
+                            optimisticId,
+                            did,
+                            baseNowAt,
+                            atMs,
+                            state = LiveMessage.PLAYING,
+                            pos = currentEstimatedPos,
+                            vol = previous?.vol,
+                        )
+                    }
+
+                    "pause" -> {
+                        OptimisticControl(
+                            optimisticId,
+                            did,
+                            baseNowAt,
+                            atMs,
+                            state = LiveMessage.PAUSED,
+                            pos = currentEstimatedPos,
+                            vol = previous?.vol,
+                        )
+                    }
+
+                    "seek" -> {
+                        OptimisticControl(optimisticId, did, baseNowAt, atMs, state = previous?.state, pos = pos, vol = previous?.vol)
+                    }
+
+                    "volume" -> {
+                        OptimisticControl(
+                            optimisticId,
+                            did,
+                            baseNowAt,
+                            atMs,
+                            state = previous?.state,
+                            pos = previous?.pos,
+                            vol = vol,
+                        )
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            if (nextOptimistic != null) {
+                optimistic.value = nextOptimistic
+            } else {
+                optimistic.value = null
+            }
+
+            viewModelScope.launch {
+                val ok = handoff.control(did, cmd, pos, vol)
+                if (!ok && optimistic.value?.id == optimisticId) {
+                    optimistic.value = null
+                }
+            }
+            if (nextOptimistic != null) {
+                viewModelScope.launch {
+                    delay(OPTIMISTIC_TTL_MS)
+                    if (optimistic.value?.id == optimisticId) {
+                        optimistic.value = null
+                    }
+                }
+            }
+        }
+
+        private fun applyOptimistic(
+            did: String,
+            now: LiveMessage.Now,
+            nowAt: Long,
+            override: OptimisticControl?,
+        ): Pair<LiveMessage.Now, Long> {
+            if (override == null || override.did != did || nowAt > override.baseNowAt) return now to nowAt
+            return now.copy(
+                state = override.state ?: now.state,
+                pos = override.pos ?: now.pos,
+                vol = override.vol ?: now.vol,
+            ) to maxOf(nowAt, override.appliedAtMs)
         }
 
         fun answer(

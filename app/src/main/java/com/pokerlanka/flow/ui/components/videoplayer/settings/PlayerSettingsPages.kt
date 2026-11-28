@@ -6,10 +6,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,6 +42,7 @@ internal fun PlayerSettingsQualityPage(
     currentQualityKey: String?,
     useGroupedQualitySelector: Boolean,
     onQualitySelected: (QualityOption) -> Unit,
+    focusSelectedOption: Boolean = false,
 ) {
     val autoLabel = stringResource(R.string.quality_auto)
     val hdrLabel = stringResource(R.string.download_quality_hdr)
@@ -55,6 +60,8 @@ internal fun PlayerSettingsQualityPage(
                         ?.withHdr(quality, hdrLabel)
                         .orEmpty(),
                 selected = quality.isSelected(currentQuality, currentQualityKey),
+                isHdr = quality.isHdr,
+                bitrate = quality.bitrate,
             )
         }
 
@@ -62,6 +69,7 @@ internal fun PlayerSettingsQualityPage(
         options = selectorOptions,
         groupedByResolution = useGroupedQualitySelector,
         onOptionSelected = onQualitySelected,
+        focusSelectedOption = focusSelectedOption,
     )
 }
 
@@ -87,6 +95,7 @@ internal fun PlayerSettingsSpeedPage(
     currentSpeed: Float,
     onSpeedSelected: (Float) -> Unit,
     onSpeedSelectionFinished: () -> Unit,
+    focusSelectedOption: Boolean = false,
 ) {
     val context = LocalContext.current
     val playerPrefs =
@@ -105,6 +114,7 @@ internal fun PlayerSettingsSpeedPage(
         customSpeedPresetsRaw = customSpeedPresetsRaw,
         onSpeedSelected = onSpeedSelected,
         onSpeedRowSelected = { onSpeedSelectionFinished() },
+        focusSelectedOption = focusSelectedOption,
     )
 }
 
@@ -112,14 +122,25 @@ internal fun PlayerSettingsSpeedPage(
 internal fun PlayerSettingsSphericalDragSpeedPage(
     currentSpeed: Float,
     onSpeedSelected: (Float) -> Unit,
+    focusSelectedOption: Boolean = false,
 ) {
+    val hasSelected = SPHERICAL_DRAG_SPEEDS.any { it == currentSpeed }
+    val selectedFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusSelectedOption, hasSelected) {
+        if (focusSelectedOption && hasSelected) {
+            withFrameNanos { }
+            runCatching { selectedFocusRequester.requestFocus() }
+        }
+    }
     FlowRowGroup {
         SPHERICAL_DRAG_SPEEDS.forEachIndexed { index, speed ->
+            val selected = speed == currentSpeed
             FlowSelectionRow(
                 title = playbackSpeedLabel(speed),
-                selected = speed == currentSpeed,
+                selected = selected,
                 shape = flowRowGroupShape(index, SPHERICAL_DRAG_SPEEDS.size),
                 onClick = { onSpeedSelected(speed) },
+                modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
         }
     }
@@ -130,15 +151,26 @@ internal fun PlayerSettingsAudioPage(
     availableAudioTracks: List<AudioTrackOption>,
     currentAudioTrack: Int,
     onTrackSelected: (Int) -> Unit,
+    focusSelectedOption: Boolean = false,
 ) {
+    val hasSelected = currentAudioTrack in availableAudioTracks.indices
+    val selectedFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusSelectedOption, hasSelected, availableAudioTracks.size) {
+        if (focusSelectedOption && hasSelected) {
+            withFrameNanos { }
+            runCatching { selectedFocusRequester.requestFocus() }
+        }
+    }
     FlowRowGroup {
         availableAudioTracks.forEachIndexed { index, track ->
+            val selected = index == currentAudioTrack
             MediaAudioTrackRow(
                 label = audioTrackDisplayLabel(track, index),
                 supportingText = track.language.takeIf { it.isNotBlank() },
-                selected = index == currentAudioTrack,
+                selected = selected,
                 shape = flowRowGroupShape(index, availableAudioTracks.size),
                 onClick = { onTrackSelected(index) },
+                modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
         }
     }
@@ -155,16 +187,27 @@ internal fun PlayerSettingsSubtitlesPage(
     onAddSubtitleFile: (() -> Unit)? = null,
     subtitleOffsetMs: Long = 0L,
     onSubtitleOffsetChange: ((Long) -> Unit)? = null,
+    focusSelectedOption: Boolean = false,
 ) {
     val rowCount = availableSubtitles.size + 1
+    val selectedFocusRequester = remember { FocusRequester() }
+    val hasSelected = !subtitlesEnabled || availableSubtitles.any { it.url == selectedSubtitleUrl }
+    LaunchedEffect(focusSelectedOption, hasSelected, rowCount) {
+        if (focusSelectedOption && hasSelected) {
+            withFrameNanos { }
+            runCatching { selectedFocusRequester.requestFocus() }
+        }
+    }
     FlowRowGroup {
         FlowSelectionRow(
             title = stringResource(R.string.off),
             selected = !subtitlesEnabled,
             shape = flowRowGroupShape(0, rowCount),
             onClick = onDisableSubtitles,
+            modifier = if (!subtitlesEnabled) Modifier.focusRequester(selectedFocusRequester) else Modifier,
         )
         availableSubtitles.forEachIndexed { index, subtitle ->
+            val selected = subtitle.url == selectedSubtitleUrl && subtitlesEnabled
             FlowSelectionRow(
                 title = subtitleRowTitle(subtitle, index),
                 supportingText =
@@ -182,9 +225,10 @@ internal fun PlayerSettingsSubtitlesPage(
                             subtitle.language.takeIf { it.isNotBlank() }
                         }
                     },
-                selected = subtitle.url == selectedSubtitleUrl && subtitlesEnabled,
+                selected = selected,
                 shape = flowRowGroupShape(index + 1, rowCount),
                 onClick = { onSubtitleSelected(index) },
+                modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
         }
     }

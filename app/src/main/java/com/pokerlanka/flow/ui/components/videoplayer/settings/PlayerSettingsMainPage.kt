@@ -68,6 +68,7 @@ internal fun PlayerSettingsMainPage(
     sphericalMotionEnabled: Boolean? = null,
     onSphericalMotionToggle: (Boolean) -> Unit = {},
     sphericalDragSpeed: Float? = null,
+    isTvMode: Boolean = false,
 ) {
     val playbackRows = if (sponsorBlockSegmentCount > 0) PLAYBACK_ROWS + 1 else PLAYBACK_ROWS
     val qualityResolution =
@@ -130,19 +131,21 @@ internal fun PlayerSettingsMainPage(
         }
     }
 
-    FlowSectionHeader(stringResource(R.string.audio_settings_title))
-    FlowRowGroup {
-        FlowNavRow(
-            leadingIcon = Icons.Filled.AudioFile,
-            title = stringResource(R.string.audio_track),
-            trailingText =
-                audioTrackDisplayLabel(
-                    playerState.availableAudioTracks.getOrNull(playerState.currentAudioTrack),
-                    playerState.currentAudioTrack,
-                ),
-            shape = flowRowGroupShape(0, AUDIO_ROWS),
-            onClick = { onNavigateToPage(PlayerSettingsPage.Audio) },
-        )
+    if (!isTvMode) {
+        FlowSectionHeader(stringResource(R.string.audio_settings_title))
+        FlowRowGroup {
+            FlowNavRow(
+                leadingIcon = Icons.Filled.AudioFile,
+                title = stringResource(R.string.audio_track),
+                trailingText =
+                    audioTrackDisplayLabel(
+                        playerState.availableAudioTracks.getOrNull(playerState.currentAudioTrack),
+                        playerState.currentAudioTrack,
+                    ),
+                shape = flowRowGroupShape(0, AUDIO_ROWS),
+                onClick = { onNavigateToPage(PlayerSettingsPage.Audio) },
+            )
+        }
     }
 
     FlowSectionHeader(stringResource(R.string.captions))
@@ -163,24 +166,27 @@ internal fun PlayerSettingsMainPage(
         )
     }
 
+    val overlayRows = if (isTvMode) 1 else OVERLAY_ROWS
     FlowSectionHeader(stringResource(R.string.player_settings_overlay_controls))
     FlowRowGroup {
-        FlowNavRow(
-            leadingIcon = Icons.Filled.Cast,
-            title = stringResource(R.string.cast_to_tv),
-            shape = flowRowGroupShape(0, OVERLAY_ROWS),
-            onClick = onCastClick,
-        )
-        FlowNavRow(
-            leadingIcon = Icons.Filled.PictureInPicture,
-            title = stringResource(R.string.pip_mode),
-            shape = flowRowGroupShape(1, OVERLAY_ROWS),
-            onClick = onPipClick,
-        )
+        if (!isTvMode) {
+            FlowNavRow(
+                leadingIcon = Icons.Filled.Cast,
+                title = stringResource(R.string.cast_to_tv),
+                shape = flowRowGroupShape(0, overlayRows),
+                onClick = onCastClick,
+            )
+            FlowNavRow(
+                leadingIcon = Icons.Filled.PictureInPicture,
+                title = stringResource(R.string.pip_mode),
+                shape = flowRowGroupShape(1, overlayRows),
+                onClick = onPipClick,
+            )
+        }
         FlowNavRow(
             leadingIcon = Icons.Filled.Bedtime,
             title = stringResource(R.string.sleep_timer),
-            shape = flowRowGroupShape(2, OVERLAY_ROWS),
+            shape = flowRowGroupShape(overlayRows - 1, overlayRows),
             onClick = onSleepTimerClick,
         )
     }

@@ -95,6 +95,7 @@ internal fun BoxScope.TvPlayerSheets(
                             asSidePanel = true,
                             expandedHeight = panelHeight,
                             onDismiss = onClose,
+                            isTvMode = true,
                         )
                     }
 

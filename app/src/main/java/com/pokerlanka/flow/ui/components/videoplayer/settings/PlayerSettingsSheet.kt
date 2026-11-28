@@ -74,6 +74,7 @@ fun SettingsMenuDialog(
     enableVerticalDismiss: Boolean = true,
     useGroupedQualitySelector: Boolean = false,
     onSheetProgressChange: (Float) -> Unit = {},
+    isTvMode: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val sheetState = rememberFlowBottomSheetState()
@@ -173,6 +174,7 @@ fun SettingsMenuDialog(
                         sphericalMotionEnabled = sphericalMotionEnabled,
                         onSphericalMotionToggle = onSphericalMotionToggle,
                         sphericalDragSpeed = sphericalDragSpeed,
+                        isTvMode = isTvMode,
                     )
                 }
 
@@ -186,6 +188,7 @@ fun SettingsMenuDialog(
                             onQualitySelected(it)
                             sheetState.dismiss()
                         },
+                        focusSelectedOption = isTvMode,
                     )
                 }
 
@@ -194,6 +197,7 @@ fun SettingsMenuDialog(
                         currentSpeed = playerState.playbackSpeed,
                         onSpeedSelected = onSpeedSelected,
                         onSpeedSelectionFinished = { sheetState.dismiss() },
+                        focusSelectedOption = isTvMode,
                     )
                 }
 
@@ -204,6 +208,7 @@ fun SettingsMenuDialog(
                             onSphericalDragSpeedSelected(it)
                             sheetState.dismiss()
                         },
+                        focusSelectedOption = isTvMode,
                     )
                 }
 
@@ -215,6 +220,7 @@ fun SettingsMenuDialog(
                             onAudioTrackSelected(it)
                             sheetState.dismiss()
                         },
+                        focusSelectedOption = isTvMode,
                     )
                 }
 
@@ -247,6 +253,7 @@ fun SettingsMenuDialog(
                             subtitleStyleReturnPage = PlayerSettingsPage.Subtitles
                             currentPage = PlayerSettingsPage.SubtitleStyle
                         },
+                        focusSelectedOption = isTvMode,
                     )
                 }
 

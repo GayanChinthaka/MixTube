@@ -3,6 +3,7 @@ package com.pokerlanka.flow.ui.screens.playon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,8 +17,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,25 +31,33 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.sync2.live.LiveMessage
 import com.pokerlanka.flow.ui.components.shared.FlowEmptyState
 import com.pokerlanka.flow.ui.components.shared.MediaPlaybackControls
+import com.pokerlanka.flow.ui.components.shared.MediaSeekBar
 import com.pokerlanka.flow.ui.components.shared.deviceKindIcon
+import com.pokerlanka.flow.utils.formatDuration
+import kotlinx.coroutines.delay
 
 private val CardPadding = 16.dp
 private val ArtHeight = 72.dp
 private val PlaceIconSize = 18.dp
+private const val POSITION_TICK_MS = 1_000L
 
 /**
- * What plays on the active device: where it plays, its art, title and artist, the music player's
- * own transport and the device's volume. [buffering] spins play/pause while a command is on its way.
+ * What plays on the active device: where it plays, its art, title and artist, the seek bar when
+ * duration is known, the transport controls and the device's volume. [buffering] spins play/pause
+ * while a handoff is on its way.
  */
 @Composable
 internal fun PlayOnNowCard(
     session: PlayOnSession,
     buffering: Boolean,
-    onControl: (cmd: String, vol: Int?) -> Unit,
+    onControl: (cmd: String, pos: Long?, vol: Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val now = session.now
@@ -78,14 +89,83 @@ internal fun PlayOnNowCard(
                     }
                 }
             }
+            if (now.dur > 0L) {
+                RemoteSeekSection(
+                    session = session,
+                    playing = playing,
+                    onSeek = { targetMs -> onControl("seek", targetMs, null) },
+                )
+            }
             MediaPlaybackControls(
                 isPlaying = playing,
                 isBuffering = buffering,
-                onPreviousClick = { onControl("previous", null) },
-                onPlayPauseToggle = { onControl(if (playing) "pause" else "play", null) },
-                onNextClick = { onControl("next", null) },
+                onPreviousClick = { onControl("previous", null, null) },
+                onPlayPauseToggle = { onControl(if (playing) "pause" else "play", null, null) },
+                onNextClick = { onControl("next", null, null) },
             )
-            VolumeBar(session.device.did, now.vol) { onControl("volume", it) }
+            VolumeBar(session.device.did, now.vol) { onControl("volume", null, it) }
+        }
+    }
+}
+
+@Composable
+private fun RemoteSeekSection(
+    session: PlayOnSession,
+    playing: Boolean,
+    onSeek: (Long) -> Unit,
+) {
+    val durationMs = session.now.dur.coerceAtLeast(1L)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var clockMs by remember(session.device.did, session.now.video, session.now.pos, session.nowAt, playing) {
+        mutableLongStateOf(System.currentTimeMillis())
+    }
+    var draggingFraction by remember(session.device.did, session.now.video) {
+        mutableStateOf<Float?>(null)
+    }
+
+    LaunchedEffect(session.device.did, session.now.video, playing, draggingFraction != null, lifecycleOwner) {
+        if (!playing || draggingFraction != null) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(POSITION_TICK_MS)
+                clockMs = System.currentTimeMillis()
+            }
+        }
+    }
+
+    val livePositionMs = session.estimatedPositionAt(clockMs)
+    val displayedPositionMs =
+        draggingFraction?.let { (it * durationMs).toLong().coerceIn(0L, durationMs) } ?: livePositionMs
+
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        MediaSeekBar(
+            value = {
+                draggingFraction ?: (livePositionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+            },
+            onValueChange = { fraction -> draggingFraction = fraction.coerceIn(0f, 1f) },
+            onValueChangeFinished = {
+                val targetMs =
+                    ((draggingFraction ?: 0f) * durationMs).toLong().coerceIn(0L, durationMs)
+                draggingFraction = null
+                onSeek(targetMs)
+            },
+            duration = durationMs,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = formatDuration((displayedPositionMs / 1_000L).toInt().coerceAtLeast(0)),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = formatDuration((durationMs / 1_000L).toInt().coerceAtLeast(0)),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

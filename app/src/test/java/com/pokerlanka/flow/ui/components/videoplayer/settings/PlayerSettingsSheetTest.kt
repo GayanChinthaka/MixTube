@@ -3,11 +3,15 @@ package com.pokerlanka.flow.ui.components.videoplayer.settings
 import android.app.Application
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
@@ -25,8 +29,11 @@ import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.player.state.EnhancedPlayerState
 import com.pokerlanka.flow.player.state.QualityOption
+import com.pokerlanka.flow.ui.components.shared.MediaQualitySelectorOption
+import com.pokerlanka.flow.ui.components.shared.collapseQualityOptionsByResolution
 import com.pokerlanka.flow.ui.components.videoplayer.subtitle.SubtitleStyle
 import com.pokerlanka.flow.ui.screens.player.FIXTURE_QUALITY_720
+import com.pokerlanka.flow.ui.screens.player.FIXTURE_QUALITY_AUTO
 import com.pokerlanka.flow.ui.screens.player.fakePlayerState
 import org.junit.Rule
 import org.junit.Test
@@ -67,9 +74,14 @@ class PlayerSettingsSheetTest {
         playerState: EnhancedPlayerState = fakePlayerState(),
         subtitlesEnabled: Boolean = false,
         enableVerticalDismiss: Boolean = true,
+        isTvMode: Boolean = false,
     ): Callbacks {
         val callbacks = Callbacks()
         rule.setContent {
+            if (isTvMode) {
+                val inputMode = LocalInputModeManager.current
+                SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
+            }
             MaterialTheme {
                 SettingsMenuDialog(
                     playerState = playerState,
@@ -90,6 +102,7 @@ class PlayerSettingsSheetTest {
                     onCastClick = { callbacks.cast = true },
                     onSleepTimerClick = { callbacks.sleepTimer = true },
                     enableVerticalDismiss = enableVerticalDismiss,
+                    isTvMode = isTvMode,
                 )
             }
         }
@@ -304,5 +317,107 @@ class PlayerSettingsSheetTest {
         rule.waitForIdle()
 
         assertThat(callbacks.dismissed).isTrue()
+    }
+
+    @Test
+    fun tvModeHidesAudioTrackCastToTvAndPipRows() {
+        setMenu(enableVerticalDismiss = false, isTvMode = true)
+
+        rule.onNodeWithText(string(R.string.audio_track)).assertDoesNotExist()
+        rule.onNodeWithText(string(R.string.cast_to_tv)).assertDoesNotExist()
+        rule.onNodeWithText(string(R.string.pip_mode)).assertDoesNotExist()
+        rule.onNodeWithText(string(R.string.sleep_timer)).assertExists()
+    }
+
+    @Test
+    fun tvModeQualityPageFocusesSelectedResolution() {
+        setMenu(
+            initialPage = PlayerSettingsPage.Quality,
+            playerState =
+                fakePlayerState(currentQuality = 720).copy(
+                    currentQualityKey = FIXTURE_QUALITY_720.streamKey,
+                ),
+            enableVerticalDismiss = false,
+            isTvMode = true,
+        )
+
+        rule.onNode(hasText("720p") and hasRole(Role.RadioButton)).assertIsFocused()
+    }
+
+    @Test
+    fun tvModeSpeedPageFocusesSelectedSpeed() {
+        setMenu(
+            initialPage = PlayerSettingsPage.Speed,
+            playerState = fakePlayerState(playbackSpeed = 1.5f),
+            enableVerticalDismiss = false,
+            isTvMode = true,
+        )
+
+        rule.onNode(hasText(speedLabel("1.5")) and hasRole(Role.RadioButton)).assertIsFocused()
+    }
+
+    @Test
+    fun qualityPageCollapsesMultipleCodecsToOneRowPerResolution() {
+        val h264 = QualityOption(1080, "1080p H264", 4_500_000L, "h264", "1080_h264")
+        val vp9 = QualityOption(1080, "1080p60 VP9", 3_800_000L, "vp9", "1080_vp9")
+        val av1 = QualityOption(1080, "1080p AV1", 3_000_000L, "av1", "1080_av1")
+
+        setMenu(
+            initialPage = PlayerSettingsPage.Quality,
+            playerState =
+                fakePlayerState(
+                    currentQuality = 1080,
+                    availableQualities = listOf(FIXTURE_QUALITY_AUTO, h264, vp9, av1, FIXTURE_QUALITY_720),
+                ).copy(currentQualityKey = h264.streamKey),
+        )
+
+        rule.onNodeWithText("1080p H264").assertDoesNotExist()
+        rule.onNodeWithText("1080p AV1").assertDoesNotExist()
+        rule.onNodeWithText("1080p60").assertExists()
+        rule.onNode(hasText("1080p60") and hasRole(Role.RadioButton)).assertIsSelected()
+    }
+
+    @Test
+    fun collapsingCodecsPrefersHardwareAv1OverVp9AndFallsBackToVp9WithoutHardwareAv1() {
+        val options =
+            listOf(
+                MediaQualitySelectorOption("auto", 0, "Auto", selected = false),
+                MediaQualitySelectorOption(
+                    "h264",
+                    1080,
+                    "1080p H264",
+                    selected = false,
+                    codecKey = "h264",
+                    codecLabel = "H264",
+                    bitrate = 4_500_000L,
+                ),
+                MediaQualitySelectorOption(
+                    "vp9",
+                    1080,
+                    "1080p VP9",
+                    selected = false,
+                    codecKey = "vp9",
+                    codecLabel = "VP9",
+                    bitrate = 3_800_000L,
+                ),
+                MediaQualitySelectorOption(
+                    "av1",
+                    1080,
+                    "1080p AV1",
+                    selected = true,
+                    codecKey = "av1",
+                    codecLabel = "AV1",
+                    bitrate = 3_000_000L,
+                ),
+            )
+
+        val withHwAv1 = collapseQualityOptionsByResolution(options, hasHardwareAv1 = true)
+        assertThat(withHwAv1.map { it.label }).containsExactly("Auto", "1080p").inOrder()
+        assertThat(withHwAv1[1].item).isEqualTo("av1")
+        assertThat(withHwAv1[1].selected).isTrue()
+
+        val withoutHwAv1 = collapseQualityOptionsByResolution(options, hasHardwareAv1 = false)
+        assertThat(withoutHwAv1[1].item).isEqualTo("vp9")
+        assertThat(withoutHwAv1[1].selected).isTrue()
     }
 }

@@ -2,8 +2,12 @@ package com.pokerlanka.flow.ui.components.shared
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.flow.R
 
@@ -25,6 +29,7 @@ fun MediaPlaybackSpeedPicker(
     modifier: Modifier = Modifier,
     onSliderSelectionFinished: (Float) -> Unit = {},
     onSpeedRowSelected: (Float) -> Unit = {},
+    focusSelectedOption: Boolean = false,
 ) {
     if (sliderEnabled) {
         val sliderPresets =
@@ -45,16 +50,26 @@ fun MediaPlaybackSpeedPicker(
         remember(customSpeedsEnabled, customSpeedPresetsRaw) {
             playbackSpeedOptions(customSpeedsEnabled, customSpeedPresetsRaw)
         }
+    val hasSelected = speeds.any { it == currentSpeed }
+    val selectedFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusSelectedOption, hasSelected, speeds.size) {
+        if (focusSelectedOption && hasSelected) {
+            withFrameNanos { }
+            runCatching { selectedFocusRequester.requestFocus() }
+        }
+    }
     FlowRowGroup(modifier = modifier.fillMaxWidth()) {
         speeds.forEachIndexed { index, speed ->
+            val selected = speed == currentSpeed
             FlowSelectionRow(
                 title = playbackSpeedLabel(speed),
-                selected = speed == currentSpeed,
+                selected = selected,
                 shape = flowRowGroupShape(index, speeds.size),
                 onClick = {
                     onSpeedSelected(speed)
                     onSpeedRowSelected(speed)
                 },
+                modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
         }
     }

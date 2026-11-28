@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -83,5 +84,34 @@ class PlayOnTest {
         rule.onNodeWithText("Tablet").performClick()
         rule.onNodeWithText("Laptop").performClick()
         assertEquals("an offline device can't be picked", listOf(tablet), picked)
+    }
+
+    @Test
+    fun play_on_now_card_renders_seek_timestamps_and_estimates_position() {
+        val tvDevice =
+            PlayOnDevice(tv, "Living room", "tv", thisDevice = false, PlayOnGroup.PLAYING, now = null, seenAt = 1L)
+        val playingNow =
+            LiveMessage.Now(
+                video = "aaaaaaaaaaa",
+                title = "Demo video",
+                by = "Channel",
+                pos = 65_000L,
+                dur = 180_000L,
+                state = LiveMessage.PLAYING,
+            )
+        val session = PlayOnSession(tvDevice, playingNow, nowAt = 1_000L)
+        assertEquals(70_000L, session.estimatedPositionAt(6_000L))
+        assertEquals(65_000L, session.copy(now = playingNow.copy(state = LiveMessage.PAUSED)).estimatedPositionAt(6_000L))
+
+        rule.setContent {
+            MaterialTheme {
+                PlayOnNowCard(
+                    session = session.copy(nowAt = System.currentTimeMillis()),
+                    buffering = false,
+                    onControl = { _, _, _ -> },
+                )
+            }
+        }
+        rule.onNodeWithText("3:00").assertExists()
     }
 }

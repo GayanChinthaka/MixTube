@@ -2661,6 +2661,7 @@ class EnhancedPlayerManager private constructor() {
             val loaded = loadMediaInternal(currentVideoStream, currentAudioStream, positionMs)
             if (loaded) {
                 player?.playWhenReady = shouldPlay
+                _seekEvent.tryEmit(Unit)
             }
         }
     }
