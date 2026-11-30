@@ -7,7 +7,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pokerlanka.flow.sync.protocol.SyncCollection
-import com.pokerlanka.flow.sync2.data.DEFAULT_PROFILE
+import com.pokerlanka.flow.sync2.data.LOCAL_PROFILE
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
 import com.pokerlanka.flow.sync2.data.SentRecord
 import kotlinx.coroutines.test.runTest
@@ -48,7 +48,7 @@ class LinkedDatabaseMigrationTest {
             )
             db.openHelper.readableDatabase.query("SELECT profile, link, caughtUp FROM profile_links").use {
                 assertTrue(it.moveToFirst())
-                assertEquals(listOf(DEFAULT_PROFILE, LINK, "1"), (0..2).map(it::getString))
+                assertEquals(listOf(LOCAL_PROFILE, LINK, "1"), (0..2).map(it::getString))
                 assertFalse(it.moveToNext())
             }
             db.close()

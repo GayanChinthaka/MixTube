@@ -81,7 +81,6 @@ fun TvNavRail(
     playingOnDevice: String? = null,
     playingOnTitle: String = "",
     onOpenPlayOn: () -> Unit = {},
-    profile: @Composable (expanded: Boolean) -> Unit,
 ) {
     val state = rememberWideNavigationRailState()
     var hasFocus by remember { mutableStateOf(false) }
@@ -110,7 +109,6 @@ fun TvNavRail(
                 }.focusGroup(),
         state = state,
         colors = WideNavigationRailDefaults.colors(containerColor = if (expanded) colors.surfaceContainer else colors.background),
-        header = { profile(expanded) },
         arrangement = LastItemAtBottom,
     ) {
         // The tabs share one child: the collapsed rail gives each child at least its 64 dp item height, which

@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.local.AppDatabase
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.map
 
 private val Context.subscriptionsDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "subscriptions",
-    scope = StoreScope.PROFILE_LIBRARY,
 )
 
 class SubscriptionRepository private constructor(
@@ -131,7 +129,7 @@ class SubscriptionRepository private constructor(
         }
 
         AppDatabase
-            .profile(context)
+            .get(context)
             .cacheDao()
             .deleteSubscriptionFeedForChannel(channelId)
         FeedInvalidationBus.emit(FeedInvalidationBus.Event.ChannelUnsubscribed(channelId))

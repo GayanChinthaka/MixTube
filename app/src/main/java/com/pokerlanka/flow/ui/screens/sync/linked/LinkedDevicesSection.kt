@@ -13,8 +13,6 @@ import com.pokerlanka.flow.R
 import com.pokerlanka.flow.sync2.data.LAN_STORE
 import com.pokerlanka.flow.sync2.data.WEBDAV_STORE
 import com.pokerlanka.flow.sync2.service.LinkPhase
-import com.pokerlanka.flow.ui.components.profiles.ProfileSwitchViewModel
-import com.pokerlanka.flow.ui.components.profiles.SwitchRefusals
 import com.pokerlanka.flow.ui.screens.sync.SyncActionRow
 import com.pokerlanka.flow.ui.screens.sync.SyncScanContent
 import kotlinx.coroutines.delay
@@ -31,7 +29,6 @@ internal fun LinkedDevicesSection(
     val link by viewModel.link.collectAsStateWithLifecycle()
     val leaveFailed by viewModel.leaveFailed.collectAsStateWithLifecycle()
     val consent by viewModel.consent.collectAsStateWithLifecycle()
-    val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val autoSync by viewModel.autoSyncOn.collectAsStateWithLifecycle()
     val leftOut by viewModel.leftOutCollections.collectAsStateWithLifecycle()
     // Each finished sync may have changed the devices and when each last synced.
@@ -93,19 +90,7 @@ internal fun LinkedDevicesSection(
                 onAccept = viewModel::accept,
                 onDecline = viewModel::decline,
                 thisDevice = { LinkedThisDeviceRows(autoSync, leftOut, state.busy, viewModel::setAutoSync, viewModel::setLeftOut) },
-            ) {
-                val switcher: ProfileSwitchViewModel = hiltViewModel()
-                SwitchRefusals(switcher)
-                LinkedProfilesCard(
-                    choices = profiles,
-                    busy = state.busy,
-                    onLink = viewModel::linkProfile,
-                    onSwitch = switcher::switchTo,
-                    onCreateFor = viewModel::createProfileFor,
-                    onStopHere = viewModel::stopProfileHere,
-                    onStopEverywhere = viewModel::stopProfileEverywhere,
-                )
-            }
+            )
         }
 
         else -> {

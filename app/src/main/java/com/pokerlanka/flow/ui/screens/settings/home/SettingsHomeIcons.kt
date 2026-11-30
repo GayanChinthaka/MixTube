@@ -2,6 +2,7 @@ package com.pokerlanka.flow.ui.screens.settings.home
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Devices
@@ -41,6 +42,7 @@ internal fun destinationIcon(destination: SettingsDestination): ImageVector =
         SettingsDestination.INTEGRATIONS -> Icons.Outlined.Extension
         SettingsDestination.BACKUP -> Icons.Outlined.CloudSync
         SettingsDestination.SYNC -> Icons.Outlined.Devices
+        SettingsDestination.ACCOUNT -> Icons.Outlined.AccountCircle
         SettingsDestination.HISTORY -> Icons.Outlined.History
         SettingsDestination.DOWNLOADS -> Icons.Outlined.Download
         SettingsDestination.NOTIFICATIONS -> Icons.Outlined.NotificationsNone

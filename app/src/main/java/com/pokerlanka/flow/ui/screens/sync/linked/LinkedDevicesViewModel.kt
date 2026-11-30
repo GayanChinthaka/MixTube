@@ -3,8 +3,6 @@ package com.pokerlanka.flow.ui.screens.sync.linked
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.sync2.device.WebDavLogin
 import com.pokerlanka.flow.sync2.engine.ContestSide
 import com.pokerlanka.flow.sync2.linking.RestoreDevice
@@ -18,12 +16,12 @@ import com.pokerlanka.flow.sync2.service.LinkPhase
 import com.pokerlanka.flow.sync2.service.LinkedActions
 import com.pokerlanka.flow.sync2.service.LinkedDevice
 import com.pokerlanka.flow.sync2.service.LinkedError
-import com.pokerlanka.flow.sync2.service.LinkedProfiles
 import com.pokerlanka.flow.sync2.service.LinkedSyncWorker
-import com.pokerlanka.flow.sync2.service.ProfileChoices
 import com.pokerlanka.flow.sync2.service.linkedError
 import com.pokerlanka.flow.sync2.store.JoinRequest
 import com.pokerlanka.flow.sync2.store.StoreException
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -97,7 +95,6 @@ internal class LinkedDevicesViewModel
     constructor(
         @ApplicationContext private val context: Context,
         private val actions: LinkedActions,
-        private val linkedProfiles: LinkedProfiles,
         private val liveConsent: LiveConsent,
         private val autoSync: AutoSync,
         private val leftOut: LeftOut,
@@ -175,30 +172,6 @@ internal class LinkedDevicesViewModel
         fun setLeftOut(collections: Set<String>) {
             viewModelScope.launch { leftOut.set(collections) }
         }
-
-        val profiles: StateFlow<ProfileChoices> =
-            linkedProfiles.choices.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileChoices())
-
-        /** A change to which profiles sync, followed by a sync so it takes effect. */
-        private fun changeProfiles(change: suspend () -> Unit) =
-            run {
-                change()
-                LinkedSyncWorker.syncSoon(context)
-            }
-
-        fun linkProfile(
-            profile: String,
-            link: String,
-        ) = changeProfiles { linkedProfiles.link(profile, link) }
-
-        fun createProfileFor(
-            link: String,
-            name: String,
-        ) = changeProfiles { linkedProfiles.createFor(link, name) }
-
-        fun stopProfileHere(profile: String) = changeProfiles { linkedProfiles.stopHere(profile) }
-
-        fun stopProfileEverywhere(profile: String) = changeProfiles { linkedProfiles.stopEverywhere(profile) }
 
         /** Runs one user action with the shared busy flag, showing its failure as the error. */
         private fun run(action: suspend () -> Unit) {

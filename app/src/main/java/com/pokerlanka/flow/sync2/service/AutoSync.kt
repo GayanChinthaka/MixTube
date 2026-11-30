@@ -1,8 +1,8 @@
 package com.pokerlanka.flow.sync2.service
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.PlayerPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -13,7 +13,7 @@ internal enum class SyncTrigger {
     /** Sync now. */
     MANUAL,
 
-    /** A change the user just made that only takes effect once synced, such as which profiles sync. */
+    /** A change the user just made that only takes effect once synced. */
     FOLLOW_UP,
     OPEN,
     LEAVE,
@@ -43,7 +43,7 @@ internal fun workerTrigger(
         else -> SyncTrigger.FOLLOW_UP
     }
 
-/** This device's "Sync automatically" switch. It is a device setting: it never syncs and ignores profiles. */
+/** This device's "Sync automatically" switch. It is a device setting: it never syncs. */
 @Singleton
 class AutoSync
     @Inject

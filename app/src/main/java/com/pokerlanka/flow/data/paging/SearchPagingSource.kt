@@ -101,9 +101,10 @@ fun interface SearchPageLoader {
     ): SearchResultsPage
 }
 
+// The viewer's own search, so it runs as the signed-in account when there is one.
 private val DefaultSearchPageLoader =
     SearchPageLoader { query, params, continuation ->
-        YouTube.videoSearch(query, params, continuation).getOrThrow()
+        YouTube.videoSearch(query, params, continuation, asAccount = true).getOrThrow()
     }
 
 /**

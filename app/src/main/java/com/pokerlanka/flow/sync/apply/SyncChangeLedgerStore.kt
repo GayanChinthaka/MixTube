@@ -7,8 +7,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.dataStoreFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerializationException
@@ -53,7 +52,7 @@ class SyncChangeLedgerStore
                 DataStoreFactory.create(
                     serializer = LedgerSerializer,
                     corruptionHandler = ReplaceFileCorruptionHandler { CollectionLedger() },
-                    produceFile = { ProfileFiles.dataStore(context, StoreScope.PROFILE_PRIVATE, "sync_ledger_$collection.json") },
+                    produceFile = { context.dataStoreFile("sync_ledger_$collection.json") },
                 )
             }
 

@@ -28,7 +28,6 @@ import com.pokerlanka.flow.data.local.NavBarLook
 import com.pokerlanka.flow.data.local.NavBarScroll
 import com.pokerlanka.flow.data.local.NavBarStyle
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.profile.PendingSlice
 import com.pokerlanka.flow.player.DeepFlowManager
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
@@ -46,9 +45,6 @@ import com.pokerlanka.flow.ui.components.layout.navigation.rememberFlowNavigatio
 import com.pokerlanka.flow.ui.components.layout.navigation.resolveDefaultFlowTab
 import com.pokerlanka.flow.ui.components.layout.navigation.visibleFlowTabs
 import com.pokerlanka.flow.ui.components.layout.topbar.ProvideFlowGlobalActions
-import com.pokerlanka.flow.ui.components.profiles.ProfileSwitchViewModel
-import com.pokerlanka.flow.ui.components.profiles.ProfileTopBarAction
-import com.pokerlanka.flow.ui.components.profiles.SwitchRefusals
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.components.shared.FlowLoadingIndicator
@@ -100,8 +96,6 @@ fun FlowApp(
     // Activity-scoped so the unread badge has exactly one collector for the whole shell.
     val notificationViewModel: NotificationViewModel = hiltViewModel(activity)
     val equalizerViewModel: EqualizerViewModel = hiltViewModel(activity)
-    // One for every root top bar's profile avatar, rather than one per back stack entry.
-    val profileSwitchViewModel: ProfileSwitchViewModel = hiltViewModel(activity)
     val playerUiStateResult = playerViewModel.uiState.collectAsStateWithLifecycle()
     val playerUiState by playerUiStateResult
 
@@ -160,7 +154,6 @@ fun FlowApp(
     var startReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        PendingSlice.await()
         LinkedCatchUp.await()
         DeepFlowManager.initialize(context)
         startReady = true
@@ -386,17 +379,8 @@ fun FlowApp(
 
                         ProvideFlowGlobalActions(
                             unreadNotifications = notificationViewModel.unreadCount,
-                            account = profileSwitchViewModel.topBarAccount,
                             onOpenNotifications = { navController.navigate("notifications") },
                             onOpenSettings = { navController.navigate("settings") },
-                            profileAction = { withSettings ->
-                                ProfileTopBarAction(
-                                    withSettings = withSettings,
-                                    onOpenSettings = { navController.navigate("settings") },
-                                    onOpenSettingsPage = mediaNavigator::openSettings,
-                                    viewModel = profileSwitchViewModel,
-                                )
-                            },
                         ) {
                             CompositionLocalProvider(
                                 *mediaNavigationLocals(mediaNavigator),
@@ -408,7 +392,6 @@ fun FlowApp(
                             ) {
                                 SubscriptionBellAlerts(snackbarHostState)
                                 LinkedSyncAlerts(snackbarHostState)
-                                SwitchRefusals(profileSwitchViewModel)
                                 PlayOnHost(onManageDevices = { mediaNavigator.openSettings(SettingsTarget(SettingsDestination.SYNC)) })
                                 FlowSharedTransitions(enabled = !lowRamDevice) {
                                     NavHost(

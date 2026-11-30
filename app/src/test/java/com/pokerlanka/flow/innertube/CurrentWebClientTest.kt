@@ -5,8 +5,6 @@ import com.pokerlanka.flow.innertube.models.YouTubeClient
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 
 /**
  * The WEB client the search, Shorts and channel requests are sent as: YouTube's current WEB
@@ -18,11 +16,7 @@ class CurrentWebClientTest {
         WebClientVersionStub.reset()
     }
 
-    private fun currentWebClient(): YouTubeClient =
-        runBlocking {
-            val method = YouTube::class.java.getDeclaredMethod("currentWebClient", Continuation::class.java).apply { isAccessible = true }
-            suspendCoroutineUninterceptedOrReturn<Any?> { continuation -> method.invoke(YouTube, continuation) } as YouTubeClient
-        }
+    private fun currentWebClient(): YouTubeClient = runBlocking { YouTube.currentWebClient() }
 
     @Test
     fun `the WEB client carries the version YouTube currently serves`() {

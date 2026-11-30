@@ -10,10 +10,9 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.flow.Flow
 
 /**
- * Which local profile syncs under which link (spec/protocol.md, Profiles); a link has one profile at most. A link
+ * The link this device's data syncs under (spec/protocol.md, Profiles), as [LOCAL_PROFILE]. A link
  * linked after this device started reading the logs is [caughtUp] once it has been read from its snapshot.
  */
 @Entity(tableName = "profile_links", indices = [Index(value = ["link"], unique = true)])
@@ -56,15 +55,15 @@ data class LinkReadRow(
     val hash: String,
 )
 
-/** Stands for Default's id in a link the upgrade moved, which the database alone can't know. */
-const val DEFAULT_PROFILE = ""
+/** The id this device's data syncs under in profile_links. */
+const val LOCAL_PROFILE = ""
 
-/** The one link a group had, and what was sent under it, now belong to Default's link. */
+/** The one link a group had, and what was sent under it, now belong to this device's link. */
 class SentPerLink : AutoMigrationSpec {
     override fun onPostMigrate(db: SupportSQLiteDatabase) {
         db.execSQL("UPDATE sent SET link = COALESCE((SELECT link FROM group_record WHERE id = 1), '')")
         db.execSQL(
-            "INSERT INTO profile_links (profile, link, caughtUp) SELECT '$DEFAULT_PROFILE', link, 1 FROM group_record WHERE id = 1 AND link != ''",
+            "INSERT INTO profile_links (profile, link, caughtUp) SELECT '$LOCAL_PROFILE', link, 1 FROM group_record WHERE id = 1 AND link != ''",
         )
     }
 }
@@ -73,16 +72,6 @@ class SentPerLink : AutoMigrationSpec {
 interface LinkedProfileDao {
     @Query("SELECT * FROM profile_links")
     suspend fun links(): List<ProfileLinkRow>
-
-    @Query("SELECT * FROM profile_links")
-    fun observeLinks(): Flow<List<ProfileLinkRow>>
-
-    @Query("SELECT * FROM profile_names")
-    fun observeNames(): Flow<List<ProfileNameRow>>
-
-    /** The links batches and manifests named, as JSON (`null` for `profiles`). */
-    @Query("SELECT link FROM links")
-    fun observeNamed(): Flow<List<String>>
 
     @Query("DELETE FROM profile_links WHERE profile = :profile")
     suspend fun unlink(profile: String)

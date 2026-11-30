@@ -13,7 +13,6 @@ import com.pokerlanka.flow.data.local.dao.WatchProgress
 import com.pokerlanka.flow.data.local.dao.WatchProgressFingerprint
 import com.pokerlanka.flow.data.local.entity.WatchHistoryEntity
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +35,6 @@ import kotlinx.coroutines.yield
  */
 private val Context.viewHistoryDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "view_history",
-    scope = StoreScope.PROFILE_LIBRARY,
 )
 
 /**
@@ -45,7 +43,7 @@ private val Context.viewHistoryDataStore: DataStore<Preferences> by safePreferen
 class ViewHistory private constructor(
     private val context: Context,
 ) {
-    private val database = AppDatabase.profile(context)
+    private val database = AppDatabase.get(context)
     private val dao = database.watchHistoryDao()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val historyChanges = MutableSharedFlow<HistoryChange>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)

@@ -15,9 +15,8 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
+import androidx.datastore.dataStoreFile
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -127,7 +126,7 @@ internal class NeuroCoWatchStore(
     private val coWatchDataStore: DataStore<CoWatchIndex> by lazy {
         DataStoreFactory.create(
             serializer = CoWatchSerializer,
-            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "flow_neuro_cowatch_v1.json") },
+            produceFile = { appContext.dataStoreFile("flow_neuro_cowatch_v1.json") },
         )
     }
 

@@ -1,0 +1,4267 @@
+{
+ "responseContext": {
+  "visitorData": "Cgt2aXNpdG9y"
+ },
+ "contents": {
+  "twoColumnBrowseResultsRenderer": {
+   "tabs": [
+    {
+     "tabRenderer": {
+      "selected": true,
+      "content": {
+       "richGridRenderer": {
+        "contents": [
+         {
+          "richItemRenderer": {
+           "content": {
+            "videoRenderer": {
+             "videoId": "3PGKMwgjla0",
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCy2vxbb9FUeRml1Zkf99rOzWuymA",
+                "width": 360,
+                "height": 202
+               },
+               {
+                "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAUiHCplP4qrnrinbbrX6Qr5D5OYw",
+                "width": 720,
+                "height": 404
+               }
+              ]
+             },
+             "title": {
+              "runs": [
+               {
+                "text": "Steam Frame Review - This Changes Everything"
+               }
+              ]
+             },
+             "longBylineText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "publishedTimeText": {
+              "simpleText": "2 hours ago"
+             },
+             "lengthText": {
+              "simpleText": "23:46"
+             },
+             "viewCountText": {
+              "simpleText": "258,159 views"
+             },
+             "navigationEndpoint": {
+              "commandMetadata": {
+               "webCommandMetadata": {
+                "url": "/watch?v=3PGKMwgjla0&pp=ygUPbGludXMgdGVjaCB0aXBz",
+                "webPageType": "WEB_PAGE_TYPE_WATCH",
+                "rootVe": 3832
+               }
+              },
+              "watchEndpoint": {
+               "videoId": "3PGKMwgjla0",
+               "params": "8gMFDa3rsj0%3D"
+              }
+             },
+             "badges": [
+              {
+               "metadataBadgeRenderer": {
+                "style": "BADGE_STYLE_TYPE_SIMPLE",
+                "label": "New"
+               }
+              },
+              {
+               "metadataBadgeRenderer": {
+                "style": "BADGE_STYLE_TYPE_SIMPLE",
+                "label": "4K"
+               }
+              }
+             ],
+             "ownerBadges": [
+              {
+               "metadataBadgeRenderer": {
+                "icon": {
+                 "iconType": "CHECK_CIRCLE_THICK"
+                },
+                "style": "BADGE_STYLE_TYPE_VERIFIED",
+                "tooltip": "Verified"
+               }
+              }
+             ],
+             "ownerText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "shortBylineText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "shortViewCountText": {
+              "simpleText": "258K views"
+             },
+             "channelThumbnailSupportedRenderers": {
+              "channelThumbnailWithLinkRenderer": {
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s68-c-k-c0x00ffffff-no-rj",
+                  "width": 68,
+                  "height": 68
+                 }
+                ]
+               },
+               "navigationEndpoint": {
+                "commandMetadata": {
+                 "webCommandMetadata": {
+                  "url": "/@LinusTechTips",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                 }
+                },
+                "browseEndpoint": {
+                 "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                 "canonicalBaseUrl": "/@LinusTechTips"
+                }
+               }
+              }
+             },
+             "thumbnailOverlays": [
+              {
+               "thumbnailOverlayTimeStatusRenderer": {
+                "text": {
+                 "simpleText": "23:46"
+                },
+                "style": "DEFAULT"
+               }
+              },
+              {
+               "thumbnailOverlayNowPlayingRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Now playing"
+                  }
+                 ]
+                }
+               }
+              },
+              {
+               "thumbnailOverlayLoadingPreviewRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Keep hovering to play"
+                  }
+                 ]
+                }
+               }
+              }
+             ],
+             "richThumbnail": {
+              "movingThumbnailRenderer": {
+               "movingThumbnailDetails": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/an_webp/3PGKMwgjla0/mqdefault_6s.webp?du=3000&sqp=CIX6oNUG&rs=AOn4CLABbNcRzBYQbAHLvZ7jHL5L31Mekw",
+                  "width": 320,
+                  "height": 180
+                 }
+                ],
+                "logAsMovingThumbnail": true
+               },
+               "enableHoveredLogging": true,
+               "enableOverlay": true
+              }
+             },
+             "detailedMetadataSnippets": [
+              {
+               "snippetText": {
+                "runs": [
+                 {
+                  "text": "Secure your business with ThreatLocker today and sign up for Zero Trust World using our link: https://www.ztw.com and learn\u00a0..."
+                 }
+                ]
+               },
+               "snippetHoverText": {
+                "runs": [
+                 {
+                  "text": "From the video description"
+                 }
+                ]
+               },
+               "maxOneLine": true
+              }
+             ],
+             "expandableMetadata": {
+              "expandableMetadataRenderer": {
+               "header": {
+                "collapsedTitle": {
+                 "runs": [
+                  {
+                   "text": "Intro | What\u2019s USING it like? | The MOST EXCITING Features | Standalone Functionality | Performance and Standalone Gaming Experience | Battery Life | Low Lights - Cameras and Controllers | Price and Free Form Discussion | Outro"
+                  }
+                 ]
+                },
+                "collapsedThumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                   "width": 336,
+                   "height": 188
+                  }
+                 ]
+                },
+                "collapsedLabel": {
+                 "runs": [
+                  {
+                   "text": "9"
+                  },
+                  {
+                   "text": " chapters"
+                  }
+                 ]
+                },
+                "expandedTitle": {
+                 "runs": [
+                  {
+                   "text": "9"
+                  },
+                  {
+                   "text": " chapters in this video"
+                  }
+                 ]
+                },
+                "showLeadingCollapsedLabel": true
+               },
+               "expandedContent": {
+                "horizontalCardListRenderer": {
+                 "cards": [
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Intro"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "0:00"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0"
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "What\u2019s USING it like?"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "2:15"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=135s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 135
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "The MOST EXCITING Features"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "4:07"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=247s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 247
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Standalone Functionality"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "6:50"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=410s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 410
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Performance and Standalone Gaming Experience"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "9:35"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=575s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 575
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Battery Life"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "10:55"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=655s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 655
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Low Lights - Cameras and Controllers"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "12:51"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=771s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 771
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Price and Free Form Discussion"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "14:55"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=895s&pp=0gcJCfoAdtSAhXgk",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 895
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Outro"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "23:32"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=1412s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 1412
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  }
+                 ],
+                 "style": {
+                  "type": "HORIZONTAL_CARD_LIST_STYLE_TYPE_ENGAGEMENT_PANEL_SECTION"
+                 },
+                 "previousButton": {
+                  "buttonRenderer": {
+                   "style": "STYLE_DEFAULT",
+                   "size": "SIZE_DEFAULT",
+                   "isDisabled": false,
+                   "icon": {
+                    "iconType": "CHEVRON_LEFT"
+                   }
+                  }
+                 },
+                 "nextButton": {
+                  "buttonRenderer": {
+                   "style": "STYLE_DEFAULT",
+                   "size": "SIZE_DEFAULT",
+                   "isDisabled": false,
+                   "icon": {
+                    "iconType": "CHEVRON_RIGHT"
+                   }
+                  }
+                 }
+                }
+               },
+               "expandButton": {
+                "buttonRenderer": {
+                 "style": "STYLE_DEFAULT",
+                 "size": "SIZE_DEFAULT",
+                 "isDisabled": false,
+                 "icon": {
+                  "iconType": "EXPAND_MORE"
+                 }
+                }
+               },
+               "collapseButton": {
+                "buttonRenderer": {
+                 "style": "STYLE_DEFAULT",
+                 "size": "SIZE_DEFAULT",
+                 "isDisabled": false,
+                 "icon": {
+                  "iconType": "EXPAND_LESS"
+                 }
+                }
+               },
+               "colorData": {
+                "lightColorPalette": {
+                 "section1Color": 4294704127,
+                 "section2Color": 4294046456,
+                 "section3Color": 4293388786,
+                 "primaryTitleColor": 4279243289,
+                 "secondaryTitleColor": 4283850372,
+                 "iconActivatedColor": 4279311961,
+                 "iconInactiveColor": 4285691790,
+                 "section4Color": 4292731115,
+                 "iconDisabledColor": 4071074490
+                },
+                "darkColorPalette": {
+                 "section1Color": 4278784575,
+                 "section2Color": 4278652723,
+                 "section3Color": 4278520614,
+                 "primaryTitleColor": 4293257727,
+                 "secondaryTitleColor": 4288916172,
+                 "iconActivatedColor": 4293257727,
+                 "iconInactiveColor": 4285954963,
+                 "section4Color": 4278388505,
+                 "iconDisabledColor": 4064495449
+                },
+                "vibrantColorPalette": {
+                 "section1Color": 4279444863,
+                 "section2Color": 4279312754,
+                 "section3Color": 4279180902,
+                 "primaryTitleColor": 4293257727,
+                 "secondaryTitleColor": 4290232293,
+                 "iconActivatedColor": 4293257727,
+                 "iconInactiveColor": 4285231769,
+                 "section4Color": 4279048793,
+                 "iconDisabledColor": 4063574348
+                },
+                "saturatedColorPalettes": {
+                 "lightThemePalette": {
+                  "baseBackground": 4293980927,
+                  "raisedBackground": 4293980927,
+                  "additiveBackground": 556616929,
+                  "textPrimary": 4278390077,
+                  "textSecondary": 4279380374,
+                  "outline": 856102234,
+                  "keyLight": 4287931892,
+                  "collectionStack": 4284512491,
+                  "invertedBackground": 4279380374,
+                  "textPrimaryInverse": 4293980927,
+                  "textDisabled": 2131170650,
+                  "dropShadow": 422399201,
+                  "cardOutline": 170740961,
+                  "overlayBackground": 3422752061,
+                  "overlayTextPrimary": 4293980927,
+                  "solidWash": 4278390077,
+                  "solidRim": 4278257182,
+                  "tonalWash": 2582704895,
+                  "tonalRim": 643856619,
+                  "outlineRim": 4284512491,
+                  "solidWashInverse": 4290890747,
+                  "solidRimInverse": 2145247997,
+                  "tonalWashInverse": 653325055,
+                  "tonalRimInverse": 652075773,
+                  "outlineRimInverse": 653325055,
+                  "solidBackground": 4278654298,
+                  "solidBackgroundInverse": 4284512491,
+                  "tonalBackground": 861960427,
+                  "tonalBackgroundInverse": 432131067,
+                  "outlineInverse": 870179581,
+                  "directionalLightStopPrimary": 4292731645,
+                  "directionalLightStopSecondary": 4293980927
+                 },
+                 "darkThemePalette": {
+                  "baseBackground": 4278257182,
+                  "raisedBackground": 4278390077,
+                  "additiveBackground": 724389089,
+                  "textPrimary": 4292731645,
+                  "textSecondary": 4287931892,
+                  "outline": 1069665275,
+                  "keyLight": 4278984568,
+                  "collectionStack": 4279380374,
+                  "invertedBackground": 4285695981,
+                  "textPrimaryInverse": 4278257182,
+                  "textDisabled": 2143407099,
+                  "dropShadow": 422399201,
+                  "cardOutline": 170740961,
+                  "overlayBackground": 3422752061,
+                  "overlayTextPrimary": 4293980927,
+                  "solidWash": 4292731645,
+                  "solidRim": 2146497279,
+                  "tonalWash": 1711740250,
+                  "tonalRim": 638328696,
+                  "outlineRim": 4279380374,
+                  "solidWashInverse": 4279380374,
+                  "solidRimInverse": 868338683,
+                  "tonalWashInverse": 871428863,
+                  "tonalRimInverse": 865379828,
+                  "outlineRimInverse": 1290859263,
+                  "solidBackground": 4284512491,
+                  "solidBackgroundInverse": 4278654298,
+                  "tonalBackground": 432131067,
+                  "tonalBackgroundInverse": 861960427,
+                  "outlineInverse": 856102234,
+                  "directionalLightStopPrimary": 4278390077,
+                  "directionalLightStopSecondary": 4278257182
+                 }
+                }
+               },
+               "useCustomColors": true
+              }
+             },
+             "searchVideoResultEntityKey": "EgszUEdLTXdnamxhMCDnAigB",
+             "avatar": {
+              "decoratedAvatarViewModel": {
+               "avatar": {
+                "avatarViewModel": {
+                 "image": {
+                  "sources": [
+                   {
+                    "url": "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s68-c-k-c0x00ffffff-no-rj",
+                    "width": 68,
+                    "height": 68
+                   }
+                  ]
+                 },
+                 "avatarImageSize": "AVATAR_SIZE_M"
+                }
+               }
+              }
+             }
+            }
+           },
+           "trackingParams": "t"
+          }
+         },
+         {
+          "richItemRenderer": {
+           "content": {
+            "lockupViewModel": {
+             "contentImage": {
+              "thumbnailViewModel": {
+               "image": {
+                "sources": [
+                 {
+                  "url": "https://i.ytimg.com/vi/pvSdeU13hKc/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD7LNFEMWIZDEe7_SyoDq6m0K_LBQ",
+                  "width": 360,
+                  "height": 202
+                 },
+                 {
+                  "url": "https://i.ytimg.com/vi/pvSdeU13hKc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAsw1E4QJcmlCJxct89Pgx1TjO_ZA",
+                  "width": 720,
+                  "height": 404
+                 }
+                ]
+               },
+               "overlays": [
+                {
+                 "thumbnailBottomOverlayViewModel": {
+                  "badges": [
+                   {
+                    "thumbnailBadgeViewModel": {
+                     "text": "19:02",
+                     "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                     "animationActivationTargetId": "pvSdeU13hKc",
+                     "animationActivationEntityKey": "Eh8veW91dHViZS9hcHAvd2F0Y2gvcGxheWVyX3N0YXRlIMMCKAE%3D",
+                     "animatedText": "Now playing",
+                     "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                     "rendererContext": {
+                      "accessibilityContext": {
+                       "label": "19 minutes, 2 seconds"
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {}
+               ]
+              }
+             },
+             "metadata": {
+              "lockupMetadataViewModel": {
+               "title": {
+                "content": "This GPU can be Hacked to Unlock Secret Memory "
+               },
+               "metadata": {
+                "contentMetadataViewModel": {
+                 "metadataRows": [
+                  {
+                   "metadataParts": [
+                    {
+                     "text": {
+                      "content": "950K views"
+                     }
+                    },
+                    {
+                     "text": {
+                      "content": "21 hours ago"
+                     },
+                     "accessibilityLabel": "21 hours ago"
+                    }
+                   ]
+                  }
+                 ],
+                 "delimiter": " \u2022 "
+                }
+               },
+               "menuButton": {
+                "buttonViewModel": {
+                 "iconName": "MORE_VERT",
+                 "onTap": {
+                  "innertubeCommand": {
+                   "showSheetCommand": {
+                    "panelLoadingStrategy": {
+                     "inlineContent": {
+                      "sheetViewModel": {
+                       "content": {
+                        "listViewModel": {
+                         "listItems": [
+                          {
+                           "listItemViewModel": {
+                            "title": {
+                             "content": "Add to queue"
+                            },
+                            "leadingImage": {
+                             "sources": [
+                              {
+                               "clientResource": {
+                                "imageName": "ADD_TO_QUEUE_TAIL"
+                               }
+                              }
+                             ]
+                            },
+                            "rendererContext": {
+                             "loggingContext": {},
+                             "commandContext": {
+                              "onTap": {
+                               "innertubeCommand": {
+                                "commandMetadata": {
+                                 "webCommandMetadata": {
+                                  "sendPost": true
+                                 }
+                                },
+                                "signalServiceEndpoint": {
+                                 "signal": "CLIENT_SIGNAL",
+                                 "actions": [
+                                  {
+                                   "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "pvSdeU13hKc",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {
+                                     "commandMetadata": {
+                                      "webCommandMetadata": {
+                                       "sendPost": true,
+                                       "apiUrl": "/youtubei/v1/playlist/create"
+                                      }
+                                     },
+                                     "createPlaylistServiceEndpoint": {
+                                      "videoIds": [
+                                       "pvSdeU13hKc"
+                                      ],
+                                      "params": "CAQ%3D"
+                                     }
+                                    },
+                                    "videoIds": [
+                                     "pvSdeU13hKc"
+                                    ],
+                                    "videoCommand": {
+                                     "commandMetadata": {
+                                      "webCommandMetadata": {
+                                       "url": "/watch?v=pvSdeU13hKc&pp=0gcJCYgJdf6zKzOD",
+                                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                       "rootVe": 3832
+                                      }
+                                     },
+                                     "watchEndpoint": {
+                                      "videoId": "pvSdeU13hKc",
+                                      "playerParams": "0gcJCYgJdf6zKzOD",
+                                      "watchEndpointSupportedOnesieConfig": {
+                                       "html5PlaybackOnesieConfig": {
+                                        "commonConfig": {
+                                         "url": "https://rr2---sn-vbxgv-cxtd.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=a6f49d794d7784a7&ip=185.177.211.41&initcwndbps=90000&mt=1789310689&oweuc="
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 ]
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          {
+                           "downloadListItemViewModel": {
+                            "rendererContext": {
+                             "loggingContext": {},
+                             "commandContext": {
+                              "onTap": {
+                               "innertubeCommand": {
+                                "offlineVideoEndpoint": {
+                                 "videoId": "pvSdeU13hKc",
+                                 "onAddCommand": {
+                                  "getDownloadActionCommand": {
+                                   "videoId": "pvSdeU13hKc",
+                                   "params": "CAIQAA%3D%3D",
+                                   "isCrossDeviceDownload": false
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          {
+                           "listItemViewModel": {
+                            "title": {
+                             "content": "Share"
+                            },
+                            "leadingImage": {
+                             "sources": [
+                              {
+                               "clientResource": {
+                                "imageName": "SHARE"
+                               }
+                              }
+                             ]
+                            },
+                            "rendererContext": {
+                             "commandContext": {
+                              "onTap": {
+                               "innertubeCommand": {
+                                "commandMetadata": {
+                                 "webCommandMetadata": {
+                                  "sendPost": true,
+                                  "apiUrl": "/youtubei/v1/share/get_share_panel"
+                                 }
+                                },
+                                "shareEntityServiceEndpoint": {
+                                 "serializedShareEntity": "CgtwdlNkZVUxM2hLYw%3D%3D",
+                                 "commands": [
+                                  {
+                                   "openPopupAction": {
+                                    "popup": {
+                                     "unifiedSharePanelRenderer": {
+                                      "showLoadingSpinner": true
+                                     }
+                                    },
+                                    "popupType": "DIALOG",
+                                    "beReused": true
+                                   }
+                                  }
+                                 ]
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         ]
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "accessibilityText": "More actions",
+                 "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                 "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+                 "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                 "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                }
+               }
+              }
+             },
+             "contentId": "pvSdeU13hKc",
+             "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+             "themedPalette": {
+              "lightThemePalette": {
+               "baseBackground": 4294442992,
+               "raisedBackground": 4294442992,
+               "additiveBackground": 562290989,
+               "textPrimary": 4280171779,
+               "textSecondary": 4283536914,
+               "outline": 858675719,
+               "keyLight": 4290966676,
+               "collectionStack": 4288867168,
+               "invertedBackground": 4282744591,
+               "textPrimaryInverse": 4294442992,
+               "textDisabled": 2133744135,
+               "dropShadow": 428073261,
+               "cardOutline": 176415021,
+               "overlayBackground": 3424533763,
+               "overlayTextPrimary": 4294442992,
+               "solidWash": 4280171779,
+               "solidRim": 4279180801,
+               "tonalWash": 2583166960,
+               "tonalRim": 648211296,
+               "outlineRim": 4288867168,
+               "solidWashInverse": 4292672449,
+               "solidRimInverse": 2146237917,
+               "tonalWashInverse": 653787120,
+               "tonalRimInverse": 653065693,
+               "outlineRimInverse": 653787120,
+               "solidBackground": 4281227783,
+               "solidBackgroundInverse": 4288867168,
+               "tonalBackground": 866315104,
+               "tonalBackgroundInverse": 433912769,
+               "outlineInverse": 871169501,
+               "directionalLightStopPrimary": 4293721565,
+               "directionalLightStopSecondary": 4294442992
+              },
+              "darkThemePalette": {
+               "baseBackground": 4279180801,
+               "raisedBackground": 4280171779,
+               "additiveBackground": 730063149,
+               "textPrimary": 4293721565,
+               "textSecondary": 4290966676,
+               "outline": 1071446977,
+               "keyLight": 4282415116,
+               "collectionStack": 4283536914,
+               "invertedBackground": 4289588594,
+               "textPrimaryInverse": 4279180801,
+               "textDisabled": 2145188801,
+               "dropShadow": 428073261,
+               "cardOutline": 176415021,
+               "overlayBackground": 3424533763,
+               "overlayTextPrimary": 4294442992,
+               "solidWash": 4293721565,
+               "solidRim": 2146959344,
+               "tonalWash": 1714313735,
+               "tonalRim": 641759244,
+               "outlineRim": 4283536914,
+               "solidWashInverse": 4283536914,
+               "solidRimInverse": 870120385,
+               "tonalWashInverse": 871890928,
+               "tonalRimInverse": 868414612,
+               "outlineRimInverse": 1291321328,
+               "solidBackground": 4288867168,
+               "solidBackgroundInverse": 4281227783,
+               "tonalBackground": 433912769,
+               "tonalBackgroundInverse": 866315104,
+               "outlineInverse": 858675719,
+               "directionalLightStopPrimary": 4280171779,
+               "directionalLightStopSecondary": 4279180801
+              }
+             },
+             "rendererContext": {
+              "loggingContext": {},
+              "accessibilityContext": {
+               "label": "This GPU can be Hacked to Unlock Secret Memory  19 minutes"
+              },
+              "commandContext": {
+               "onTap": {
+                "innertubeCommand": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/watch?v=pvSdeU13hKc",
+                   "webPageType": "WEB_PAGE_TYPE_WATCH",
+                   "rootVe": 3832
+                  }
+                 },
+                 "watchEndpoint": {
+                  "videoId": "pvSdeU13hKc",
+                  "watchEndpointSupportedOnesieConfig": {
+                   "html5PlaybackOnesieConfig": {
+                    "commonConfig": {
+                     "url": "https://rr2---sn-vbxgv-cxtd.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=a6f49d794d7784a7&ip=185.177.211.41&initcwndbps=90000&mt=1789310689&oweuc="
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "trackingParams": "t"
+          }
+         },
+         {
+          "richItemRenderer": {
+           "content": {
+            "adSlotRenderer": {
+             "slotId": "ad"
+            }
+           }
+          }
+         },
+         {
+          "richSectionRenderer": {
+           "content": {
+            "richShelfRenderer": {
+             "title": {
+              "runs": [
+               {
+                "text": "Shorts"
+               }
+              ]
+             },
+             "contents": [
+              {
+               "richItemRenderer": {
+                "content": {
+                 "shortsLockupViewModel": {
+                  "entityId": "shorts-shelf-item-_p331WEfEIs",
+                  "accessibilityText": "Fastest GPU on the Planet, 1 million views - play Short",
+                  "onTap": {
+                   "innertubeCommand": {
+                    "commandMetadata": {
+                     "webCommandMetadata": {
+                      "url": "/shorts/_p331WEfEIs",
+                      "webPageType": "WEB_PAGE_TYPE_SHORTS",
+                      "rootVe": 37414
+                     }
+                    },
+                    "reelWatchEndpoint": {
+                     "videoId": "_p331WEfEIs",
+                     "playerParams": "8AEByAMkuAQ0ogYVAU65nRQZuHpt1EPQw7nDpJxG3DzGkAcC",
+                     "thumbnail": {
+                      "thumbnails": [
+                       {
+                        "url": "https://i.ytimg.com/vi/_p331WEfEIs/frame0.jpg",
+                        "width": 1080,
+                        "height": 1920
+                       }
+                      ],
+                      "isOriginalAspectRatio": true
+                     },
+                     "overlay": {
+                      "reelPlayerOverlayRenderer": {
+                       "style": "REEL_PLAYER_OVERLAY_STYLE_SHORTS",
+                       "reelPlayerNavigationModel": "REEL_PLAYER_NAVIGATION_MODEL_UNSPECIFIED"
+                      }
+                     },
+                     "params": "CDMwAroBGFVDWHVxU0JsSEFFNlh3LXllSkEwVHVudw%3D%3D",
+                     "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                     "sequenceParams": "Gp4PIAFCmQ8IABAjGoMPogf_Dgr8DkFlT1lTS0o4bVBSSE8yeHBMd3kzb2lGZU5la3JyQi1SVGtuYmRGOFprMjRsYlBDZ1VDRDZUUExDY2lPUHE2V1BWWmdjX2tDS21UYnRleWVfUC1HT2dDVDhxcm1vdndlYkltb0s2bThBWWhCSm1aS1lDY3FzbVFpR1FGWlMtWXZVM1YzTW5qVHFwMUxrVFZhNzE5VnVwX0NkYUdlYTFrdTlDeWkzM25tUUhHNnFOVVpBSlhYV28wSmtBUE1aUWRrTTJ1OGZqQXFkT1dN",
+                     "loggingContext": {
+                      "vssLoggingContext": {
+                       "serializedContextData": "CgIIDA%3D%3D"
+                      },
+                      "qoeLoggingContext": {
+                       "serializedContextData": "CgIIDA%3D%3D"
+                      }
+                     },
+                     "ustreamerConfig": "CAw="
+                    }
+                   }
+                  },
+                  "menuOnTap": {
+                   "innertubeCommand": {
+                    "showSheetCommand": {
+                     "panelLoadingStrategy": {
+                      "inlineContent": {
+                       "sheetViewModel": {
+                        "content": {
+                         "listViewModel": {
+                          "listItems": [
+                           {
+                            "listItemViewModel": {
+                             "title": {
+                              "content": "Add to queue"
+                             },
+                             "leadingImage": {
+                              "sources": [
+                               {
+                                "clientResource": {
+                                 "imageName": "ADD_TO_QUEUE_TAIL"
+                                }
+                               }
+                              ]
+                             },
+                             "rendererContext": {
+                              "loggingContext": {},
+                              "commandContext": {
+                               "onTap": {
+                                "innertubeCommand": {
+                                 "commandMetadata": {
+                                  "webCommandMetadata": {
+                                   "sendPost": true
+                                  }
+                                 },
+                                 "signalServiceEndpoint": {
+                                  "signal": "CLIENT_SIGNAL",
+                                  "actions": [
+                                   {
+                                    "addToPlaylistCommand": {
+                                     "openMiniplayer": true,
+                                     "videoId": "_p331WEfEIs",
+                                     "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                     "onCreateListCommand": {
+                                      "commandMetadata": {
+                                       "webCommandMetadata": {
+                                        "sendPost": true,
+                                        "apiUrl": "/youtubei/v1/playlist/create"
+                                       }
+                                      },
+                                      "createPlaylistServiceEndpoint": {
+                                       "videoIds": [
+                                        "_p331WEfEIs"
+                                       ],
+                                       "params": "CAQ%3D"
+                                      }
+                                     },
+                                     "videoIds": [
+                                      "_p331WEfEIs"
+                                     ],
+                                     "videoCommand": {
+                                      "commandMetadata": {
+                                       "webCommandMetadata": {
+                                        "url": "/watch?v=_p331WEfEIs",
+                                        "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                        "rootVe": 3832
+                                       }
+                                      },
+                                      "watchEndpoint": {
+                                       "videoId": "_p331WEfEIs",
+                                       "watchEndpointSupportedOnesieConfig": {
+                                        "html5PlaybackOnesieConfig": {
+                                         "commonConfig": {
+                                          "url": "https://rr1---sn-vbxgv-cxts.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=fe9df7d5611f108b&ip=185.177.211.41&initcwndbps=92500&mt=1789310689&oweuc=&pxtags=Cg4KAnR4Egg1MTkyOTU2OA&rxtags=Cg4KAnR4Egg1MTky"
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  ]
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           },
+                           {
+                            "listItemViewModel": {
+                             "title": {
+                              "content": "Send feedback"
+                             },
+                             "leadingImage": {
+                              "sources": [
+                               {
+                                "clientResource": {
+                                 "imageName": "FEEDBACK"
+                                }
+                               }
+                              ]
+                             },
+                             "rendererContext": {
+                              "commandContext": {
+                               "onTap": {
+                                "innertubeCommand": {
+                                 "commandMetadata": {
+                                  "webCommandMetadata": {
+                                   "ignoreNavigation": true
+                                  }
+                                 },
+                                 "userFeedbackEndpoint": {
+                                  "additionalDatas": [
+                                   {
+                                    "userFeedbackEndpointProductSpecificValueData": {
+                                     "key": "video_id",
+                                     "value": "_p331WEfEIs"
+                                    }
+                                   },
+                                   {
+                                    "userFeedbackEndpointProductSpecificValueData": {
+                                     "key": "lockup",
+                                     "value": "shelf"
+                                    }
+                                   }
+                                  ]
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          ]
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "indexInCollection": 0,
+                  "menuOnTapA11yLabel": "More actions",
+                  "overlayMetadata": {
+                   "primaryText": {
+                    "content": "Fastest GPU on the Planet"
+                   },
+                   "secondaryText": {
+                    "content": "1M views"
+                   }
+                  },
+                  "thumbnailViewModel": {
+                   "thumbnailViewModel": {
+                    "image": {
+                     "sources": [
+                      {
+                       "url": "https://i.ytimg.com/vi/_p331WEfEIs/oardefault.jpg?sqp=-oaymwEdCJUDENAFSFWQAgHyq4qpAwwIARUAAIhCcAHAAQY=&rs=AOn4CLBJVdUAxkuag4sKDm6vT1ZlI9fdSQ&usqp=CCk",
+                       "width": 405,
+                       "height": 720
+                      },
+                      {
+                       "url": "https://i.ytimg.com/vi/_p331WEfEIs/oardefault.jpg?sqp=-oaymwEgCJUDEOAESFWQAgHyq4qpAw8IARUAAIhCcAHAAQbIAQE=&rs=AOn4CLDQ72kPCVC9KiTVjJLGy7_bcyLbbQ&usqp=CCk",
+                       "width": 405,
+                       "height": 608
+                      }
+                     ]
+                    }
+                   }
+                  },
+                  "stackedFrameData": {},
+                  "titleTruncationStyle": "SHORTS_LOCKUP_TITLE_TRUNCATION_STYLE_UNKNOWN",
+                  "inlinePopStateEntityKey": "Eh1zaG9ydHMtc2hlbGYtaXRlbS1fcDMzMVdFZkVJcyDMAygB0.290298"
+                 }
+                },
+                "trackingParams": "t"
+               }
+              },
+              {
+               "richItemRenderer": {
+                "content": {
+                 "shortsLockupViewModel": {
+                  "entityId": "shorts-shelf-item-n5wuk8Uci_4",
+                  "accessibilityText": "This Mouse is WEIRD, 530 thousand views - play Short",
+                  "onTap": {
+                   "innertubeCommand": {
+                    "commandMetadata": {
+                     "webCommandMetadata": {
+                      "url": "/shorts/n5wuk8Uci_4",
+                      "webPageType": "WEB_PAGE_TYPE_SHORTS",
+                      "rootVe": 37414
+                     }
+                    },
+                    "reelWatchEndpoint": {
+                     "videoId": "n5wuk8Uci_4",
+                     "playerParams": "8AEByAMkuAQ0ogYVAU65nRR-fTa3N0S57Ptr-vvvDiwzkAcC",
+                     "thumbnail": {
+                      "thumbnails": [
+                       {
+                        "url": "https://i.ytimg.com/vi/n5wuk8Uci_4/frame0.jpg",
+                        "width": 1080,
+                        "height": 1920
+                       }
+                      ],
+                      "isOriginalAspectRatio": true
+                     },
+                     "overlay": {
+                      "reelPlayerOverlayRenderer": {
+                       "style": "REEL_PLAYER_OVERLAY_STYLE_SHORTS",
+                       "reelPlayerNavigationModel": "REEL_PLAYER_NAVIGATION_MODEL_UNSPECIFIED"
+                      }
+                     },
+                     "params": "CDMwAroBGFVDWHVxU0JsSEFFNlh3LXllSkEwVHVudw%3D%3D",
+                     "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                     "sequenceParams": "Gp4PIAFCmQ8IARAjGoMPogf_Dgr8DkFlT1lTS0tJVjUyM01IS3J4T2k5VERvRk9yN0EzN3lRRUFrU3VEaGY0QnBwREU1MFhMOWtNbGdsYS1BbTdTT012VHlET3R6OExCRzBIZDg5ZGtHSlNpV3h2ZVBpbzUwZ09vYlE5bmlCbk1XQWRrVEItY294OHNzOFlmbnJwamdteDlSdEFnbExjV1NWR2V4T18zT0pFLVVMdi10Y2p4RXpjdnlVaEpkM29IYnA1MnhQRWlQV0RsQ1RVM2Y5QzlnLXVlRTZ0c3FKb094",
+                     "loggingContext": {
+                      "vssLoggingContext": {
+                       "serializedContextData": "CgIIDA%3D%3D"
+                      },
+                      "qoeLoggingContext": {
+                       "serializedContextData": "CgIIDA%3D%3D"
+                      }
+                     },
+                     "ustreamerConfig": "CAw="
+                    }
+                   }
+                  },
+                  "menuOnTap": {
+                   "innertubeCommand": {
+                    "showSheetCommand": {
+                     "panelLoadingStrategy": {
+                      "inlineContent": {
+                       "sheetViewModel": {
+                        "content": {
+                         "listViewModel": {
+                          "listItems": [
+                           {
+                            "listItemViewModel": {
+                             "title": {
+                              "content": "Add to queue"
+                             },
+                             "leadingImage": {
+                              "sources": [
+                               {
+                                "clientResource": {
+                                 "imageName": "ADD_TO_QUEUE_TAIL"
+                                }
+                               }
+                              ]
+                             },
+                             "rendererContext": {
+                              "loggingContext": {},
+                              "commandContext": {
+                               "onTap": {
+                                "innertubeCommand": {
+                                 "commandMetadata": {
+                                  "webCommandMetadata": {
+                                   "sendPost": true
+                                  }
+                                 },
+                                 "signalServiceEndpoint": {
+                                  "signal": "CLIENT_SIGNAL",
+                                  "actions": [
+                                   {
+                                    "addToPlaylistCommand": {
+                                     "openMiniplayer": true,
+                                     "videoId": "n5wuk8Uci_4",
+                                     "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                     "onCreateListCommand": {
+                                      "commandMetadata": {
+                                       "webCommandMetadata": {
+                                        "sendPost": true,
+                                        "apiUrl": "/youtubei/v1/playlist/create"
+                                       }
+                                      },
+                                      "createPlaylistServiceEndpoint": {
+                                       "videoIds": [
+                                        "n5wuk8Uci_4"
+                                       ],
+                                       "params": "CAQ%3D"
+                                      }
+                                     },
+                                     "videoIds": [
+                                      "n5wuk8Uci_4"
+                                     ],
+                                     "videoCommand": {
+                                      "commandMetadata": {
+                                       "webCommandMetadata": {
+                                        "url": "/watch?v=n5wuk8Uci_4",
+                                        "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                        "rootVe": 3832
+                                       }
+                                      },
+                                      "watchEndpoint": {
+                                       "videoId": "n5wuk8Uci_4",
+                                       "watchEndpointSupportedOnesieConfig": {
+                                        "html5PlaybackOnesieConfig": {
+                                         "commonConfig": {
+                                          "url": "https://rr1---sn-vbxgv-cxtd.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=9f9c2e93c51c8bfe&ip=185.177.211.41&initcwndbps=92500&mt=1789310689&oweuc=&pxtags=Cg4KAnR4Egg1MTkyOTU2OA&rxtags=Cg4KAnR4Egg1MTky"
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  ]
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           },
+                           {
+                            "listItemViewModel": {
+                             "title": {
+                              "content": "Send feedback"
+                             },
+                             "leadingImage": {
+                              "sources": [
+                               {
+                                "clientResource": {
+                                 "imageName": "FEEDBACK"
+                                }
+                               }
+                              ]
+                             },
+                             "rendererContext": {
+                              "commandContext": {
+                               "onTap": {
+                                "innertubeCommand": {
+                                 "commandMetadata": {
+                                  "webCommandMetadata": {
+                                   "ignoreNavigation": true
+                                  }
+                                 },
+                                 "userFeedbackEndpoint": {
+                                  "additionalDatas": [
+                                   {
+                                    "userFeedbackEndpointProductSpecificValueData": {
+                                     "key": "video_id",
+                                     "value": "n5wuk8Uci_4"
+                                    }
+                                   },
+                                   {
+                                    "userFeedbackEndpointProductSpecificValueData": {
+                                     "key": "lockup",
+                                     "value": "shelf"
+                                    }
+                                   }
+                                  ]
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          ]
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "indexInCollection": 0,
+                  "menuOnTapA11yLabel": "More actions",
+                  "overlayMetadata": {
+                   "primaryText": {
+                    "content": "This Mouse is WEIRD"
+                   },
+                   "secondaryText": {
+                    "content": "530K views"
+                   }
+                  },
+                  "thumbnailViewModel": {
+                   "thumbnailViewModel": {
+                    "image": {
+                     "sources": [
+                      {
+                       "url": "https://i.ytimg.com/vi/n5wuk8Uci_4/oardefault.jpg?sqp=-oaymwEdCJUDENAFSFWQAgHyq4qpAwwIARUAAIhCcAHAAQY=&rs=AOn4CLC4Jl7KwJCzxAuH8s_DFIXASPrKPg&usqp=CCk",
+                       "width": 405,
+                       "height": 720
+                      },
+                      {
+                       "url": "https://i.ytimg.com/vi/n5wuk8Uci_4/oardefault.jpg?sqp=-oaymwEgCJUDEOAESFWQAgHyq4qpAw8IARUAAIhCcAHAAQbIAQE=&rs=AOn4CLAuDVTcsDzgZ0FHDBlOcXX6e_hcHw&usqp=CCk",
+                       "width": 405,
+                       "height": 608
+                      }
+                     ]
+                    }
+                   }
+                  },
+                  "stackedFrameData": {},
+                  "titleTruncationStyle": "SHORTS_LOCKUP_TITLE_TRUNCATION_STYLE_UNKNOWN",
+                  "inlinePopStateEntityKey": "Eh1zaG9ydHMtc2hlbGYtaXRlbS1uNXd1azhVY2lfNCDMAygB0.654867"
+                 }
+                },
+                "trackingParams": "t"
+               }
+              },
+              {
+               "richItemRenderer": {
+                "content": {
+                 "shortsLockupViewModel": {
+                  "entityId": "shorts-shelf-item-FYDvDoxBU6c",
+                  "accessibilityText": "5 Pros and Cons of Apple's New Foldable Phone, 1.6 million views - play Short",
+                  "onTap": {
+                   "innertubeCommand": {
+                    "commandMetadata": {
+                     "webCommandMetadata": {
+                      "url": "/shorts/FYDvDoxBU6c",
+                      "webPageType": "WEB_PAGE_TYPE_SHORTS",
+                      "rootVe": 37414
+                     }
+                    },
+                    "reelWatchEndpoint": {
+                     "videoId": "FYDvDoxBU6c",
+                     "playerParams": "8AEByAMkuAQ0ogYVAU65nRQKAU4h_8uyIad_RiNWlaKQkAcC",
+                     "thumbnail": {
+                      "thumbnails": [
+                       {
+                        "url": "https://i.ytimg.com/vi/FYDvDoxBU6c/frame0.jpg",
+                        "width": 1080,
+                        "height": 1920
+                       }
+                      ],
+                      "isOriginalAspectRatio": true
+                     },
+                     "overlay": {
+                      "reelPlayerOverlayRenderer": {
+                       "style": "REEL_PLAYER_OVERLAY_STYLE_SHORTS",
+                       "reelPlayerNavigationModel": "REEL_PLAYER_NAVIGATION_MODEL_UNSPECIFIED"
+                      }
+                     },
+                     "params": "CDMwAroBGFVDWHVxU0JsSEFFNlh3LXllSkEwVHVudw%3D%3D",
+                     "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                     "sequenceParams": "Gp4PIAFCmQ8IAhAjGoMPogf_Dgr8DkFlT1lTS0w4bVF6ZXdxNGdsNEdDamlfMlBUc01TRlZSeTVxODI3eWhNdU1BZzU1aVJjUk9CeHVKZURCeUFNMWt1TlFiTWg2clZaUmRVMTlDbUlPVU5oUlJaTVJackg3M3gzQng1NlBwRlRMb1g2Y3h1RlpJZUxyWVUxazRpYnNkQmpVSEV3d0RuM3l4bHk3VS1yTF9IWWdmNmxhZ1FaMi1YOXFCTDlwUzJGdnRHNldJcjFCczN4VDlCdW1rZjgycXdvcnY5VlJQRGNl",
+                     "loggingContext": {
+                      "vssLoggingContext": {
+                       "serializedContextData": "CgIIDA%3D%3D"
+                      },
+                      "qoeLoggingContext": {
+                       "serializedContextData": "CgIIDA%3D%3D"
+                      }
+                     },
+                     "ustreamerConfig": "CAw="
+                    }
+                   }
+                  },
+                  "menuOnTap": {
+                   "innertubeCommand": {
+                    "showSheetCommand": {
+                     "panelLoadingStrategy": {
+                      "inlineContent": {
+                       "sheetViewModel": {
+                        "content": {
+                         "listViewModel": {
+                          "listItems": [
+                           {
+                            "listItemViewModel": {
+                             "title": {
+                              "content": "Add to queue"
+                             },
+                             "leadingImage": {
+                              "sources": [
+                               {
+                                "clientResource": {
+                                 "imageName": "ADD_TO_QUEUE_TAIL"
+                                }
+                               }
+                              ]
+                             },
+                             "rendererContext": {
+                              "loggingContext": {},
+                              "commandContext": {
+                               "onTap": {
+                                "innertubeCommand": {
+                                 "commandMetadata": {
+                                  "webCommandMetadata": {
+                                   "sendPost": true
+                                  }
+                                 },
+                                 "signalServiceEndpoint": {
+                                  "signal": "CLIENT_SIGNAL",
+                                  "actions": [
+                                   {
+                                    "addToPlaylistCommand": {
+                                     "openMiniplayer": true,
+                                     "videoId": "FYDvDoxBU6c",
+                                     "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                     "onCreateListCommand": {
+                                      "commandMetadata": {
+                                       "webCommandMetadata": {
+                                        "sendPost": true,
+                                        "apiUrl": "/youtubei/v1/playlist/create"
+                                       }
+                                      },
+                                      "createPlaylistServiceEndpoint": {
+                                       "videoIds": [
+                                        "FYDvDoxBU6c"
+                                       ],
+                                       "params": "CAQ%3D"
+                                      }
+                                     },
+                                     "videoIds": [
+                                      "FYDvDoxBU6c"
+                                     ],
+                                     "videoCommand": {
+                                      "commandMetadata": {
+                                       "webCommandMetadata": {
+                                        "url": "/watch?v=FYDvDoxBU6c&pp=0gcJCYgJdf6zKzOD",
+                                        "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                        "rootVe": 3832
+                                       }
+                                      },
+                                      "watchEndpoint": {
+                                       "videoId": "FYDvDoxBU6c",
+                                       "playerParams": "0gcJCYgJdf6zKzOD",
+                                       "watchEndpointSupportedOnesieConfig": {
+                                        "html5PlaybackOnesieConfig": {
+                                         "commonConfig": {
+                                          "url": "https://rr3---sn-vbxgv-cxts.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=1580ef0e8c4153a7&ip=185.177.211.41&initcwndbps=92500&mt=1789310689&oweuc=&pxtags=Cg4KAnR4Egg1MTkyOTU2OA&rxtags=Cg4KAnR4Egg1MTky"
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  ]
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           },
+                           {
+                            "listItemViewModel": {
+                             "title": {
+                              "content": "Send feedback"
+                             },
+                             "leadingImage": {
+                              "sources": [
+                               {
+                                "clientResource": {
+                                 "imageName": "FEEDBACK"
+                                }
+                               }
+                              ]
+                             },
+                             "rendererContext": {
+                              "commandContext": {
+                               "onTap": {
+                                "innertubeCommand": {
+                                 "commandMetadata": {
+                                  "webCommandMetadata": {
+                                   "ignoreNavigation": true
+                                  }
+                                 },
+                                 "userFeedbackEndpoint": {
+                                  "additionalDatas": [
+                                   {
+                                    "userFeedbackEndpointProductSpecificValueData": {
+                                     "key": "video_id",
+                                     "value": "FYDvDoxBU6c"
+                                    }
+                                   },
+                                   {
+                                    "userFeedbackEndpointProductSpecificValueData": {
+                                     "key": "lockup",
+                                     "value": "shelf"
+                                    }
+                                   }
+                                  ]
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          ]
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "indexInCollection": 0,
+                  "menuOnTapA11yLabel": "More actions",
+                  "overlayMetadata": {
+                   "primaryText": {
+                    "content": "5 Pros and Cons of Apple's New Foldable Phone"
+                   },
+                   "secondaryText": {
+                    "content": "1.6M views"
+                   }
+                  },
+                  "thumbnailViewModel": {
+                   "thumbnailViewModel": {
+                    "image": {
+                     "sources": [
+                      {
+                       "url": "https://i.ytimg.com/vi/FYDvDoxBU6c/oardefault.jpg?sqp=-oaymwEdCJUDENAFSFWQAgHyq4qpAwwIARUAAIhCcAHAAQY=&rs=AOn4CLDWL5vR-5a0O7IqLGVSrhBanJDCfg&usqp=CCk",
+                       "width": 405,
+                       "height": 720
+                      },
+                      {
+                       "url": "https://i.ytimg.com/vi/FYDvDoxBU6c/oardefault.jpg?sqp=-oaymwEgCJUDEOAESFWQAgHyq4qpAw8IARUAAIhCcAHAAQbIAQE=&rs=AOn4CLA5VRbntYDWdvcJuWLtGoQXbkxyzA&usqp=CCk",
+                       "width": 405,
+                       "height": 608
+                      }
+                     ]
+                    }
+                   }
+                  },
+                  "stackedFrameData": {},
+                  "titleTruncationStyle": "SHORTS_LOCKUP_TITLE_TRUNCATION_STYLE_UNKNOWN",
+                  "inlinePopStateEntityKey": "Eh1zaG9ydHMtc2hlbGYtaXRlbS1GWUR2RG94QlU2YyDMAygB0.438014"
+                 }
+                },
+                "trackingParams": "t"
+               }
+              }
+             ],
+             "icon": {
+              "iconType": "YOUTUBE_SHORTS_BRAND_24"
+             }
+            }
+           }
+          }
+         },
+         {
+          "richItemRenderer": {
+           "content": {
+            "videoRenderer": {
+             "videoId": "i_nj_vkD03g",
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCxCayPNideCLyE2mVFxlxByBv1Gg",
+                "width": 360,
+                "height": 202
+               },
+               {
+                "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAPd5lJ13vJm0hjlheh2SHEqU1atQ",
+                "width": 720,
+                "height": 404
+               }
+              ]
+             },
+             "title": {
+              "runs": [
+               {
+                "text": "The Steam-Cooled STEAM Machine"
+               }
+              ]
+             },
+             "longBylineText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "publishedTimeText": {
+              "simpleText": "1 day ago"
+             },
+             "lengthText": {
+              "simpleText": "25:42"
+             },
+             "viewCountText": {
+              "simpleText": "1,356,478 views"
+             },
+             "navigationEndpoint": {
+              "commandMetadata": {
+               "webCommandMetadata": {
+                "url": "/watch?v=i_nj_vkD03g&pp=ygUPbGludXMgdGVjaCB0aXBz0gcJCf4LAYcqIYzv",
+                "webPageType": "WEB_PAGE_TYPE_WATCH",
+                "rootVe": 3832
+               }
+              },
+              "watchEndpoint": {
+               "videoId": "i_nj_vkD03g",
+               "params": "8gMFDa3rsj0%3D"
+              }
+             },
+             "badges": [
+              {
+               "metadataBadgeRenderer": {
+                "style": "BADGE_STYLE_TYPE_SIMPLE",
+                "label": "New"
+               }
+              },
+              {
+               "metadataBadgeRenderer": {
+                "style": "BADGE_STYLE_TYPE_SIMPLE",
+                "label": "4K"
+               }
+              }
+             ],
+             "ownerBadges": [
+              {
+               "metadataBadgeRenderer": {
+                "icon": {
+                 "iconType": "CHECK_CIRCLE_THICK"
+                },
+                "style": "BADGE_STYLE_TYPE_VERIFIED",
+                "tooltip": "Verified"
+               }
+              }
+             ],
+             "ownerText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "shortBylineText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "shortViewCountText": {
+              "simpleText": "1.3M views"
+             },
+             "channelThumbnailSupportedRenderers": {
+              "channelThumbnailWithLinkRenderer": {
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s68-c-k-c0x00ffffff-no-rj",
+                  "width": 68,
+                  "height": 68
+                 }
+                ]
+               },
+               "navigationEndpoint": {
+                "commandMetadata": {
+                 "webCommandMetadata": {
+                  "url": "/@LinusTechTips",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                 }
+                },
+                "browseEndpoint": {
+                 "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                 "canonicalBaseUrl": "/@LinusTechTips"
+                }
+               }
+              }
+             },
+             "thumbnailOverlays": [
+              {
+               "thumbnailOverlayTimeStatusRenderer": {
+                "text": {
+                 "simpleText": "25:42"
+                },
+                "style": "DEFAULT"
+               }
+              },
+              {
+               "thumbnailOverlayNowPlayingRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Now playing"
+                  }
+                 ]
+                }
+               }
+              },
+              {
+               "thumbnailOverlayLoadingPreviewRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Keep hovering to play"
+                  }
+                 ]
+                }
+               }
+              }
+             ],
+             "richThumbnail": {
+              "movingThumbnailRenderer": {
+               "movingThumbnailDetails": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/an_webp/i_nj_vkD03g/mqdefault_6s.webp?du=3000&sqp=CIj-oNUG&rs=AOn4CLBfyJhUElqUDEIYuohUYJerktoo-A",
+                  "width": 320,
+                  "height": 180
+                 }
+                ],
+                "logAsMovingThumbnail": true
+               },
+               "enableHoveredLogging": true,
+               "enableOverlay": true
+              }
+             },
+             "detailedMetadataSnippets": [
+              {
+               "snippetText": {
+                "runs": [
+                 {
+                  "text": "Thanks to UGREEN for sponsoring this video! Check out their MagFlow Pro lineup below! UGREEN MagFlow Pro Magnetic\u00a0..."
+                 }
+                ]
+               },
+               "snippetHoverText": {
+                "runs": [
+                 {
+                  "text": "From the video description"
+                 }
+                ]
+               },
+               "maxOneLine": true
+              }
+             ],
+             "expandableMetadata": {
+              "expandableMetadataRenderer": {
+               "header": {
+                "collapsedTitle": {
+                 "runs": [
+                  {
+                   "text": "Intro | How did this come to be? | PRAISE ALIEXPRESS | Testing before steam cooling | Surgery | Let's talk GEARS baby | Back to Surgery | Who knew an engine would need oil | FIRE | What? | Things are happening | IT'S REALLY HAPPENING | Mandatory Friendslop :) | Changing gears | WE GOT THIS BOIS | Outro"
+                  }
+                 ]
+                },
+                "collapsedThumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                   "width": 336,
+                   "height": 188
+                  }
+                 ]
+                },
+                "collapsedLabel": {
+                 "runs": [
+                  {
+                   "text": "16"
+                  },
+                  {
+                   "text": " chapters"
+                  }
+                 ]
+                },
+                "expandedTitle": {
+                 "runs": [
+                  {
+                   "text": "16"
+                  },
+                  {
+                   "text": " chapters in this video"
+                  }
+                 ]
+                },
+                "showLeadingCollapsedLabel": true
+               },
+               "expandedContent": {
+                "horizontalCardListRenderer": {
+                 "cards": [
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Intro"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "0:00"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g"
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "How did this come to be?"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "1:30"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=90s&pp=0gcJCfoAdtSAhXgk",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 90
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "PRAISE ALIEXPRESS"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "2:00"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=120s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 120
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Testing before steam cooling"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "3:09"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=189s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 189
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Surgery"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "4:12"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=252s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 252
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Let's talk GEARS baby"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "6:50"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=410s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 410
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Back to Surgery"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "7:45"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=465s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 465
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Who knew an engine would need oil"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "9:47"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=587s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 587
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "FIRE"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "11:35"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=695s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 695
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "What?"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "12:12"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=732s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 732
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Things are happening"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "12:20"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=740s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 740
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "IT'S REALLY HAPPENING"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "14:56"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=896s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 896
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Mandatory Friendslop :)"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "16:38"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=998s&pp=0gcJCfoAdtSAhXgk",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 998
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Changing gears"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "17:57"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=1077s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 1077
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "WE GOT THIS BOIS"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "23:11"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=1391s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 1391
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Outro"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "25:13"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/i_nj_vkD03g/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=i_nj_vkD03g&t=1513s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "i_nj_vkD03g",
+                      "startTimeSeconds": 1513
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  }
+                 ],
+                 "style": {
+                  "type": "HORIZONTAL_CARD_LIST_STYLE_TYPE_ENGAGEMENT_PANEL_SECTION"
+                 },
+                 "previousButton": {
+                  "buttonRenderer": {
+                   "style": "STYLE_DEFAULT",
+                   "size": "SIZE_DEFAULT",
+                   "isDisabled": false,
+                   "icon": {
+                    "iconType": "CHEVRON_LEFT"
+                   }
+                  }
+                 },
+                 "nextButton": {
+                  "buttonRenderer": {
+                   "style": "STYLE_DEFAULT",
+                   "size": "SIZE_DEFAULT",
+                   "isDisabled": false,
+                   "icon": {
+                    "iconType": "CHEVRON_RIGHT"
+                   }
+                  }
+                 }
+                }
+               },
+               "expandButton": {
+                "buttonRenderer": {
+                 "style": "STYLE_DEFAULT",
+                 "size": "SIZE_DEFAULT",
+                 "isDisabled": false,
+                 "icon": {
+                  "iconType": "EXPAND_MORE"
+                 }
+                }
+               },
+               "collapseButton": {
+                "buttonRenderer": {
+                 "style": "STYLE_DEFAULT",
+                 "size": "SIZE_DEFAULT",
+                 "isDisabled": false,
+                 "icon": {
+                  "iconType": "EXPAND_LESS"
+                 }
+                }
+               },
+               "colorData": {
+                "lightColorPalette": {
+                 "section1Color": 4294704383,
+                 "section2Color": 4294046712,
+                 "section3Color": 4293389298,
+                 "primaryTitleColor": 4279243545,
+                 "secondaryTitleColor": 4283589247,
+                 "iconActivatedColor": 4279315289,
+                 "iconInactiveColor": 4285693070,
+                 "section4Color": 4292731627,
+                 "iconDisabledColor": 4071075514
+                },
+                "darkColorPalette": {
+                 "section1Color": 4278787135,
+                 "section2Color": 4278654771,
+                 "section3Color": 4278522150,
+                 "primaryTitleColor": 4293259007,
+                 "secondaryTitleColor": 4288917964,
+                 "iconActivatedColor": 4293259007,
+                 "iconInactiveColor": 4285956243,
+                 "section4Color": 4278389529,
+                 "iconDisabledColor": 4064891232
+                },
+                "vibrantColorPalette": {
+                 "section1Color": 4279449983,
+                 "section2Color": 4279317362,
+                 "section3Color": 4279184998,
+                 "primaryTitleColor": 4293259007,
+                 "secondaryTitleColor": 4290234341,
+                 "iconActivatedColor": 4293259007,
+                 "iconInactiveColor": 4285234073,
+                 "section4Color": 4279052377,
+                 "iconDisabledColor": 4063575372
+                },
+                "saturatedColorPalettes": {
+                 "lightThemePalette": {
+                  "baseBackground": 4293981695,
+                  "raisedBackground": 4293981695,
+                  "additiveBackground": 556625377,
+                  "textPrimary": 4278392893,
+                  "textSecondary": 4279386518,
+                  "outline": 856106074,
+                  "keyLight": 4287936244,
+                  "collectionStack": 4284519147,
+                  "invertedBackground": 4279386518,
+                  "textPrimaryInverse": 4293981695,
+                  "textDisabled": 2131174490,
+                  "dropShadow": 422407649,
+                  "cardOutline": 170749409,
+                  "overlayBackground": 3422754877,
+                  "overlayTextPrimary": 4293981695,
+                  "solidWash": 4278392893,
+                  "solidRim": 4278258462,
+                  "tonalWash": 2582705663,
+                  "tonalRim": 643863275,
+                  "outlineRim": 4284519147,
+                  "solidWashInverse": 4290893307,
+                  "solidRimInverse": 2145249533,
+                  "tonalWashInverse": 653325823,
+                  "tonalRimInverse": 652077309,
+                  "outlineRimInverse": 653325823,
+                  "solidBackground": 4278658138,
+                  "solidBackgroundInverse": 4284519147,
+                  "tonalBackground": 861967083,
+                  "tonalBackgroundInverse": 432133627,
+                  "outlineInverse": 870181117,
+                  "directionalLightStopPrimary": 4292733181,
+                  "directionalLightStopSecondary": 4293981695
+                 },
+                 "darkThemePalette": {
+                  "baseBackground": 4278258462,
+                  "raisedBackground": 4278392893,
+                  "additiveBackground": 724397537,
+                  "textPrimary": 4292733181,
+                  "textSecondary": 4287936244,
+                  "outline": 1069667835,
+                  "keyLight": 4278989688,
+                  "collectionStack": 4279386518,
+                  "invertedBackground": 4285701869,
+                  "textPrimaryInverse": 4278258462,
+                  "textDisabled": 2143409659,
+                  "dropShadow": 422407649,
+                  "cardOutline": 170749409,
+                  "overlayBackground": 3422754877,
+                  "overlayTextPrimary": 4293981695,
+                  "solidWash": 4292733181,
+                  "solidRim": 2146498047,
+                  "tonalWash": 1711744090,
+                  "tonalRim": 638333816,
+                  "outlineRim": 4279386518,
+                  "solidWashInverse": 4279386518,
+                  "solidRimInverse": 868341243,
+                  "tonalWashInverse": 871429631,
+                  "tonalRimInverse": 865384180,
+                  "outlineRimInverse": 1290860031,
+                  "solidBackground": 4284519147,
+                  "solidBackgroundInverse": 4278658138,
+                  "tonalBackground": 432133627,
+                  "tonalBackgroundInverse": 861967083,
+                  "outlineInverse": 856106074,
+                  "directionalLightStopPrimary": 4278392893,
+                  "directionalLightStopSecondary": 4278258462
+                 }
+                }
+               },
+               "useCustomColors": true
+              }
+             },
+             "searchVideoResultEntityKey": "EgtpX25qX3ZrRDAzZyDnAigB",
+             "avatar": {
+              "decoratedAvatarViewModel": {
+               "avatar": {
+                "avatarViewModel": {
+                 "image": {
+                  "sources": [
+                   {
+                    "url": "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s68-c-k-c0x00ffffff-no-rj",
+                    "width": 68,
+                    "height": 68
+                   }
+                  ]
+                 },
+                 "avatarImageSize": "AVATAR_SIZE_M"
+                }
+               }
+              }
+             }
+            }
+           },
+           "trackingParams": "t"
+          }
+         },
+         {
+          "richItemRenderer": {
+           "content": {
+            "lockupViewModel": {
+             "contentImage": {
+              "thumbnailViewModel": {
+               "image": {
+                "sources": [
+                 {
+                  "url": "https://i.ytimg.com/vi/VfQdPRyqQW4/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCVvsyXxtHlcMmH_MKKtTWNTtCG0Q",
+                  "width": 360,
+                  "height": 202
+                 },
+                 {
+                  "url": "https://i.ytimg.com/vi/VfQdPRyqQW4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBq7osRYwI04Nh7CjYUeGCcEcA2Cg",
+                  "width": 720,
+                  "height": 404
+                 }
+                ]
+               },
+               "overlays": [
+                {
+                 "thumbnailBottomOverlayViewModel": {
+                  "badges": [
+                   {
+                    "thumbnailBadgeViewModel": {
+                     "text": "24:15",
+                     "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                     "animationActivationTargetId": "VfQdPRyqQW4",
+                     "animationActivationEntityKey": "Eh8veW91dHViZS9hcHAvd2F0Y2gvcGxheWVyX3N0YXRlIMMCKAE%3D",
+                     "animatedText": "Now playing",
+                     "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                     "rendererContext": {
+                      "accessibilityContext": {
+                       "label": "24 minutes, 15 seconds"
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {}
+               ]
+              }
+             },
+             "metadata": {
+              "lockupMetadataViewModel": {
+               "title": {
+                "content": "I Cooled my PC with a SLUSHIE MACHINE"
+               },
+               "metadata": {
+                "contentMetadataViewModel": {
+                 "metadataRows": [
+                  {
+                   "metadataParts": [
+                    {
+                     "text": {
+                      "content": "1.3M views"
+                     }
+                    },
+                    {
+                     "text": {
+                      "content": "1 day ago"
+                     },
+                     "accessibilityLabel": "1 day ago"
+                    }
+                   ]
+                  }
+                 ],
+                 "delimiter": " \u2022 "
+                }
+               },
+               "menuButton": {
+                "buttonViewModel": {
+                 "iconName": "MORE_VERT",
+                 "onTap": {
+                  "innertubeCommand": {
+                   "showSheetCommand": {
+                    "panelLoadingStrategy": {
+                     "inlineContent": {
+                      "sheetViewModel": {
+                       "content": {
+                        "listViewModel": {
+                         "listItems": [
+                          {
+                           "listItemViewModel": {
+                            "title": {
+                             "content": "Add to queue"
+                            },
+                            "leadingImage": {
+                             "sources": [
+                              {
+                               "clientResource": {
+                                "imageName": "ADD_TO_QUEUE_TAIL"
+                               }
+                              }
+                             ]
+                            },
+                            "rendererContext": {
+                             "loggingContext": {},
+                             "commandContext": {
+                              "onTap": {
+                               "innertubeCommand": {
+                                "commandMetadata": {
+                                 "webCommandMetadata": {
+                                  "sendPost": true
+                                 }
+                                },
+                                "signalServiceEndpoint": {
+                                 "signal": "CLIENT_SIGNAL",
+                                 "actions": [
+                                  {
+                                   "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "VfQdPRyqQW4",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {
+                                     "commandMetadata": {
+                                      "webCommandMetadata": {
+                                       "sendPost": true,
+                                       "apiUrl": "/youtubei/v1/playlist/create"
+                                      }
+                                     },
+                                     "createPlaylistServiceEndpoint": {
+                                      "videoIds": [
+                                       "VfQdPRyqQW4"
+                                      ],
+                                      "params": "CAQ%3D"
+                                     }
+                                    },
+                                    "videoIds": [
+                                     "VfQdPRyqQW4"
+                                    ],
+                                    "videoCommand": {
+                                     "commandMetadata": {
+                                      "webCommandMetadata": {
+                                       "url": "/watch?v=VfQdPRyqQW4",
+                                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                       "rootVe": 3832
+                                      }
+                                     },
+                                     "watchEndpoint": {
+                                      "videoId": "VfQdPRyqQW4",
+                                      "watchEndpointSupportedOnesieConfig": {
+                                       "html5PlaybackOnesieConfig": {
+                                        "commonConfig": {
+                                         "url": "https://rr2---sn-vbxgv-cxtd.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=55f41d3d1caa416e&ip=185.177.211.41&initcwndbps=90000&mt=1789310689&oweuc="
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 ]
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          {
+                           "downloadListItemViewModel": {
+                            "rendererContext": {
+                             "loggingContext": {},
+                             "commandContext": {
+                              "onTap": {
+                               "innertubeCommand": {
+                                "offlineVideoEndpoint": {
+                                 "videoId": "VfQdPRyqQW4",
+                                 "onAddCommand": {
+                                  "getDownloadActionCommand": {
+                                   "videoId": "VfQdPRyqQW4",
+                                   "params": "CAIQAA%3D%3D",
+                                   "isCrossDeviceDownload": false
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          {
+                           "listItemViewModel": {
+                            "title": {
+                             "content": "Share"
+                            },
+                            "leadingImage": {
+                             "sources": [
+                              {
+                               "clientResource": {
+                                "imageName": "SHARE"
+                               }
+                              }
+                             ]
+                            },
+                            "rendererContext": {
+                             "commandContext": {
+                              "onTap": {
+                               "innertubeCommand": {
+                                "commandMetadata": {
+                                 "webCommandMetadata": {
+                                  "sendPost": true,
+                                  "apiUrl": "/youtubei/v1/share/get_share_panel"
+                                 }
+                                },
+                                "shareEntityServiceEndpoint": {
+                                 "serializedShareEntity": "CgtWZlFkUFJ5cVFXNA%3D%3D",
+                                 "commands": [
+                                  {
+                                   "openPopupAction": {
+                                    "popup": {
+                                     "unifiedSharePanelRenderer": {
+                                      "showLoadingSpinner": true
+                                     }
+                                    },
+                                    "popupType": "DIALOG",
+                                    "beReused": true
+                                   }
+                                  }
+                                 ]
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         ]
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "accessibilityText": "More actions",
+                 "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                 "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+                 "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                 "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                }
+               }
+              }
+             },
+             "contentId": "VfQdPRyqQW4",
+             "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+             "themedPalette": {
+              "lightThemePalette": {
+               "baseBackground": 4294965744,
+               "raisedBackground": 4294965744,
+               "additiveBackground": 566858053,
+               "textPrimary": 4281934854,
+               "textSecondary": 4286929956,
+               "outline": 861156877,
+               "keyLight": 4293577375,
+               "collectionStack": 4292390259,
+               "invertedBackground": 4287651353,
+               "textPrimaryInverse": 4294965744,
+               "textDisabled": 2136225293,
+               "dropShadow": 432640325,
+               "cardOutline": 180982085,
+               "overlayBackground": 3426296838,
+               "overlayTextPrimary": 4294965744,
+               "solidWash": 4281934854,
+               "solidRim": 4280094978,
+               "tonalWash": 2583689712,
+               "tonalRim": 651734387,
+               "outlineRim": 4292390259,
+               "solidWashInverse": 4294435525,
+               "solidRimInverse": 2147282910,
+               "tonalWashInverse": 654309872,
+               "tonalRimInverse": 654110686,
+               "outlineRimInverse": 654309872,
+               "solidBackground": 4283708941,
+               "solidBackgroundInverse": 4292390259,
+               "tonalBackground": 869838195,
+               "tonalBackgroundInverse": 435675845,
+               "outlineInverse": 872214494,
+               "directionalLightStopPrimary": 4294766558,
+               "directionalLightStopSecondary": 4294965744
+              },
+              "darkThemePalette": {
+               "baseBackground": 4280094978,
+               "raisedBackground": 4281934854,
+               "additiveBackground": 734630213,
+               "textPrimary": 4294766558,
+               "textSecondary": 4293577375,
+               "outline": 1073210053,
+               "keyLight": 4285286681,
+               "collectionStack": 4286929956,
+               "invertedBackground": 4293113724,
+               "textPrimaryInverse": 4280094978,
+               "textDisabled": 2146951877,
+               "dropShadow": 432640325,
+               "cardOutline": 180982085,
+               "overlayBackground": 3426296838,
+               "overlayTextPrimary": 4294965744,
+               "solidWash": 4294766558,
+               "solidRim": 2147482096,
+               "tonalWash": 1716794893,
+               "tonalRim": 644630809,
+               "outlineRim": 4286929956,
+               "solidWashInverse": 4286929956,
+               "solidRimInverse": 871883461,
+               "tonalWashInverse": 872413680,
+               "tonalRimInverse": 871025311,
+               "outlineRimInverse": 1291844080,
+               "solidBackground": 4292390259,
+               "solidBackgroundInverse": 4283708941,
+               "tonalBackground": 435675845,
+               "tonalBackgroundInverse": 869838195,
+               "outlineInverse": 861156877,
+               "directionalLightStopPrimary": 4281934854,
+               "directionalLightStopSecondary": 4280094978
+              }
+             },
+             "rendererContext": {
+              "loggingContext": {},
+              "accessibilityContext": {
+               "label": "I Cooled my PC with a SLUSHIE MACHINE 24 minutes"
+              },
+              "commandContext": {
+               "onTap": {
+                "innertubeCommand": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/watch?v=VfQdPRyqQW4",
+                   "webPageType": "WEB_PAGE_TYPE_WATCH",
+                   "rootVe": 3832
+                  }
+                 },
+                 "watchEndpoint": {
+                  "videoId": "VfQdPRyqQW4",
+                  "watchEndpointSupportedOnesieConfig": {
+                   "html5PlaybackOnesieConfig": {
+                    "commonConfig": {
+                     "url": "https://rr2---sn-vbxgv-cxtd.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&olis=1&msp=1&odepv=1&id=55f41d3d1caa416e&ip=185.177.211.41&initcwndbps=90000&mt=1789310689&oweuc="
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "trackingParams": "t"
+          }
+         },
+         {
+          "richItemRenderer": {
+           "content": {
+            "videoRenderer": {
+             "videoId": "3PGKMwgjla0",
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCy2vxbb9FUeRml1Zkf99rOzWuymA",
+                "width": 360,
+                "height": 202
+               },
+               {
+                "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAUiHCplP4qrnrinbbrX6Qr5D5OYw",
+                "width": 720,
+                "height": 404
+               }
+              ]
+             },
+             "title": {
+              "runs": [
+               {
+                "text": "Steam Frame Review - This Changes Everything"
+               }
+              ]
+             },
+             "longBylineText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "publishedTimeText": {
+              "simpleText": "2 hours ago"
+             },
+             "lengthText": {
+              "simpleText": "23:46"
+             },
+             "viewCountText": {
+              "simpleText": "258,159 views"
+             },
+             "navigationEndpoint": {
+              "commandMetadata": {
+               "webCommandMetadata": {
+                "url": "/watch?v=3PGKMwgjla0&pp=ygUPbGludXMgdGVjaCB0aXBz",
+                "webPageType": "WEB_PAGE_TYPE_WATCH",
+                "rootVe": 3832
+               }
+              },
+              "watchEndpoint": {
+               "videoId": "3PGKMwgjla0",
+               "params": "8gMFDa3rsj0%3D"
+              }
+             },
+             "badges": [
+              {
+               "metadataBadgeRenderer": {
+                "style": "BADGE_STYLE_TYPE_SIMPLE",
+                "label": "New"
+               }
+              },
+              {
+               "metadataBadgeRenderer": {
+                "style": "BADGE_STYLE_TYPE_SIMPLE",
+                "label": "4K"
+               }
+              }
+             ],
+             "ownerBadges": [
+              {
+               "metadataBadgeRenderer": {
+                "icon": {
+                 "iconType": "CHECK_CIRCLE_THICK"
+                },
+                "style": "BADGE_STYLE_TYPE_VERIFIED",
+                "tooltip": "Verified"
+               }
+              }
+             ],
+             "ownerText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "shortBylineText": {
+              "runs": [
+               {
+                "text": "Linus Tech Tips",
+                "navigationEndpoint": {
+                 "commandMetadata": {
+                  "webCommandMetadata": {
+                   "url": "/@LinusTechTips",
+                   "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                   "rootVe": 3611,
+                   "apiUrl": "/youtubei/v1/browse"
+                  }
+                 },
+                 "browseEndpoint": {
+                  "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                  "canonicalBaseUrl": "/@LinusTechTips"
+                 }
+                }
+               }
+              ]
+             },
+             "shortViewCountText": {
+              "simpleText": "258K views"
+             },
+             "channelThumbnailSupportedRenderers": {
+              "channelThumbnailWithLinkRenderer": {
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s68-c-k-c0x00ffffff-no-rj",
+                  "width": 68,
+                  "height": 68
+                 }
+                ]
+               },
+               "navigationEndpoint": {
+                "commandMetadata": {
+                 "webCommandMetadata": {
+                  "url": "/@LinusTechTips",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                 }
+                },
+                "browseEndpoint": {
+                 "browseId": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+                 "canonicalBaseUrl": "/@LinusTechTips"
+                }
+               }
+              }
+             },
+             "thumbnailOverlays": [
+              {
+               "thumbnailOverlayTimeStatusRenderer": {
+                "text": {
+                 "simpleText": "23:46"
+                },
+                "style": "DEFAULT"
+               }
+              },
+              {
+               "thumbnailOverlayNowPlayingRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Now playing"
+                  }
+                 ]
+                }
+               }
+              },
+              {
+               "thumbnailOverlayLoadingPreviewRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Keep hovering to play"
+                  }
+                 ]
+                }
+               }
+              }
+             ],
+             "richThumbnail": {
+              "movingThumbnailRenderer": {
+               "movingThumbnailDetails": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/an_webp/3PGKMwgjla0/mqdefault_6s.webp?du=3000&sqp=CIX6oNUG&rs=AOn4CLABbNcRzBYQbAHLvZ7jHL5L31Mekw",
+                  "width": 320,
+                  "height": 180
+                 }
+                ],
+                "logAsMovingThumbnail": true
+               },
+               "enableHoveredLogging": true,
+               "enableOverlay": true
+              }
+             },
+             "detailedMetadataSnippets": [
+              {
+               "snippetText": {
+                "runs": [
+                 {
+                  "text": "Secure your business with ThreatLocker today and sign up for Zero Trust World using our link: https://www.ztw.com and learn\u00a0..."
+                 }
+                ]
+               },
+               "snippetHoverText": {
+                "runs": [
+                 {
+                  "text": "From the video description"
+                 }
+                ]
+               },
+               "maxOneLine": true
+              }
+             ],
+             "expandableMetadata": {
+              "expandableMetadataRenderer": {
+               "header": {
+                "collapsedTitle": {
+                 "runs": [
+                  {
+                   "text": "Intro | What\u2019s USING it like? | The MOST EXCITING Features | Standalone Functionality | Performance and Standalone Gaming Experience | Battery Life | Low Lights - Cameras and Controllers | Price and Free Form Discussion | Outro"
+                  }
+                 ]
+                },
+                "collapsedThumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                   "width": 336,
+                   "height": 188
+                  }
+                 ]
+                },
+                "collapsedLabel": {
+                 "runs": [
+                  {
+                   "text": "9"
+                  },
+                  {
+                   "text": " chapters"
+                  }
+                 ]
+                },
+                "expandedTitle": {
+                 "runs": [
+                  {
+                   "text": "9"
+                  },
+                  {
+                   "text": " chapters in this video"
+                  }
+                 ]
+                },
+                "showLeadingCollapsedLabel": true
+               },
+               "expandedContent": {
+                "horizontalCardListRenderer": {
+                 "cards": [
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Intro"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "0:00"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0"
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "What\u2019s USING it like?"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "2:15"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=135s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 135
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "The MOST EXCITING Features"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "4:07"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=247s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 247
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Standalone Functionality"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "6:50"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=410s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 410
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Performance and Standalone Gaming Experience"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "9:35"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=575s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 575
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Battery Life"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "10:55"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=655s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 655
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Low Lights - Cameras and Controllers"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "12:51"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=771s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 771
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Price and Free Form Discussion"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "14:55"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=895s&pp=0gcJCfoAdtSAhXgk",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 895
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  },
+                  {
+                   "macroMarkersListItemRenderer": {
+                    "title": {
+                     "runs": [
+                      {
+                       "text": "Outro"
+                      }
+                     ]
+                    },
+                    "timeDescription": {
+                     "runs": [
+                      {
+                       "text": "23:32"
+                      }
+                     ]
+                    },
+                    "thumbnail": {
+                     "thumbnails": [
+                      {
+                       "url": "https://i.ytimg.com/vi/3PGKMwgjla0/hqdefault.jpg",
+                       "width": 336,
+                       "height": 188
+                      }
+                     ]
+                    },
+                    "onTap": {
+                     "commandMetadata": {
+                      "webCommandMetadata": {
+                       "url": "/watch?v=3PGKMwgjla0&t=1412s",
+                       "webPageType": "WEB_PAGE_TYPE_WATCH",
+                       "rootVe": 3832
+                      }
+                     },
+                     "watchEndpoint": {
+                      "videoId": "3PGKMwgjla0",
+                      "startTimeSeconds": 1412
+                     }
+                    },
+                    "layout": "MACRO_MARKERS_LIST_ITEM_RENDERER_LAYOUT_VERTICAL",
+                    "isHighlighted": false
+                   }
+                  }
+                 ],
+                 "style": {
+                  "type": "HORIZONTAL_CARD_LIST_STYLE_TYPE_ENGAGEMENT_PANEL_SECTION"
+                 },
+                 "previousButton": {
+                  "buttonRenderer": {
+                   "style": "STYLE_DEFAULT",
+                   "size": "SIZE_DEFAULT",
+                   "isDisabled": false,
+                   "icon": {
+                    "iconType": "CHEVRON_LEFT"
+                   }
+                  }
+                 },
+                 "nextButton": {
+                  "buttonRenderer": {
+                   "style": "STYLE_DEFAULT",
+                   "size": "SIZE_DEFAULT",
+                   "isDisabled": false,
+                   "icon": {
+                    "iconType": "CHEVRON_RIGHT"
+                   }
+                  }
+                 }
+                }
+               },
+               "expandButton": {
+                "buttonRenderer": {
+                 "style": "STYLE_DEFAULT",
+                 "size": "SIZE_DEFAULT",
+                 "isDisabled": false,
+                 "icon": {
+                  "iconType": "EXPAND_MORE"
+                 }
+                }
+               },
+               "collapseButton": {
+                "buttonRenderer": {
+                 "style": "STYLE_DEFAULT",
+                 "size": "SIZE_DEFAULT",
+                 "isDisabled": false,
+                 "icon": {
+                  "iconType": "EXPAND_LESS"
+                 }
+                }
+               },
+               "colorData": {
+                "lightColorPalette": {
+                 "section1Color": 4294704127,
+                 "section2Color": 4294046456,
+                 "section3Color": 4293388786,
+                 "primaryTitleColor": 4279243289,
+                 "secondaryTitleColor": 4283850372,
+                 "iconActivatedColor": 4279311961,
+                 "iconInactiveColor": 4285691790,
+                 "section4Color": 4292731115,
+                 "iconDisabledColor": 4071074490
+                },
+                "darkColorPalette": {
+                 "section1Color": 4278784575,
+                 "section2Color": 4278652723,
+                 "section3Color": 4278520614,
+                 "primaryTitleColor": 4293257727,
+                 "secondaryTitleColor": 4288916172,
+                 "iconActivatedColor": 4293257727,
+                 "iconInactiveColor": 4285954963,
+                 "section4Color": 4278388505,
+                 "iconDisabledColor": 4064495449
+                },
+                "vibrantColorPalette": {
+                 "section1Color": 4279444863,
+                 "section2Color": 4279312754,
+                 "section3Color": 4279180902,
+                 "primaryTitleColor": 4293257727,
+                 "secondaryTitleColor": 4290232293,
+                 "iconActivatedColor": 4293257727,
+                 "iconInactiveColor": 4285231769,
+                 "section4Color": 4279048793,
+                 "iconDisabledColor": 4063574348
+                },
+                "saturatedColorPalettes": {
+                 "lightThemePalette": {
+                  "baseBackground": 4293980927,
+                  "raisedBackground": 4293980927,
+                  "additiveBackground": 556616929,
+                  "textPrimary": 4278390077,
+                  "textSecondary": 4279380374,
+                  "outline": 856102234,
+                  "keyLight": 4287931892,
+                  "collectionStack": 4284512491,
+                  "invertedBackground": 4279380374,
+                  "textPrimaryInverse": 4293980927,
+                  "textDisabled": 2131170650,
+                  "dropShadow": 422399201,
+                  "cardOutline": 170740961,
+                  "overlayBackground": 3422752061,
+                  "overlayTextPrimary": 4293980927,
+                  "solidWash": 4278390077,
+                  "solidRim": 4278257182,
+                  "tonalWash": 2582704895,
+                  "tonalRim": 643856619,
+                  "outlineRim": 4284512491,
+                  "solidWashInverse": 4290890747,
+                  "solidRimInverse": 2145247997,
+                  "tonalWashInverse": 653325055,
+                  "tonalRimInverse": 652075773,
+                  "outlineRimInverse": 653325055,
+                  "solidBackground": 4278654298,
+                  "solidBackgroundInverse": 4284512491,
+                  "tonalBackground": 861960427,
+                  "tonalBackgroundInverse": 432131067,
+                  "outlineInverse": 870179581,
+                  "directionalLightStopPrimary": 4292731645,
+                  "directionalLightStopSecondary": 4293980927
+                 },
+                 "darkThemePalette": {
+                  "baseBackground": 4278257182,
+                  "raisedBackground": 4278390077,
+                  "additiveBackground": 724389089,
+                  "textPrimary": 4292731645,
+                  "textSecondary": 4287931892,
+                  "outline": 1069665275,
+                  "keyLight": 4278984568,
+                  "collectionStack": 4279380374,
+                  "invertedBackground": 4285695981,
+                  "textPrimaryInverse": 4278257182,
+                  "textDisabled": 2143407099,
+                  "dropShadow": 422399201,
+                  "cardOutline": 170740961,
+                  "overlayBackground": 3422752061,
+                  "overlayTextPrimary": 4293980927,
+                  "solidWash": 4292731645,
+                  "solidRim": 2146497279,
+                  "tonalWash": 1711740250,
+                  "tonalRim": 638328696,
+                  "outlineRim": 4279380374,
+                  "solidWashInverse": 4279380374,
+                  "solidRimInverse": 868338683,
+                  "tonalWashInverse": 871428863,
+                  "tonalRimInverse": 865379828,
+                  "outlineRimInverse": 1290859263,
+                  "solidBackground": 4284512491,
+                  "solidBackgroundInverse": 4278654298,
+                  "tonalBackground": 432131067,
+                  "tonalBackgroundInverse": 861960427,
+                  "outlineInverse": 856102234,
+                  "directionalLightStopPrimary": 4278390077,
+                  "directionalLightStopSecondary": 4278257182
+                 }
+                }
+               },
+               "useCustomColors": true
+              }
+             },
+             "searchVideoResultEntityKey": "EgszUEdLTXdnamxhMCDnAigB",
+             "avatar": {
+              "decoratedAvatarViewModel": {
+               "avatar": {
+                "avatarViewModel": {
+                 "image": {
+                  "sources": [
+                   {
+                    "url": "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s68-c-k-c0x00ffffff-no-rj",
+                    "width": 68,
+                    "height": 68
+                   }
+                  ]
+                 },
+                 "avatarImageSize": "AVATAR_SIZE_M"
+                }
+               }
+              }
+             }
+            }
+           },
+           "trackingParams": "t"
+          }
+         },
+         {
+          "continuationItemRenderer": {
+           "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+           "continuationEndpoint": {
+            "clickTrackingParams": "x",
+            "commandMetadata": {
+             "webCommandMetadata": {
+              "sendPost": true,
+              "apiUrl": "/youtubei/v1/browse"
+             }
+            },
+            "continuationCommand": {
+             "token": "HOME_PAGE_2",
+             "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+            }
+           }
+          }
+         }
+        ],
+        "header": {
+         "feedFilterChipBarRenderer": {
+          "contents": []
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "header": {
+  "feedTabbedHeaderRenderer": {
+   "title": {
+    "runs": [
+     {
+      "text": "Home"
+     }
+    ]
+   }
+  }
+ }
+}

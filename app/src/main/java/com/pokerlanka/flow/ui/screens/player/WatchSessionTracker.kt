@@ -133,6 +133,7 @@ internal class WatchSessionTracker(
     private val relatedVideosFor: (String) -> List<Video>,
     private val richVideoFor: (String) -> Video?,
     private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
+    private val onPlaybackStarted: (videoId: String) -> Unit = {},
 ) {
     private inner class Session(
         val video: Video,
@@ -267,6 +268,7 @@ internal class WatchSessionTracker(
             return
         }
         current?.let(::finalize)
+        onPlaybackStarted(videoId)
         session =
             Session(
                 video =

@@ -21,7 +21,7 @@ class SettingsIndexTest {
     @Test
     fun `every page but the editors, which need something to open, has an entry`() {
         val pages = all.mapNotNull(DestinationIndex::destinationOf).toSet()
-        val editors = setOf(SettingsDestination.CUSTOM_THEME_EDIT, SettingsDestination.PROFILE_EDIT)
+        val editors = setOf(SettingsDestination.CUSTOM_THEME_EDIT)
         assertEquals(SettingsDestination.entries.toSet() - SettingsDestination.HOME - editors, pages)
     }
 
@@ -77,7 +77,7 @@ class SettingsIndexTest {
     @Test
     fun `a phone reaches every option but the TV-only ones`() {
         val unreachable = all.filterNot { DestinationIndex.isReachable(it, tv = false) }
-        assertEquals(listOf(DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE), ProfilesIndex.askWhosWatching), unreachable)
+        assertEquals(listOf(DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE)), unreachable)
     }
 
     @Test

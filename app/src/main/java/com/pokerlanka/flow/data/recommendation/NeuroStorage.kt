@@ -19,8 +19,7 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.dataStoreFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -209,10 +208,9 @@ internal class NeuroStorage(
         )
     }
 
-    private fun brainFile() = ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, BRAIN_DATASTORE_FILE)
+    private fun brainFile() = appContext.dataStoreFile(BRAIN_DATASTORE_FILE)
 
-    // Legacy formats exist only in Default; elsewhere these resolve inside the profile's own folder and are absent.
-    private fun previousBrainFile(fileName: String) = ProfileFiles.dataStore(appContext, StoreScope.DEFAULT_ONLY, fileName)
+    private fun previousBrainFile(fileName: String) = appContext.dataStoreFile(fileName)
 
     // ── Conversion functions ──
 
@@ -434,7 +432,7 @@ internal class NeuroStorage(
 
     suspend fun migrateLegacy(): UserBrain? =
         withContext(Dispatchers.IO) {
-            val legacyFile = ProfileFiles.file(appContext, StoreScope.DEFAULT_ONLY, BRAIN_FILENAME)
+            val legacyFile = File(appContext.filesDir, BRAIN_FILENAME)
             if (legacyFile.exists()) {
                 try {
                     Log.i(TAG, "Migrating legacy JSON brain...")
@@ -466,7 +464,7 @@ internal class NeuroStorage(
         brain: UserBrain,
         toSchema: Int,
     ) = withContext(Dispatchers.IO) {
-        val file = File(ProfileFiles.noBackupRoot(appContext), "$PRE_MIGRATION_PREFIX$toSchema.json")
+        val file = File(appContext.noBackupFilesDir, "$PRE_MIGRATION_PREFIX$toSchema.json")
         if (file.exists()) return@withContext
         runCatching {
             file.parentFile?.mkdirs()
@@ -477,8 +475,7 @@ internal class NeuroStorage(
     /** Removes the copies [keepCopyBeforeMigration] kept: a reset forgets what was learned. */
     suspend fun deleteCopiesBeforeMigration() =
         withContext(Dispatchers.IO) {
-            ProfileFiles
-                .noBackupRoot(appContext)
+            appContext.noBackupFilesDir
                 .listFiles { file -> file.name.startsWith(PRE_MIGRATION_PREFIX) }
                 ?.forEach { it.delete() }
         }
@@ -491,7 +488,7 @@ internal class NeuroStorage(
         withContext(Dispatchers.IO) {
             if (!brainFile().exists()) return@withContext
             (
-                listOf(ProfileFiles.file(appContext, StoreScope.DEFAULT_ONLY, BRAIN_FILENAME)) +
+                listOf(File(appContext.filesDir, BRAIN_FILENAME)) +
                     PREVIOUS_DATASTORE_FILES.map(::previousBrainFile)
             ).filter { it.exists() }
                 .forEach { file ->

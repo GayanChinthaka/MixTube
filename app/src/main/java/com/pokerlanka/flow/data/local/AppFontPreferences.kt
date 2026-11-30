@@ -7,10 +7,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.ui.theme.AppFont
 import com.pokerlanka.flow.ui.theme.appFontFamily
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,7 +26,6 @@ data class AppFontSelection(
 
 private val Context.appFontDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "app_font",
-    scope = StoreScope.PROFILE_SETTINGS,
 )
 
 /** The app font choice. The custom font file itself lives in [CustomFontStore] and is not backed up. */

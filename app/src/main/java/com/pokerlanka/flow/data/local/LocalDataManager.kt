@@ -9,7 +9,6 @@ import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.model.Channel
 import com.pokerlanka.flow.data.model.Playlist
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.ui.theme.CustomTheme
 import com.pokerlanka.flow.ui.theme.ThemeMode
 import com.pokerlanka.flow.ui.theme.ThemeVariant
@@ -20,7 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-val Context.dataStore: DataStore<Preferences> by safePreferencesDataStore(name = "flow_preferences", scope = StoreScope.PROFILE_SETTINGS)
+val Context.dataStore: DataStore<Preferences> by safePreferencesDataStore(name = "flow_preferences")
 
 class LocalDataManager
     @Inject

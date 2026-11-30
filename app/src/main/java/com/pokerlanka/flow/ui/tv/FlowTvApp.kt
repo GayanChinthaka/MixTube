@@ -46,7 +46,6 @@ fun FlowTvApp(
     deeplinkVideoId: String? = null,
     isShort: Boolean = false,
     onDeeplinkConsumed: () -> Unit = {},
-    startSettings: SettingsTarget? = null,
 ) {
     val context = LocalContext.current
     val activity = context as ComponentActivity
@@ -157,7 +156,6 @@ fun FlowTvApp(
                             onPlayVideo = ::play,
                             onPlayPlaylist = ::playPlaylist,
                             onPlayVideoId = { playById(it) },
-                            startSettings = startSettings,
                             modifier =
                                 Modifier.onPreviewKeyEvent { event ->
                                     // Any key after coming back means the remote has moved on.

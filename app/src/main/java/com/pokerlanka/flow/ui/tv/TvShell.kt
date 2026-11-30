@@ -40,14 +40,12 @@ import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.ui.TabScrollEventBus
 import com.pokerlanka.flow.ui.components.layout.FlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
-import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.components.shared.MediaMiniBarDefaults
 import com.pokerlanka.flow.ui.screens.home.HomeViewModel
 import com.pokerlanka.flow.ui.screens.playon.LocalPlayOn
 import com.pokerlanka.flow.ui.screens.search.SearchViewModel
 import com.pokerlanka.flow.ui.screens.subscriptions.SubscriptionsViewModel
 import com.pokerlanka.flow.ui.tv.components.TvNavRail
-import com.pokerlanka.flow.ui.tv.components.TvRailProfile
 import com.pokerlanka.flow.ui.tv.components.railFocusDirection
 import com.pokerlanka.flow.ui.tv.navigation.TvNavHost
 import com.pokerlanka.flow.ui.tv.navigation.TvNavigation
@@ -73,9 +71,7 @@ fun TvShell(
     onPlayPlaylist: (videos: List<Video>, startIndex: Int, title: String, shuffle: Boolean) -> Unit,
     onPlayVideoId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    startSettings: SettingsTarget? = null,
 ) {
-    LaunchedEffect(startSettings) { startSettings?.let { navController.navigate(TvRoutes.settingsPage(it)) } }
     val dimens = LocalTvDimens.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -243,7 +239,6 @@ fun TvShell(
             playingOnDevice = elsewhere?.name,
             playingOnTitle = elsewhere?.now?.title.orEmpty(),
             onOpenPlayOn = { playOn?.open?.value = true },
-            profile = { expanded -> TvRailProfile(expanded, onOpenSettings = { navController.navigate(TvRoutes.settingsPage(it)) }) },
             modifier =
                 Modifier
                     .align(Alignment.CenterStart)

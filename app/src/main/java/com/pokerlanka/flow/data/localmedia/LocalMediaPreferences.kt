@@ -5,16 +5,15 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.localMediaStore by safePreferencesDataStore(name = "local_media", scope = StoreScope.DEVICE)
+private val Context.localMediaStore by safePreferencesDataStore(name = "local_media")
 
 /** What the local library hides, and how it is laid out. Defaults match what it always hid. */
 data class LocalMediaSettings(

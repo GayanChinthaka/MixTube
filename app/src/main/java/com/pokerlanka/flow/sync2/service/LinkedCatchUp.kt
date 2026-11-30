@@ -8,8 +8,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val WAIT_MS = 30_000L
 
 /**
- * The first sync of a linked profile that opens with data still to merge (spec/protocol.md, Profiles). The start
- * destination waits for it, up to [WAIT_MS], so the profile opens with its data instead of on onboarding.
+ * The first sync on opening while this device still has data to merge from its link (spec/protocol.md, Profiles). The
+ * start destination waits for it, up to [WAIT_MS], so the app opens with its data instead of on onboarding.
  */
 object LinkedCatchUp {
     @Volatile

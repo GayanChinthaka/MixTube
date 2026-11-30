@@ -43,7 +43,6 @@ import com.pokerlanka.flow.data.local.entity.WatchHistoryEntity
 import com.pokerlanka.flow.data.local.migrations.MIGRATIONS
 import com.pokerlanka.flow.data.local.migrations.Migration24To25
 import com.pokerlanka.flow.data.local.migrations.Migration33To34
-import com.pokerlanka.flow.data.profile.ProfileFiles
 
 @Database(
     entities = [
@@ -113,34 +112,18 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun musicGraphDao(): MusicGraphDao
 
     companion object {
-        const val DEFAULT_NAME = "flow_database"
+        private const val NAME = "flow_database"
 
         @Volatile
-        private var deviceDatabase: AppDatabase? = null
+        private var instance: AppDatabase? = null
 
-        @Volatile
-        private var profileDatabase: AppDatabase? = null
-
-        /** Default's file, which also holds the download tables every profile shares. */
-        fun device(context: Context): AppDatabase =
-            deviceDatabase ?: synchronized(this) {
-                deviceDatabase ?: open(context.applicationContext, DEFAULT_NAME).also { deviceDatabase = it }
+        fun get(context: Context): AppDatabase =
+            instance ?: synchronized(this) {
+                instance ?: open(context.applicationContext).also { instance = it }
             }
 
-        /** The running profile's own file. With Default running it is [device]: Room must never open one file twice. */
-        fun profile(context: Context): AppDatabase =
-            profileDatabase ?: synchronized(this) {
-                profileDatabase ?: ProfileFiles
-                    .database(context, DEFAULT_NAME)
-                    .let { name -> if (name == DEFAULT_NAME) device(context) else open(context.applicationContext, name) }
-                    .also { profileDatabase = it }
-            }
-
-        internal fun open(
-            context: Context,
-            name: String,
-        ): AppDatabase =
-            databaseBuilder(context, AppDatabase::class.java, name)
+        private fun open(context: Context): AppDatabase =
+            databaseBuilder(context, AppDatabase::class.java, NAME)
                 .addMigrations(*MIGRATIONS)
                 .fallbackToDestructiveMigration(false)
                 .build()

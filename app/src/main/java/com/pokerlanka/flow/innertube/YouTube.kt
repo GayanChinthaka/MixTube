@@ -141,7 +141,7 @@ import kotlin.random.Random
  * Modified from [ViMusic](https://github.com/vfsfitvnm/ViMusic)
  */
 object YouTube {
-    private val innerTube = InnerTube()
+    internal val innerTube = InnerTube()
     private const val CHANNEL_VIDEOS_PARAMS = "EgZ2aWRlb3PyBgQKAjoA"
     private const val CHANNEL_POSTS_PARAMS = "EgVwb3N0c_IGBAoCSgA="
     private const val CHANNEL_SHORTS_PARAMS = "EgZzaG9ydHPyBgUKA5oBAA=="
@@ -195,6 +195,16 @@ object YouTube {
         set(value) {
             innerTube.useLoginForBrowse = value
         }
+
+    /**
+     * The signed-in youtube.com account, or null while signed out. Only the account features and
+     * the viewer's own searches send it; playback and every other request stay anonymous.
+     */
+    @Volatile
+    var account: InnerTubeAccount? = null
+
+    internal val signedInAccount: InnerTubeAccount?
+        get() = account?.takeIf { it.isSignedIn }
 
     suspend fun searchSuggestions(query: String): Result<SearchSuggestions> =
         runCatching {
@@ -273,14 +283,21 @@ object YouTube {
             parseSearchSuggestions(innerTube.searchSuggestions(query).bodyAsText())
         }
 
-    /** One page of video search. Filters and sorting ride in [params]; paging rides in [continuation]. */
+    /**
+     * One page of video search. Filters and sorting ride in [params]; paging rides in [continuation].
+     * [asAccount] runs it as the signed-in account, if there is one, so it reaches what the account
+     * may see (age-restricted results among them) and lands in its search history; only the
+     * viewer's own searches ask for that.
+     */
     suspend fun videoSearch(
         query: String,
         params: String? = null,
         continuation: String? = null,
+        asAccount: Boolean = false,
     ): Result<SearchResultsPage> =
         runCatching {
-            ensureVisitorData()
+            val account = signedInAccount?.takeIf { asAccount }
+            if (account == null) ensureVisitorData()
             innerTube
                 .webSearch(
                     client = currentWebClient(),
@@ -289,6 +306,7 @@ object YouTube {
                     continuation = continuation,
                     anonymous = true,
                     includeVisitorData = true,
+                    account = account,
                 ).body<JsonObject>()
                 .toSearchResultsPage()
         }
@@ -304,7 +322,7 @@ object YouTube {
     @VisibleForTesting
     internal var webClientVersion = WebClientVersion(fetchServiceWorker = { innerTube.getWebServiceWorker() })
 
-    private suspend fun currentWebClient(): YouTubeClient = WEB.copy(clientVersion = webClientVersion.get(WEB.clientVersion))
+    internal suspend fun currentWebClient(): YouTubeClient = WEB.copy(clientVersion = webClientVersion.get(WEB.clientVersion))
 
     suspend fun searchContinuation(continuation: String): Result<SearchResult> =
         runCatching {

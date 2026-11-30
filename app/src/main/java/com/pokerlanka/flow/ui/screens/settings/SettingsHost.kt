@@ -53,6 +53,7 @@ fun SettingsHost(
     onOpenRecap: () -> Unit,
     onOpenUpdate: () -> Unit,
     options: SettingsHostOptions = SettingsHostOptions(),
+    onOpenSignIn: () -> Unit = {},
 ) {
     val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberFlowPaneScaffoldDirective())
     val scope = rememberCoroutineScope()
@@ -169,6 +170,7 @@ fun SettingsHost(
                                     onNavigate = ::push,
                                     onOpenRecap = onOpenRecap,
                                     options = options,
+                                    onOpenSignIn = onOpenSignIn,
                                 )
                             }
                         }

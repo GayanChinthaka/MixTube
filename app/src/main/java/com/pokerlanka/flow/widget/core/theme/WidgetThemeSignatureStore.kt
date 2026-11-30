@@ -4,11 +4,10 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.widgetThemeStore by safePreferencesDataStore(name = "widget_theme", scope = StoreScope.DEVICE)
+private val Context.widgetThemeStore by safePreferencesDataStore(name = "widget_theme")
 
 private val LAST_SIGNATURE = stringPreferencesKey("last_signature")
 

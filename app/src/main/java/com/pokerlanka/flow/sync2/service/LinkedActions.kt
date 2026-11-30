@@ -1,14 +1,13 @@
 package com.pokerlanka.flow.sync2.service
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.profile.ActiveProfile
 import com.pokerlanka.flow.di.ApplicationScope
 import com.pokerlanka.flow.sync.crypto.SyncBytes
 import com.pokerlanka.flow.sync.identity.DeviceIdentity
 import com.pokerlanka.flow.sync2.crypto.MemberSecrets
 import com.pokerlanka.flow.sync2.data.GroupRecord
 import com.pokerlanka.flow.sync2.data.LAN_STORE
+import com.pokerlanka.flow.sync2.data.LOCAL_PROFILE
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
 import com.pokerlanka.flow.sync2.data.RosterPinRow
 import com.pokerlanka.flow.sync2.data.webDavUrl
@@ -56,6 +55,7 @@ import com.pokerlanka.flow.sync2.store.ServerStore
 import com.pokerlanka.flow.sync2.store.StoreException
 import com.pokerlanka.flow.sync2.store.StoreLogin
 import com.pokerlanka.flow.sync2.store.WebDavStore
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -183,7 +184,7 @@ class LinkedActions
             url: String,
             adminToken: String,
         ): String =
-            createGroup(db, url.trim(), adminToken.trim(), newMembership(), meta(), ActiveProfile.get(context).id).also { linkedNow() }
+            createGroup(db, url.trim(), adminToken.trim(), newMembership(), meta(), UUID.randomUUID().toString()).also { linkedNow() }
 
         /**
          * Resets a server that already holds a group, deleting that group's objects for every device,
@@ -195,7 +196,7 @@ class LinkedActions
         ): String {
             val device = newMembership()
             ServerStore.connect(url.trim(), device, null, null).resetServer(adminToken.trim())
-            return createGroup(db, url.trim(), adminToken.trim(), device, meta(), ActiveProfile.get(context).id).also { linkedNow() }
+            return createGroup(db, url.trim(), adminToken.trim(), device, meta(), UUID.randomUUID().toString()).also { linkedNow() }
         }
 
         /** Creates a group in an empty WebDAV folder and returns the recovery words. */
@@ -210,7 +211,7 @@ class LinkedActions
                     WebDavStore.connect(url.trim(), user, password),
                     newMembership(),
                     meta(),
-                    ActiveProfile.get(context).id,
+                    UUID.randomUUID().toString(),
                 )
             credentials.save(WebDavLogin(user, password, conditional))
             return words.also { linkedNow() }
@@ -218,7 +219,7 @@ class LinkedActions
 
         /** Creates a group on this network alone, with no server, and returns the recovery words. */
         suspend fun createOnNetwork(): String =
-            createLanGroup(db, local, newMembership(), meta(), ActiveProfile.get(context).id).also {
+            createLanGroup(db, local, newMembership(), meta(), UUID.randomUUID().toString()).also {
                 linkedNow()
             }
 
@@ -442,7 +443,7 @@ class LinkedActions
                         ServerStore.connect(url, device, null, null)
                     }
                 }
-            val welcomed = join(db, local, { it.remote(device) }, mailbox, code, device, meta(), joining(), lanPort(context), ::confirm)
+            val welcomed = join(db, local, { it.remote(device) }, mailbox, code, device, meta(), LOCAL_PROFILE, lanPort(context), ::confirm)
             welcomed.login?.let { credentials.save(it) }
             linkedNow()
         }
@@ -496,7 +497,7 @@ class LinkedActions
                 val offer = newOffer(null, meta().name, listen() ?: throw LinkedException.LanUnreachable())
                 phase.value = LinkPhase.Waiting(offer.qr)
                 val welcomed = answerShown(offer, device, meta(), lanPort(context), ::confirm)
-                welcomed.finish(db, local, welcomed.remote(device), joining())
+                welcomed.finish(db, local, welcomed.remote(device), LOCAL_PROFILE)
                 welcomed.login?.let { credentials.save(it) }
                 linkedNow()
             }
@@ -533,7 +534,4 @@ class LinkedActions
                         }
                 }
         }
-
-        /** A joining device's Default profile joins the member's link (spec/protocol.md, Messages). */
-        private suspend fun joining(): String = profiles.defaultId()
     }

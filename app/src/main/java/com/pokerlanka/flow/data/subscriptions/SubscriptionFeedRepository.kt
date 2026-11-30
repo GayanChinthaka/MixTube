@@ -14,7 +14,6 @@ import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.model.VideoCollaborator
 import com.pokerlanka.flow.data.model.toUiModel
 import com.pokerlanka.flow.data.subscriptions.SubscriptionFeedMerger.preservingEnrichedMetadata
-import com.pokerlanka.flow.di.ProfileDb
 import com.pokerlanka.flow.utils.PerformanceDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +56,7 @@ class SubscriptionFeedRepository
         private val subscriptionRepository: SubscriptionRepository,
         private val rssSubscriptionService: RssSubscriptionService,
         private val cacheDao: CacheDao,
-        @ProfileDb private val database: AppDatabase,
+        private val database: AppDatabase,
         private val playerPreferences: PlayerPreferences,
         private val collabIndex: ChannelCollabIndex,
         private val subscriptionGroupDao: SubscriptionGroupDao,

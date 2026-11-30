@@ -15,8 +15,7 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.dataStoreFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -73,7 +72,7 @@ internal class NeuroCategoryStore(
     private val categoryDataStore: DataStore<CategoryIndex> by lazy {
         DataStoreFactory.create(
             serializer = CategorySerializer,
-            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "flow_neuro_categories_v1.json") },
+            produceFile = { appContext.dataStoreFile("flow_neuro_categories_v1.json") },
         )
     }
 

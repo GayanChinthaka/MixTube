@@ -9,17 +9,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
-import dagger.hilt.android.HiltAndroidApp
+import com.pokerlanka.flow.data.account.YouTubeAccountSession
 import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SubscriptionRepository
-import com.pokerlanka.flow.data.profile.ActiveProfile
-import com.pokerlanka.flow.data.profile.PendingSlice
-import com.pokerlanka.flow.data.profile.PostSwitchWork
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.ProfileSlices
-import com.pokerlanka.flow.data.profile.ProfileWebView
-import com.pokerlanka.flow.data.profile.ProfileWorkReconciler
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.innertube.YouTube
@@ -34,6 +27,7 @@ import com.pokerlanka.flow.sync2.service.LinkedCatchUp
 import com.pokerlanka.flow.sync2.service.LinkedForeground
 import com.pokerlanka.flow.sync2.service.LinkedProfiles
 import com.pokerlanka.flow.sync2.service.LinkedSync
+import com.pokerlanka.flow.ui.screens.home.HomeFeedAccountReset
 import com.pokerlanka.flow.ui.screens.home.HomeFeedLanguageReset
 import com.pokerlanka.flow.utils.AppLanguageManager
 import com.pokerlanka.flow.utils.FlowCrashHandler
@@ -42,6 +36,7 @@ import com.pokerlanka.flow.utils.cipher.PipePipeNsigDecoder
 import com.pokerlanka.flow.utils.contentYouTubeLocale
 import com.pokerlanka.flow.utils.potoken.VisitorIdentityStore
 import com.pokerlanka.flow.utils.potoken.WebPoTokenSession
+import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -80,13 +75,10 @@ class FlowApplication :
     internal lateinit var homeFeedLanguageReset: HomeFeedLanguageReset
 
     @Inject
-    lateinit var profileWorkReconciler: ProfileWorkReconciler
+    internal lateinit var homeFeedAccountReset: HomeFeedAccountReset
 
     @Inject
-    lateinit var postSwitchWork: PostSwitchWork
-
-    @Inject
-    lateinit var profileSlices: dagger.Lazy<ProfileSlices>
+    lateinit var youTubeAccountSession: YouTubeAccountSession
 
     @Inject
     lateinit var linkedForeground: LinkedForeground
@@ -109,13 +101,11 @@ class FlowApplication :
     }
 
     override fun attachBaseContext(base: Context) {
-        ActiveProfile.attach(base)
         super.attachBaseContext(AppLanguageManager.wrapContext(base, AppLanguageManager.resolveLanguageTag(base)))
     }
 
     @OptIn(ExperimentalCoroutinesApi::class, ExperimentalMaterial3Api::class)
     override fun onCreate() {
-        ProfileWebView.applySuffix(this)
         super.onCreate()
         // A sheet re-anchored mid-animation (a menu that became shorter than half the window) throws
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
@@ -153,18 +143,12 @@ class FlowApplication :
         }
          */
 
-        PendingSlice.start(ProfileFiles.noBackupRoot(this), CoroutineScope(SupervisorJob() + Dispatchers.IO)) { file ->
-            profileSlices.get().applyPending(file)
-        }
         LinkedCatchUp.start(CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
-            PendingSlice.await()
             if (linkedProfiles.get().catchingUp()) linkedSync.get().syncNow()
         }
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             FlowNeuroEngine.getInstance(this@FlowApplication).aiListMatcher = aiList::currentMatcher
-            launch { profileWorkReconciler.reconcile() }
             launch { AutoBackupWorker.keepScheduled(this@FlowApplication) }
-            launch { postSwitchWork.runIfSwitched() }
             BackgroundCheckScheduler.follow(this@FlowApplication, playerPreferences)
         }
         SleepTimerManager.attachExitCallback { PlaybackShutdown.closeApp(this) }
@@ -187,6 +171,7 @@ class FlowApplication :
         }
 
         YouTube.onVisitorDataChanged = visitorIdentityStore::save
+        youTubeAccountSession.start(onSignedInChanged = homeFeedAccountReset::onAccountChanged)
         WebPoTokenSession.bindIdentityStore(visitorIdentityStore)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {

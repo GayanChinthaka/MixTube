@@ -6,8 +6,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import com.pokerlanka.flow.data.profile.ActiveProfile
-import com.pokerlanka.flow.data.profile.RunningProfile
 import com.pokerlanka.flow.sync.apply.CollectionLedger
 import com.pokerlanka.flow.sync.apply.LedgerEntry
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore
@@ -27,10 +25,7 @@ import com.pokerlanka.flow.sync2.store.StorePaths
 import io.mockk.coEvery
 import io.mockk.coJustRun
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkObject
-import io.mockk.unmockkObject
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -67,30 +62,6 @@ class LinkedResetTest {
     fun workManager() {
         if (!WorkManager.isInitialized()) WorkManager.initialize(context, Configuration.Builder().build())
     }
-
-    @Test
-    fun data_replaced_in_another_profile_changes_nothing_default_syncs() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            val db = g.deviceDb()
-            mockkObject(ActiveProfile)
-            try {
-                every { ActiveProfile.get(any()) } returns RunningProfile(id = "b", isDefault = false)
-                LinkedReset(
-                    context,
-                    db,
-                    heldStore(db),
-                    SyncChangeLedgerStore(context),
-                    DeviceKeys(context),
-                    StoreCredentials(context),
-                    unreachable,
-                    noLan,
-                ).dataReplaced()
-            } finally {
-                unmockkObject(ActiveProfile)
-            }
-            assertTrue(db.groups().group() != null)
-        }
 
     @Test
     fun replaced_data_asks_before_forgetting_a_group_it_can_t_leave_then_forgets_all_of_it() =

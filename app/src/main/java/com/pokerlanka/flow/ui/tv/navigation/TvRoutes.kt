@@ -28,6 +28,6 @@ object TvRoutes {
 
     fun playlist(playlistId: String): String = "playlist/${Uri.encode(playlistId)}"
 
-    /** One settings page opened directly, such as Profiles from the rail's profile sheet. */
+    /** One settings page opened directly. */
     fun settingsPage(target: SettingsTarget): String = "settingsPage/${Uri.encode(target.encode())}"
 }

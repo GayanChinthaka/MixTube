@@ -1,8 +1,6 @@
 package com.pokerlanka.flow.sync2.service
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.profile.ActiveProfile
 import com.pokerlanka.flow.sync.apply.SyncChangeLedgerStore
 import com.pokerlanka.flow.sync2.data.LAN_STORE
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
@@ -12,6 +10,7 @@ import com.pokerlanka.flow.sync2.lan.LanSync
 import com.pokerlanka.flow.sync2.linking.leaveGroup
 import com.pokerlanka.flow.sync2.roster.Role
 import com.pokerlanka.flow.sync2.store.LocalStore
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,14 +99,12 @@ class LinkedReset
         }
 
         /**
-         * The running profile's data was replaced wholesale (a restore or an import). When it syncs, diffing it
+         * This device's data was replaced wholesale (a restore or an import). When it syncs, diffing it
          * against what was sent would read every missing record as a deletion and send it to every device, so both
          * syncs start over: the ledgers are reset and the linked group is left; linking again brings the data back.
          * When the store can't be told, the user is asked as after a failed leave.
          */
         suspend fun dataReplaced() {
-            val running = ActiveProfile.get(context)
-            if (!running.isDefault && db.profiles().linkOf(running.id) == null) return
             ledger.reset()
             leave()
         }

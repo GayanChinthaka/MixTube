@@ -3,9 +3,8 @@ package com.pokerlanka.flow.player.error
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -13,7 +12,7 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.playbackErrorStore by safePreferencesDataStore(name = "playback_errors", scope = StoreScope.DEVICE)
+private val Context.playbackErrorStore by safePreferencesDataStore(name = "playback_errors")
 
 private val ERRORS = stringPreferencesKey("errors")
 private const val MAX_ERRORS = 30

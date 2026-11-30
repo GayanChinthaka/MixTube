@@ -28,6 +28,7 @@ import com.pokerlanka.flow.data.recommendation.UserBrain
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.data.shorts.ShortsFeedRepository
 import com.pokerlanka.flow.data.subscriptions.HomeSubscriptionUploads
+import com.pokerlanka.flow.innertube.pages.account.WebHomeFeedPage
 import com.pokerlanka.flow.innertube.pages.renderer.FeedItemOwner
 import com.pokerlanka.flow.ui.screens.home.chips.ChipFeedContext
 import com.pokerlanka.flow.ui.screens.home.chips.HomeChip
@@ -104,6 +105,7 @@ class HomeViewModel
         private val chipFeeds: HomeChipFeeds,
         private val snapshotRecorder: HomeSnapshotRecorder,
         private val neighbourChannels: NeighbourChannelsRepository,
+        private val accountFeed: HomeAccountFeed,
         savedStateHandle: SavedStateHandle,
         @ApplicationContext private val appContext: Context,
     ) : ViewModel() {
@@ -354,6 +356,8 @@ class HomeViewModel
                     .collect { reloadFeed() }
             }
 
+            viewModelScope.launch { accountFeed.signedInChanges.collect { reloadFeed() } }
+
             viewModelScope.launch {
                 playerPreferences.effectiveHomeShortsShelfEnabled.distinctUntilChanged().collect { enabled ->
                     if (!enabled) {
@@ -597,6 +601,7 @@ class HomeViewModel
             feedJob =
                 viewModelScope.launch(PerformanceDispatcher.networkIO) {
                     try {
+                        if (showAccountFeed()) return@launch
                         discoveryQueries.clear()
                         searchPages.reset()
                         // A refresh restarts the discovery tree at its roots (broad pass);
@@ -1174,6 +1179,7 @@ class HomeViewModel
             lastAttempt: Boolean,
         ): PrefetchAttempt {
             try {
+                if (accountFeed.isActive) return loadNextAccountPage(generation)
                 val now = System.currentTimeMillis()
                 val userSubs = subscriptionScope().boosted
                 val brain = FlowNeuroEngine.getBrainSnapshot()
@@ -1408,6 +1414,57 @@ class HomeViewModel
                 return PrefetchAttempt(LoadMoreOutcome.FAILED)
             }
         }
+
+        /** Puts the signed-in account's YouTube home feed on Home. False leaves Home to the engine. */
+        private suspend fun showAccountFeed(): Boolean {
+            val page = accountFeed.firstPage() ?: return false
+            val cards = accountCards(page)
+            if (cards.videos.isEmpty()) {
+                accountFeed.stop()
+                return false
+            }
+            val now = System.currentTimeMillis()
+            val holdBack = cachedOnScreenIds != null
+            _uiState.update { state ->
+                val settled =
+                    state.copy(
+                        isLoading = false,
+                        isRefreshing = false,
+                        hasMorePages = accountFeed.hasMore,
+                        loadMoreFailed = false,
+                        isFlowFeed = true,
+                        error = null,
+                        lastRefreshTime = now,
+                    )
+                if (holdBack) {
+                    settled.copy(pendingFeed = HomePendingFeed(cards.videos, cards.shorts, emptyMap()))
+                } else {
+                    settled.copy(videos = cards.videos, shorts = cards.shorts, origins = emptyMap())
+                }
+            }
+            HomeFeedCache.update(cards.videos, cards.shorts)
+            persistentHomeFeedCache.saveLastFeed(cards.videos)
+            return true
+        }
+
+        private suspend fun loadNextAccountPage(generation: Int): PrefetchAttempt {
+            val page = accountFeed.nextPage().getOrElse { return PrefetchAttempt(LoadMoreOutcome.FAILED) }
+            if (!homePrefetchQueue.isCurrent(generation)) return PrefetchAttempt(LoadMoreOutcome.EXHAUSTED)
+            val cards = accountCards(page)
+            if (cards.shorts.isNotEmpty()) _uiState.update { it.copy(shorts = (it.shorts + cards.shorts).distinctBy(Video::id)) }
+            val appended = appendLoadMorePage(cards.videos, generation, emptyMap())
+            appended?.let { persistentHomeFeedCache.saveLastFeed(it) }
+            if (!accountFeed.hasMore) _uiState.update { it.copy(hasMorePages = false) }
+            return PrefetchAttempt(if (appended != null) LoadMoreOutcome.APPENDED else LoadMoreOutcome.EXHAUSTED)
+        }
+
+        private suspend fun accountCards(page: WebHomeFeedPage): HomeAccountCards =
+            page.toHomeCards(
+                watchedVideoIds = watchedVideoIds.value,
+                watchedShortIds = watchedShortIds.value,
+                hides = feedExclusions()::hidesFromRecommendations,
+                shortsShelfEnabled = playerPreferences.effectiveHomeShortsShelfEnabled.first(),
+            )
 
         /** The next page [fetch] picks, or null when there is none or its request failed, which [failed] records. */
         private suspend fun nextSearchPage(

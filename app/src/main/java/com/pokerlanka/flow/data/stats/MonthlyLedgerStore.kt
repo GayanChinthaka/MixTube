@@ -7,8 +7,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.dataStoreFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -111,7 +110,7 @@ class MonthlyLedgerStore<M>(
         DataStoreFactory.create(
             serializer = LedgerFileSerializer(fileSerializer, tag),
             corruptionHandler = ReplaceFileCorruptionHandler { StoredLedger() },
-            produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_LIBRARY, fileName) },
+            produceFile = { appContext.dataStoreFile(fileName) },
         )
 }
 

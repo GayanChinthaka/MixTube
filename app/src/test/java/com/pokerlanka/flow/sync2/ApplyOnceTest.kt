@@ -1,8 +1,8 @@
 package com.pokerlanka.flow.sync2
 
 import android.content.Context
+import com.pokerlanka.flow.data.backup.MasterBackup
 import com.pokerlanka.flow.data.local.dao.SyncLogDao
-import com.pokerlanka.flow.data.profile.ProfileSlices
 import com.pokerlanka.flow.sync.apply.PeerInfo
 import com.pokerlanka.flow.sync.apply.ReceivedCollection
 import com.pokerlanka.flow.sync.apply.SyncApplier
@@ -25,7 +25,7 @@ class ApplyOnceTest {
     private val syncLog = mockk<SyncLogDao>(relaxed = true) { coEvery { isAlreadyApplied(any(), any(), any()) } returns true }
 
     // The pre-merge backup fails, so a call that gets past the guard ends there, without touching any data.
-    private val slices = mockk<ProfileSlices> { coEvery { export(any<File>()) } returns Result.failure(IllegalStateException()) }
+    private val slices = mockk<MasterBackup> { coEvery { export(any<File>()) } returns Result.failure(IllegalStateException()) }
 
     private val applier =
         SyncApplier(
@@ -41,7 +41,7 @@ class ApplyOnceTest {
                     coEvery { hlcNode() } returns "node0000"
                     coEvery { deviceId() } returns "device"
                 },
-            slices = slices,
+            masterBackup = slices,
         )
 
     private val received = mapOf(SyncCollection.LIKES to ReceivedCollection(listOf("""{"kind":"video","id":"a"}"""), "hash"))

@@ -3,20 +3,15 @@ package com.pokerlanka.flow.ui.screens.settings.diagnostics
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.profile.ActiveProfile
-import com.pokerlanka.flow.data.profile.ProfileRegistryState
-import com.pokerlanka.flow.data.profile.ProfileRepository
-import com.pokerlanka.flow.data.profile.ProfileSwitcher
-import com.pokerlanka.flow.data.profile.SlicePart
 import com.pokerlanka.flow.data.recommendation.snapshot.HomeSnapshotStore
 import com.pokerlanka.flow.player.error.PlaybackErrorLog
 import com.pokerlanka.flow.player.stream.ResetYouTubeSession
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
 import com.pokerlanka.flow.utils.DeviceInfo
 import com.pokerlanka.flow.utils.FlowDiagnostics
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,8 +28,6 @@ class DiagnosticsViewModel
         private val preferences: PlayerPreferences,
         private val snapshots: HomeSnapshotStore,
         private val resetYouTubeSession: ResetYouTubeSession,
-        private val profiles: ProfileRepository,
-        private val switcher: ProfileSwitcher,
         private val playbackErrors: PlaybackErrorLog,
     ) : SettingsViewModel() {
         val device: DeviceInfo by lazy { FlowDiagnostics.deviceInfo(context) }
@@ -86,18 +79,4 @@ class DiagnosticsViewModel
             }
 
         suspend fun resetSession() = resetYouTubeSession()
-
-        val profileState: StateFlow<ProfileRegistryState?> = profiles.state.asState(null)
-        val runningProfileId: String = ActiveProfile.get(context).id
-
-        fun addProfile(
-            name: String,
-            copy: Set<SlicePart> = emptySet(),
-        ) = write { profiles.create(name, copy = copy) }
-
-        fun deleteProfile(id: String) = write { profiles.delete(id) }
-
-        fun setRunningProfilePhoto(source: Uri) = write { profiles.setPhoto(runningProfileId, source) }
-
-        fun switchProfile(id: String) = write { switcher.switchTo(id) }
     }

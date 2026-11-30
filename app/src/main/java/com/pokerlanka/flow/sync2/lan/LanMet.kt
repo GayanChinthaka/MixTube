@@ -7,16 +7,15 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 // Never synced and never backed up: the times are this device's own.
-private val Context.lanMetDataStore by safePreferencesDataStore(name = "linked_lan_met", scope = StoreScope.DEVICE)
+private val Context.lanMetDataStore by safePreferencesDataStore(name = "linked_lan_met")
 private val GROUP = stringPreferencesKey("group")
 private const val TAG = "LanMet"
 

@@ -70,6 +70,7 @@ internal class PlayerCollaborators(
     resumePlayback: (Video) -> Unit,
     savedQueue: suspend () -> SavedVideoQueue?,
     resumeQueue: (videos: List<Video>, index: Int, title: String?) -> Unit,
+    onPlaybackStarted: (videoId: String) -> Unit = {},
 ) {
     private val isLoadCurrent: (Long) -> Boolean = { loads.isCurrent(it) }
 
@@ -158,6 +159,7 @@ internal class PlayerCollaborators(
             shortsEnabled = { loads.shortsEnabled },
             relatedVideosFor = ::relatedVideosFor,
             richVideoFor = { videoId -> uiState.value.richVideoFor(videoId) },
+            onPlaybackStarted = onPlaybackStarted,
         )
 
     val liveChat =

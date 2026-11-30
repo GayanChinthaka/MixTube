@@ -1,9 +1,9 @@
 package com.pokerlanka.flow.sync2.service
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.sync.protocol.SyncCollection
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -24,7 +24,7 @@ internal fun catchingUpAfter(
 
 /**
  * What this device leaves out of every link it syncs (spec/protocol.md, Leaving collections out). A device
- * setting: it is never written to the store and doesn't follow a profile switch.
+ * setting: it is never written to the store.
  */
 @Singleton
 class LeftOut

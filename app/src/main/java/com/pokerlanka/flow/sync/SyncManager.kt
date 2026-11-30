@@ -2,8 +2,6 @@ package com.pokerlanka.flow.sync
 
 import android.content.Context
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.profile.ProfileRepository
-import com.pokerlanka.flow.data.profile.SyncProfile
 import com.pokerlanka.flow.data.recommendation.NeuroKeySpec
 import com.pokerlanka.flow.sync.apply.PeerInfo
 import com.pokerlanka.flow.sync.apply.ReceivedCollection
@@ -37,7 +35,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
@@ -66,7 +63,6 @@ class SyncManager
         private val okHttpClient: OkHttpClient,
         private val deviceIdentity: DeviceIdentity,
         private val applier: SyncApplier,
-        private val profiles: ProfileRepository,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -108,7 +104,7 @@ class SyncManager
             job =
                 scope.launch {
                     previous?.cancelAndJoin()
-                    if (!refusedOutsideSyncProfile()) runHost(role, collections)
+                    runHost(role, collections)
                 }
         }
 
@@ -123,19 +119,8 @@ class SyncManager
             job =
                 scope.launch {
                     previous?.cancelAndJoin()
-                    if (!refusedOutsideSyncProfile()) runClient(role, qrText, collections)
+                    runClient(role, qrText, collections)
                 }
-        }
-
-        /** A session is pairing, transferring or merging. */
-        val isBusy: Boolean get() = job?.isActive == true
-
-        // The screen already says so; this keeps any other caller from syncing another profile's data.
-        private suspend fun refusedOutsideSyncProfile(): Boolean {
-            if (SyncProfile.syncsHere(context)) return false
-            val name = SyncProfile.name(profiles.state.first(), context)
-            _state.value = SyncState.Failed(context.getString(R.string.sync_default_only_title, name))
-            return true
         }
 
         fun extendPairingForManualShare(): String? {

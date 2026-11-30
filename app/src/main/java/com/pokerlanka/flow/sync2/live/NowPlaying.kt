@@ -3,11 +3,11 @@ package com.pokerlanka.flow.sync2.live
 import android.content.Context
 import android.media.AudioManager
 import androidx.annotation.MainThread
-import com.pokerlanka.flow.data.profile.ActiveProfile
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.PlaybackTarget
 import com.pokerlanka.flow.player.state.EnhancedPlayerState
+import com.pokerlanka.flow.sync2.data.LOCAL_PROFILE
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -95,7 +95,7 @@ class NowPlaying
 
         /** What plays here now, read on the main thread where the player lives; the only way to read it. */
         suspend fun snapshot(): LiveMessage.Now =
-            withContext(Dispatchers.Main.immediate) { readOnMain() }.copy(link = db.profiles().linkOf(ActiveProfile.get(context).id))
+            withContext(Dispatchers.Main.immediate) { readOnMain() }.copy(link = db.profiles().linkOf(LOCAL_PROFILE))
 
         /** Reads the player; ExoPlayer throws anywhere but the main thread. */
         @MainThread

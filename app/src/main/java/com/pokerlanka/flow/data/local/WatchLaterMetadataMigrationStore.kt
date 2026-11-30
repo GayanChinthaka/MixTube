@@ -7,13 +7,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.profile.StoreScope
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private val Context.watchLaterMetadataMigrationDataStore: DataStore<Preferences> by
-    safePreferencesDataStore(name = "watch_later_metadata_migration", scope = StoreScope.PROFILE_LIBRARY)
+    safePreferencesDataStore(name = "watch_later_metadata_migration")
 
 @Singleton
 class WatchLaterMetadataMigrationStore

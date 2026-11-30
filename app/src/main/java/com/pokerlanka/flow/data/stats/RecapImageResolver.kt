@@ -4,12 +4,11 @@ import android.content.Context
 import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.di.NetworkIoDispatcher
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -23,7 +22,7 @@ import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.recapImages by safePreferencesDataStore(name = "flow_recap_images", scope = StoreScope.PROFILE_LIBRARY)
+private val Context.recapImages by safePreferencesDataStore(name = "flow_recap_images")
 private val IMAGES = stringPreferencesKey("images")
 
 /**

@@ -3,7 +3,6 @@ package com.pokerlanka.flow.ui.screens.player
 import android.content.Context
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.notification.UpcomingReminder
 import com.pokerlanka.flow.notification.UpcomingVideoReminderWorker
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.error.PlayerDiagnostics
@@ -132,9 +131,6 @@ internal class UpcomingPremiereController(
             val enableReminder = !state.isUpcomingReminderSet
             playerPreferences.setUpcomingVideoReminder(video.id, enableReminder)
             if (enableReminder) {
-                playerPreferences.saveUpcomingReminder(
-                    UpcomingReminder(video.id, releaseTimeMs, video.title, video.channelName, video.thumbnailUrl),
-                )
                 UpcomingVideoReminderWorker.scheduleReminder(
                     context = context,
                     videoId = video.id,

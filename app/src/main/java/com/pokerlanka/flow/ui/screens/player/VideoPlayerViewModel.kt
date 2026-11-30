@@ -3,6 +3,7 @@ package com.pokerlanka.flow.ui.screens.player
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pokerlanka.flow.data.account.YouTubeWatchHistoryReporter
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.engagement.VideoEngagementUseCase
 import com.pokerlanka.flow.data.local.*
@@ -10,7 +11,6 @@ import com.pokerlanka.flow.data.localmedia.LocalMediaDetails
 import com.pokerlanka.flow.data.localmedia.LocalMediaIds
 import com.pokerlanka.flow.data.model.Comment
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.profile.BeforeProfileSwitch
 import com.pokerlanka.flow.data.repository.SponsorBlockRepository
 import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.data.transcript.TranscriptRepository
@@ -76,6 +76,7 @@ class VideoPlayerViewModel
         private val lifecyclePlayback: LifecyclePlaybackPreferences,
         private val autoDownload: AutoDownloadTrigger,
         private val resetYouTubeSession: ResetYouTubeSession,
+        private val watchHistoryReporter: YouTubeWatchHistoryReporter,
         @NetworkIoDispatcher private val networkDispatcher: CoroutineDispatcher,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : ViewModel() {
@@ -109,6 +110,7 @@ class VideoPlayerViewModel
                 resumePlayback = ::playVideo,
                 savedQueue = videoQueueStore::load,
                 resumeQueue = { videos, index, title -> playPlaylist(videos, index, title) },
+                onPlaybackStarted = watchHistoryReporter::onPlaybackStarted,
             )
 
         private val comments = collaborators.comments
@@ -167,11 +169,8 @@ class VideoPlayerViewModel
         /** The next related page, asked for when the lane's end comes into view. */
         fun loadMoreRelated(videoId: String) = collaborators.relatedPages.loadMore(videoId)
 
-        private val unregisterBeforeSwitch = BeforeProfileSwitch.register(watchSessions::finalizeActiveSession)
-
         override fun onCleared() {
             super.onCleared()
-            unregisterBeforeSwitch()
             watchSessions.finalizeActiveSession()
             stopLiveChat()
         }

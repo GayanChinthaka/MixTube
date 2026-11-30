@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -20,7 +19,7 @@ internal fun editStamp(
     seen: Long,
 ): Long = maxOf(nowMs, if (seen < Long.MAX_VALUE) seen + 1 else seen)
 
-private val Context.syncIdentityDataStore by safePreferencesDataStore(name = "sync_identity", scope = StoreScope.DEVICE)
+private val Context.syncIdentityDataStore by safePreferencesDataStore(name = "sync_identity")
 
 /**
  * Stable per-install identity for sync: a persisted [deviceId] (UUID v4, generated once), a

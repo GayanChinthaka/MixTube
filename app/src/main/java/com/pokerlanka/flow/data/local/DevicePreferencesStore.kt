@@ -6,20 +6,18 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.first
 import java.io.File
 import java.io.IOException
 
 /**
- * Settings that belong to the device rather than to a profile: downloads, language, region, player controls,
+ * Settings that belong to the device: downloads, language, region, player controls,
  * storage and update checks. They used to live in player_preferences and flow_preferences; [DeviceKeysCopy] copies
  * them here once.
  */
 internal val Context.devicePreferencesDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "device_preferences",
-    scope = StoreScope.DEVICE,
     produceMigrations = { context ->
         listOf(
             DeviceKeysCopy(
@@ -27,12 +25,12 @@ internal val Context.devicePreferencesDataStore: DataStore<Preferences> by safeP
                     DeviceKeysCopy.Source(
                         store = context.playerPreferencesDataStore,
                         names = PlayerPreferences.DEVICE_KEY_NAMES,
-                        file = ProfileFiles.preferences(context, StoreScope.PROFILE_SETTINGS, "player_preferences"),
+                        file = context.preferencesDataStoreFile("player_preferences"),
                     ),
                     DeviceKeysCopy.Source(
                         store = context.dataStore,
                         names = LocalDataManager.DEVICE_KEY_NAMES,
-                        file = ProfileFiles.preferences(context, StoreScope.PROFILE_SETTINGS, "flow_preferences"),
+                        file = context.preferencesDataStoreFile("flow_preferences"),
                     ),
                 ),
             ),

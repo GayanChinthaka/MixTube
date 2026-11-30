@@ -22,6 +22,8 @@ import com.pokerlanka.flow.ui.components.settings.LocalNewSettings
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.components.videoplayer.PlayerDraggableState
+import com.pokerlanka.flow.ui.screens.account.YOUTUBE_SIGN_IN_ROUTE
+import com.pokerlanka.flow.ui.screens.account.YouTubeSignInScreen
 import com.pokerlanka.flow.ui.screens.channel.ChannelScreen
 import com.pokerlanka.flow.ui.screens.equalizer.EqualizerScreen
 import com.pokerlanka.flow.ui.screens.history.HistoryScreen
@@ -94,6 +96,10 @@ fun NavGraphBuilder.flowAppGraph(
 
     page(UPDATE_ROUTE) {
         UpdateScreen(onClose = { navController.popBackStack() })
+    }
+
+    page(YOUTUBE_SIGN_IN_ROUTE) {
+        YouTubeSignInScreen(onBack = { navController.popBackStack() })
     }
 
     // Notifications Screen
@@ -294,6 +300,7 @@ fun NavGraphBuilder.flowAppGraph(
             onExit = { navController.popBackStack() },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
             onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
+            onOpenSignIn = { navController.navigate(YOUTUBE_SIGN_IN_ROUTE) },
         )
     }
 

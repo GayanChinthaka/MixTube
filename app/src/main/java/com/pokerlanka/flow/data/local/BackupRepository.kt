@@ -20,8 +20,6 @@ import com.pokerlanka.flow.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.flow.data.local.entity.SubscriptionGroupEntity
 import com.pokerlanka.flow.data.local.entity.VideoEntity
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.profile.SlicePart
-import com.pokerlanka.flow.data.profile.seedFor
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.innertube.YouTube
 import com.pokerlanka.flow.notification.AutoBackupWorker
@@ -165,7 +163,7 @@ class BackupRepository(
     private val searchHistoryRepo = SearchHistoryRepository(context)
     private val subscriptionRepo = SubscriptionRepository.getInstance(context)
     private val likedVideosRepo = LikedVideosRepository.getInstance(context)
-    private val database = AppDatabase.profile(context)
+    private val database = AppDatabase.get(context)
     private val metrolistImporter by lazy { MetrolistImporter(context, database) }
     private val takeoutImporter by lazy {
         YouTubeTakeoutImporter(
@@ -191,8 +189,8 @@ class BackupRepository(
         )
     }
 
-    private suspend fun getMergedSettingsBackup(includeDevice: Boolean = true): SettingsBackup {
-        val playerSettings = playerPreferences.getExportData(includeDevice)
+    private suspend fun getMergedSettingsBackup(): SettingsBackup {
+        val playerSettings = playerPreferences.getExportData()
         val localSettings = localDataManager.getExportData()
         val searchSettings = searchHistoryRepo.getSettingsBackup()
         val fontSettings = appFontPreferences.getSettingsBackup()
@@ -254,19 +252,6 @@ class BackupRepository(
             FlowNeuroEngine.bootstrapFromWatchHistory(context, videos)
         }
     }
-
-    /** The whole profile, or a new profile's seed of [seed]: see [seedFor]. */
-    private suspend fun buildSliceData(seed: Set<SlicePart>?): BackupData =
-        if (seed == null) {
-            buildBackupData()
-        } else {
-            BackupData(
-                subscriptions = if (SlicePart.SUBSCRIPTIONS in seed) subscriptionRepo.getAllSubscriptions().first() else null,
-                subscriptionGroups = if (SlicePart.SUBSCRIPTIONS in seed) database.subscriptionGroupDao().getAllGroupsOnce() else null,
-                contentPreferences = if (SlicePart.RECOMMENDATIONS in seed) getContentPreferencesBackup() else null,
-                settings = if (SlicePart.SETTINGS in seed) getMergedSettingsBackup(includeDevice = false) else null,
-            ).seedFor(seed)
-        }
 
     private suspend fun buildBackupData(): BackupData =
         BackupData(
@@ -1547,17 +1532,15 @@ class BackupRepository(
 
     // ── Master Backup (app data + engine brain in one ZIP) ──
 
-    /** Without [seed] the whole profile; with it, a new profile's seed of only those parts. */
     suspend fun exportMasterBackup(
         uri: Uri,
         recap: ByteArray? = null,
-        seed: Set<SlicePart>? = null,
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             try {
-                val backupData = buildSliceData(seed)
+                val backupData = buildBackupData()
 
-                val brainBytes = if (seed == null || SlicePart.RECOMMENDATIONS in seed) exportBrainBytes() else null
+                val brainBytes = exportBrainBytes()
 
                 context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                     writeMasterZip(out, backupData, brainBytes, recap)

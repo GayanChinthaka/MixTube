@@ -81,8 +81,9 @@ object PoTokenGenerator {
 
     /**
      * Drops the BotGuard session and the browsing state it was built on. Clearing the WebView jar
-     * is the point, not a side effect: it carries the identity BotGuard keeps grading. Nothing
-     * signed-in is lost — the app has no account login.
+     * is the point, not a side effect: it carries the identity BotGuard keeps grading. A signed-in
+     * YouTube account is not lost with it: Flow keeps its own copy of the account's cookie, and only
+     * the WebView's Google session, which the next sign-in asks for again, goes.
      */
     suspend fun resetSession() {
         webPoTokenGenLock.withLock {

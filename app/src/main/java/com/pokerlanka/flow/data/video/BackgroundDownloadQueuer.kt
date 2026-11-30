@@ -74,7 +74,7 @@ class BackgroundDownloadQueuer
             picked: Set<String>,
         ) {
             val byId = videos.associateBy { it.id }
-            val collectionId = collections.storedId(spec)
+            val collectionId = spec.id
             runCollection(spec, videos.map { it.id }, complete, picked) { id, _ ->
                 val video = byId.getValue(id)
                 if (video.isMusic) {

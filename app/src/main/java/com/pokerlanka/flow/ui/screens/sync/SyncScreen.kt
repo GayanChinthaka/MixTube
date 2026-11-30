@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SyncDisabled
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -38,7 +37,6 @@ import com.pokerlanka.flow.sync.protocol.SyncRole
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.topbar.FlowGlobalActionsMode
 import com.pokerlanka.flow.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.flow.ui.components.settings.SettingsNotice
 import com.pokerlanka.flow.ui.components.shared.dpadFocusOnEnter
 import com.pokerlanka.flow.ui.screens.sync.linked.LinkedDevicesSection
 
@@ -116,9 +114,6 @@ fun SyncScreen(
     viewModel: SyncViewModel = hiltViewModel(),
 ) {
     val onNavigateBack = onBack ?: {}
-    val syncProfileName by viewModel.syncProfileName.collectAsStateWithLifecycle()
-    // One-time sync stays in Default; linked devices sync from any profile.
-    val oneTimeElsewhere = syncProfileName.takeUnless { viewModel.syncsHere }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var step by remember { mutableStateOf(Step.CHOOSER) }
     var selected by remember { mutableStateOf(COLLECTION_KEYS.toSet()) }
@@ -209,7 +204,6 @@ fun SyncScreen(
                         step = step,
                         selected = selected,
                         hostOnly = hostOnly,
-                        oneTimeElsewhere = oneTimeElsewhere,
                         onStepChange = { step = it },
                         onSelectedChange = { selected = it },
                         onHost = { role -> viewModel.host(role, selected.toList()) },
@@ -239,7 +233,6 @@ private fun SyncStepContent(
     step: Step,
     selected: Set<String>,
     hostOnly: Boolean,
-    oneTimeElsewhere: String?,
     onStepChange: (Step) -> Unit,
     onSelectedChange: (Set<String>) -> Unit,
     onHost: (SyncRole) -> Unit,
@@ -257,7 +250,6 @@ private fun SyncStepContent(
                 step = step,
                 selected = selected,
                 hostOnly = hostOnly,
-                oneTimeElsewhere = oneTimeElsewhere,
                 onStepChange = onStepChange,
                 onSelectedChange = onSelectedChange,
                 onHost = onHost,
@@ -311,8 +303,6 @@ private fun SyncSetupStep(
     step: Step,
     selected: Set<String>,
     hostOnly: Boolean,
-    /** The profile one-time sync runs in, when it isn't this one. */
-    oneTimeElsewhere: String?,
     onStepChange: (Step) -> Unit,
     onSelectedChange: (Set<String>) -> Unit,
     onHost: (SyncRole) -> Unit,
@@ -322,17 +312,10 @@ private fun SyncSetupStep(
         Step.CHOOSER -> {
             LinkedDevicesSection(hostOnly)
             SyncSection(stringResource(R.string.sync_one_time_title)) {
-                if (oneTimeElsewhere != null) {
-                    SettingsNotice(
-                        text = stringResource(R.string.sync_default_only_title, oneTimeElsewhere),
-                        icon = Icons.Outlined.SyncDisabled,
-                    )
-                } else {
-                    SyncChooserContent(
-                        onSend = { onStepChange(Step.SEND_SELECT) },
-                        onReceive = { if (hostOnly) onHost(SyncRole.RECEIVER) else onStepChange(Step.RECEIVE_TRANSPORT) },
-                    )
-                }
+                SyncChooserContent(
+                    onSend = { onStepChange(Step.SEND_SELECT) },
+                    onReceive = { if (hostOnly) onHost(SyncRole.RECEIVER) else onStepChange(Step.RECEIVE_TRANSPORT) },
+                )
             }
         }
 

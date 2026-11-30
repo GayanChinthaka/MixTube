@@ -10,6 +10,7 @@ import com.pokerlanka.flow.sync2.crypto.recoveryWords
 import com.pokerlanka.flow.sync2.crypto.wrapEpochKey
 import com.pokerlanka.flow.sync2.data.GroupRecord
 import com.pokerlanka.flow.sync2.data.LAN_STORE
+import com.pokerlanka.flow.sync2.data.LOCAL_PROFILE
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
 import com.pokerlanka.flow.sync2.data.WEBDAV_STORE
 import com.pokerlanka.flow.sync2.data.addEntries
@@ -90,7 +91,7 @@ suspend fun createGroup(
     val roster = store.rosterAfter(-1)
     if (roster.map(::entryHash) != listOf(entryHash(genesis.entry))) throw LinkedException.Unexpected()
     db.groups().addEntries(roster)
-    db.profiles().saveGroup(GroupRecord(SyncBytes.toHex(genesis.group), storeUrl, store.identity().first, link), profile = link)
+    db.profiles().saveGroup(GroupRecord(SyncBytes.toHex(genesis.group), storeUrl, store.identity().first, link), profile = LOCAL_PROFILE)
     return genesis.words
 }
 
@@ -123,7 +124,7 @@ suspend fun createWebDavGroup(
     val layout = FileLayout(files, SyncBytes.toHex(device.did))
     if (layout.appendRoster("", genesis.entry, genesis.wraps, null) != Appended.Done) throw LinkedException.ServerHasGroup()
     db.groups().addEntries(listOf(genesis.entry))
-    db.profiles().saveGroup(GroupRecord(group, WEBDAV_STORE + files.location, null, link), profile = link)
+    db.profiles().saveGroup(GroupRecord(group, WEBDAV_STORE + files.location, null, link), profile = LOCAL_PROFILE)
     return genesis.words to conditional
 }
 
@@ -138,6 +139,6 @@ suspend fun createLanGroup(
     val genesis = Genesis(device, meta)
     local.hold(genesis.entry, emptyList(), genesis.wraps.mapValues { (_, wrap) -> SyncBytes.b64urlDecode(wrap) }, null)
     db.groups().addEntries(listOf(genesis.entry))
-    db.profiles().saveGroup(GroupRecord(SyncBytes.toHex(genesis.group), LAN_STORE, null, link), profile = link)
+    db.profiles().saveGroup(GroupRecord(SyncBytes.toHex(genesis.group), LAN_STORE, null, link), profile = LOCAL_PROFILE)
     return genesis.words
 }

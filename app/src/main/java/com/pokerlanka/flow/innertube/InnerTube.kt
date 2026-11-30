@@ -41,6 +41,7 @@ import java.util.*
 import kotlin.io.encoding.Base64
 
 private const val TAG = "InnerTube"
+private const val PLAYBACK_TRACKING_FIELD_MASK = "playabilityStatus.status,playbackTracking.videostatsPlaybackUrl"
 
 private val TIMED_COMMENTS_FILTER =
     buildJsonObject {
@@ -309,29 +310,22 @@ class InnerTube {
         continuation: String? = null,
         anonymous: Boolean = false,
         includeVisitorData: Boolean = !anonymous,
+        account: InnerTubeAccount? = null,
     ) = withRetry {
-        withVisitorDataFallback(includeVisitorData) { requestVisitorData ->
+        withVisitorDataFallback(includeVisitorData && account == null) { fallbackVisitorData ->
+            val requestVisitorData = if (account != null) account.visitorData else fallbackVisitorData
             httpClient.post("https://www.youtube.com/youtubei/v1/search") {
                 headers {
-                    append("X-YouTube-Client-Name", client.clientId)
-                    append("X-YouTube-Client-Version", client.clientVersion)
-                    if (anonymous) {
-                        append(HttpHeaders.Origin, YouTubeClient.ORIGIN_YOUTUBE)
-                        append("Referer", YouTubeClient.ORIGIN_YOUTUBE)
-                        append(HttpHeaders.Cookie, "SOCS=CAE=")
-                        append(HttpHeaders.AcceptLanguage, "${locale.hl}, en;q=0.9")
-                    } else {
-                        append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
-                        append("Referer", YouTubeClient.REFERER_YOUTUBE)
+                    webSearchHeaders(client, anonymous, locale.hl, requestVisitorData, account).forEach { (name, value) ->
+                        append(name, value)
                     }
-                    requestVisitorData?.let { append("X-Goog-Visitor-Id", it) }
                 }
                 contentType(io.ktor.http.ContentType.Application.Json)
                 userAgent(client.userAgent)
                 parameter("prettyPrint", false)
                 setBody(
                     SearchBody(
-                        context = client.toContext(locale, requestVisitorData, null),
+                        context = client.toContext(locale, requestVisitorData, null, account?.onBehalfOfUser),
                         query = query,
                         params = params,
                         continuation = continuation,
@@ -359,22 +353,28 @@ class InnerTube {
 
     private suspend fun webBrowse(
         client: YouTubeClient,
+        account: InnerTubeAccount? = null,
         body: (String?) -> BrowseBody,
-    ) = mainSitePost(client, "browse", body)
+    ) = mainSitePost(client, "browse", account, body = body)
 
+    /**
+     * A POST to the main site's InnerTube API. With [account] the request is the signed-in browser's:
+     * its cookie, SAPISID hash and visitor id. Without one it is anonymous, as every caller but the
+     * account features is.
+     */
     private suspend inline fun <reified T> mainSitePost(
         client: YouTubeClient,
         path: String,
+        account: InnerTubeAccount? = null,
+        fieldMask: String? = null,
         crossinline body: (String?) -> T,
     ) = withRetry {
-        withVisitorDataFallback { requestVisitorData ->
+        withVisitorDataFallback(includeVisitorData = account == null) { fallbackVisitorData ->
+            val requestVisitorData = if (account != null) account.visitorData else fallbackVisitorData
             httpClient.post("https://www.youtube.com/youtubei/v1/$path") {
                 headers {
-                    append("X-YouTube-Client-Name", client.clientId)
-                    append("X-YouTube-Client-Version", client.clientVersion)
-                    append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
-                    append("Referer", YouTubeClient.REFERER_YOUTUBE)
-                    requestVisitorData?.let { append("X-Goog-Visitor-Id", it) }
+                    mainSiteHeaders(client, requestVisitorData, account).forEach { (name, value) -> append(name, value) }
+                    fieldMask?.let { append("X-Goog-FieldMask", it) }
                 }
                 contentType(ContentType.Application.Json)
                 userAgent(client.userAgent)
@@ -455,6 +455,60 @@ class InnerTube {
             Log.w(TAG, "InnerTube rejected visitor data; request succeeded without it")
             response
         }
+    }
+
+    /** The signed-in account's menu, whose header names the account. */
+    suspend fun accountMenu(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+    ) = mainSitePost(client, "account/account_menu", account) { requestVisitorData ->
+        AccountMenuBody(context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser))
+    }
+
+    /** A browse page as [account] sees it: its home feed, its channel list, its liked videos. */
+    suspend fun accountBrowse(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        browseId: String? = null,
+        continuation: String? = null,
+    ) = webBrowse(client, account) { requestVisitorData ->
+        BrowseBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            browseId = if (continuation == null) browseId else null,
+            params = null,
+            continuation = continuation,
+        )
+    }
+
+    /**
+     * Only the playback tracking urls of a signed-in player response, for reporting a watch to the
+     * account's history. Never used to play anything.
+     */
+    suspend fun accountPlaybackTracking(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        videoId: String,
+    ) = mainSitePost(client, "player", account, fieldMask = PLAYBACK_TRACKING_FIELD_MASK) { requestVisitorData ->
+        PlayerBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            videoId = videoId,
+            playlistId = null,
+        )
+    }
+
+    /**
+     * Pings a playback tracking url as [account], which is what files the watch in its history. Not
+     * retried: a ping that reached YouTube before the connection broke would count the watch twice.
+     */
+    suspend fun pingPlaybackTracking(
+        url: String,
+        account: InnerTubeAccount,
+    ) = httpClient.get(url) {
+        headers {
+            append("Cookie", account.cookie)
+            append("Referer", YouTubeClient.REFERER_YOUTUBE)
+        }
+        userAgent(YouTubeClient.WEB.userAgent)
     }
 
     /** The next page of a main-site panel whose continuation service is `/browse`. */

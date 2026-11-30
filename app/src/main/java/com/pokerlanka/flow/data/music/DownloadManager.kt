@@ -18,7 +18,6 @@ import com.pokerlanka.flow.data.local.safePreferencesDataStore
 import com.pokerlanka.flow.data.music.model.MusicArtist
 import com.pokerlanka.flow.data.music.model.MusicTrack
 import com.pokerlanka.flow.data.music.model.withTypedArtists
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.data.video.VideoDownloadManager
 import com.pokerlanka.flow.data.video.downloader.request.StoredArtist
 import com.pokerlanka.flow.data.video.downloader.request.toDownloadRequest
@@ -39,7 +38,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.downloadDataStore: DataStore<Preferences> by safePreferencesDataStore(name = "downloads", scope = StoreScope.DEVICE)
+private val Context.downloadDataStore: DataStore<Preferences> by safePreferencesDataStore(name = "downloads")
 
 data class DownloadedTrack(
     val track: MusicTrack,

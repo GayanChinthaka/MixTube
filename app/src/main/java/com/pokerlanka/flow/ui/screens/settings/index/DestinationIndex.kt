@@ -19,6 +19,7 @@ internal object DestinationIndex {
             SettingsDestination.NAVIGATION_BAR,
             SettingsDestination.LOCAL_MEDIA,
             SettingsDestination.NOTIFICATIONS,
+            SettingsDestination.ACCOUNT,
         )
 
     fun entry(destination: SettingsDestination): SettingEntry =
@@ -27,7 +28,12 @@ internal object DestinationIndex {
             title = destination.titleRes,
             destination = destination.parent ?: SettingsDestination.HOME,
             summary = summaryOf(destination),
-            keywords = if (destination == SettingsDestination.EQUALIZER) R.string.eq_settings_keywords else null,
+            keywords =
+                when (destination) {
+                    SettingsDestination.EQUALIZER -> R.string.eq_settings_keywords
+                    SettingsDestination.ACCOUNT -> R.string.youtube_account_keywords
+                    else -> null
+                },
             availability =
                 when (destination) {
                     in notOnTv -> SettingAvailability.NotOnTv
@@ -53,8 +59,7 @@ internal object DestinationIndex {
     val all: List<SettingEntry> =
         SettingsDestination.entries
             .filter {
-                it != SettingsDestination.HOME && it != SettingsDestination.CUSTOM_THEME_EDIT &&
-                    it != SettingsDestination.PROFILE_EDIT
+                it != SettingsDestination.HOME && it != SettingsDestination.CUSTOM_THEME_EDIT
             }.map(::entry)
 
     private fun summaryOf(destination: SettingsDestination): Int? =
@@ -82,8 +87,7 @@ internal object DestinationIndex {
             SettingsDestination.INTEGRATIONS -> R.string.settings_integrations_summary
             SettingsDestination.BACKUP -> R.string.settings_backup_summary
             SettingsDestination.SYNC -> R.string.sync_devices_summary
-            SettingsDestination.PROFILES -> R.string.profiles_summary
-            SettingsDestination.PROFILE_EDIT -> null
+            SettingsDestination.ACCOUNT -> R.string.youtube_account_summary
             SettingsDestination.HISTORY -> R.string.settings_history_summary
             SettingsDestination.DOWNLOADS -> R.string.settings_downloads_summary
             SettingsDestination.LOCAL_MEDIA -> R.string.settings_local_media_summary

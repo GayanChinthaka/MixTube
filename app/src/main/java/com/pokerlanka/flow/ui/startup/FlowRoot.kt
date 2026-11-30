@@ -34,7 +34,6 @@ import com.pokerlanka.flow.platform.AppUiRoot
 import com.pokerlanka.flow.platform.DeviceFormFactorDetector
 import com.pokerlanka.flow.ui.FlowApp
 import com.pokerlanka.flow.ui.IncomingLinks
-import com.pokerlanka.flow.ui.components.profiles.ProfileSwitchingOverlay
 import com.pokerlanka.flow.ui.components.shared.AppHaptics
 import com.pokerlanka.flow.ui.components.shared.ProvideChannelGroupLabels
 import com.pokerlanka.flow.ui.components.shared.ProvideChannelOrganizer
@@ -45,7 +44,6 @@ import com.pokerlanka.flow.ui.screens.playon.LocalPlayOn
 import com.pokerlanka.flow.ui.screens.playon.PlayOnViewModel
 import com.pokerlanka.flow.ui.theme.FlowFontFamily
 import com.pokerlanka.flow.ui.tv.FlowTvApp
-import com.pokerlanka.flow.ui.tv.screens.TvProfileGate
 import com.pokerlanka.flow.ui.utils.ProvideWindowSizeClass
 import com.pokerlanka.flow.utils.FlowCrashHandler
 import kotlinx.coroutines.flow.StateFlow
@@ -149,14 +147,11 @@ internal fun FlowRoot(
                                     CompositionLocalProvider(LocalPlayOn provides hiltViewModel<PlayOnViewModel>()) {
                                         if (appUiRoot == AppUiRoot.TV) {
                                             SideEffect { splashController.contentReady = true }
-                                            TvProfileGate(hasLink = deeplinkVideoId != null) { startSettings ->
-                                                FlowTvApp(
-                                                    deeplinkVideoId = deeplinkVideoId,
-                                                    isShort = isDeeplinkShort,
-                                                    onDeeplinkConsumed = links::consumeVideo,
-                                                    startSettings = startSettings,
-                                                )
-                                            }
+                                            FlowTvApp(
+                                                deeplinkVideoId = deeplinkVideoId,
+                                                isShort = isDeeplinkShort,
+                                                onDeeplinkConsumed = links::consumeVideo,
+                                            )
                                         } else {
                                             ProvideChannelOrganizer {
                                                 FlowApp(
@@ -178,14 +173,6 @@ internal fun FlowRoot(
                                         }
                                     }
                                 }
-                                ProfileSwitchingOverlay(
-                                    currentTone = splashTone.name,
-                                    onSplashTone = { name ->
-                                        SplashTone.entries.firstOrNull { it.name == name }?.let {
-                                            splashController.rememberTheme(it)
-                                        }
-                                    },
-                                )
                             }
                         }
                     }

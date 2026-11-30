@@ -8,7 +8,6 @@ package com.pokerlanka.flow.data.recommendation.snapshot
 
 import android.content.Context
 import android.util.Log
-import com.pokerlanka.flow.data.profile.ProfileFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,7 +35,7 @@ class HomeSnapshotStore
             val json = Json { encodeDefaults = true }
         }
 
-        private val directory: File get() = File(ProfileFiles.noBackupRoot(context), "neuro/$DIRECTORY")
+        private val directory: File get() = File(context.noBackupFilesDir, "neuro/$DIRECTORY")
 
         private fun files(): List<File> =
             directory

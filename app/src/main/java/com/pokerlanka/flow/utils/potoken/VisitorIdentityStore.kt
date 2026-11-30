@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.pokerlanka.flow.data.profile.ProfileFiles
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,7 +22,7 @@ class VisitorIdentityStore
         @ApplicationContext private val context: Context,
     ) {
         private val prefs: SharedPreferences by lazy {
-            context.getSharedPreferences(ProfileFiles.sharedPreferencesName(context, PREFS_NAME), Context.MODE_PRIVATE)
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         }
 
         /** The stored visitor while it is fresh enough to reuse; null means fetch a new one. */

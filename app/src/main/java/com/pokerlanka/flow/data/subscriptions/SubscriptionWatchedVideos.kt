@@ -5,7 +5,6 @@ import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.WatchProgressStore
 import com.pokerlanka.flow.data.local.isWatched
 import com.pokerlanka.flow.data.shorts.finishedShortIds
-import com.pokerlanka.flow.di.DeviceDb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -21,7 +20,7 @@ class SubscriptionWatchedVideos
     constructor(
         private val watchProgress: WatchProgressStore,
         private val playerPreferences: PlayerPreferences,
-        @DeviceDb private val database: AppDatabase,
+        private val database: AppDatabase,
     ) {
         val ids: Flow<Set<String>> =
             combine(

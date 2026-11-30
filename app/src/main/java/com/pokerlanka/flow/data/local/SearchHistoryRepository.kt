@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.pokerlanka.flow.data.profile.StoreScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -16,7 +15,6 @@ import javax.inject.Singleton
 
 private val Context.searchDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "search_history",
-    scope = StoreScope.PROFILE_LIBRARY,
 )
 
 data class SearchHistoryItem(

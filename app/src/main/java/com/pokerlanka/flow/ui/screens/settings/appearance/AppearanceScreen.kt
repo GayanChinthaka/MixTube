@@ -68,7 +68,6 @@ internal fun AppearanceScreen(
     val libraryPreviews by viewModel.libraryPreviews.collectAsStateWithLifecycle()
     val separatePlaylists by viewModel.separatePlaylists.collectAsStateWithLifecycle()
     val appLogo by viewModel.appLogo.collectAsStateWithLifecycle()
-    val topBarProfile by viewModel.topBarProfile.collectAsStateWithLifecycle()
     val topBarHideOnScroll by viewModel.topBarHideOnScroll.collectAsStateWithLifecycle()
     val videoCardStyle by viewModel.videoCardStyle.collectAsStateWithLifecycle()
     val groupBadges by viewModel.groupBadges.collectAsStateWithLifecycle()
@@ -188,13 +187,6 @@ internal fun AppearanceScreen(
             switch(AppearanceIndex.libraryPreviews, libraryPreviews, viewModel::setLibraryPreviews)
             switch(AppearanceIndex.separatePlaylists, separatePlaylists, viewModel::setSeparatePlaylists)
             switch(AppearanceIndex.appLogo, appLogo, viewModel::setAppLogo)
-            switch(AppearanceIndex.topBarProfile, topBarProfile, viewModel::setTopBarProfile)
-            switch(
-                AppearanceIndex.settingsInProfileMenu,
-                viewModel.settingsInProfileMenu,
-                viewModel::setSettingsInProfileMenu,
-                enabled = topBarProfile,
-            )
             switch(AppearanceIndex.topBarHideOnScroll, topBarHideOnScroll, viewModel::setTopBarHideOnScroll)
             toggleGroup(AppearanceIndex.videoCardStyle, cardStyleOptions, videoCardStyle, viewModel::setVideoCardStyle)
             switch(AppearanceIndex.groupBadges, groupBadges, viewModel::setGroupBadges)

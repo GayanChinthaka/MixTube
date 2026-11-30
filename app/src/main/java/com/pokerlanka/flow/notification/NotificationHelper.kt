@@ -27,7 +27,6 @@ import com.pokerlanka.flow.data.local.AppDatabase
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.ThumbnailQuality
 import com.pokerlanka.flow.data.local.entity.NotificationEntity
-import com.pokerlanka.flow.data.profile.ActiveProfile
 import com.pokerlanka.flow.data.update.AppRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -53,35 +52,6 @@ object NotificationHelper {
     private const val NOTIFICATION_JOIN_REQUEST = 9998
     const val CHANNEL_IMPORTS = "imports_channel"
 
-    /** On every notification that belongs to one profile, so a tap left over from before a switch opens nothing of it. */
-    const val EXTRA_PROFILE_ID = "com.pokerlanka.flow.extra.PROFILE_ID"
-
-    /** Channels whose notifications show one profile's content; a switch clears them. */
-    private val ProfileChannels =
-        setOf(CHANNEL_SUBSCRIPTIONS, CHANNEL_REMINDERS, CHANNEL_GENERAL, CHANNEL_IMPORTS, AutoBackupWorker.NOTIFICATION_CHANNEL_ID)
-
-    internal fun profileIntent(context: Context): Intent =
-        Intent(context, MainActivity::class.java).putExtra(EXTRA_PROFILE_ID, ActiveProfile.get(context).id)
-
-    /** Clears the running profile's notifications before a switch; downloads and updates stay. */
-    fun cancelProfileNotifications(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        manager.activeNotifications
-            .filter { it.notification.channelId in ProfileChannels }
-            .forEach { manager.cancel(it.tag, it.id) }
-    }
-
-    /** False for a notification of another profile, still in the shade from before a switch. */
-    fun opensInRunningProfile(
-        context: Context,
-        intent: Intent,
-    ): Boolean = opensIn(intent.getStringExtra(EXTRA_PROFILE_ID), ActiveProfile.get(context).id)
-
-    internal fun opensIn(
-        stamped: String?,
-        runningId: String,
-    ): Boolean = stamped == null || stamped == runningId
-
     const val NOTIFICATION_NEW_VIDEO = 2000 // Base ID, per-video IDs are this + (videoId hash & 0xFFFF)
     const val NOTIFICATION_NEW_VIDEO_SUMMARY = 1999 // Group summary; kept below the per-video range
     const val NOTIFICATION_PLAYBACK = 3001
@@ -101,7 +71,7 @@ object NotificationHelper {
     ) {
         withContext(Dispatchers.IO) {
             try {
-                val db = AppDatabase.profile(context)
+                val db = AppDatabase.get(context)
                 db.notificationDao().insertNotification(entity)
             } catch (e: Exception) {
                 android.util.Log.e("NotificationHelper", "Failed to store notification", e)
@@ -363,7 +333,7 @@ object NotificationHelper {
     ) {
         if (!hasNotificationPermission(context)) return
         val intent =
-            profileIntent(context).apply {
+            Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(EXTRA_OPEN_LINKED, true)
             }
@@ -414,7 +384,7 @@ object NotificationHelper {
         if (!runBlocking { PlayerPreferences(context).notifRemindersEnabled.first() }) return
 
         val intent =
-            profileIntent(context).apply {
+            Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("notification_video_id", videoId)
                 putExtra("video_id", videoId)

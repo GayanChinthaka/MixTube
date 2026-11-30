@@ -4,18 +4,16 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.SQLiteConnection
+import com.pokerlanka.flow.sync2.store.LocalStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
-import com.pokerlanka.flow.sync2.store.LocalStore
 import java.io.File
 import javax.inject.Singleton
 
-/** One copy per device, shared by every profile: the group belongs to the device, not to a profile. */
+/** One copy per device: the group belongs to the device. */
 @Module
 @InstallIn(SingletonComponent::class)
 object LinkedDatabaseModule {
@@ -44,7 +42,7 @@ object LinkedDatabaseModule {
         db: LinkedDatabase,
     ): KeptBatches = KeptBatches(File(store(context), "kept"), db.profiles())
 
-    private fun store(context: Context) = ProfileFiles.file(context, StoreScope.DEVICE, "linked_store")
+    private fun store(context: Context) = File(context.filesDir, "linked_store")
 }
 
 /**

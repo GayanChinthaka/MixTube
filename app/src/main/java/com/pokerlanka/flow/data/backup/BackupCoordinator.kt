@@ -3,18 +3,15 @@ package com.pokerlanka.flow.data.backup
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.local.BackupRepository
 import com.pokerlanka.flow.data.local.LocalDataManager
 import com.pokerlanka.flow.data.local.NO_LIKES
 import com.pokerlanka.flow.data.playlist.PlaylistTransfer
-import com.pokerlanka.flow.data.profile.ProfileRegistry
-import com.pokerlanka.flow.data.profile.ProfileSlices
-import com.pokerlanka.flow.data.profile.TooManyProfiles
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.sync2.service.LinkedReset
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,11 +47,6 @@ sealed interface BackupOperation {
     data class Failed(
         val message: String,
     ) : BackupOperation
-
-    /** Waiting for a yes before going on: [message] says what will happen. */
-    data class Confirming(
-        val message: String,
-    ) : BackupOperation
 }
 
 /**
@@ -71,7 +63,7 @@ class BackupCoordinator
         private val repository: BackupRepository,
         private val localDataManager: LocalDataManager,
         private val linkedReset: LinkedReset,
-        private val slices: ProfileSlices,
+        private val masterBackup: MasterBackup,
         private val playlistTransfer: PlaylistTransfer,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -79,8 +71,6 @@ class BackupCoordinator
         val operation: StateFlow<BackupOperation> = _operation.asStateFlow()
 
         val isRunning: Boolean get() = _operation.value is BackupOperation.Running
-
-        private var confirmed: (() -> Boolean)? = null
 
         fun dismiss() {
             if (!isRunning) _operation.value = BackupOperation.Idle
@@ -120,7 +110,8 @@ class BackupCoordinator
                 }
             }
 
-        fun exportMaster(uri: Uri) = exportTo(uri, R.string.master_backup_export_failed) { slices.exportMaster(uri).map(::masterMessage) }
+        fun exportMaster(uri: Uri) =
+            exportTo(uri, R.string.master_backup_export_success, R.string.master_backup_export_failed) { masterBackup.export(uri) }
 
         /** Writes the automatic backup now, into the chosen folder, and records when it ran. */
         fun backUpNow(
@@ -138,7 +129,7 @@ class BackupCoordinator
                     }
 
                     LocalDataManager.AutoBackupType.MASTER -> {
-                        slices.exportMasterToFolder(folder)
+                        masterBackup.exportToFolder(folder)
                     }
                 }
             if (result.isSuccess) {
@@ -159,54 +150,15 @@ class BackupCoordinator
                 )
             }
 
-        /** A backup from before profiles is confirmed first when there is more than one profile it could go into. */
         fun importMaster(uri: Uri) =
             run(context.getString(R.string.master_backup_title)) {
-                val target = slices.oldMasterTarget(uri)
-                if (target == null) {
-                    restoreMaster(uri)
-                } else {
-                    confirmed = { run(context.getString(R.string.master_backup_title)) { restoreMaster(uri) } }
-                    BackupOperation.Confirming(context.getString(R.string.master_restore_old_into, target))
-                }
+                val result = masterBackup.import(uri)
+                if (result.isSuccess) resetSyncLedgers()
+                result.fold(
+                    onSuccess = { BackupOperation.Succeeded(context.getString(R.string.import_master_backup_success)) },
+                    onFailure = { failed(R.string.import_failed_template, it) },
+                )
             }
-
-        fun confirm() {
-            val action = confirmed ?: return
-            confirmed = null
-            _operation.value = BackupOperation.Idle
-            action()
-        }
-
-        fun cancelConfirmation() {
-            confirmed = null
-            if (_operation.value is BackupOperation.Confirming) _operation.value = BackupOperation.Idle
-        }
-
-        private suspend fun restoreMaster(uri: Uri): BackupOperation =
-            slices.restoreMaster(uri).fold(
-                onSuccess = { restored ->
-                    if (restored.restoredNow) resetSyncLedgers()
-                    val message =
-                        if (restored.waiting.isEmpty()) {
-                            context.getString(R.string.import_master_backup_success)
-                        } else {
-                            context.resources.getQuantityString(
-                                R.plurals.master_restore_waiting,
-                                restored.waiting.size,
-                                restored.waiting.joinToString(),
-                            )
-                        }
-                    BackupOperation.Succeeded(message)
-                },
-                onFailure = {
-                    if (it is TooManyProfiles) {
-                        BackupOperation.Failed(context.getString(R.string.master_restore_too_many, ProfileRegistry.MAX_PROFILES))
-                    } else {
-                        failed(R.string.import_failed_template, it)
-                    }
-                },
-            )
 
         fun importEngine(uri: Uri) =
             run(context.getString(R.string.import_engine_data)) {
@@ -359,14 +311,6 @@ class BackupCoordinator
             if (!started) scope.launch(Dispatchers.IO) { discard(uri) }
             return started
         }
-
-        /** A profile without a slice yet has never been left since this build, so its data isn't in the file. */
-        private fun masterMessage(missing: List<String>): String =
-            if (missing.isEmpty()) {
-                context.getString(R.string.master_backup_export_success)
-            } else {
-                context.getString(R.string.master_backup_export_missing, missing.joinToString())
-            }
 
         private fun discard(uri: Uri) {
             runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }

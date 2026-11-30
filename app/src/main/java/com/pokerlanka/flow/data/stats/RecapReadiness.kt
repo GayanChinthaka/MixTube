@@ -3,15 +3,14 @@ package com.pokerlanka.flow.data.stats
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.recapPreferences by safePreferencesDataStore(name = "flow_recap", scope = StoreScope.PROFILE_LIBRARY)
+private val Context.recapPreferences by safePreferencesDataStore(name = "flow_recap")
 private val LAST_SHOWN = stringPreferencesKey("last_shown_month")
 
 /**

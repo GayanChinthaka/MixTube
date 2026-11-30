@@ -63,6 +63,7 @@ data class YouTubeClient(
         locale: YouTubeLocale,
         visitorData: String?,
         dataSyncId: String?,
+        onBehalfOfUser: String? = null,
     ) = Context(
         client =
             Context.Client(
@@ -83,7 +84,7 @@ data class YouTubeClient(
             ),
         user =
             Context.User(
-                onBehalfOfUser = if (loginSupported) dataSyncId else null,
+                onBehalfOfUser = onBehalfOfUser ?: if (loginSupported) dataSyncId else null,
             ),
     )
 

@@ -15,8 +15,7 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.dataStoreFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -91,7 +90,7 @@ class NeuroNeighbourStore
         private val neighbourDataStore: DataStore<Index> by lazy {
             DataStoreFactory.create(
                 serializer = IndexSerializer,
-                produceFile = { ProfileFiles.dataStore(appContext, StoreScope.PROFILE_PRIVATE, "flow_neuro_neighbours_v1.json") },
+                produceFile = { appContext.dataStoreFile("flow_neuro_neighbours_v1.json") },
             )
         }
 

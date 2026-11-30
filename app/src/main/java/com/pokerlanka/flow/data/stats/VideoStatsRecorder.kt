@@ -2,11 +2,11 @@ package com.pokerlanka.flow.data.stats
 
 import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.PrivacyGate
 import com.pokerlanka.flow.data.local.dao.WatchHistoryDao
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -149,14 +149,6 @@ class VideoStatsRecorder
                 }
                 initialized = true
             }
-        }
-
-        /** Writes a pending save now instead of after its delay, before a profile switch restarts the process. */
-        suspend fun awaitWrites() {
-            val pending = pendingSave ?: return
-            if (!pending.isActive) return
-            pending.cancel()
-            saveNow()
         }
 
         private fun scheduleSave() {

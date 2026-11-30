@@ -13,21 +13,20 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import androidx.work.WorkerParameters
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import com.pokerlanka.flow.data.local.ChannelSubscription
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.SubscriptionRepository
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.profile.ProfileWork
 import com.pokerlanka.flow.data.shorts.ChannelReelIndex
 import com.pokerlanka.flow.data.subscriptions.ChannelRssClient
 import com.pokerlanka.flow.data.subscriptions.ChannelRssParser
 import com.pokerlanka.flow.data.subscriptions.SubscriptionFeedRepository
 import com.pokerlanka.flow.data.subscriptions.fetchSubscriptionPlayerMetadata
 import com.pokerlanka.flow.utils.PerformanceDispatcher
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -79,20 +78,13 @@ class SubscriptionCheckWorker(
         private const val LOOKUP_TIMEOUT_MS = 5_000L
 
         /**
-         * Schedules the periodic check; [BackgroundCheckScheduler] decides whether it should run at all. A check
-         * another profile left behind is replaced, so it runs with this profile's interval.
+         * Schedules the periodic check; [BackgroundCheckScheduler] decides whether it should run at all.
          */
         suspend fun schedulePeriodicCheck(
             context: Context,
             intervalMinutes: Long,
             reschedule: Boolean,
         ) {
-            val leftByOther =
-                WorkManager
-                    .getInstance(context)
-                    .getWorkInfosForUniqueWorkFlow(WORK_NAME)
-                    .first()
-                    .any { !it.state.isFinished && ProfileWork.queuedByOther(context, it.tags) }
             val constraints =
                 Constraints
                     .Builder()
@@ -108,15 +100,13 @@ class SubscriptionCheckWorker(
                         BackoffPolicy.EXPONENTIAL,
                         WorkRequest.MIN_BACKOFF_MILLIS,
                         TimeUnit.MILLISECONDS,
-                    ).setInputData(ProfileWork.data(context))
-                    .addTag(ProfileWork.tag(context))
-                    .build()
+                    ).build()
 
             WorkManager.getInstance(context).apply {
                 cancelUniqueWork(LEGACY_WORK_NAME)
                 enqueueUniquePeriodicWork(
                     WORK_NAME,
-                    if (leftByOther) ExistingPeriodicWorkPolicy.REPLACE else periodicWorkPolicy(reschedule),
+                    periodicWorkPolicy(reschedule),
                     workRequest,
                 )
             }
@@ -146,9 +136,7 @@ class SubscriptionCheckWorker(
                             .Builder()
                             .setRequiredNetworkType(NetworkType.CONNECTED)
                             .build(),
-                    ).setInputData(ProfileWork.data(context))
-                    .addTag(ProfileWork.tag(context))
-                    .build()
+                    ).build()
 
             WorkManager.getInstance(context).enqueueUniqueWork(
                 IMMEDIATE_WORK_NAME,
@@ -165,7 +153,6 @@ class SubscriptionCheckWorker(
 
     override suspend fun doWork(): Result =
         withContext(Dispatchers.IO) {
-            if (!ProfileWork.belongsHere(this@SubscriptionCheckWorker)) return@withContext Result.success()
             Log.d(TAG, "Starting subscription check via RSS...")
 
             val preferences = dependencies.playerPreferences()

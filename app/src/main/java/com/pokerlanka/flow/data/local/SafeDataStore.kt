@@ -8,8 +8,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
-import com.pokerlanka.flow.data.profile.ProfileFiles
-import com.pokerlanka.flow.data.profile.StoreScope
+import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,14 +24,9 @@ private const val SAFE_DATA_STORE_TAG = "SafeDataStore"
 private const val READ_RETRY_ATTEMPTS = 3
 private const val READ_RETRY_DELAY_MS = 100L
 
-/**
- * A preferences DataStore whose file depends on [scope] and the profile this process runs as (see [ProfileFiles]).
- * The scope has no default so every store is placed deliberately; StoreScopeGuardTest checks it against the
- * inventory.
- */
+/** A preferences DataStore that resets a corrupted file and survives a failed read. */
 fun safePreferencesDataStore(
     name: String,
-    scope: StoreScope,
     produceMigrations: (Context) -> List<DataMigration<Preferences>> = { emptyList() },
 ): ReadOnlyProperty<Context, DataStore<Preferences>> {
     var wrapped: DataStore<Preferences>? = null
@@ -42,7 +36,7 @@ fun safePreferencesDataStore(
             property: KProperty<*>,
         ): DataStore<Preferences> =
             wrapped ?: synchronized(this) {
-                wrapped ?: ReadSafeDataStore(name, create(thisRef.applicationContext, name, scope, produceMigrations)).also { wrapped = it }
+                wrapped ?: ReadSafeDataStore(name, create(thisRef.applicationContext, name, produceMigrations)).also { wrapped = it }
             }
     }
 }
@@ -50,7 +44,6 @@ fun safePreferencesDataStore(
 private fun create(
     context: Context,
     name: String,
-    scope: StoreScope,
     produceMigrations: (Context) -> List<DataMigration<Preferences>>,
 ): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(
@@ -61,7 +54,7 @@ private fun create(
             },
         migrations = produceMigrations(context),
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-        produceFile = { ProfileFiles.preferences(context, scope, name) },
+        produceFile = { context.preferencesDataStoreFile(name) },
     )
 
 internal class ReadSafeDataStore(

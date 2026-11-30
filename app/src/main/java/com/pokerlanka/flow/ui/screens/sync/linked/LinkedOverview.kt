@@ -23,8 +23,7 @@ import com.pokerlanka.flow.ui.screens.sync.SyncStepHeader
 
 /**
  * A linked device's group, laid out like a Settings page: what needs an answer, where it syncs and
- * when it last did, the devices, the profiles, and the rarer group actions last. [profiles] draws
- * the profiles section.
+ * when it last did, the devices, and the rarer group actions last.
  */
 @Composable
 internal fun LinkedOverview(
@@ -54,8 +53,6 @@ internal fun LinkedOverview(
     onDecline: (id: String) -> Unit,
     /** How this device itself syncs. */
     thisDevice: @Composable () -> Unit,
-    /** Which profiles sync here. */
-    profiles: @Composable () -> Unit,
 ) {
     if (groupGone(state, onForget, onLoadContest, onKeepSide)) return
 
@@ -88,7 +85,6 @@ internal fun LinkedOverview(
         onConsent = onConsent,
     )
     thisDevice()
-    profiles()
     LinkedGroupRows(
         state = state,
         onReplaceWords = { replacingWords = true },

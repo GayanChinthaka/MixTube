@@ -13,16 +13,15 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import androidx.work.WorkerParameters
+import com.pokerlanka.flow.R
+import com.pokerlanka.flow.data.backup.MasterBackup
+import com.pokerlanka.flow.data.local.BackupRepository
+import com.pokerlanka.flow.data.local.LocalDataManager
+import com.pokerlanka.flow.data.local.PlayerPreferences
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.local.BackupRepository
-import com.pokerlanka.flow.data.local.LocalDataManager
-import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.profile.ActiveProfile
-import com.pokerlanka.flow.data.profile.ProfileSlices
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -43,7 +42,7 @@ fun LocalDataManager.AutoBackupFrequency.periodDays(): Long? =
 interface AutoBackupEntryPoint {
     fun backupRepository(): BackupRepository
 
-    fun profileSlices(): ProfileSlices
+    fun masterBackup(): MasterBackup
 }
 
 class AutoBackupWorker(
@@ -97,12 +96,6 @@ class AutoBackupWorker(
                     .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request(days))
             }
         }
-
-        /** With two or more profiles only a master backup holds them all, so that is what the schedule writes. */
-        fun effectiveType(
-            chosen: LocalDataManager.AutoBackupType,
-            profileCount: Int,
-        ): LocalDataManager.AutoBackupType = if (profileCount >= 2) LocalDataManager.AutoBackupType.MASTER else chosen
     }
 
     override suspend fun doWork(): Result =
@@ -120,13 +113,7 @@ class AutoBackupWorker(
                     ?: return@withContext Result.failure()
 
             val folderUri = Uri.parse(folderUriStr)
-            val profileCount =
-                ActiveProfile
-                    .registry(appContext)
-                    .state
-                    .first()
-                    .profiles.size
-            val type = effectiveType(playerPrefs.autoBackupType.first(), profileCount)
+            val type = playerPrefs.autoBackupType.first()
             val dependencies = EntryPointAccessors.fromApplication(appContext, AutoBackupEntryPoint::class.java)
             val backupRepo = dependencies.backupRepository()
 
@@ -141,7 +128,7 @@ class AutoBackupWorker(
                     }
 
                     LocalDataManager.AutoBackupType.MASTER -> {
-                        dependencies.profileSlices().exportMasterToFolder(folderUri)
+                        dependencies.masterBackup().exportToFolder(folderUri)
                     }
                 }
 

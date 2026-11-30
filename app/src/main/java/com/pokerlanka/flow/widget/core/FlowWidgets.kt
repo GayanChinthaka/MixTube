@@ -54,11 +54,8 @@ object FlowWidgets {
         }
     }
 
-    suspend fun updateAll(
-        context: Context,
-        except: Set<KClass<out GlanceAppWidget>> = emptySet(),
-    ) {
-        catalog.map { it.widget() }.filterNot { it::class in except }.forEach { it.updateAll(context) }
+    suspend fun updateAll(context: Context) {
+        catalog.map { it.widget() }.forEach { it.updateAll(context) }
     }
 
     /**

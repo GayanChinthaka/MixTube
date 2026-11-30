@@ -7,14 +7,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import com.pokerlanka.flow.data.model.SponsorBlockCategories
 import com.pokerlanka.flow.data.playlist.PlaylistListOrder
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.data.translation.TranslationServerType
 import com.pokerlanka.flow.data.translation.TranslationSettings
 import com.pokerlanka.flow.data.video.downloader.work.RetagResult
 import com.pokerlanka.flow.data.video.storage.DownloadLocation
 import com.pokerlanka.flow.network.AppProxyConfig
 import com.pokerlanka.flow.network.AppProxyType
-import com.pokerlanka.flow.notification.UpcomingReminder
 import com.pokerlanka.flow.player.stream.CaptionTrackResolver
 import com.pokerlanka.flow.ui.components.videoplayer.subtitle.SubtitleEdgeType
 import com.pokerlanka.flow.ui.components.videoplayer.subtitle.SubtitleStyle
@@ -33,8 +31,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 internal fun resolveMigratedHideWatchedPreference(
@@ -44,7 +40,6 @@ internal fun resolveMigratedHideWatchedPreference(
 
 internal val Context.playerPreferencesDataStore: DataStore<Preferences> by safePreferencesDataStore(
     name = "player_preferences",
-    scope = StoreScope.PROFILE_SETTINGS,
 )
 
 const val DEEP_FLOW_NEVER_EXPIRES_HOURS = 0
@@ -79,8 +74,6 @@ private val BackupExcludedKeys =
         "translation_api_key",
         "sb_user_id",
     )
-
-private val ReminderJson = Json { ignoreUnknownKeys = true }
 
 private fun String?.decodeUnplayableIds(): Set<String> =
     if (isNullOrBlank()) emptySet() else splitToSequence('\n').filter { it.isNotBlank() }.toCollection(LinkedHashSet())
@@ -368,8 +361,6 @@ class PlayerPreferences(
 
         // Show app logo icon in home screen top bar
         val SHOW_APP_LOGO_ICON = booleanPreferencesKey("show_app_logo_icon")
-        val SHOW_PROFILE_IN_TOP_BAR = booleanPreferencesKey("show_profile_in_top_bar")
-        val SETTINGS_IN_PROFILE_MENU = booleanPreferencesKey("settings_in_profile_menu")
 
         // Player comments preview
         val COMMENTS_ENABLED = booleanPreferencesKey("comments_enabled")
@@ -384,7 +375,6 @@ class PlayerPreferences(
         val SUBSCRIPTION_SHOW_UPCOMING = booleanPreferencesKey("subscription_show_upcoming")
         val SUBSCRIPTION_SHORTS_EXCLUDED_CHANNELS = stringSetPreferencesKey("subscription_shorts_excluded_channels")
         val UPCOMING_VIDEO_REMINDER_IDS = stringSetPreferencesKey("upcoming_video_reminder_ids")
-        val UPCOMING_VIDEO_REMINDERS = stringPreferencesKey("upcoming_video_reminders")
 
         // Newest-first, newline-delimited so the list can be trimmed to a bounded size.
         val HIDE_UNPLAYABLE_SUBSCRIPTIONS = booleanPreferencesKey("hide_unplayable_subscriptions")
@@ -3470,31 +3460,6 @@ class PlayerPreferences(
             val current = preferences[Keys.UPCOMING_VIDEO_REMINDER_IDS].orEmpty()
             preferences[Keys.UPCOMING_VIDEO_REMINDER_IDS] =
                 if (enabled) current + videoId else current - videoId
-            if (!enabled) preferences.writeReminders(preferences.readReminders().filterNot { it.videoId == videoId })
-        }
-    }
-
-    /** The premiere reminders this profile set, with what it takes to queue them again. */
-    val upcomingReminders: Flow<List<UpcomingReminder>> =
-        context.playerPreferencesDataStore.data.map { preferences -> preferences.readReminders() }
-
-    suspend fun saveUpcomingReminder(reminder: UpcomingReminder) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences.writeReminders(preferences.readReminders().filterNot { it.videoId == reminder.videoId } + reminder)
-        }
-    }
-
-    private fun Preferences.readReminders(): List<UpcomingReminder> =
-        this[Keys.UPCOMING_VIDEO_REMINDERS]
-            ?.let { runCatching { ReminderJson.decodeFromString<List<UpcomingReminder>>(it) }.getOrNull() }
-            .orEmpty()
-
-    private fun MutablePreferences.writeReminders(reminders: List<UpcomingReminder>) {
-        if (reminders.isEmpty()) {
-            remove(Keys.UPCOMING_VIDEO_REMINDERS)
-        } else {
-            this[Keys.UPCOMING_VIDEO_REMINDERS] =
-                ReminderJson.encodeToString(reminders)
         }
     }
 
@@ -3662,26 +3627,6 @@ class PlayerPreferences(
     suspend fun setShowAppLogoIcon(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.SHOW_APP_LOGO_ICON] = enabled
-        }
-    }
-
-    val showProfileInTopBar: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SHOW_PROFILE_IN_TOP_BAR] ?: true }
-
-    suspend fun setShowProfileInTopBar(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.SHOW_PROFILE_IN_TOP_BAR] = enabled
-        }
-    }
-
-    val settingsInProfileMenu: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.SETTINGS_IN_PROFILE_MENU] ?: false }
-
-    suspend fun setSettingsInProfileMenu(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.SETTINGS_IN_PROFILE_MENU] = enabled
         }
     }
 
@@ -4353,16 +4298,11 @@ class PlayerPreferences(
         return stillActive
     }
 
-    /** Without [includeDevice], only this profile's own settings, as a new profile copies them. */
-    suspend fun getExportData(includeDevice: Boolean = true): SettingsBackup {
+    suspend fun getExportData(): SettingsBackup {
         val device =
-            if (includeDevice) {
-                context.devicePreferencesDataStore.data
-                    .first()
-                    .asMap()
-            } else {
-                emptyMap()
-            }
+            context.devicePreferencesDataStore.data
+                .first()
+                .asMap()
         val stored =
             exportedPreferences(
                 context.playerPreferencesDataStore.data

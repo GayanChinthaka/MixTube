@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.data.video.downloader.collection
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.dao.DownloadCollectionDao
 import com.pokerlanka.flow.data.local.dao.DownloadCollectionSummary
 import com.pokerlanka.flow.data.local.dao.DownloadDao
@@ -12,11 +11,10 @@ import com.pokerlanka.flow.data.local.entity.DownloadItemStatus
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.music.DownloadManager
 import com.pokerlanka.flow.data.music.model.MusicTrack
-import com.pokerlanka.flow.data.profile.ActiveProfile
 import com.pokerlanka.flow.data.video.VideoDownloadManager
-import com.pokerlanka.flow.data.video.downloader.collection.CollectionOwners.asPage
 import com.pokerlanka.flow.data.video.storage.DownloadFiles
 import com.pokerlanka.flow.data.video.storage.DownloadNaming
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -37,25 +35,10 @@ class DownloadedCollections
         private val downloads: VideoDownloadManager,
         private val musicDownloads: DownloadManager,
     ) {
-        private val profile get() = ActiveProfile.get(context)
-
-        /** The running profile's collections and the shared ones, each under the playlist id its page opens with. */
-        val summaries: Flow<List<DownloadCollectionSummary>> =
-            collectionDao.observeSummaries().map { list ->
-                val visible = list.filter { CollectionOwners.isVisible(it.collection, profile) }
-                // A playlist of this profile's own hides a shared collection that happens to have its id.
-                val own =
-                    visible
-                        .map { it.collection.id }
-                        .filter { it != CollectionOwners.playlistId(it) }
-                        .mapTo(HashSet(), CollectionOwners::playlistId)
-                visible.filterNot { it.collection.id in own }.map { it.copy(collection = it.collection.asPage()) }
-            }
+        /** The downloaded collections, each under the playlist id its page opens with. */
+        val summaries: Flow<List<DownloadCollectionSummary>> = collectionDao.observeSummaries()
 
         fun observe(id: String): Flow<DownloadCollectionSummary?> = summaries.map { list -> list.firstOrNull { it.collection.id == id } }
-
-        /** The id [spec]'s collection is stored under, which its download requests carry. */
-        fun storedId(spec: CollectionSpec): String = CollectionOwners.storedId(spec.id, spec.ownPlaylist, profile)
 
         /**
          * Records [spec] with [ids] as its current list and returns the videos to queue. The folder
@@ -68,8 +51,7 @@ class DownloadedCollections
             complete: Boolean,
             picked: Set<String>? = null,
         ): List<String> {
-            val storedId = storedId(spec)
-            val existing = collectionDao.getCollection(storedId)
+            val existing = collectionDao.getCollection(spec.id)
             val folderName =
                 existing?.folderName ?: run {
                     val taken = collectionDao.folderNames().toSet()
@@ -77,7 +59,7 @@ class DownloadedCollections
                     DownloadNaming.unique(name, hasExtension = false) { it in taken }
                 }
             val collection =
-                (existing ?: DownloadCollectionEntity(id = storedId, kind = spec.kind, title = spec.title, folderName = folderName)).copy(
+                (existing ?: DownloadCollectionEntity(id = spec.id, kind = spec.kind, title = spec.title, folderName = folderName)).copy(
                     title = spec.title.ifBlank { existing?.title.orEmpty() },
                     author = spec.author ?: existing?.author.orEmpty(),
                     authorId = spec.authorId ?: existing?.authorId,
@@ -88,9 +70,9 @@ class DownloadedCollections
             val downloaded = ids.filterTo(HashSet()) { isDownloadedOrQueued(it) }
             val plan =
                 CollectionPlan.of(
-                    collectionId = storedId,
+                    collectionId = spec.id,
                     ids = ids,
-                    existing = collectionDao.itemsOf(storedId),
+                    existing = collectionDao.itemsOf(spec.id),
                     isDownloaded = { it in downloaded },
                     complete = complete,
                     now = System.currentTimeMillis(),
@@ -105,9 +87,8 @@ class DownloadedCollections
          * network; null when [id] was never downloaded as a collection.
          */
         suspend fun offline(id: String): OfflineCollection? {
-            val stored = find(id) ?: return null
-            val wanted = wantedIds(stored.id)
-            val collection = stored.asPage()
+            val collection = collectionDao.getCollection(id) ?: return null
+            val wanted = wantedIds(collection.id)
             return if (collection.kind.isMusic) {
                 val byId = musicDownloads.downloadedTracks.first().associateBy { it.track.videoId }
                 OfflineCollection(collection, tracks = wanted.mapNotNull { byId[it]?.track }, videos = emptyList())
@@ -116,11 +97,11 @@ class DownloadedCollections
             }
         }
 
-        suspend fun collection(id: String): DownloadCollectionEntity? = find(id)?.asPage()
+        suspend fun collection(id: String): DownloadCollectionEntity? = collectionDao.getCollection(id)
 
         /** The videos left out of the collection of playlist [id] the last time it was downloaded. */
         suspend fun excludedIds(id: String): Set<String> {
-            val stored = find(id) ?: return emptySet()
+            val stored = collectionDao.getCollection(id) ?: return emptySet()
             return collectionDao.itemsOf(stored.id).filter { it.state == CollectionItemState.EXCLUDED }.mapTo(HashSet()) { it.videoId }
         }
 
@@ -132,7 +113,7 @@ class DownloadedCollections
             id: String,
             deleteFiles: Boolean,
         ) {
-            val collection = find(id) ?: return
+            val collection = collectionDao.getCollection(id) ?: return
             val members = collectionDao.itemsOf(collection.id)
             collectionDao.deleteCollection(collection.id)
             if (!deleteFiles) return
@@ -140,17 +121,6 @@ class DownloadedCollections
                 .filter { it.ownsDownload && collectionDao.membershipsOf(it.videoId).isEmpty() }
                 .forEach { downloads.deleteDownload(it.videoId) }
             collection.folderLocation?.let { DownloadFiles.deleteIfEmpty(context, it) }
-        }
-
-        /** Forgets a deleted profile's own playlists. Their downloads stay, like every other download. */
-        suspend fun forgetProfile(profileId: String) = collectionDao.deleteCollectionsStartingWith(CollectionOwners.prefixOf(profileId))
-
-        /** The stored collection the page of playlist [id] shows here. */
-        private suspend fun find(id: String): DownloadCollectionEntity? {
-            val profile = profile
-            return CollectionOwners
-                .candidates(id, profile)
-                .firstNotNullOfOrNull { collectionDao.getCollection(it)?.takeIf { found -> CollectionOwners.isVisible(found, profile) } }
         }
 
         private suspend fun wantedIds(id: String): List<String> =

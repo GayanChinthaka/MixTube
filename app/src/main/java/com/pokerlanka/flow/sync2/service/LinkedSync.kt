@@ -2,7 +2,6 @@ package com.pokerlanka.flow.sync2.service
 
 import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.sync.apply.PeerInfo
 import com.pokerlanka.flow.sync.apply.SyncApplier
@@ -43,6 +42,7 @@ import com.pokerlanka.flow.sync2.store.StoreException
 import com.pokerlanka.flow.sync2.store.StoreLogin
 import com.pokerlanka.flow.sync2.store.WebDavStore
 import com.pokerlanka.flow.sync2.store.checkFolder
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -70,8 +70,7 @@ data class Received(
 )
 
 /**
- * One sync of this device's group, for the worker and for Sync now, one at a time. It runs in every
- * profile; only the linked profile's data is sent and applied.
+ * One sync of this device's group, for the worker and for Sync now, one at a time.
  */
 @Singleton
 class LinkedSync
@@ -275,8 +274,8 @@ class LinkedSync
         }
 
         /**
-         * Sends the running profile's changes when it syncs, then reads the linked profiles' batches: the running
-         * profile's are applied, after what was kept for it, and the others' kept until their profile runs.
+         * Sends this device's changes when it has a link, then reads its link's batches: they are applied after what was
+         * kept for it, and batches of other links are kept.
          */
         private suspend fun exchange(
             session: Session,
@@ -321,7 +320,7 @@ class LinkedSync
                 route(session.startReading(row.link) ?: continue)
                 db.profiles().caughtUp(row.link)
             }
-            // A collection taken back is read from each link's newest snapshot, as when a profile links to it, and sent
+            // A collection taken back is read from each link's newest snapshot, as when a device links to it, and sent
             // again only once that read is done (spec/protocol.md, Leaving collections out).
             val catchingUp = leaving.catchingUp()
             var started = true

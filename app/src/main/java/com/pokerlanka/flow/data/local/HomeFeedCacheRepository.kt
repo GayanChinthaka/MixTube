@@ -38,7 +38,7 @@ internal fun selectReservePageFromCache(
 class HomeFeedCacheRepository(
     context: Context,
 ) {
-    private val dao = AppDatabase.profile(context).homeFeedCacheDao()
+    private val dao = AppDatabase.get(context).homeFeedCacheDao()
 
     suspend fun loadLastFeed(
         filters: HomeFeedCacheFilters,

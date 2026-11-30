@@ -5,10 +5,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.flow.data.local.BackupRepository
-import com.pokerlanka.flow.data.profile.ActiveProfile
-import com.pokerlanka.flow.data.profile.MasterRestored
-import com.pokerlanka.flow.data.profile.ProfileSlices
-import com.pokerlanka.flow.data.profile.RunningProfile
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.sync2.service.LinkedReset
 import io.mockk.coEvery
@@ -34,7 +30,7 @@ class BackupCoordinatorTest {
     private val first: Uri = mockk()
     private val second: Uri = mockk()
     private val linkedReset: LinkedReset = mockk(relaxed = true)
-    private val slices: ProfileSlices = mockk(relaxed = true)
+    private val masterBackup: MasterBackup = mockk(relaxed = true)
 
     private fun coordinator() =
         BackupCoordinator(
@@ -42,7 +38,7 @@ class BackupCoordinatorTest {
             repository,
             mockk(relaxed = true),
             linkedReset,
-            slices,
+            masterBackup,
             mockk(relaxed = true),
         )
 
@@ -53,8 +49,6 @@ class BackupCoordinatorTest {
         mockkObject(NotificationHelper)
         every { NotificationHelper.cancelImportNotification(any()) } returns Unit
         every { NotificationHelper.hasNotificationPermission(any()) } returns false
-        mockkObject(ActiveProfile)
-        every { ActiveProfile.get(any()) } returns RunningProfile(id = "d", isDefault = true)
     }
 
     @After
@@ -101,29 +95,9 @@ class BackupCoordinatorTest {
         }
 
     @Test
-    fun `a backup from before profiles asks which profile it goes into, and only a yes restores it`() =
-        runBlocking {
-            coEvery { slices.oldMasterTarget(second) } returns "Study"
-            coEvery { slices.restoreMaster(second) } returns Result.success(MasterRestored(restoredNow = true, waiting = emptyList()))
-            val coordinator = coordinator()
-
-            coordinator.importMaster(second)
-            withTimeout(2_000) { coordinator.operation.first { it is BackupOperation.Confirming } }
-            coordinator.cancelConfirmation()
-            coVerify(exactly = 0) { slices.restoreMaster(any()) }
-
-            coordinator.importMaster(second)
-            withTimeout(2_000) { coordinator.operation.first { it is BackupOperation.Confirming } }
-            coordinator.confirm()
-            withTimeout(2_000) { coordinator.operation.first { it is BackupOperation.Succeeded } }
-            coVerify(exactly = 1) { slices.restoreMaster(second) }
-        }
-
-    @Test
     fun `the outcome is published after the last notification call`() =
         runBlocking {
-            coEvery { slices.oldMasterTarget(second) } returns null
-            coEvery { slices.restoreMaster(second) } returns Result.success(MasterRestored(restoredNow = true, waiting = emptyList()))
+            coEvery { masterBackup.import(second) } returns Result.success(Unit)
             val coordinator = coordinator()
             val seen = CopyOnWriteArrayList<BackupOperation>()
             every { NotificationHelper.hasNotificationPermission(any()) } answers {
@@ -141,8 +115,7 @@ class BackupCoordinatorTest {
     @Test
     fun `an import starts both syncs over, so missing records aren't sent as deletions`() =
         runBlocking {
-            coEvery { slices.oldMasterTarget(second) } returns null
-            coEvery { slices.restoreMaster(second) } returns Result.success(MasterRestored(restoredNow = true, waiting = emptyList()))
+            coEvery { masterBackup.import(second) } returns Result.success(Unit)
             val coordinator = coordinator()
 
             coordinator.importMaster(second)

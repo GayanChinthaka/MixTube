@@ -3,22 +3,21 @@ package com.pokerlanka.flow.sync.merge
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.sync.canonical.BrainLwwMaps
 import com.pokerlanka.flow.sync.canonical.BrainSets
 import com.pokerlanka.flow.sync.canonical.CanonicalBrain
 import com.pokerlanka.flow.sync.canonical.CanonicalChannelStrike
 import com.pokerlanka.flow.sync.canonical.Lww
 import com.pokerlanka.flow.sync.canonical.OrSet
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.brainCrdtDataStore by safePreferencesDataStore(name = "sync_brain_crdt", scope = StoreScope.PROFILE_PRIVATE)
+private val Context.brainCrdtDataStore by safePreferencesDataStore(name = "sync_brain_crdt")
 
 /**
  * The sync-owned CRDT state that the FlowNeuro brain itself cannot hold, persisted alongside it:

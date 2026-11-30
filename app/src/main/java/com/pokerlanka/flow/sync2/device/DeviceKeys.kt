@@ -3,13 +3,12 @@ package com.pokerlanka.flow.sync2.device
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.KeystoreSecretBox
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
-import com.pokerlanka.flow.data.profile.StoreScope
 import com.pokerlanka.flow.sync.crypto.SyncBytes
 import com.pokerlanka.flow.sync.crypto.SyncCrypto
 import com.pokerlanka.flow.sync2.crypto.MemberSecrets
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,8 +17,8 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
-// This device's keys for its current membership, whatever profile runs; the backup rules never copy this file.
-internal val Context.linkedDeviceDataStore by safePreferencesDataStore(name = "linked_device", scope = StoreScope.DEVICE)
+// This device's keys for its current membership; the backup rules never copy this file.
+internal val Context.linkedDeviceDataStore by safePreferencesDataStore(name = "linked_device")
 private val KEY_DEVICE = stringPreferencesKey("device_keys")
 
 /** Where the device keys are kept, already opened from their platform protection. */

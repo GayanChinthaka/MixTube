@@ -10,98 +10,56 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Qualifier
 import javax.inject.Singleton
-
-/** The running profile's database. With Default running it is the same instance as [DeviceDb]. */
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class ProfileDb
-
-/** Default's database, which holds the download tables every profile shares. */
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class DeviceDb
 
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
     @Provides
     @Singleton
-    @ProfileDb
-    fun provideProfileDatabase(
+    fun provideDatabase(
         @ApplicationContext context: Context,
-    ): AppDatabase = AppDatabase.profile(context)
+    ): AppDatabase = AppDatabase.get(context)
 
     @Provides
-    @Singleton
-    @DeviceDb
-    fun provideDeviceDatabase(
-        @ApplicationContext context: Context,
-    ): AppDatabase = AppDatabase.device(context)
+    fun provideVideoDao(database: AppDatabase): VideoDao = database.videoDao()
 
     @Provides
-    fun provideVideoDao(
-        @ProfileDb database: AppDatabase,
-    ): VideoDao = database.videoDao()
+    fun providePlaylistDao(database: AppDatabase): PlaylistDao = database.playlistDao()
 
     @Provides
-    fun providePlaylistDao(
-        @ProfileDb database: AppDatabase,
-    ): PlaylistDao = database.playlistDao()
+    fun provideNotificationDao(database: AppDatabase): NotificationDao = database.notificationDao()
 
     @Provides
-    fun provideNotificationDao(
-        @ProfileDb database: AppDatabase,
-    ): NotificationDao = database.notificationDao()
+    fun provideCacheDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.CacheDao = database.cacheDao()
 
     @Provides
-    fun provideCacheDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.CacheDao = database.cacheDao()
+    fun provideHomeFeedCacheDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.HomeFeedCacheDao = database.homeFeedCacheDao()
 
     @Provides
-    fun provideHomeFeedCacheDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.HomeFeedCacheDao = database.homeFeedCacheDao()
+    fun provideDownloadDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.DownloadDao = database.downloadDao()
 
     @Provides
-    fun provideDownloadDao(
-        @DeviceDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.DownloadDao = database.downloadDao()
+    fun provideDownloadCollectionDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.DownloadCollectionDao =
+        database.downloadCollectionDao()
 
     @Provides
-    fun provideDownloadCollectionDao(
-        @DeviceDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.DownloadCollectionDao = database.downloadCollectionDao()
+    fun provideRecognitionHistoryDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.RecognitionHistoryDao =
+        database.recognitionHistoryDao()
 
     @Provides
-    fun provideRecognitionHistoryDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.RecognitionHistoryDao = database.recognitionHistoryDao()
+    fun provideSubscriptionGroupDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.SubscriptionGroupDao =
+        database.subscriptionGroupDao()
 
     @Provides
-    fun provideSubscriptionGroupDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.SubscriptionGroupDao = database.subscriptionGroupDao()
+    fun provideWatchHistoryDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.WatchHistoryDao = database.watchHistoryDao()
 
     @Provides
-    fun provideWatchHistoryDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.WatchHistoryDao = database.watchHistoryDao()
+    fun provideSyncLogDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.SyncLogDao = database.syncLogDao()
 
     @Provides
-    fun provideSyncLogDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.SyncLogDao = database.syncLogDao()
+    fun provideSyncPeerDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.SyncPeerDao = database.syncPeerDao()
 
     @Provides
-    fun provideSyncPeerDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.SyncPeerDao = database.syncPeerDao()
-
-    @Provides
-    fun provideMusicGraphDao(
-        @ProfileDb database: AppDatabase,
-    ): com.pokerlanka.flow.data.local.dao.MusicGraphDao = database.musicGraphDao()
+    fun provideMusicGraphDao(database: AppDatabase): com.pokerlanka.flow.data.local.dao.MusicGraphDao = database.musicGraphDao()
 }

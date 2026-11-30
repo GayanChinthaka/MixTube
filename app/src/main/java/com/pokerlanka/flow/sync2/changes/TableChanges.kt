@@ -2,7 +2,6 @@ package com.pokerlanka.flow.sync2.changes
 
 import androidx.room.InvalidationTracker
 import com.pokerlanka.flow.data.local.AppDatabase
-import com.pokerlanka.flow.di.ProfileDb
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,7 +20,7 @@ import javax.inject.Singleton
 class TableChanges
     @Inject
     constructor(
-        @ProfileDb private val db: AppDatabase,
+        private val db: AppDatabase,
     ) {
         private val changed = MutableStateFlow(COLLECTION_TABLES.keys)
         private val watching = AtomicBoolean(false)

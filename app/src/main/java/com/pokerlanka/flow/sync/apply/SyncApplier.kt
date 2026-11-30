@@ -3,13 +3,12 @@ package com.pokerlanka.flow.sync.apply
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
+import com.pokerlanka.flow.data.backup.MasterBackup
 import com.pokerlanka.flow.data.local.AppDatabase
 import com.pokerlanka.flow.data.local.dao.SyncLogDao
 import com.pokerlanka.flow.data.local.dao.SyncPeerDao
 import com.pokerlanka.flow.data.local.entity.SyncLogEntity
 import com.pokerlanka.flow.data.local.entity.SyncPeerEntity
-import com.pokerlanka.flow.data.profile.ProfileSlices
-import com.pokerlanka.flow.di.ProfileDb
 import com.pokerlanka.flow.sync.identity.DeviceIdentity
 import com.pokerlanka.flow.sync.merge.LikesMerger
 import com.pokerlanka.flow.sync.merge.PlaylistMerger
@@ -53,14 +52,14 @@ class SyncApplier
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        @ProfileDb private val db: AppDatabase,
+        private val db: AppDatabase,
         private val dataAccess: SyncDataAccess,
         private val tracker: SyncChangeTracker,
         private val brains: BrainSyncAccess,
         private val syncLogDao: SyncLogDao,
         private val syncPeerDao: SyncPeerDao,
         private val deviceIdentity: DeviceIdentity,
-        private val slices: ProfileSlices,
+        private val masterBackup: MasterBackup,
     ) {
         // --- sender ---
 
@@ -285,14 +284,14 @@ class SyncApplier
         private fun snapshotFile() = File(context.cacheDir, "sync_premerge_backup.zip")
 
         private suspend fun takeBackup() {
-            val result = slices.export(snapshotFile())
+            val result = masterBackup.export(snapshotFile())
             if (result.isFailure) {
                 throw SyncApplyException("Could not take the pre-merge safety backup; aborting merge", result.exceptionOrNull())
             }
         }
 
         private suspend fun restoreBackup() {
-            slices.import(Uri.fromFile(snapshotFile()))
+            masterBackup.import(Uri.fromFile(snapshotFile()))
         }
     }
 

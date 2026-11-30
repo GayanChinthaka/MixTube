@@ -15,9 +15,6 @@ internal object PlaybackShutdown {
         context.getSystemService(ActivityManager::class.java)?.appTasks?.forEach { it.finishAndRemoveTask() }
     }
 
-    /** Before a profile switch restarts the process. */
-    fun stopForSwitch() = stopPlayers()
-
     private fun stopPlayers() {
         EnhancedPlayerManager.getInstance().stopBackgroundService()
         GlobalPlayerState.release()

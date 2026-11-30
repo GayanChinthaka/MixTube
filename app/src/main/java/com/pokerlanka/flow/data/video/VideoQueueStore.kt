@@ -3,17 +3,16 @@ package com.pokerlanka.flow.data.video
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.local.safePreferencesDataStore
 import com.pokerlanka.flow.data.model.Video
-import com.pokerlanka.flow.data.profile.StoreScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.videoQueueStore by safePreferencesDataStore(name = "video_queue", scope = StoreScope.PROFILE_PRIVATE)
+private val Context.videoQueueStore by safePreferencesDataStore(name = "video_queue")
 private val QueueKey = stringPreferencesKey("queue_json")
 private val QueueJson = Json { ignoreUnknownKeys = true }
 

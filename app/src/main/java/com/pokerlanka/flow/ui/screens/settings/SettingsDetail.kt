@@ -5,6 +5,7 @@ import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.screens.equalizer.EqualizerScreen
 import com.pokerlanka.flow.ui.screens.settings.about.AboutScreen
+import com.pokerlanka.flow.ui.screens.settings.account.AccountSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.appearance.AppearanceScreen
 import com.pokerlanka.flow.ui.screens.settings.appearance.DateTimeScreen
 import com.pokerlanka.flow.ui.screens.settings.appearance.FontScreen
@@ -25,8 +26,6 @@ import com.pokerlanka.flow.ui.screens.settings.network.NetworkSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.notifications.NotificationSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.playback.BufferSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.playback.PlaybackSettingsScreen
-import com.pokerlanka.flow.ui.screens.settings.profiles.ProfileEditScreen
-import com.pokerlanka.flow.ui.screens.settings.profiles.ProfilesScreen
 import com.pokerlanka.flow.ui.screens.settings.quality.QualitySettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.region.LanguageRegionScreen
 import com.pokerlanka.flow.ui.screens.settings.taste.DiscoverChannelsScreen
@@ -47,6 +46,7 @@ internal fun SettingsDetail(
     onNavigate: (SettingsTarget) -> Unit,
     onOpenRecap: () -> Unit,
     options: SettingsHostOptions = SettingsHostOptions(),
+    onOpenSignIn: () -> Unit = {},
 ) {
     options.pages[target.destination]?.let { page ->
         page(onBack)
@@ -147,12 +147,8 @@ internal fun SettingsDetail(
             SyncScreen(onBack = onBack)
         }
 
-        SettingsDestination.PROFILES -> {
-            ProfilesScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-        }
-
-        SettingsDestination.PROFILE_EDIT -> {
-            ProfileEditScreen(profileId = target.tab, onBack = onBack, highlight = target.highlight)
+        SettingsDestination.ACCOUNT -> {
+            AccountSettingsScreen(onBack = onBack, highlight = target.highlight, onSignIn = onOpenSignIn)
         }
 
         SettingsDestination.HISTORY -> {

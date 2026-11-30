@@ -11,7 +11,6 @@ import androidx.lifecycle.lifecycleScope
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.playlist.PlaylistImport
 import com.pokerlanka.flow.data.playlist.PlaylistTransfer
-import com.pokerlanka.flow.data.profile.SwitchIntentQueue
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.ui.components.library.message
@@ -56,11 +55,6 @@ internal class IncomingIntents(
         intent: Intent,
         isRestoringState: Boolean,
     ) {
-        if (SwitchIntentQueue.holdIfSwitching(activity, intent, playlistFileIn(intent))) return
-        if (!NotificationHelper.opensInRunningProfile(activity, intent)) {
-            intent.replaceExtras(Bundle())
-            return
-        }
         if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_LINKED, false)) {
             intent.removeExtra(NotificationHelper.EXTRA_OPEN_LINKED)
             links.openRoute("settings?target=${SettingsTarget(SettingsDestination.SYNC).encode()}")
@@ -71,7 +65,7 @@ internal class IncomingIntents(
             links.openRoute(UPDATE_ROUTE)
             return
         }
-        val playlistFile = SwitchIntentQueue.heldPlaylist(activity, intent) ?: playlistFileIn(intent)
+        val playlistFile = playlistFileIn(intent)
         if (playlistFile != null) {
             if (!isRestoringState) importPlaylistFile(playlistFile)
             return

@@ -13,13 +13,12 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.pokerlanka.flow.sync2.data.LinkedDatabase
+import com.pokerlanka.flow.sync2.lan.LanSync
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import com.pokerlanka.flow.data.profile.ProfileWork
-import com.pokerlanka.flow.sync2.data.LinkedDatabase
-import com.pokerlanka.flow.sync2.lan.LanSync
 import java.util.concurrent.TimeUnit
 
 /** Opening the app syncs at most this often; the periodic run doesn't wait for it. */
@@ -51,7 +50,6 @@ class LinkedSyncWorker(
         EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java).syncIndicator().foregroundInfo()
 
     override suspend fun doWork(): Result {
-        if (!ProfileWork.belongsHere(this)) return Result.success()
         val dependencies = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
         if (dependencies.linkedDatabase().groups().group() == null) {
             cancel(applicationContext)
@@ -106,15 +104,11 @@ class LinkedSyncWorker(
             val work =
                 PeriodicWorkRequestBuilder<LinkedSyncWorker>(1, TimeUnit.HOURS)
                     .setConstraints(constraints)
-                    .setInputData(ProfileWork.data(context))
-                    .addTag(ProfileWork.tag(context))
                     .build()
             // A short look for linked devices on the same network, only on Wi-Fi or another unmetered network.
             val lan =
                 PeriodicWorkRequestBuilder<LinkedSyncWorker>(1, TimeUnit.HOURS)
                     .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
-                    .setInputData(ProfileWork.data(context))
-                    .addTag(ProfileWork.tag(context))
                     .addTag(LAN_TAG)
                     .build()
             WorkManager.getInstance(context).run {
@@ -128,8 +122,6 @@ class LinkedSyncWorker(
             val work =
                 OneTimeWorkRequestBuilder<LinkedSyncWorker>()
                     .setConstraints(constraints)
-                    .setInputData(ProfileWork.data(context))
-                    .addTag(ProfileWork.tag(context))
                     .addTag(OPEN_TAG)
                     .build()
             WorkManager.getInstance(context).enqueueUniqueWork(OPEN_NAME, ExistingWorkPolicy.KEEP, work)
@@ -152,13 +144,11 @@ class LinkedSyncWorker(
                     .setInputData(
                         Data
                             .Builder()
-                            .putAll(ProfileWork.data(context))
                             .putBoolean(ANNOUNCE, announce)
                             .putBoolean(SOON, true)
                             .putBoolean(AUTOMATIC, automatic)
                             .build(),
-                    ).addTag(ProfileWork.tag(context))
-                    .build()
+                    ).build()
             WorkManager.getInstance(context).enqueueUniqueWork(SOON_NAME, ExistingWorkPolicy.KEEP, work)
         }
 

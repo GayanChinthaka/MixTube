@@ -8,7 +8,6 @@ import com.pokerlanka.flow.data.local.entity.PlaylistEntity
 import com.pokerlanka.flow.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.flow.data.local.entity.VideoEntity
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
-import com.pokerlanka.flow.di.ProfileDb
 import com.pokerlanka.flow.utils.ThumbnailUrlResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -39,7 +38,7 @@ private const val WATCH_BATCH = 500
  */
 internal class YouTubeTakeoutImporter(
     private val context: Context,
-    @ProfileDb private val database: AppDatabase,
+    private val database: AppDatabase,
     private val viewHistory: ViewHistory,
     private val searchHistory: SearchHistoryRepository,
     private val subscriptions: SubscriptionRepository,

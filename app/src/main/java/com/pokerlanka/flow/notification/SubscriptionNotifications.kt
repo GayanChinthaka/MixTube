@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.pokerlanka.flow.MainActivity
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.entity.NotificationEntity
@@ -69,7 +70,7 @@ object SubscriptionNotifications {
         videos.forEach { v ->
             val notifId = NOTIFICATION_NEW_VIDEO + v.videoId.hashCode().and(0xFFFF)
             val watchIntent =
-                NotificationHelper.profileIntent(context).apply {
+                Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     putExtra("notification_video_id", v.videoId)
                     putExtra("video_id", v.videoId)
@@ -107,7 +108,7 @@ object SubscriptionNotifications {
         if (!multiple) return
 
         val summaryIntent =
-            NotificationHelper.profileIntent(context).apply {
+            Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
         val summaryPendingIntent =
