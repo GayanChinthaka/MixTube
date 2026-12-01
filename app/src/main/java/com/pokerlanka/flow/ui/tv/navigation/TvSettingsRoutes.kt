@@ -96,7 +96,6 @@ private fun TvSettings(
         SettingsHost(
             start = start,
             onExit = { navController.popBackStack() },
-            onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
             onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
             options = options,
         )

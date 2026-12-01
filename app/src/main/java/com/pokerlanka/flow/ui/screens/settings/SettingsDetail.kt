@@ -28,9 +28,6 @@ import com.pokerlanka.flow.ui.screens.settings.playback.BufferSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.playback.PlaybackSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.quality.QualitySettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.region.LanguageRegionScreen
-import com.pokerlanka.flow.ui.screens.settings.taste.DiscoverChannelsScreen
-import com.pokerlanka.flow.ui.screens.settings.taste.HiddenContentScreen
-import com.pokerlanka.flow.ui.screens.settings.taste.TasteScreen
 import com.pokerlanka.flow.ui.screens.settings.topics.TopicPreferencesScreen
 import com.pokerlanka.flow.ui.screens.settings.widgets.WidgetsSettingsScreen
 import com.pokerlanka.flow.ui.screens.sync.SyncScreen
@@ -44,7 +41,6 @@ internal fun SettingsDetail(
     target: SettingsTarget,
     onBack: (() -> Unit)?,
     onNavigate: (SettingsTarget) -> Unit,
-    onOpenRecap: () -> Unit,
     options: SettingsHostOptions = SettingsHostOptions(),
     onOpenSignIn: () -> Unit = {},
 ) {
@@ -57,18 +53,6 @@ internal fun SettingsDetail(
         SettingsDestination.APPEARANCE,
         -> {
             AppearanceScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-        }
-
-        SettingsDestination.TASTE -> {
-            TasteScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate, onOpenRecap = onOpenRecap)
-        }
-
-        SettingsDestination.HIDDEN_CONTENT -> {
-            HiddenContentScreen(onBack = onBack, highlight = target.highlight)
-        }
-
-        SettingsDestination.DISCOVER_CHANNELS -> {
-            DiscoverChannelsScreen(onBack = onBack, highlight = target.highlight)
         }
 
         SettingsDestination.THEME -> {

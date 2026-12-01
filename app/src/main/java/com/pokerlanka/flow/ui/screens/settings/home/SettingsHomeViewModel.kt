@@ -7,8 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.data.local.PlayerPreferences
-import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
-import com.pokerlanka.flow.data.recommendation.FlowPersona
 import com.pokerlanka.flow.data.update.AppRelease
 import com.pokerlanka.flow.data.update.UpdateRepository
 import com.pokerlanka.flow.player.DeepFlowManager
@@ -57,22 +55,8 @@ class SettingsHomeViewModel
                 DeepFlowState(active, activatedAt, expireHours, saveToHistory, onSearch)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
 
-        private val _persona = MutableStateFlow<FlowPersona?>(null)
-        val persona: StateFlow<FlowPersona?> = _persona.asStateFlow()
-
         private val _updateCheck = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
         val updateCheck: StateFlow<UpdateCheckState> = _updateCheck.asStateFlow()
-
-        init {
-            refreshPersona()
-        }
-
-        /** Re-reads the persona; the engine exposes no stream, so the list refreshes it when shown. */
-        fun refreshPersona() {
-            viewModelScope.launch {
-                _persona.value = runCatching { FlowNeuroEngine.getPersona(FlowNeuroEngine.getBrainSnapshot()) }.getOrNull()
-            }
-        }
 
         fun setDeepFlowEnabled(enabled: Boolean) {
             viewModelScope.launch { DeepFlowManager.setEnabled(context, enabled) }

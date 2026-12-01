@@ -16,11 +16,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.ui.components.settings.SettingEntry
@@ -37,7 +35,7 @@ import com.pokerlanka.flow.ui.screens.settings.index.SettingsSearch
 private val SearchFieldBottomPadding = 8.dp
 
 /**
- * The settings list: search, the persona card, Deep Flow, and one row per settings page grouped
+ * The settings list: search, Deep Flow, and one row per settings page grouped
  * the way people look for them. Beside a detail pane, [selected] marks the page open next to it.
  */
 @Composable
@@ -49,9 +47,7 @@ internal fun SettingsHomeScreen(
     selectedRowFocus: FocusRequester? = null,
     viewModel: SettingsHomeViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
     val deepFlow by viewModel.deepFlow.collectAsStateWithLifecycle()
-    val persona by viewModel.persona.collectAsStateWithLifecycle()
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -61,10 +57,6 @@ internal fun SettingsHomeScreen(
 
     val checkingLabel = stringResource(R.string.checking_for_updates)
     val searchable = rememberSearchableSettings()
-    LifecycleResumeEffect(selected) {
-        viewModel.refreshPersona()
-        onPauseOrDispose {}
-    }
     val results = remember(query, searchable) { SettingsSearch.search(query, searchable) }
 
     UpdateCheckFeedback(
@@ -110,7 +102,6 @@ internal fun SettingsHomeScreen(
                 state =
                     SettingsHomeState(
                         selected = selected,
-                        persona = persona,
                         deepFlow = deepFlow,
                         updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
                         selectedRowFocus = selectedRowFocus,

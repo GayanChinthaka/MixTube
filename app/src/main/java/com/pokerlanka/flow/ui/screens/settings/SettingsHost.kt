@@ -50,7 +50,6 @@ import kotlinx.coroutines.launch
 fun SettingsHost(
     start: SettingsTarget?,
     onExit: () -> Unit,
-    onOpenRecap: () -> Unit,
     onOpenUpdate: () -> Unit,
     options: SettingsHostOptions = SettingsHostOptions(),
     onOpenSignIn: () -> Unit = {},
@@ -168,7 +167,6 @@ fun SettingsHost(
                                     target = target,
                                     onBack = if (twoPane && stack.size <= 1) null else ::back,
                                     onNavigate = ::push,
-                                    onOpenRecap = onOpenRecap,
                                     options = options,
                                     onOpenSignIn = onOpenSignIn,
                                 )

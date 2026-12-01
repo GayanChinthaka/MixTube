@@ -65,9 +65,6 @@ internal object DestinationIndex {
     private fun summaryOf(destination: SettingsDestination): Int? =
         when (destination) {
             SettingsDestination.HOME -> null
-            SettingsDestination.TASTE -> R.string.taste_summary
-            SettingsDestination.HIDDEN_CONTENT -> R.string.taste_hidden_summary
-            SettingsDestination.DISCOVER_CHANNELS -> R.string.discover_channels_summary
             SettingsDestination.APPEARANCE -> R.string.settings_appearance_summary
             SettingsDestination.THEME -> R.string.settings_theme_summary
             SettingsDestination.FONT -> R.string.settings_font_summary
