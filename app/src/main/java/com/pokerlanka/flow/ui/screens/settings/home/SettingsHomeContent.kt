@@ -52,6 +52,13 @@ internal fun SettingsListScope.homeContent(
             modifier = state.selectedFocusModifier(destination),
         )
 
+    group(key = "home.data", header = R.string.settings_group_data) {
+        page(SettingsDestination.ACCOUNT)
+        page(SettingsDestination.BACKUP)
+        page(SettingsDestination.SYNC)
+        page(SettingsDestination.HISTORY)
+        page(SettingsDestination.DOWNLOADS)
+    }
     // TV Home has no logo to long-press.
     val deepFlowHint = R.string.deep_flow_long_press_hint.takeUnless { onTv }
     group(key = "home.engine", header = R.string.settings_flow_engine_header, footer = deepFlowHint) {
@@ -89,20 +96,12 @@ internal fun SettingsListScope.homeContent(
         page(SettingsDestination.CONTENT)
         page(SettingsDestination.INTEGRATIONS)
     }
-    group(key = "home.data", header = R.string.settings_group_data) {
-        page(SettingsDestination.ACCOUNT)
-        page(SettingsDestination.BACKUP)
-        page(SettingsDestination.SYNC)
-        page(SettingsDestination.HISTORY)
-        page(SettingsDestination.DOWNLOADS)
-    }
     group(key = "home.system", header = R.string.settings_group_system) {
         page(SettingsDestination.NOTIFICATIONS)
         page(SettingsDestination.NETWORK)
     }
     group(key = "home.about", header = R.string.settings_header_about) {
         page(SettingsDestination.ABOUT)
-        page(SettingsDestination.DIAGNOSTICS)
         if (BuildConfig.UPDATER_ENABLED) {
             nav(
                 HomeIndex.checkForUpdates,

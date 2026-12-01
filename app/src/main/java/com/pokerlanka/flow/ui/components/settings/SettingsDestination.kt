@@ -42,7 +42,6 @@ enum class SettingsDestination(
     NETWORK("network", R.string.settings_network_title),
     ABOUT("about", R.string.settings_item_about_flow),
     REMOTE_GUIDE("remote_guide", R.string.tv_remote_guide_title, ABOUT),
-    DIAGNOSTICS("diagnostics", R.string.settings_item_diagnostics),
     ;
 
     /** The top-level destination this page lives under — what the settings list shows as selected. */

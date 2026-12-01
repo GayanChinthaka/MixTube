@@ -60,8 +60,8 @@ android {
         applicationId = "com.pokerlanka.flow"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "3.1.1"
+        versionCode = 200
+        versionName = "2.0.0"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")

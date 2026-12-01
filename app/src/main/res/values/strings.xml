@@ -2302,25 +2302,8 @@
     <string name="action_want_more">Want more like this</string>
     <string name="action_not_interested">Not interested</string>
     <!-- Diagnostics screen -->
-    <string name="settings_item_diagnostics">Diagnostics</string>
-    <string name="settings_item_diagnostics_subtitle">View error logs and crash reports</string>
-    <string name="diagnostics_title">Diagnostics</string>
-    <string name="diagnostics_report_subject">Flow Diagnostics Report</string>
-    <string name="diagnostics_tab_session">Session Logs</string>
-    <string name="diagnostics_tab_crashes">Crash Reports</string>
-    <string name="diagnostics_copy">Copy report</string>
-    <string name="diagnostics_share">Share report</string>
-    <string name="diagnostics_clear_crashes">Clear Crash Reports</string>
-    <string name="diagnostics_clear_confirm_title">Clear crash reports?</string>
-    <string name="diagnostics_clear_confirm_body">All saved crash reports will be deleted. This cannot be undone.</string>
     <string name="diagnostics_reset_session">Reset YouTube session</string>
-    <string name="diagnostics_reset_session_confirm_title">Reset YouTube session?</string>
-    <string name="diagnostics_reset_session_confirm_body">Flow will build a new playback identity. Try this if videos stop after a minute or won\'t play.\n\nPlayback may be rough for a minute or two. Your saved data is not affected.</string>
-    <string name="diagnostics_reset_session_done">YouTube session reset. Reopen the video to try again.</string>
     <string name="reset">Reset</string>
-    <string name="diagnostics_no_crashes">No crash reports</string>
-    <string name="diagnostics_no_session_logs">No warnings or errors in this session.</string>
-    <string name="diagnostics_copied">Report copied to clipboard</string>
     <!-- Merge/Add entire playlist into another playlist (#263) -->
     <string name="add_all_to_playlist">Add to my playlist</string>
     <string name="merge_playlist_dialog_title">Add all songs to…</string>
@@ -3047,24 +3030,6 @@
     <string name="settings_show_password">Show password</string>
     <string name="settings_hide_password">Hide password</string>
     <string name="settings_keywords_history">recent searches, privacy, forget, delete, autocomplete</string>
-    <string name="settings_section_this_device">This device</string>
-    <string name="settings_section_report">Report</string>
-    <string name="settings_diagnostics_model">Model</string>
-    <string name="settings_diagnostics_android">Android version</string>
-    <string name="settings_diagnostics_android_value">Android %1$s (SDK %2$d)</string>
-    <string name="settings_diagnostics_app_version">App version</string>
-    <string name="settings_diagnostics_copy_summary">Device details, warnings and crash reports</string>
-    <string name="settings_diagnostics_share_summary">Send the report to another app</string>
-    <string name="settings_diagnostics_reset_summary">Try this if videos stop or won\'t play</string>
-    <string name="settings_section_home_snapshots">Home snapshots</string>
-    <string name="diagnostics_record_home_snapshots">Record Home snapshots</string>
-    <string name="settings_diagnostics_record_snapshots_summary">Keeps your last 3 Home loads on this device for a recommendation report</string>
-    <string name="diagnostics_export_home_snapshot">Export latest snapshot</string>
-    <string name="settings_diagnostics_export_snapshot_summary">Contains titles from your watch history</string>
-    <string name="diagnostics_no_home_snapshot">Open Home with recording on first</string>
-    <string name="diagnostics_snapshot_exported">Snapshot exported</string>
-    <string name="diagnostics_snapshot_export_failed">Couldn\'t export the snapshot</string>
-    <string name="settings_keywords_diagnostics">logs, crash, bug report, debug, support, logcat</string>
     <string name="settings_keywords_about">version, license, open source, github, reddit, contact</string>
     <string name="settings_creator_role">Creator and developer of Flow</string>
     <string name="device_info_section_device">Device</string>
@@ -3194,8 +3159,6 @@
     <string name="taste_reset_video_body">Flow forgets what it learned from your videos and searches. History, likes, playlists and hidden items stay, and Home still uses them.</string>
     <string name="taste_trait_now">Now %1$s</string>
     <string name="taste_reset_done">Profile reset</string>
-    <string name="diagnostics_engine_header">Engine details</string>
-    <string name="diagnostics_engine_queries_none">None yet</string>
     <string name="taste_starter_searches">Starter searches</string>
     <string name="taste_starter_searches_detail">%1$s. Used until Flow learns what you watch.</string>
     <!-- Flow Recap -->

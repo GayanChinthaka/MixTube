@@ -46,7 +46,6 @@ internal fun destinationIcon(destination: SettingsDestination): ImageVector =
         SettingsDestination.NETWORK -> Icons.Outlined.Public
         SettingsDestination.WIDGETS -> Icons.Outlined.Widgets
         SettingsDestination.ABOUT -> Icons.Outlined.Info
-        SettingsDestination.DIAGNOSTICS -> Icons.Outlined.BugReport
         else -> Icons.Outlined.Settings
     }
 

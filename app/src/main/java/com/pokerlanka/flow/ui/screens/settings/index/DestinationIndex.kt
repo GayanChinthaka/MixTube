@@ -91,7 +91,6 @@ internal object DestinationIndex {
             SettingsDestination.NETWORK -> R.string.settings_network_summary
             SettingsDestination.WIDGETS -> R.string.settings_widgets_summary
             SettingsDestination.ABOUT -> R.string.settings_about_summary
-            SettingsDestination.DIAGNOSTICS -> R.string.settings_item_diagnostics_subtitle
             SettingsDestination.REMOTE_GUIDE -> R.string.tv_remote_guide_subtitle
         }
 }

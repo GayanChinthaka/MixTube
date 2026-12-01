@@ -17,7 +17,6 @@ import com.pokerlanka.flow.ui.screens.settings.appearance.theme.ThemeScreen
 import com.pokerlanka.flow.ui.screens.settings.backup.BackupScreen
 import com.pokerlanka.flow.ui.screens.settings.content.ContentSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.content.LibrarySettingsScreen
-import com.pokerlanka.flow.ui.screens.settings.diagnostics.DiagnosticsScreen
 import com.pokerlanka.flow.ui.screens.settings.downloads.DownloadSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.history.HistorySettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.integrations.IntegrationsScreen
@@ -160,10 +159,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.REMOTE_GUIDE -> {
             Unit
-        }
-
-        SettingsDestination.DIAGNOSTICS -> {
-            DiagnosticsScreen(onBack = onBack, highlight = target.highlight)
         }
     }
 }
