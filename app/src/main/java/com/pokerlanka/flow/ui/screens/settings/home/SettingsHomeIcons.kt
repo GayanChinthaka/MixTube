@@ -37,7 +37,6 @@ internal fun destinationIcon(destination: SettingsDestination): ImageVector =
         SettingsDestination.QUALITY -> Icons.Outlined.HighQuality
         SettingsDestination.CONTENT -> Icons.Outlined.ViewAgenda
         SettingsDestination.INTEGRATIONS -> Icons.Outlined.Extension
-        SettingsDestination.BACKUP -> Icons.Outlined.CloudSync
         SettingsDestination.SYNC -> Icons.Outlined.Devices
         SettingsDestination.ACCOUNT -> Icons.Outlined.AccountCircle
         SettingsDestination.HISTORY -> Icons.Outlined.History

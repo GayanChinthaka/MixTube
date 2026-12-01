@@ -17,7 +17,6 @@ internal object HistoryIndex {
         title = title,
         summary = summary,
         section = R.string.search_history_title,
-        keywords = R.string.settings_keywords_history,
         revealVia = revealVia,
         destination = page,
     )
@@ -28,7 +27,6 @@ internal object HistoryIndex {
             title = R.string.pause_watch_history_title,
             summary = R.string.pause_watch_history_subtitle,
             section = R.string.settings_section_watch_history,
-            keywords = R.string.settings_keywords_history,
             destination = page,
         )
     val save = entry("save", R.string.save_search_history_title, R.string.save_searches_subtitle)

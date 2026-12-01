@@ -23,7 +23,6 @@ import com.pokerlanka.flow.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.flow.data.local.AppFontPreferences
 import com.pokerlanka.flow.data.local.LocalDataManager
 import com.pokerlanka.flow.data.local.WatchProgressStore
-import com.pokerlanka.flow.data.playlist.PlaylistTransfer
 import com.pokerlanka.flow.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.flow.data.repository.DeArrowRepository
 import com.pokerlanka.flow.data.repository.OriginalTitleRepository
@@ -87,9 +86,6 @@ class MainActivity : ComponentActivity() {
     lateinit var appFontPreferences: AppFontPreferences
 
     @Inject
-    lateinit var playlistTransfer: dagger.Lazy<PlaylistTransfer>
-
-    @Inject
     lateinit var videoPlayerManager: dagger.Lazy<EnhancedPlayerManager>
 
     @Inject
@@ -98,7 +94,7 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var widgetContentSync: dagger.Lazy<com.pokerlanka.flow.widget.core.refresh.WidgetContentSync>
 
-    private val incomingIntents by lazy { IncomingIntents(this, links, playlistTransfer) }
+    private val incomingIntents by lazy { IncomingIntents(this, links) }
 
     private val splashController = SplashController(this)
 

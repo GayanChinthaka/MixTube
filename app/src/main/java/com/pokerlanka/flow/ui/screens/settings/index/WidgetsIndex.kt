@@ -13,7 +13,6 @@ internal object WidgetsIndex {
             title = widget.label,
             summary = widget.description,
             section = R.string.settings_widgets_add_header,
-            keywords = R.string.settings_keywords_widgets,
             destination = SettingsDestination.WIDGETS,
         )
 

@@ -17,7 +17,6 @@ internal object NetworkIndex {
         title = title,
         summary = summary,
         section = section,
-        keywords = R.string.settings_keywords_network,
         destination = page,
     )
 

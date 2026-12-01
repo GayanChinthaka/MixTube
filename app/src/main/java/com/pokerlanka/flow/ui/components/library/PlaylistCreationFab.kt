@@ -30,8 +30,6 @@ import com.pokerlanka.flow.R
 @Composable
 internal fun PlaylistCreationFabMenu(
     onCreateVideo: () -> Unit,
-    onImport: () -> Unit,
-    onExportAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -70,22 +68,6 @@ internal fun PlaylistCreationFabMenu(
             },
             icon = { Icon(Icons.Default.VideoLibrary, contentDescription = null) },
             text = { Text(stringResource(R.string.video)) },
-        )
-        FloatingActionButtonMenuItem(
-            onClick = {
-                expanded = false
-                onImport()
-            },
-            icon = { Icon(Icons.Outlined.FileOpen, contentDescription = null) },
-            text = { Text(stringResource(R.string.import_playlist_action)) },
-        )
-        FloatingActionButtonMenuItem(
-            onClick = {
-                expanded = false
-                onExportAll()
-            },
-            icon = { Icon(Icons.Outlined.SaveAs, contentDescription = null) },
-            text = { Text(stringResource(R.string.playlist_export_all_action)) },
         )
     }
 }

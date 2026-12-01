@@ -9,48 +9,22 @@ import androidx.activity.ComponentActivity
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.playlist.PlaylistImport
-import com.pokerlanka.flow.data.playlist.PlaylistTransfer
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.player.GlobalPlayerState
-import com.pokerlanka.flow.ui.components.library.message
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.screens.update.UPDATE_ROUTE
-import com.pokerlanka.flow.utils.PLAYLIST_FILE_MIME_TYPE
 import kotlinx.coroutines.launch
 
-/** What MainActivity is started or re-delivered with: a link, a widget or notification route, a share or a playlist file. */
+/** What MainActivity is started or re-delivered with: a link, a widget or notification route or a share. */
 internal class IncomingIntents(
     private val activity: ComponentActivity,
     private val links: IncomingLinks,
-    private val playlistTransfer: dagger.Lazy<PlaylistTransfer>,
 ) {
     /** Whether the launch intent of an activity created from [savedState] was already opened. */
     fun isRestoring(savedState: Bundle?): Boolean = savedState != null
 
-    private fun playlistFileIn(intent: Intent): Uri? {
-        val type =
-            intent.type ?: intent.data?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT }?.let(activity.contentResolver::getType)
-        if (type != PLAYLIST_FILE_MIME_TYPE) return null
-        return when (intent.action) {
-            Intent.ACTION_VIEW -> intent.data
-            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-            else -> null
-        }
-    }
-
-    private fun importPlaylistFile(file: Uri) {
-        activity.lifecycleScope.launch {
-            val result = playlistTransfer.get().import(file, activity.getString(R.string.imported_playlist_default_name))
-            Toast.makeText(activity, result.message(activity), Toast.LENGTH_LONG).show()
-            if (result is PlaylistImport.Imported) {
-                links.openRoute("playlist/${result.playlistId}")
-            }
-        }
-    }
-
-    /** [isRestoringState]: a recreated activity gets its launch intent again; a playlist file in it was already imported. */
+    /** [isRestoringState]: a recreated activity gets its launch intent again. */
     fun handle(
         intent: Intent,
         isRestoringState: Boolean,
@@ -63,11 +37,6 @@ internal class IncomingIntents(
         if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_UPDATE, false)) {
             intent.removeExtra(NotificationHelper.EXTRA_OPEN_UPDATE)
             links.openRoute(UPDATE_ROUTE)
-            return
-        }
-        val playlistFile = playlistFileIn(intent)
-        if (playlistFile != null) {
-            if (!isRestoringState) importPlaylistFile(playlistFile)
             return
         }
         val notificationVideoId = intent.getStringExtra("notification_video_id") ?: intent.getStringExtra("video_id")

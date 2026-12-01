@@ -13,7 +13,6 @@ internal object QualityIndex {
         title: Int,
         tab: String,
         section: Int,
-        keywords: Int = R.string.settings_keywords_quality,
         revealVia: String? = null,
         summary: Int? = null,
     ) = SettingEntry(
@@ -22,7 +21,6 @@ internal object QualityIndex {
         summary = summary,
         tab = tab,
         section = section,
-        keywords = keywords,
         revealVia = revealVia,
         destination = page,
     )
@@ -44,7 +42,6 @@ internal object QualityIndex {
             R.string.settings_quality_preferred_codec,
             SettingsTabs.QUALITY_VIDEO,
             R.string.settings_quality_tab_video,
-            keywords = R.string.settings_keywords_codec,
         )
     val fallbackCodec =
         entry(
@@ -52,7 +49,6 @@ internal object QualityIndex {
             R.string.player_settings_video_codec_fallback,
             SettingsTabs.QUALITY_VIDEO,
             R.string.settings_quality_tab_video,
-            keywords = R.string.settings_keywords_codec,
             revealVia = "quality.video.codec",
         )
     val shortsWifi = entry("shorts.wifi", R.string.settings_quality_wifi, SettingsTabs.QUALITY_SHORTS, R.string.settings_quality_tab_shorts)
@@ -64,7 +60,6 @@ internal object QualityIndex {
             R.string.settings_quality_wifi,
             SettingsTabs.QUALITY_VIDEO,
             R.string.settings_section_thumbnails,
-            keywords = R.string.settings_keywords_thumbnails,
         )
     val thumbnailsMobile =
         entry(
@@ -72,7 +67,6 @@ internal object QualityIndex {
             R.string.settings_quality_mobile,
             SettingsTabs.QUALITY_VIDEO,
             R.string.settings_section_thumbnails,
-            keywords = R.string.settings_keywords_thumbnails,
         )
 
     val all =

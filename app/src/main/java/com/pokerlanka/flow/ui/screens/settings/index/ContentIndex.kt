@@ -28,7 +28,6 @@ internal object ContentIndex {
         SettingEntry(
             key = "content.home.feed_autoplay",
             title = R.string.content_settings_feed_autoplay_title,
-            keywords = R.string.content_settings_feed_autoplay_keywords,
             section = R.string.settings_section_home,
             destination = page,
             availability = SettingAvailability.NotOnTv,
@@ -78,7 +77,6 @@ internal object ContentIndex {
             key = "content.home.hide_watched",
             title = R.string.content_settings_hide_watched_home_title,
             summary = R.string.content_settings_hide_watched_home_subtitle,
-            keywords = R.string.settings_keywords_hide_watched,
             section = R.string.settings_section_home,
             destination = page,
         )
@@ -159,7 +157,6 @@ internal object ContentIndex {
             key = "content.subs.hide_watched",
             title = R.string.content_settings_hide_watched_subscriptions_title,
             summary = R.string.content_settings_hide_watched_subscriptions_subtitle,
-            keywords = R.string.settings_keywords_hide_watched,
             section = R.string.settings_section_subscriptions,
             destination = page,
         )
@@ -208,7 +205,6 @@ internal object ContentIndex {
             key = "content.shorts.hide_watched",
             title = R.string.content_settings_hide_watched_shorts_title,
             summary = R.string.content_settings_hide_watched_shorts_subtitle,
-            keywords = R.string.settings_keywords_hide_watched,
             section = R.string.content_settings_header_shorts,
             destination = page,
         )
@@ -217,7 +213,6 @@ internal object ContentIndex {
             key = "content.watch_later.remove_watched",
             title = R.string.content_settings_remove_watched_watch_later_title,
             summary = R.string.content_settings_remove_watched_watch_later_subtitle,
-            keywords = R.string.settings_keywords_hide_watched,
             section = R.string.watch_later,
             destination = page,
         )
@@ -226,7 +221,6 @@ internal object ContentIndex {
             key = "content.watched.hide_suggestions",
             title = R.string.content_settings_hide_watched_suggestions_title,
             summary = R.string.content_settings_hide_watched_suggestions_subtitle,
-            keywords = R.string.settings_keywords_hide_watched,
             section = R.string.settings_section_watched,
             destination = page,
         )
@@ -234,7 +228,6 @@ internal object ContentIndex {
         SettingEntry(
             key = "content.watched.threshold",
             title = R.string.content_settings_watched_threshold_title,
-            keywords = R.string.settings_keywords_hide_watched,
             section = R.string.settings_section_watched,
             destination = page,
         )
@@ -243,7 +236,6 @@ internal object ContentIndex {
             key = "content.watched.count_imported",
             title = R.string.content_settings_count_imported_watched_title,
             summary = R.string.content_settings_count_imported_watched_subtitle,
-            keywords = R.string.settings_keywords_count_imported_watched,
             section = R.string.settings_section_watched,
             destination = page,
         )

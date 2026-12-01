@@ -23,7 +23,6 @@ internal object BufferIndex {
             key = "buffer.cache_size",
             title = R.string.buffer_cache_size_link,
             summary = R.string.buffer_cache_size_link_summary,
-            keywords = R.string.settings_keywords_cache,
             destination = page,
         )
 

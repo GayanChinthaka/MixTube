@@ -29,7 +29,6 @@ internal object PlaybackIndex {
             key = "playback.start_paused",
             title = R.string.player_settings_start_paused,
             summary = R.string.player_settings_start_paused_subtitle,
-            keywords = R.string.settings_keywords_autoplay,
             section = R.string.playback_header,
             destination = page,
         )
@@ -46,7 +45,6 @@ internal object PlaybackIndex {
             key = "playback.tilt_fullscreen",
             title = R.string.player_settings_tilt_fullscreen,
             summary = R.string.player_settings_tilt_fullscreen_subtitle,
-            keywords = R.string.settings_keywords_tilt_fullscreen,
             section = R.string.playback_header,
             destination = page,
             availability = SettingAvailability.NotOnTv,
@@ -56,7 +54,6 @@ internal object PlaybackIndex {
             key = "playback.autoplay",
             title = R.string.player_settings_autoplay,
             summary = R.string.player_settings_autoplay_subtitle,
-            keywords = R.string.settings_keywords_autoplay,
             section = R.string.playback_header,
             destination = page,
         )
@@ -65,7 +62,6 @@ internal object PlaybackIndex {
             key = "playback.queue_autoplay",
             title = R.string.player_settings_queue_autoplay,
             summary = R.string.player_settings_queue_autoplay_subtitle,
-            keywords = R.string.settings_keywords_autoplay,
             section = R.string.playback_header,
             destination = page,
         )
@@ -73,7 +69,6 @@ internal object PlaybackIndex {
         SettingEntry(
             key = "playback.autoplay_countdown",
             title = R.string.player_settings_autoplay_countdown_title,
-            keywords = R.string.settings_keywords_autoplay,
             section = R.string.playback_header,
             destination = page,
         )
@@ -161,7 +156,6 @@ internal object PlaybackIndex {
         SettingEntry(
             key = "playback.long_press_speed",
             title = R.string.player_appearance_long_press_speed_title,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.settings_section_speed,
             destination = page,
         )
@@ -186,7 +180,6 @@ internal object PlaybackIndex {
             key = "playback.captions_button",
             title = R.string.player_settings_overlay_cc,
             summary = R.string.player_settings_overlay_cc_subtitle,
-            keywords = R.string.settings_keywords_captions,
             section = R.string.settings_section_player_buttons,
             destination = page,
         )
@@ -251,7 +244,6 @@ internal object PlaybackIndex {
             key = "playback.next_prev_buttons",
             title = R.string.player_settings_overlay_next_prev,
             summary = R.string.player_settings_overlay_next_prev_subtitle,
-            keywords = R.string.settings_keywords_next_prev,
             section = R.string.settings_section_player_buttons,
             destination = page,
         )
@@ -290,7 +282,6 @@ internal object PlaybackIndex {
         SettingEntry(
             key = "playback.subtitle_language",
             title = R.string.player_settings_subtitle_language,
-            keywords = R.string.settings_keywords_captions,
             section = R.string.settings_section_language_captions,
             destination = page,
         )
@@ -299,7 +290,6 @@ internal object PlaybackIndex {
             key = "playback.auto_captions",
             title = R.string.player_settings_auto_enable_subtitles,
             summary = R.string.player_settings_auto_enable_subtitles_subtitle,
-            keywords = R.string.settings_keywords_captions,
             section = R.string.settings_section_language_captions,
             destination = page,
         )
@@ -316,7 +306,6 @@ internal object PlaybackIndex {
             key = "playback.related_collections",
             title = R.string.settings_related_collections_title,
             summary = R.string.settings_related_collections_subtitle,
-            keywords = R.string.settings_keywords_related_collections,
             section = R.string.settings_section_watch_page,
             destination = page,
         )

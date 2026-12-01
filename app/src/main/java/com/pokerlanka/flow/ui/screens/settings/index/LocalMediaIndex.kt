@@ -16,7 +16,6 @@ internal object LocalMediaIndex {
         title = title,
         summary = summary,
         section = R.string.settings_local_media_title,
-        keywords = R.string.settings_local_media_keywords,
         destination = page,
     )
 

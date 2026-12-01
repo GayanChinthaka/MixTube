@@ -20,8 +20,6 @@ class MasterBackup
 
         suspend fun export(file: File): Result<Unit> = export(Uri.fromFile(file))
 
-        suspend fun exportToFolder(folder: Uri): Result<Unit> = repository.exportMasterToFolder(folder, recapBytes())
-
         suspend fun import(uri: Uri): Result<Unit> = repository.importMasterBackup(uri, onRecap = ::restoreRecap)
 
         private suspend fun recapBytes(): ByteArray? = runCatching { RecapBackup(video = videoStats.snapshot()).encode() }.getOrNull()

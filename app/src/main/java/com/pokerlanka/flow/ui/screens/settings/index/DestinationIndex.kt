@@ -28,12 +28,6 @@ internal object DestinationIndex {
             title = destination.titleRes,
             destination = destination.parent ?: SettingsDestination.HOME,
             summary = summaryOf(destination),
-            keywords =
-                when (destination) {
-                    SettingsDestination.EQUALIZER -> R.string.eq_settings_keywords
-                    SettingsDestination.ACCOUNT -> R.string.youtube_account_keywords
-                    else -> null
-                },
             availability =
                 when (destination) {
                     in notOnTv -> SettingAvailability.NotOnTv
@@ -81,7 +75,6 @@ internal object DestinationIndex {
             SettingsDestination.CONTENT -> R.string.settings_content_summary
             SettingsDestination.LIBRARY -> R.string.settings_library_summary
             SettingsDestination.INTEGRATIONS -> R.string.settings_integrations_summary
-            SettingsDestination.BACKUP -> R.string.settings_backup_summary
             SettingsDestination.SYNC -> R.string.sync_devices_summary
             SettingsDestination.ACCOUNT -> R.string.youtube_account_summary
             SettingsDestination.HISTORY -> R.string.settings_history_summary

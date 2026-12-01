@@ -50,7 +50,7 @@ internal fun rememberPlaylistHeaderState(
         canSave = !isUserCreated,
         canAddAll = !isUserCreated,
         canEdit = isUserCreated && !uiState.isWatchLater && !uiState.isLikes,
-        canExport = uiState.isLocalPlaylist,
+        canShare = !isUserCreated,
         downloadProgress =
             downloadBatch?.takeUnless { it.isFinished }?.let {
                 if (it.total ==

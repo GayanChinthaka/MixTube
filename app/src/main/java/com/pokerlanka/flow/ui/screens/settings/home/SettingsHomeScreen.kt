@@ -30,12 +30,9 @@ import com.pokerlanka.flow.ui.components.shared.FlowChoiceDialog
 import com.pokerlanka.flow.ui.components.shared.FlowSearchField
 import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.HomeIndex
-import com.pokerlanka.flow.ui.screens.settings.index.SettingsSearch
-
-private val SearchFieldBottomPadding = 8.dp
 
 /**
- * The settings list: search, Deep Flow, and one row per settings page grouped
+ * The settings list: Deep Flow, and one row per settings page grouped
  * the way people look for them. Beside a detail pane, [selected] marks the page open next to it.
  */
 @Composable
@@ -51,12 +48,9 @@ internal fun SettingsHomeScreen(
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var query by rememberSaveable { mutableStateOf("") }
     var highlight by remember { mutableStateOf<String?>(null) }
 
     val checkingLabel = stringResource(R.string.checking_for_updates)
-    val searchable = rememberSearchableSettings()
-    val results = remember(query, searchable) { SettingsSearch.search(query, searchable) }
 
     UpdateCheckFeedback(
         state = updateCheck,
@@ -64,57 +58,29 @@ internal fun SettingsHomeScreen(
         onConsumed = viewModel::consumeUpdateCheck,
     )
 
-    val onResultClick: (SettingEntry) -> Unit = { entry ->
-        query = ""
-        val page = DestinationIndex.destinationOf(entry)
-        when {
-            entry.key == HomeIndex.checkForUpdates.key -> viewModel.checkForUpdates()
-            page != null -> onOpen(SettingsTarget(page))
-            entry.destination == SettingsDestination.HOME -> highlight = entry.key
-            else -> onOpen(entry.target)
-        }
-    }
-
     SettingsPage(
         title = stringResource(R.string.settings_title),
         onBack = onBack,
         highlight = highlight,
         snackbarHostState = snackbarHostState,
-        header = {
-            FlowSearchField(
-                query = query,
-                onQueryChange = { query = it },
-                placeholder = stringResource(R.string.ui_search_settings),
-                onClear = { query = "" },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = SearchFieldBottomPadding),
-            )
-        },
     ) {
-        if (query.isNotBlank()) {
-            searchResults(query = query, results = results, onResultClick = onResultClick)
-        } else {
-            homeContent(
-                state =
-                    SettingsHomeState(
-                        selected = selected,
-                        deepFlow = deepFlow,
-                        updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
-                        selectedRowFocus = selectedRowFocus,
-                    ),
-                actions =
-                    SettingsHomeActions(
-                        onOpen = onOpen,
-                        onDeepFlowChange = viewModel::setDeepFlowEnabled,
-                        onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
-                        onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
-                        onCheckForUpdates = viewModel::checkForUpdates,
-                    ),
-            )
-        }
+        homeContent(
+            state =
+                SettingsHomeState(
+                    selected = selected,
+                    deepFlow = deepFlow,
+                    updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
+                    selectedRowFocus = selectedRowFocus,
+                ),
+            actions =
+                SettingsHomeActions(
+                    onOpen = onOpen,
+                    onDeepFlowChange = viewModel::setDeepFlowEnabled,
+                    onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
+                    onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
+                    onCheckForUpdates = viewModel::checkForUpdates,
+                ),
+        )
     }
 
     LaunchedEffect(updateCheck) {

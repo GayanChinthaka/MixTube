@@ -19,7 +19,6 @@ internal object AccountIndex {
         title = title,
         summary = summary,
         section = section,
-        keywords = R.string.youtube_account_keywords,
         destination = page,
         availability = SettingAvailability.NotOnTv,
     )

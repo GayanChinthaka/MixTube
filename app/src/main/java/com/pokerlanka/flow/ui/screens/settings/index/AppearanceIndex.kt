@@ -13,7 +13,6 @@ internal object AppearanceIndex {
             key = "appearance.interface_mode",
             title = R.string.settings_item_interface_mode,
             summary = R.string.settings_item_interface_mode_subtitle,
-            keywords = R.string.settings_keywords_interface_mode,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -62,7 +61,6 @@ internal object AppearanceIndex {
             key = "appearance.top_bar_hide_on_scroll",
             title = R.string.settings_top_bar_hide_on_scroll_title,
             summary = R.string.settings_top_bar_hide_on_scroll_summary,
-            keywords = R.string.settings_top_bar_hide_on_scroll_keywords,
             section = R.string.settings_section_layout,
             destination = page,
             availability = SettingAvailability.NotOnTv,
@@ -72,7 +70,6 @@ internal object AppearanceIndex {
             key = "appearance.video_card_style",
             title = R.string.settings_video_card_style_title,
             summary = R.string.settings_video_card_style_summary,
-            keywords = R.string.settings_video_card_style_keywords,
             section = R.string.settings_section_layout,
             destination = page,
             availability = SettingAvailability.NotOnTv,
@@ -115,7 +112,6 @@ internal object AppearanceIndex {
             key = "appearance.skeleton_gradient",
             title = R.string.settings_skeleton_gradient_title,
             summary = R.string.settings_skeleton_gradient_summary,
-            keywords = R.string.settings_skeleton_gradient_keywords,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -124,7 +120,6 @@ internal object AppearanceIndex {
             key = "appearance.marquee",
             title = R.string.settings_marquee_title,
             summary = R.string.settings_marquee_summary,
-            keywords = R.string.settings_marquee_keywords,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -133,7 +128,6 @@ internal object AppearanceIndex {
             key = "appearance.classic_loading_indicator",
             title = R.string.settings_classic_loader_title,
             summary = R.string.settings_classic_loader_summary,
-            keywords = R.string.settings_classic_loader_keywords,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -142,7 +136,6 @@ internal object AppearanceIndex {
             key = "appearance.haptics",
             title = R.string.player_appearance_haptics_title,
             summary = R.string.player_appearance_haptics_subtitle,
-            keywords = R.string.settings_keywords_haptics,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -151,7 +144,6 @@ internal object AppearanceIndex {
             key = "appearance.haptics_ignore_system",
             title = R.string.settings_haptics_ignore_system_title,
             summary = R.string.settings_haptics_ignore_system_summary,
-            keywords = R.string.settings_keywords_haptics,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -207,7 +199,6 @@ internal object NavigationBarIndex {
         key = "navigation_bar.$key",
         title = title,
         summary = summary,
-        keywords = R.string.settings_keywords_nav_bar,
         section = R.string.settings_section_tabs,
         destination = page,
     )
@@ -222,7 +213,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.hide_on_scroll",
             title = R.string.content_settings_navbar_hide_on_scroll_title,
             summary = R.string.content_settings_navbar_hide_on_scroll_subtitle,
-            keywords = R.string.settings_keywords_nav_bar,
             section = R.string.settings_section_tabs,
             destination = page,
         )
@@ -231,7 +221,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.show_on_search",
             title = R.string.content_settings_navbar_show_on_search_title,
             summary = R.string.content_settings_navbar_show_on_search_subtitle,
-            keywords = R.string.settings_keywords_nav_bar,
             section = R.string.settings_section_tabs,
             destination = page,
         )
@@ -240,7 +229,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.style",
             title = R.string.settings_nav_style_title,
             summary = R.string.settings_nav_style_summary,
-            keywords = R.string.settings_keywords_nav_style,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -249,7 +237,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.labels",
             title = R.string.settings_nav_labels_title,
             summary = R.string.settings_nav_labels_summary,
-            keywords = R.string.settings_keywords_nav_labels,
             section = R.string.settings_section_style,
             destination = page,
         )
@@ -258,7 +245,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.scroll",
             title = R.string.settings_nav_scroll_title,
             summary = R.string.settings_nav_scroll_summary,
-            keywords = R.string.settings_keywords_nav_style,
             section = R.string.settings_section_style,
             destination = page,
             revealVia = style.key,
@@ -268,7 +254,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.mini_beside",
             title = R.string.settings_nav_mini_beside_title,
             summary = R.string.settings_nav_mini_beside_summary,
-            keywords = R.string.settings_keywords_nav_style,
             section = R.string.settings_section_style,
             destination = page,
             revealVia = style.key,
@@ -278,7 +263,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.scrub",
             title = R.string.settings_nav_scrub_title,
             summary = R.string.settings_nav_scrub_summary,
-            keywords = R.string.settings_keywords_nav_style,
             section = R.string.settings_section_style,
             destination = page,
             revealVia = style.key,
@@ -288,7 +272,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.icon_pop",
             title = R.string.settings_nav_icon_pop_title,
             summary = R.string.settings_nav_icon_pop_summary,
-            keywords = R.string.settings_keywords_nav_style,
             section = R.string.settings_section_style,
             destination = page,
             revealVia = style.key,
@@ -298,7 +281,6 @@ internal object NavigationBarIndex {
             key = "navigation_bar.show_on_other_pages",
             title = R.string.content_settings_navbar_show_on_other_pages_title,
             summary = R.string.content_settings_navbar_show_on_other_pages_subtitle,
-            keywords = R.string.settings_keywords_nav_bar,
             section = R.string.settings_section_tabs,
             destination = page,
         )
@@ -339,7 +321,6 @@ internal object ThemeIndex {
             key = "theme.follow_system",
             title = R.string.settings_theme_follow_system,
             summary = R.string.settings_theme_follow_system_summary,
-            keywords = R.string.settings_keywords_theme,
             destination = page,
         )
     val lightModeTheme =
@@ -360,7 +341,6 @@ internal object ThemeIndex {
         SettingEntry(
             key = "theme.dark_mode_style",
             title = R.string.appearance_system_dark_surface,
-            keywords = R.string.settings_keywords_style,
             destination = page,
             revealVia = followSystem.key,
         )
@@ -368,14 +348,12 @@ internal object ThemeIndex {
         SettingEntry(
             key = "theme.style",
             title = R.string.appearance_variant_title,
-            keywords = R.string.settings_keywords_style,
             destination = page,
         )
     val palettes =
         SettingEntry(
             key = "theme.palettes",
             title = R.string.settings_theme_palettes,
-            keywords = R.string.settings_keywords_theme,
             destination = page,
         )
     val materialYou =
@@ -400,7 +378,6 @@ internal object CustomThemeIndex {
         key = "custom_themes.$key",
         title = title,
         summary = summary,
-        keywords = R.string.settings_keywords_custom_themes,
         destination = SettingsDestination.CUSTOM_THEME,
     )
 
@@ -411,14 +388,12 @@ internal object CustomThemeIndex {
         SettingEntry(
             key = "custom_theme.name",
             title = R.string.settings_custom_theme_name,
-            keywords = R.string.settings_keywords_custom_themes,
             destination = SettingsDestination.CUSTOM_THEME_EDIT,
         )
     val variant =
         SettingEntry(
             key = "custom_theme.variant",
             title = R.string.settings_custom_theme_editing,
-            keywords = R.string.settings_keywords_custom_themes,
             destination = SettingsDestination.CUSTOM_THEME_EDIT,
         )
 
@@ -473,14 +448,12 @@ internal object FontIndex {
         SettingEntry(
             key = "font.choice",
             title = R.string.settings_font_title,
-            keywords = R.string.settings_keywords_font,
             destination = page,
         )
     val customFile =
         SettingEntry(
             key = "font.custom_file",
             title = R.string.font_choose_file,
-            keywords = R.string.settings_keywords_font,
             destination = page,
         )
 

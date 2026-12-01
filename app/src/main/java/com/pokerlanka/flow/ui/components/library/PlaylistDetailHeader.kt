@@ -83,7 +83,7 @@ internal data class PlaylistHeaderState(
     val canSave: Boolean = false,
     val canAddAll: Boolean = false,
     val canEdit: Boolean = false,
-    val canExport: Boolean = false,
+    val canShare: Boolean = false,
     val downloadProgress: Float? = null,
     /** Saved as a downloaded collection; downloading again picks up only what is new. */
     val isDownloaded: Boolean = false,
@@ -99,7 +99,6 @@ internal class PlaylistHeaderActions(
     val onSaveToggle: () -> Unit,
     val onAddAll: () -> Unit,
     val onShare: () -> Unit,
-    val onExport: () -> Unit,
     val onEdit: () -> Unit,
     val onDelete: () -> Unit,
     val onMoveLibrary: () -> Unit,
@@ -268,10 +267,12 @@ private fun PlaylistSecondaryActions(
                 Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, contentDescription = stringResource(R.string.add_all_to_playlist))
             }
         }
-        IconButton(onClick = actions.onShare) {
-            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.share))
+        if (state.canShare) {
+            IconButton(onClick = actions.onShare) {
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.share))
+            }
         }
-        if (state.canEdit || state.canExport || state.isInMusicLibrary != null) PlaylistOverflowMenu(state, actions)
+        if (state.canEdit || state.isInMusicLibrary != null) PlaylistOverflowMenu(state, actions)
     }
 }
 
@@ -286,16 +287,6 @@ private fun PlaylistOverflowMenu(
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            if (state.canExport) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.export_playlist_action)) },
-                    leadingIcon = { Icon(Icons.Outlined.SaveAs, contentDescription = null) },
-                    onClick = {
-                        open = false
-                        actions.onExport()
-                    },
-                )
-            }
             state.isInMusicLibrary?.let { inMusic ->
                 DropdownMenuItem(
                     text = { Text(stringResource(if (inMusic) R.string.playlist_move_to_videos else R.string.playlist_move_to_music)) },

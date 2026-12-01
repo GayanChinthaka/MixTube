@@ -18,7 +18,6 @@ import com.pokerlanka.flow.data.repository.YouTubeRepository
 import com.pokerlanka.flow.innertube.YouTube
 import com.pokerlanka.flow.network.AppProxyManager
 import com.pokerlanka.flow.network.VpnStateMonitor
-import com.pokerlanka.flow.notification.AutoBackupWorker
 import com.pokerlanka.flow.notification.BackgroundCheckScheduler
 import com.pokerlanka.flow.notification.NotificationHelper
 import com.pokerlanka.flow.player.PlaybackShutdown
@@ -148,7 +147,6 @@ class FlowApplication :
         }
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             FlowNeuroEngine.getInstance(this@FlowApplication).aiListMatcher = aiList::currentMatcher
-            launch { AutoBackupWorker.keepScheduled(this@FlowApplication) }
             BackgroundCheckScheduler.follow(this@FlowApplication, playerPreferences)
         }
         SleepTimerManager.attachExitCallback { PlaybackShutdown.closeApp(this) }

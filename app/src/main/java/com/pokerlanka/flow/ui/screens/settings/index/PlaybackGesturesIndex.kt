@@ -11,7 +11,6 @@ internal object PlaybackGesturesIndex {
         SettingEntry(
             key = "playback.double_tap_seek",
             title = R.string.player_settings_double_tap_seek,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -19,7 +18,6 @@ internal object PlaybackGesturesIndex {
         SettingEntry(
             key = "playback.seek_zone_width",
             title = R.string.player_settings_seek_zone_width,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -28,7 +26,6 @@ internal object PlaybackGesturesIndex {
             key = "playback.brightness_gesture",
             title = R.string.player_appearance_brightness_gesture_title,
             summary = R.string.player_appearance_brightness_gesture_subtitle,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -45,7 +42,6 @@ internal object PlaybackGesturesIndex {
             key = "playback.volume_gesture",
             title = R.string.player_appearance_volume_gesture_title,
             summary = R.string.player_appearance_volume_gesture_subtitle,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -61,7 +57,6 @@ internal object PlaybackGesturesIndex {
         SettingEntry(
             key = "playback.speed_swipe",
             title = R.string.player_settings_speed_swipe,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -77,7 +72,6 @@ internal object PlaybackGesturesIndex {
             key = "playback.seek_gesture",
             title = R.string.player_appearance_seek_gesture_title,
             summary = R.string.player_appearance_seek_gesture_subtitle,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -86,7 +80,6 @@ internal object PlaybackGesturesIndex {
             key = "playback.more_videos_gesture",
             title = R.string.player_appearance_more_videos_gesture_title,
             summary = R.string.player_appearance_more_videos_gesture_subtitle,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )
@@ -95,7 +88,6 @@ internal object PlaybackGesturesIndex {
             key = "playback.chapter_skip_gesture",
             title = R.string.player_appearance_chapter_skip_gesture_title,
             summary = R.string.player_appearance_chapter_skip_gesture_subtitle,
-            keywords = R.string.settings_keywords_gestures,
             section = R.string.player_appearance_gestures_header,
             destination = page,
         )

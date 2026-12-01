@@ -14,7 +14,6 @@ import com.pokerlanka.flow.ui.screens.settings.appearance.player.PlayerAppearanc
 import com.pokerlanka.flow.ui.screens.settings.appearance.theme.CustomThemeEditorScreen
 import com.pokerlanka.flow.ui.screens.settings.appearance.theme.CustomThemesScreen
 import com.pokerlanka.flow.ui.screens.settings.appearance.theme.ThemeScreen
-import com.pokerlanka.flow.ui.screens.settings.backup.BackupScreen
 import com.pokerlanka.flow.ui.screens.settings.content.ContentSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.content.LibrarySettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.downloads.DownloadSettingsScreen
@@ -115,10 +114,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.INTEGRATIONS -> {
             IntegrationsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-        }
-
-        SettingsDestination.BACKUP -> {
-            BackupScreen(onBack = onBack, highlight = target.highlight, tab = target.tab)
         }
 
         SettingsDestination.SYNC -> {

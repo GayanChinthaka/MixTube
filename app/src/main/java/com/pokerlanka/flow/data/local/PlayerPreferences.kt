@@ -400,7 +400,7 @@ class PlayerPreferences(
         val DATE_MODE_DESCRIPTION = stringPreferencesKey("date_mode_description")
     }
 
-    /** Keys kept in the device store and shared by every profile; see DevicePreferencesStore.kt. */
+    /** Keys kept in the device store; see DevicePreferencesStore.kt. */
     private object DeviceKeys {
         private val names = mutableSetOf<String>()
 
@@ -546,9 +546,6 @@ class PlayerPreferences(
         val UNPLAYABLE_VIDEO_IDS = device(stringPreferencesKey("unplayable_video_ids"))
 
         // Auto-backup settings
-        val AUTO_BACKUP_FREQUENCY = device(stringPreferencesKey("auto_backup_frequency"))
-        val AUTO_BACKUP_FOLDER_URI = device(stringPreferencesKey("auto_backup_folder_uri"))
-        val AUTO_BACKUP_TYPE = device(stringPreferencesKey("auto_backup_type"))
 
         // Volume boost: opt-in, default off
         val ALLOW_VOLUME_BOOST = device(booleanPreferencesKey("allow_volume_boost"))
@@ -4210,53 +4207,6 @@ class PlayerPreferences(
         }
     }
 
-    // AUTO-BACKUP SETTINGS
-    val autoBackupFrequency: Flow<LocalDataManager.AutoBackupFrequency> =
-        context.devicePreferencesDataStore.data
-            .map { preferences ->
-                runCatching {
-                    LocalDataManager.AutoBackupFrequency.valueOf(
-                        preferences[DeviceKeys.AUTO_BACKUP_FREQUENCY] ?: LocalDataManager.AutoBackupFrequency.NONE.name,
-                    )
-                }.getOrDefault(LocalDataManager.AutoBackupFrequency.NONE)
-            }
-
-    suspend fun setAutoBackupFrequency(frequency: LocalDataManager.AutoBackupFrequency) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.AUTO_BACKUP_FREQUENCY] = frequency.name
-        }
-    }
-
-    val autoBackupFolderUri: Flow<String?> =
-        context.devicePreferencesDataStore.data
-            .map { preferences -> preferences[DeviceKeys.AUTO_BACKUP_FOLDER_URI]?.takeIf { it.isNotBlank() } }
-
-    suspend fun setAutoBackupFolderUri(uri: String?) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            if (uri != null) {
-                preferences[DeviceKeys.AUTO_BACKUP_FOLDER_URI] = uri
-            } else {
-                preferences.remove(DeviceKeys.AUTO_BACKUP_FOLDER_URI)
-            }
-        }
-    }
-
-    val autoBackupType: Flow<LocalDataManager.AutoBackupType> =
-        context.devicePreferencesDataStore.data
-            .map { preferences ->
-                runCatching {
-                    LocalDataManager.AutoBackupType.valueOf(
-                        preferences[DeviceKeys.AUTO_BACKUP_TYPE] ?: LocalDataManager.AutoBackupType.APP_DATA.name,
-                    )
-                }.getOrDefault(LocalDataManager.AutoBackupType.APP_DATA)
-            }
-
-    suspend fun setAutoBackupType(type: LocalDataManager.AutoBackupType) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.AUTO_BACKUP_TYPE] = type.name
-        }
-    }
-
     /** Whether a watch may be written to history: paused history and Deep Flow both stop it. */
     suspend fun isWatchHistorySavingBlocked(): Boolean =
         watchHistoryPaused.first() || (isDeepFlowCurrentlyActive() && !isDeepFlowSaveToHistoryEnabled())
@@ -4318,7 +4268,7 @@ class PlayerPreferences(
 }
 
 /**
- * The settings a backup carries. Device keys were copied out of the profile store, not moved, so the profile store's
+ * The settings a backup carries. Device keys were copied out of player_preferences, not moved, so player_preferences'
  * own copies of them are stale and only the device store's count.
  */
 internal fun exportedPreferences(

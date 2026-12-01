@@ -51,13 +51,11 @@ import com.pokerlanka.flow.ui.components.shared.FlowSidePanes
 import com.pokerlanka.flow.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import com.pokerlanka.flow.ui.components.shared.rememberFlowPaneState
 import com.pokerlanka.flow.ui.components.shared.rememberShareLinksWithoutText
-import com.pokerlanka.flow.utils.PLAYLIST_FILE_MIME_TYPE
 import com.pokerlanka.flow.utils.filterBySearch
 import com.pokerlanka.flow.utils.holdsPendingOrder
 import com.pokerlanka.flow.utils.movedByKey
 import com.pokerlanka.flow.utils.movedToEdge
 import com.pokerlanka.flow.utils.sharePlaylist
-import com.pokerlanka.flow.utils.sharePlaylistFile
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -94,10 +92,6 @@ fun PlaylistDetailScreen(
             if (isSearching) displayVideos.withIndex().associate { (index, video) -> video.id to index + 1 } else emptyMap()
         }
     val scope = rememberCoroutineScope()
-    val exportLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PLAYLIST_FILE_MIME_TYPE)) { target ->
-            target?.let(viewModel::exportTo)
-        }
     val listState = rememberLazyListState()
     val panes = rememberFlowPaneState()
     val twoPane = panes.showsSidePane
@@ -201,21 +195,7 @@ fun PlaylistDetailScreen(
             },
             onSaveToggle = { if (uiState.isSaved) viewModel.unsaveFromLibrary() else viewModel.saveToLibrary() },
             onAddAll = { dialog = PlaylistDialog.AddAll },
-            onShare = {
-                if (!isUserCreated) {
-                    sharePlaylist(context, viewModel.playlistId, uiState.playlistName, shareLinkOnly)
-                } else {
-                    scope.launch {
-                        val file = viewModel.shareableFile()
-                        if (file != null) {
-                            sharePlaylistFile(context, file, uiState.playlistName)
-                        } else {
-                            quickActions.announce(context.getString(R.string.playlist_share_failed))
-                        }
-                    }
-                }
-            },
-            onExport = { exportLauncher.launch(viewModel.exportFileName) },
+            onShare = { sharePlaylist(context, viewModel.playlistId, uiState.playlistName, shareLinkOnly) },
             onEdit = { dialog = PlaylistDialog.Edit },
             onDelete = { dialog = PlaylistDialog.Delete },
             onMoveLibrary = viewModel::moveToOtherLibrary,

@@ -101,18 +101,6 @@ fun SubscriptionsScreen(
     }
     BackHandler(enabled = isManagingSubs, onBack = closeManage)
 
-    val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            uri?.let {
-                viewModel.importNewPipeBackup(it)
-                scope.launch {
-                    snackbarHostState.showSnackbar(context.getString(R.string.importing_from_backup))
-                }
-            }
-        }
-
-    LaunchedEffect(viewModel) { viewModel.importMessages.collect { snackbarHostState.showSnackbar(it) } }
-
     val channels = rememberSubscriptionChannels(uiState)
     val sortedChannels = channels.sorted
     val topChannels = channels.quickAccess
@@ -169,12 +157,6 @@ fun SubscriptionsScreen(
                                     )
                                 }
                             }
-                        }
-                        IconButton(onClick = { importLauncher.launch("application/json") }) {
-                            Icon(
-                                imageVector = Icons.Default.Upload,
-                                contentDescription = stringResource(R.string.import_newpipe_backup),
-                            )
                         }
                     },
                 )

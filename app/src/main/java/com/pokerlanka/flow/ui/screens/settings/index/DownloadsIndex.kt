@@ -15,13 +15,11 @@ internal object DownloadsIndex {
         section: Int,
         summary: Int? = null,
         availability: SettingAvailability = SettingAvailability.Always,
-        keywords: Int = R.string.settings_keywords_downloads,
     ) = SettingEntry(
         key = "downloads.$key",
         title = title,
         summary = summary,
         section = section,
-        keywords = keywords,
         availability = availability,
         destination = page,
     )
@@ -29,7 +27,7 @@ internal object DownloadsIndex {
     private fun cacheEntry(
         key: String,
         title: Int,
-    ) = entry(key, title, R.string.cache_group_header, keywords = R.string.settings_keywords_cache)
+    ) = entry(key, title, R.string.cache_group_header)
 
     val videoLocation = entry("video_location", R.string.video_download_location_label, R.string.storage_header)
     val musicLocation = entry("music_location", R.string.music_download_location_label, R.string.storage_header)

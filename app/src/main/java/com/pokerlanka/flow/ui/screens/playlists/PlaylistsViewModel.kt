@@ -6,9 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.local.PlaylistRepository
 import com.pokerlanka.flow.data.model.PlaylistInfo
-import com.pokerlanka.flow.data.playlist.PlaylistImport
 import com.pokerlanka.flow.data.playlist.PlaylistListOrder
-import com.pokerlanka.flow.data.playlist.PlaylistTransfer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +22,6 @@ class PlaylistsViewModel
     @Inject
     constructor(
         private val repository: PlaylistRepository,
-        private val transfer: PlaylistTransfer,
         private val preferences: PlayerPreferences,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(PlaylistsUiState(isLoading = true))
@@ -69,15 +66,6 @@ class PlaylistsViewModel
                 )
             }
         }
-
-        /** Imports the playlist files or zips at [sources]; the result says what to tell the viewer and where to go. */
-        suspend fun importPlaylists(
-            sources: List<Uri>,
-            fallbackName: String,
-        ): PlaylistImport = transfer.importAll(sources, fallbackName)
-
-        /** Saves every playlist into [target] as one zip; null when it could not be written, else how many it holds. */
-        suspend fun exportAll(target: Uri): Int? = transfer.writeLibraryTo(target)
 
         fun setListOrder(order: PlaylistListOrder) {
             viewModelScope.launch { preferences.setPlaylistListOrder(order) }

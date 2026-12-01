@@ -56,17 +56,12 @@ class LocalDataManager
             private val MARQUEE_ENABLED = booleanPreferencesKey("marquee_enabled")
             private val CLASSIC_LOADING_INDICATOR = booleanPreferencesKey("classic_loading_indicator")
 
-            val AUTO_BACKUP_LAST_RUN =
-                androidx.datastore.preferences.core
-                    .longPreferencesKey("auto_backup_last_run")
-
-            /** Keys kept in the device store and shared by every profile; see DevicePreferencesStore.kt. */
+            /** Keys kept in the device store; see DevicePreferencesStore.kt. */
             internal val DEVICE_KEY_NAMES =
                 setOf(
                     LAST_UPDATE_CHECK.name,
                     UPDATE_SKIPPED_VERSION.name,
                     UPDATE_NOTIFIED_VERSION.name,
-                    AUTO_BACKUP_LAST_RUN.name,
                 )
 
             /** Theme names restore rebuilds itself, normalising old theme modes and folding legacy palettes into one theme. */
@@ -105,10 +100,6 @@ class LocalDataManager
                         .associate { it.name to "legacy; the player settings own these names now" } +
                     DEVICE_KEY_NAMES.associateWith { "device state, kept in the device store" }
         }
-
-        enum class AutoBackupFrequency { NONE, DAILY, WEEKLY, MONTHLY }
-
-        enum class AutoBackupType { APP_DATA, BRAIN, MASTER }
 
         // Update Settings
         val lastUpdateCheck: Flow<Long> =
@@ -506,16 +497,5 @@ class LocalDataManager
                 decodeLegacyCustomPalettes(backup.strings["custom_theme_palettes_v2"], backup.strings["custom_theme_colors"])
                     ?: return null
             return listOf(legacyCustomTheme(legacy, LEGACY_CUSTOM_THEME_ID, context.getString(R.string.settings_custom_theme_default_name)))
-        }
-
-        val autoBackupLastRun: Flow<Long> =
-            context.devicePreferencesDataStore.data.map { prefs ->
-                prefs[AUTO_BACKUP_LAST_RUN] ?: 0L
-            }
-
-        suspend fun setAutoBackupLastRun(timestamp: Long) {
-            context.devicePreferencesDataStore.edit { prefs ->
-                prefs[AUTO_BACKUP_LAST_RUN] = timestamp
-            }
         }
     }

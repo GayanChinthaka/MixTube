@@ -6,8 +6,6 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.data.engagement.LikedMediaUseCase
 import com.pokerlanka.flow.data.local.LikedVideoInfo
@@ -21,8 +19,6 @@ import com.pokerlanka.flow.data.migration.WatchLaterMetadataMigrator
 import com.pokerlanka.flow.data.model.PlaylistInfo
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.data.music.YouTubeMusicService
-import com.pokerlanka.flow.data.playlist.PlaylistFileCodec
-import com.pokerlanka.flow.data.playlist.PlaylistTransfer
 import com.pokerlanka.flow.data.repository.RemotePlaylistPage
 import com.pokerlanka.flow.data.repository.YouTubePlaylistRepository
 import com.pokerlanka.flow.data.repository.YouTubeRepository
@@ -34,6 +30,8 @@ import com.pokerlanka.flow.ui.components.library.PlaylistSortOrder
 import com.pokerlanka.flow.ui.components.library.sortedForPlaylist
 import com.pokerlanka.flow.ui.components.shared.quickactions.QuickActionUndo
 import com.pokerlanka.flow.utils.PerformanceDispatcher
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -73,7 +71,6 @@ class PlaylistDetailViewModel
         private val downloadQueuer: BackgroundDownloadQueuer,
         private val watchLaterMetadataMigrator: WatchLaterMetadataMigrator,
         private val watchLaterCleanup: WatchLaterCleanup,
-        private val transfer: PlaylistTransfer,
         private val likedVideos: LikedVideosRepository,
         private val likedMedia: LikedMediaUseCase,
         private val collections: DownloadedCollections,
@@ -251,23 +248,6 @@ class PlaylistDetailViewModel
             viewModelScope.launch {
                 _messages.send(createVideoPlaylistAndMerge(repository, _uiState.value.videos, name, description))
             }
-        }
-
-        /** The name offered when the viewer saves this playlist as a file. */
-        val exportFileName: String get() = PlaylistFileCodec.fileName(_uiState.value.playlistName)
-
-        fun exportTo(target: Uri) {
-            viewModelScope.launch {
-                val state = _uiState.value
-                val saved = transfer.writeTo(target, state.playlistName, state.description, state.videos)
-                _messages.send(PlaylistUiMessage(stringRes = if (saved) R.string.playlist_exported else R.string.playlist_export_failed))
-            }
-        }
-
-        /** This playlist as a file another app can read, or null when it could not be written. */
-        suspend fun shareableFile(): Uri? {
-            val state = _uiState.value
-            return transfer.shareableCopy(state.playlistName, state.description, state.videos)
         }
 
         /** The videos a "Download all" starts with unpicked, once the first page is in; null for an empty playlist. */

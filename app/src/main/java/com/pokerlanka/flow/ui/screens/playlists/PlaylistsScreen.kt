@@ -36,9 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.backup.ExportKind
 import com.pokerlanka.flow.data.model.PlaylistInfo
-import com.pokerlanka.flow.data.playlist.PlaylistImport
 import com.pokerlanka.flow.data.playlist.PlaylistListOrder
 import com.pokerlanka.flow.ui.components.layout.LocalFlowBottomInsets
 import com.pokerlanka.flow.ui.components.layout.floatAboveBottomChrome
@@ -46,18 +44,15 @@ import com.pokerlanka.flow.ui.components.layout.topbar.FlowTopBar
 import com.pokerlanka.flow.ui.components.library.PlaylistCreationFabMenu
 import com.pokerlanka.flow.ui.components.library.PlaylistLibraryFilterRow
 import com.pokerlanka.flow.ui.components.library.PlaylistOwnershipFilter
-import com.pokerlanka.flow.ui.components.library.message
 import com.pokerlanka.flow.ui.components.shared.CollectionEditDialog
 import com.pokerlanka.flow.ui.components.shared.DeleteCollectionDialog
 import com.pokerlanka.flow.ui.components.shared.MediaKind
 import com.pokerlanka.flow.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import com.pokerlanka.flow.utils.PLAYLIST_FILE_MIME_TYPE
 import kotlinx.coroutines.launch
 
 private val FabMenuPadding = 16.dp
 
 // Some file pickers label a .json file as plain text or a generic binary.
-private val PlaylistFileTypes = arrayOf(PLAYLIST_FILE_MIME_TYPE, ExportKind.PLAYLISTS.mimeType, "text/plain", "application/octet-stream")
 
 /** The video playlists: the ones made here and the ones saved from YouTube. */
 @Composable
@@ -88,41 +83,6 @@ fun PlaylistsScreen(
     val context = LocalContext.current
     val quickActions = sharedQuickActionsViewModel()
     val scope = rememberCoroutineScope()
-    val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-            if (uris.isEmpty()) return@rememberLauncherForActivityResult
-            scope.launch {
-                val result = viewModel.importPlaylists(uris, context.getString(R.string.imported_playlist_default_name))
-                quickActions.announce(result.message(context))
-                if (result is PlaylistImport.Imported) {
-                    val info =
-                        PlaylistInfo(
-                            id = result.playlistId,
-                            name = result.name,
-                            description = "",
-                            videoCount = result.videoCount,
-                            thumbnailUrl = "",
-                            isPrivate = true,
-                            createdAt = System.currentTimeMillis(),
-                        )
-                    onVideoPlaylistClick(info)
-                }
-            }
-        }
-    val exportLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportKind.PLAYLISTS.mimeType)) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            scope.launch {
-                val count = viewModel.exportAll(uri)
-                quickActions.announce(
-                    if (count == null) {
-                        context.getString(R.string.playlists_export_failed)
-                    } else {
-                        context.resources.getQuantityString(R.plurals.playlists_exported, count, count)
-                    },
-                )
-            }
-        }
 
     BackHandler(enabled = isReordering) { reordering = false }
 
@@ -218,8 +178,6 @@ fun PlaylistsScreen(
             if (!isReordering) {
                 PlaylistCreationFabMenu(
                     onCreateVideo = { creating = true },
-                    onImport = { importLauncher.launch(PlaylistFileTypes) },
-                    onExportAll = { exportLauncher.launch(ExportKind.PLAYLISTS.fileName()) },
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)

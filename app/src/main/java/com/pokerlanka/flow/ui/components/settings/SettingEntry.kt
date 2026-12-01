@@ -4,13 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 
 /**
- * One option in Settings, declared once. The row on its page is drawn from this entry and the
- * settings search runs over it, so the two cannot disagree about what an option is called or where
- * it lives.
+ * One option in Settings, declared once. The row on its page is drawn from this entry.
  *
- * @param key stable id; also the lazy-list key of the option's row, which is how a search result
- *   finds the row to scroll to.
- * @param keywords a translatable, comma-separated list of other words people search with.
+ * @param key stable id; also the lazy-list key of the option's row, which is how a highlight finds the row to scroll to.
  * @param revealVia the key of the row to highlight instead while this option is hidden behind it,
  *   such as a switch that has to be on first.
  */
@@ -20,7 +16,6 @@ data class SettingEntry(
     @StringRes val title: Int,
     val destination: SettingsDestination,
     @StringRes val summary: Int? = null,
-    @StringRes val keywords: Int? = null,
     @StringRes val section: Int? = null,
     val tab: String? = null,
     val revealVia: String? = null,

@@ -19,7 +19,6 @@ internal object NotificationsIndex {
         title = title,
         summary = summary,
         section = section,
-        keywords = R.string.settings_keywords_notifications,
         availability = availability,
         destination = page,
     )

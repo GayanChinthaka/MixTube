@@ -12,14 +12,12 @@ internal object IntegrationsIndex {
             key = "integrations.sponsorblock",
             title = R.string.player_settings_sponsorblock,
             summary = R.string.player_settings_sponsorblock_subtitle,
-            keywords = R.string.settings_keywords_sponsorblock,
             destination = page,
         )
     val segments =
         SettingEntry(
             key = "integrations.sponsorblock.segments",
             title = R.string.sb_segments_header,
-            keywords = R.string.settings_keywords_sponsorblock,
             revealVia = sponsorBlock.key,
             destination = page,
         )
@@ -62,7 +60,6 @@ internal object IntegrationsIndex {
             key = "integrations.dearrow",
             title = R.string.player_settings_dearrow,
             summary = R.string.player_settings_dearrow_subtitle,
-            keywords = R.string.settings_keywords_dearrow,
             destination = page,
         )
     val deArrowRandomFrame =
@@ -94,7 +91,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_list.block",
             title = R.string.ai_list_block_title,
             summary = R.string.ai_list_block_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )
@@ -103,7 +99,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_list.warn",
             title = R.string.ai_list_warn_title,
             summary = R.string.ai_list_warn_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )
@@ -112,7 +107,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_music.block",
             title = R.string.ai_music_block_title,
             summary = R.string.ai_music_block_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )
@@ -120,7 +114,6 @@ internal object IntegrationsIndex {
         SettingEntry(
             key = "integrations.ai_list.server",
             title = R.string.ai_list_source_title,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )
@@ -129,7 +122,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_music.source.soul",
             title = R.string.ai_music_attribution_soul_title,
             summary = R.string.ai_music_attribution_soul_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )
@@ -138,7 +130,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_music.source.blocker",
             title = R.string.ai_music_attribution_blocker_title,
             summary = R.string.ai_music_attribution_blocker_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )
@@ -147,7 +138,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_list.report",
             title = R.string.ai_report_enabled_title,
             summary = R.string.ai_report_enabled_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_report_header,
             destination = page,
         )
@@ -155,7 +145,6 @@ internal object IntegrationsIndex {
         SettingEntry(
             key = "integrations.ai_list.report_name",
             title = R.string.ai_report_name_title,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_report_header,
             destination = page,
         )
@@ -164,7 +153,6 @@ internal object IntegrationsIndex {
             key = "integrations.ai_list.source",
             title = R.string.ai_list_attribution_title,
             summary = R.string.ai_list_attribution_summary,
-            keywords = R.string.settings_keywords_ai_list,
             section = R.string.ai_list_title,
             destination = page,
         )

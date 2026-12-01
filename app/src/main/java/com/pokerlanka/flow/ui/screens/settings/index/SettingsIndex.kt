@@ -23,7 +23,6 @@ internal object SettingsIndex {
             ContentIndex.all +
             LibrarySectionsIndex.all +
             IntegrationsIndex.all +
-            BackupIndex.all +
             AccountIndex.all +
             DownloadsIndex.all +
             LocalMediaIndex.all +

@@ -11,7 +11,6 @@ internal object LanguageRegionIndex {
         SettingEntry(
             key = "language_region.app_language",
             title = R.string.settings_item_app_language,
-            keywords = R.string.settings_keywords_language,
             destination = page,
         )
     val contentLanguage =
@@ -19,7 +18,6 @@ internal object LanguageRegionIndex {
             key = "language_region.content_language",
             title = R.string.music_content_language_title,
             summary = R.string.settings_content_language_summary,
-            keywords = R.string.settings_keywords_language,
             destination = page,
         )
     val contentCountry =
@@ -27,7 +25,6 @@ internal object LanguageRegionIndex {
             key = "language_region.content_country",
             title = R.string.music_content_country_title,
             summary = R.string.settings_content_country_summary,
-            keywords = R.string.settings_keywords_region,
             destination = page,
         )
 
@@ -36,7 +33,6 @@ internal object LanguageRegionIndex {
             key = "language_region.original_titles",
             title = R.string.settings_original_titles,
             summary = R.string.settings_original_titles_summary,
-            keywords = R.string.settings_keywords_original_titles,
             destination = page,
         )
 
@@ -44,7 +40,6 @@ internal object LanguageRegionIndex {
         SettingEntry(
             key = "language_region.translate_with",
             title = R.string.settings_translate_with,
-            keywords = R.string.settings_keywords_translation,
             destination = page,
         )
     val translationServer =
@@ -52,14 +47,12 @@ internal object LanguageRegionIndex {
             key = "language_region.translation_server",
             title = R.string.translation_server_title,
             summary = R.string.settings_translation_server_summary,
-            keywords = R.string.settings_keywords_translation,
             destination = page,
         )
     val translateTo =
         SettingEntry(
             key = "language_region.translate_to",
             title = R.string.settings_translate_to,
-            keywords = R.string.settings_keywords_translation,
             destination = page,
         )
 

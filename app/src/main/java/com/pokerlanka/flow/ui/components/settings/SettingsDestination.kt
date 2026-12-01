@@ -32,7 +32,6 @@ enum class SettingsDestination(
     CONTENT("content", R.string.settings_content_title),
     LIBRARY("library", R.string.library, CONTENT),
     INTEGRATIONS("integrations", R.string.settings_integrations_title),
-    BACKUP("backup", R.string.settings_backup_title),
     SYNC("sync", R.string.sync_devices_title),
     ACCOUNT("account", R.string.youtube_account_title),
     HISTORY("history", R.string.settings_history_title),
@@ -61,9 +60,6 @@ enum class SettingsDestination(
 object SettingsTabs {
     const val QUALITY_VIDEO = "video"
     const val QUALITY_SHORTS = "shorts"
-    const val BACKUP_EXPORT = "export"
-    const val BACKUP_IMPORT = "import"
-    const val BACKUP_AUTO = "auto"
 }
 
 /**

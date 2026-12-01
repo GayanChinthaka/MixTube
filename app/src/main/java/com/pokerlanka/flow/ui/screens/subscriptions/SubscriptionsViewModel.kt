@@ -3,7 +3,6 @@ package com.pokerlanka.flow.ui.screens.subscriptions
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.pokerlanka.flow.data.backup.BackupCoordinator
 import com.pokerlanka.flow.data.engagement.FeedInvalidationBus
 import com.pokerlanka.flow.data.innertube.SubscriptionRefreshStage
 import com.pokerlanka.flow.data.local.ChannelSubscription
@@ -58,7 +57,6 @@ class SubscriptionsViewModel
         private val subscriptionGroupDao: SubscriptionGroupDao,
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
         private val neuroEngine: FlowNeuroEngine,
-        private val backupCoordinator: BackupCoordinator,
         private val watchHistoryDao: WatchHistoryDao,
     ) : ViewModel() {
         companion object {
@@ -477,15 +475,6 @@ class SubscriptionsViewModel
         private fun savePins(pins: List<String>) {
             _uiState.update { it.copy(pinnedChannelIds = pins) }
             viewModelScope.launch(PerformanceDispatcher.diskIO) { playerPreferences.setSubscriptionPinnedChannels(pins.toPinnedStorage()) }
-        }
-
-        private val _importMessages = EventChannel<String>(EventChannel.BUFFERED)
-        val importMessages = _importMessages.receiveAsFlow()
-
-        fun importNewPipeBackup(uri: android.net.Uri) {
-            viewModelScope.launch {
-                backupCoordinator.importNewPipeForResult(uri).takeIf { it.isNotEmpty() }?.let { _importMessages.send(it) }
-            }
         }
 
         /** Explicit user refresh: every channel shown, regardless of how recently it was fetched. */
