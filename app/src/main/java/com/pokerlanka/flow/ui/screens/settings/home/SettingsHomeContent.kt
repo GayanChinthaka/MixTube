@@ -16,7 +16,6 @@ import com.pokerlanka.flow.ui.components.settings.switch
 import com.pokerlanka.flow.ui.components.shared.DeepFlowState
 import com.pokerlanka.flow.ui.components.shared.FlowNavRow
 import com.pokerlanka.flow.ui.components.shared.FlowSwitchRow
-import com.pokerlanka.flow.ui.components.shared.deepFlowStatus
 import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.HomeIndex
 
@@ -33,7 +32,6 @@ internal data class SettingsHomeState(
 internal class SettingsHomeActions(
     val onOpen: (SettingsTarget) -> Unit,
     val onDeepFlowChange: (Boolean) -> Unit,
-    val onDurationClick: () -> Unit,
     val onSaveHistoryChange: (Boolean) -> Unit,
     val onShowOnSearchChange: (Boolean) -> Unit,
     val onCheckForUpdates: () -> Unit,
@@ -60,19 +58,10 @@ internal fun SettingsListScope.homeContent(
         row(HomeIndex.deepFlow.key) { shape ->
             FlowSwitchRow(
                 title = stringResource(HomeIndex.deepFlow.title),
-                supportingText = deepFlowStatus(state.deepFlow) ?: stringResource(R.string.deep_flow_mode_subtitle),
+                supportingText = stringResource(R.string.deep_flow_mode_subtitle),
                 checked = state.deepFlow.active,
                 onCheckedChange = actions.onDeepFlowChange,
                 leadingIcon = HomeRowIcons.DeepFlow,
-                shape = shape,
-            )
-        }
-        row(HomeIndex.deepFlowDuration.key) { shape ->
-            FlowNavRow(
-                title = stringResource(HomeIndex.deepFlowDuration.title),
-                supportingText = deepFlowDurationLabel(state.deepFlow.expireHours),
-                onClick = actions.onDurationClick,
-                leadingIcon = HomeRowIcons.DeepFlowDuration,
                 shape = shape,
             )
         }

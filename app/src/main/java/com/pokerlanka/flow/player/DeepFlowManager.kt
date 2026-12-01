@@ -2,33 +2,19 @@ package com.pokerlanka.flow.player
 
 import android.content.Context
 import com.pokerlanka.flow.R
-import com.pokerlanka.flow.data.local.DEEP_FLOW_NEVER_EXPIRES_HOURS
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 object DeepFlowManager {
-    private enum class DisableReason {
-        Manual,
-        Timer
-    }
-
-    private data class DeepFlowSnapshot(
-        val active: Boolean,
-        val activatedAt: Long,
-        val expireHours: Int
-    )
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
@@ -37,7 +23,6 @@ object DeepFlowManager {
     private var observerJob: Job? = null
     private var observedContext: Context? = null
     private var lastKnownActive: Boolean? = null
-    private var pendingDisableReason: DisableReason? = null
 
     fun initialize(context: Context) {
         val appContext = context.applicationContext
@@ -47,39 +32,19 @@ object DeepFlowManager {
         observerJob?.cancel()
 
         val preferences = PlayerPreferences(appContext)
-        observerJob = scope.launch {
-            combine(
-                preferences.deepFlowActive,
-                preferences.deepFlowActivatedAt,
-                preferences.deepFlowExpireHours
-            ) { active, activatedAt, expireHours ->
-                DeepFlowSnapshot(active, activatedAt, expireHours)
-            }.collectLatest { snapshot ->
-                val previousActive = lastKnownActive
-                if (previousActive != null && previousActive != snapshot.active) {
-                    pauseCurrentVideoIfNeeded()
-                    _messages.emit(appContext.deepFlowMessage(snapshot.active, pendingDisableReason))
-                    pendingDisableReason = null
+        observerJob =
+            scope.launch {
+                preferences.deepFlowActive.collectLatest { active ->
+                    val previousActive = lastKnownActive
+                    if (previousActive != null && previousActive != active) {
+                        pauseCurrentVideoIfNeeded()
+                        _messages.emit(
+                            appContext.getString(if (active) R.string.deep_flow_enabled_message else R.string.deep_flow_disabled_message),
+                        )
+                    }
+                    lastKnownActive = active
                 }
-                lastKnownActive = snapshot.active
-
-                if (!snapshot.active || snapshot.activatedAt == 0L || snapshot.expireHours == DEEP_FLOW_NEVER_EXPIRES_HOURS) {
-                    return@collectLatest
-                }
-
-                val expiresAt = snapshot.activatedAt + snapshot.expireHours * 3_600_000L
-                val remainingMs = expiresAt - System.currentTimeMillis()
-                if (remainingMs <= 0L) {
-                    pendingDisableReason = DisableReason.Timer
-                    preferences.setDeepFlowActive(false)
-                    return@collectLatest
-                }
-
-                delay(remainingMs)
-                pendingDisableReason = DisableReason.Timer
-                preferences.setDeepFlowActive(false)
             }
-        }
     }
 
     suspend fun toggle(context: Context): Boolean {
@@ -89,12 +54,14 @@ object DeepFlowManager {
         return nextEnabled
     }
 
-    suspend fun setEnabled(context: Context, enabled: Boolean): Boolean {
+    suspend fun setEnabled(
+        context: Context,
+        enabled: Boolean,
+    ): Boolean {
         val preferences = PlayerPreferences(context.applicationContext)
         val currentEnabled = preferences.deepFlowActive.first()
         if (currentEnabled == enabled) return enabled
 
-        pendingDisableReason = if (enabled) null else DisableReason.Manual
         preferences.setDeepFlowActive(enabled)
         return enabled
     }
@@ -106,14 +73,6 @@ object DeepFlowManager {
         val shouldPause = hasActiveVideo && (playerState.isPlaying || playerState.isBuffering || playerState.playWhenReady)
         if (shouldPause) {
             playerManager.pause()
-        }
-    }
-
-    private fun Context.deepFlowMessage(active: Boolean, disableReason: DisableReason?): String {
-        return when {
-            active -> getString(R.string.deep_flow_enabled_message)
-            disableReason == DisableReason.Timer -> getString(R.string.deep_flow_expired_message)
-            else -> getString(R.string.deep_flow_disabled_message)
         }
     }
 }

@@ -17,13 +17,6 @@ internal object HomeIndex {
             section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val deepFlowDuration =
-        SettingEntry(
-            key = "home.deep_flow_duration",
-            title = R.string.deep_flow_expire_duration_title,
-            section = R.string.settings_flow_engine_header,
-            destination = home,
-        )
     val deepFlowHistory =
         SettingEntry(
             key = "home.deep_flow_history",
@@ -51,5 +44,5 @@ internal object HomeIndex {
         )
 
     /** All home-page settings that the search index should cover. */
-    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowOnSearch, checkForUpdates)
+    val all = listOf(deepFlow, deepFlowHistory, deepFlowOnSearch, checkForUpdates)
 }

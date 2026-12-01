@@ -3,14 +3,14 @@ package com.pokerlanka.flow.ui.screens.settings.home
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.update.AppRelease
 import com.pokerlanka.flow.data.update.UpdateRepository
 import com.pokerlanka.flow.player.DeepFlowManager
 import com.pokerlanka.flow.ui.components.shared.DeepFlowState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,12 +47,10 @@ class SettingsHomeViewModel
         val deepFlow: StateFlow<DeepFlowState> =
             combine(
                 playerPreferences.deepFlowActive,
-                playerPreferences.deepFlowActivatedAt,
-                playerPreferences.deepFlowExpireHours,
                 playerPreferences.deepFlowSaveToHistory,
                 playerPreferences.deepFlowOnSearch,
-            ) { active, activatedAt, expireHours, saveToHistory, onSearch ->
-                DeepFlowState(active, activatedAt, expireHours, saveToHistory, onSearch)
+            ) { active, saveToHistory, onSearch ->
+                DeepFlowState(active, saveToHistory, onSearch)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
 
         private val _updateCheck = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
@@ -60,10 +58,6 @@ class SettingsHomeViewModel
 
         fun setDeepFlowEnabled(enabled: Boolean) {
             viewModelScope.launch { DeepFlowManager.setEnabled(context, enabled) }
-        }
-
-        fun setDeepFlowExpireHours(hours: Int) {
-            viewModelScope.launch { playerPreferences.setDeepFlowExpireHours(hours) }
         }
 
         fun setDeepFlowSaveToHistory(enabled: Boolean) {

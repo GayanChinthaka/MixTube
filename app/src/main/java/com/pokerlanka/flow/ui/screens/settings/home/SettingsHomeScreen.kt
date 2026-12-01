@@ -53,7 +53,6 @@ internal fun SettingsHomeScreen(
 
     var query by rememberSaveable { mutableStateOf("") }
     var highlight by remember { mutableStateOf<String?>(null) }
-    var showDurationDialog by rememberSaveable { mutableStateOf(false) }
 
     val checkingLabel = stringResource(R.string.checking_for_updates)
     val searchable = rememberSearchableSettings()
@@ -110,25 +109,12 @@ internal fun SettingsHomeScreen(
                     SettingsHomeActions(
                         onOpen = onOpen,
                         onDeepFlowChange = viewModel::setDeepFlowEnabled,
-                        onDurationClick = { showDurationDialog = true },
                         onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
                         onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
                         onCheckForUpdates = viewModel::checkForUpdates,
                     ),
             )
         }
-    }
-
-    if (showDurationDialog) {
-        FlowChoiceDialog(
-            title = stringResource(R.string.deep_flow_dialog_title),
-            description = stringResource(R.string.deep_flow_dialog_body),
-            icon = Icons.Outlined.Timer,
-            options = DeepFlowDurations.map { FlowChoice(it, deepFlowDurationLabel(it)) },
-            selected = deepFlow.expireHours,
-            onSelect = viewModel::setDeepFlowExpireHours,
-            onDismiss = { showDurationDialog = false },
-        )
     }
 
     LaunchedEffect(updateCheck) {

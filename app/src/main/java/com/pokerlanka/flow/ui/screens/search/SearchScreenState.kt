@@ -147,10 +147,8 @@ fun rememberSearchState(viewModel: SearchViewModel): SearchScreenState {
             combine(
                 preferences.deepFlowOnSearch,
                 preferences.deepFlowActive,
-                preferences.deepFlowActivatedAt,
-                preferences.deepFlowExpireHours,
-            ) { onSearch, active, activatedAt, expireHours ->
-                DeepFlowState(active = active, activatedAt = activatedAt, expireHours = expireHours, showOnSearch = onSearch)
+            ) { onSearch, active ->
+                DeepFlowState(active = active, showOnSearch = onSearch)
             }
         }.collectAsStateWithLifecycle(DeepFlowState())
 

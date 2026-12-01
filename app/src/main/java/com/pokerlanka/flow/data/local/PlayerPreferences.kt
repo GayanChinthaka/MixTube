@@ -42,7 +42,6 @@ internal val Context.playerPreferencesDataStore: DataStore<Preferences> by safeP
     name = "player_preferences",
 )
 
-const val DEEP_FLOW_NEVER_EXPIRES_HOURS = 0
 private const val PLAYLIST_SORT_SEPARATOR = "|"
 private const val CHANNEL_SPEED_SEPARATOR = "|"
 const val CONTENT_LANGUAGE_FOLLOW_APP = "app"
@@ -381,8 +380,6 @@ class PlayerPreferences(
 
         // Deep Flow (Incognito / No-Engine) mode
         val DEEP_FLOW_ACTIVE = booleanPreferencesKey("deep_flow_active")
-        val DEEP_FLOW_ACTIVATED_AT = longPreferencesKey("deep_flow_activated_at")
-        val DEEP_FLOW_EXPIRE_HOURS = intPreferencesKey("deep_flow_expire_hours")
         val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
         val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
 
@@ -4183,14 +4180,6 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_FLOW_ACTIVE] ?: false }
 
-    val deepFlowActivatedAt: Flow<Long> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_ACTIVATED_AT] ?: 0L }
-
-    val deepFlowExpireHours: Flow<Int> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_EXPIRE_HOURS] ?: 4 }
-
     val deepFlowSaveToHistory: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false }
@@ -4218,17 +4207,6 @@ class PlayerPreferences(
     suspend fun setDeepFlowActive(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.DEEP_FLOW_ACTIVE] = enabled
-            if (enabled) {
-                preferences[Keys.DEEP_FLOW_ACTIVATED_AT] = System.currentTimeMillis()
-            } else {
-                preferences[Keys.DEEP_FLOW_ACTIVATED_AT] = 0L
-            }
-        }
-    }
-
-    suspend fun setDeepFlowExpireHours(hours: Int) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_FLOW_EXPIRE_HOURS] = hours
         }
     }
 
@@ -4283,20 +4261,7 @@ class PlayerPreferences(
     suspend fun isWatchHistorySavingBlocked(): Boolean =
         watchHistoryPaused.first() || (isDeepFlowCurrentlyActive() && !isDeepFlowSaveToHistoryEnabled())
 
-    suspend fun isDeepFlowCurrentlyActive(): Boolean {
-        val prefs = context.playerPreferencesDataStore.data.first()
-        val active = prefs[Keys.DEEP_FLOW_ACTIVE] ?: false
-        if (!active) return false
-        val activatedAt = prefs[Keys.DEEP_FLOW_ACTIVATED_AT] ?: 0L
-        val expireHours = prefs[Keys.DEEP_FLOW_EXPIRE_HOURS] ?: 4
-        if (expireHours == DEEP_FLOW_NEVER_EXPIRES_HOURS) return true
-        val elapsedHours = (System.currentTimeMillis() - activatedAt) / 3_600_000.0
-        val stillActive = elapsedHours < expireHours
-        if (!stillActive) {
-            setDeepFlowActive(false)
-        }
-        return stillActive
-    }
+    suspend fun isDeepFlowCurrentlyActive(): Boolean = context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_ACTIVE] ?: false
 
     suspend fun getExportData(): SettingsBackup {
         val device =

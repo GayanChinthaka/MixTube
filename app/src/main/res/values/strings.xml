@@ -523,35 +523,17 @@
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <string name="settings_flow_engine_header">Flow Engine</string>
-    <!-- Deep Flow Mode -->
-    <string name="deep_flow_mode_title">Deep Flow Mode</string>
+    <!-- Incognito Mode -->
+    <string name="deep_flow_mode_title">Incognito Mode</string>
     <string name="deep_flow_mode_subtitle">Pause learning and search history</string>
-    <string name="deep_flow_expires_in">Expires in %s</string>
-    <string name="deep_flow_expire_duration_title">Auto-disable after</string>
     <string name="deep_flow_save_history_title">Save to watch history</string>
     <string name="deep_flow_save_history_subtitle">Keep watch history without teaching recommendations</string>
-    <string name="taste_learning_paused">Deep Flow is on, learning is paused</string>
+    <string name="taste_learning_paused">Incognito is on, learning is paused</string>
     <string name="deep_flow_on_search_title">Show on search</string>
-    <string name="deep_flow_on_search_subtitle">A Deep Flow switch above recent searches</string>
-    <string name="deep_flow_long_press_hint">Long-press the Flow logo or name on Home to switch Deep Flow</string>
-    <string name="deep_flow_dialog_title">Pause Duration</string>
-    <string name="deep_flow_dialog_body">How long should learning stay paused?</string>
-    <string name="deep_flow_enabled_message">Deep Flow enabled</string>
-    <string name="deep_flow_disabled_message">Deep Flow disabled</string>
-    <string name="deep_flow_expired_message">Deep Flow timer ended</string>
-    <string name="deep_flow_active_until_disabled">Deep Flow stays active until you turn it off</string>
-    <string name="deep_flow_duration_never">Never</string>
-    <string name="deep_flow_duration_1h">1 hour</string>
-    <string name="deep_flow_duration_2h">2 hours</string>
-    <string name="deep_flow_duration_4h">4 hours</string>
-    <string name="deep_flow_duration_6h">6 hours</string>
-    <string name="deep_flow_duration_8h">8 hours</string>
-    <string name="deep_flow_duration_12h">12 hours</string>
-    <string name="deep_flow_duration_24h">24 hours</string>
-    <plurals name="deep_flow_duration_hours">
-        <item quantity="one">%1$d hour</item>
-        <item quantity="other">%1$d hours</item>
-    </plurals>
+    <string name="deep_flow_on_search_subtitle">An Incognito switch above recent searches</string>
+    <string name="deep_flow_long_press_hint">Long-press the Flow logo or name on Home to switch Incognito</string>
+    <string name="deep_flow_enabled_message">Incognito enabled</string>
+    <string name="deep_flow_disabled_message">Incognito disabled</string>
     <string name="settings_header_about">About</string>
     <string name="settings_header_notifications">Notifications</string>
     <string name="settings_item_notifications_subtitle">Control which notifications Flow can send</string>
@@ -844,7 +826,7 @@
     <string name="content_settings_home_subscriptions_subtitle">Mix videos from channels you follow into Home</string>
     <string name="settings_section_watch_history">Watch history</string>
     <string name="pause_watch_history_title">Pause watch history</string>
-    <string name="pause_watch_history_subtitle">Stop saving what you watch. Deep Flow also pauses learning</string>
+    <string name="pause_watch_history_subtitle">Stop saving what you watch. Incognito also pauses learning</string>
     <string name="content_settings_show_app_logo_title">Show app logo icon</string>
     <string name="content_settings_show_app_logo_subtitle">Show the Flow logo in the Home top bar</string>
     <string name="settings_top_bar_hide_on_scroll_title">Hide top bar on scroll</string>

@@ -54,7 +54,6 @@ internal fun destinationIcon(destination: SettingsDestination): ImageVector =
 
 internal object HomeRowIcons {
     val DeepFlow: ImageVector = Icons.Outlined.VisibilityOff
-    val DeepFlowDuration: ImageVector = Icons.Outlined.Timer
     val DeepFlowHistory: ImageVector = Icons.Outlined.WorkHistory
     val DeepFlowOnSearch: ImageVector = Icons.AutoMirrored.Outlined.ManageSearch
     val Updates: ImageVector = Icons.Outlined.Update

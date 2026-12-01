@@ -37,7 +37,6 @@ import com.pokerlanka.flow.ui.components.shared.DeepFlowState
 import com.pokerlanka.flow.ui.components.shared.FlowConfirmDialog
 import com.pokerlanka.flow.ui.components.shared.FlowSuggestionRow
 import com.pokerlanka.flow.ui.components.shared.FlowSwitchRow
-import com.pokerlanka.flow.ui.components.shared.deepFlowStatus
 
 /**
  * What the search screen shows before a query is submitted: the user's own history first, then
@@ -67,7 +66,7 @@ fun SearchSuggestionsPanel(
             item(key = "deepflow") {
                 FlowSwitchRow(
                     title = stringResource(R.string.deep_flow_mode_title),
-                    supportingText = deepFlowStatus(deepFlow) ?: stringResource(R.string.deep_flow_mode_subtitle),
+                    supportingText = stringResource(R.string.deep_flow_mode_subtitle),
                     checked = deepFlow.active,
                     onCheckedChange = onDeepFlowChange,
                     leadingIcon = Icons.Outlined.VisibilityOff,
