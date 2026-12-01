@@ -28,7 +28,6 @@ import com.pokerlanka.flow.ui.screens.settings.playback.BufferSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.playback.PlaybackSettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.quality.QualitySettingsScreen
 import com.pokerlanka.flow.ui.screens.settings.region.LanguageRegionScreen
-import com.pokerlanka.flow.ui.screens.settings.topics.TopicPreferencesScreen
 import com.pokerlanka.flow.ui.screens.settings.widgets.WidgetsSettingsScreen
 import com.pokerlanka.flow.ui.screens.sync.SyncScreen
 
@@ -113,10 +112,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.QUALITY -> {
             QualitySettingsScreen(onBack = onBack, highlight = target.highlight, tab = target.tab)
-        }
-
-        SettingsDestination.TOPICS -> {
-            TopicPreferencesScreen(onBack = onBack, highlight = target.highlight, tab = target.tab)
         }
 
         SettingsDestination.INTEGRATIONS -> {

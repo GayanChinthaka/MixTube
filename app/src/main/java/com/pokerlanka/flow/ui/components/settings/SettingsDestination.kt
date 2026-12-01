@@ -31,7 +31,6 @@ enum class SettingsDestination(
     QUALITY("quality", R.string.quality),
     CONTENT("content", R.string.settings_content_title),
     LIBRARY("library", R.string.library, CONTENT),
-    TOPICS("topics", R.string.settings_topics_title),
     INTEGRATIONS("integrations", R.string.settings_integrations_title),
     BACKUP("backup", R.string.settings_backup_title),
     SYNC("sync", R.string.sync_devices_title),
@@ -66,8 +65,6 @@ object SettingsTabs {
     const val BACKUP_EXPORT = "export"
     const val BACKUP_IMPORT = "import"
     const val BACKUP_AUTO = "auto"
-    const val TOPICS_INTERESTS = "interests"
-    const val TOPICS_BLOCKED = "blocked"
 }
 
 /**

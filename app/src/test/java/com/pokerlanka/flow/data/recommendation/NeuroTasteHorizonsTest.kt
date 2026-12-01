@@ -116,24 +116,6 @@ class NeuroTasteHorizonsTest {
     }
 
     @Test
-    fun `a watch reaches both horizons, and a blocked topic leaves both`() =
-        runBlocking {
-            val engine = NeuroLearningBenchmark.engine()
-            engine.watch(NeuroLearningBenchmark.guitar(0), 1f)
-            val guitar = NeuroTokenizer().keysOf("guitar").single()
-            val learned = engine.getBrainSnapshot()
-            assertThat(learned.globalVector.topics).containsKey(guitar)
-            assertThat(learned.recentVector.topics).containsKey(guitar)
-
-            engine.addBlockedTopic("guitar")
-
-            val blocked = engine.getBrainSnapshot()
-            assertThat(blocked.globalVector.keysWith(guitar)).isEmpty()
-            assertThat(blocked.recentVector.keysWith(guitar)).isEmpty()
-            engine.shutdown()
-        }
-
-    @Test
     fun `not interested lowers the video's topics and leaves weak unrelated ones`() =
         runBlocking {
             val weak = ContentVector(topics = mapOf("chess" to 0.01, "comedy" to 0.5))

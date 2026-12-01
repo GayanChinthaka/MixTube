@@ -77,7 +77,6 @@ internal fun SettingsListScope.homeContent(
             onCheckedChange = actions.onShowOnSearchChange,
             icon = HomeRowIcons.DeepFlowOnSearch,
         )
-        page(SettingsDestination.TOPICS)
     }
     group(key = "home.look", header = R.string.settings_group_look) {
         page(SettingsDestination.APPEARANCE)

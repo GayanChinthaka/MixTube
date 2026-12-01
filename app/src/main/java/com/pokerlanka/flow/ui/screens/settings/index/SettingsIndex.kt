@@ -22,7 +22,6 @@ internal object SettingsIndex {
             QualityIndex.all +
             ContentIndex.all +
             LibrarySectionsIndex.all +
-            TopicsIndex.all +
             IntegrationsIndex.all +
             BackupIndex.all +
             AccountIndex.all +

@@ -327,41 +327,9 @@ class FlowNeuroEngine internal constructor(
 
         suspend fun getRecentlySeenShorts(): Set<String> = requireInstance().getRecentlySeenShorts()
 
-        suspend fun getPreferredTopics(): Set<String> = requireInstance().getPreferredTopics()
-
-        suspend fun getBlockedTopics(): Set<String> = requireInstance().getBlockedTopics()
-
-        suspend fun addPreferredTopic(topic: String) = requireInstance().addPreferredTopic(topic)
-
-        suspend fun addPreferredTopic(
-            context: Context,
-            topic: String,
-        ) = getInstance(context).addPreferredTopic(topic)
-
-        suspend fun removePreferredTopic(topic: String) = requireInstance().removePreferredTopic(topic)
-
         fun pickKeys(brain: UserBrain): Set<String> = requireInstance().pickKeys(brain)
 
         fun pickKeysByLabel(brain: UserBrain): Map<String, List<String>> = requireInstance().pickKeysByLabel(brain)
-
-        suspend fun removePreferredTopic(
-            context: Context,
-            topic: String,
-        ) = getInstance(context).removePreferredTopic(topic)
-
-        suspend fun addBlockedTopic(topic: String) = requireInstance().addBlockedTopic(topic)
-
-        suspend fun addBlockedTopic(
-            context: Context,
-            topic: String,
-        ) = getInstance(context).addBlockedTopic(topic)
-
-        suspend fun removeBlockedTopic(topic: String) = requireInstance().removeBlockedTopic(topic)
-
-        suspend fun removeBlockedTopic(
-            context: Context,
-            topic: String,
-        ) = getInstance(context).removeBlockedTopic(topic)
 
         suspend fun restoreContentPreferences(
             context: Context,
@@ -924,67 +892,6 @@ class FlowNeuroEngine internal constructor(
     // BLOCKED TOPICS & CHANNELS API
     // =================================================
 
-    suspend fun getBlockedTopics(): Set<String> = withBrainLock { currentUserBrain.blockedTopics }
-
-    suspend fun addBlockedTopic(topic: String) {
-        val normalized = tokenizer.fold(topic).trim()
-        if (normalized.isBlank()) return
-        withBrainLock {
-            val lemma = tokenizer.keyOf(normalized)
-
-            val scrubbed =
-                scrubTopicFromVector(
-                    currentUserBrain.globalVector,
-                    lemma,
-                    normalized,
-                )
-            val scrubbedTimeVectors =
-                currentUserBrain.timeVectors
-                    .mapValues { (_, vector) ->
-                        scrubTopicFromVector(vector, lemma, normalized)
-                    }
-
-            val cleanedPreferred =
-                currentUserBrain.preferredTopics
-                    .filter { it.lowercase() != normalized }
-                    .toSet()
-
-            currentUserBrain =
-                currentUserBrain.copy(
-                    blockedTopics = currentUserBrain.blockedTopics + normalized,
-                    globalVector = scrubbed,
-                    recentVector = scrubTopicFromVector(currentUserBrain.recentVector, lemma, normalized),
-                    timeVectors = scrubbedTimeVectors,
-                    preferredTopics = cleanedPreferred,
-                )
-            storage.save(deepFlowBookkeeping.persistable(currentUserBrain))
-        }
-    }
-
-    private fun scrubTopicFromVector(
-        vector: ContentVector,
-        lemma: String,
-        raw: String,
-    ): ContentVector {
-        val cleaned =
-            vector.topics.filter { (key, _) ->
-                !key.contains(lemma) && !key.contains(raw)
-            }
-        return vector.copy(topics = cleaned)
-    }
-
-    suspend fun removeBlockedTopic(topic: String) {
-        withBrainLock {
-            currentUserBrain =
-                currentUserBrain.copy(
-                    blockedTopics =
-                        currentUserBrain.blockedTopics -
-                            topic.lowercase(),
-                )
-            storage.save(deepFlowBookkeeping.persistable(currentUserBrain))
-        }
-    }
-
     suspend fun getBlockedChannels(): Set<String> = withBrainLock { currentUserBrain.blockedChannels }
 
     suspend fun blockChannel(channelId: String) {
@@ -1029,8 +936,6 @@ class FlowNeuroEngine internal constructor(
 
     suspend fun hasCompletedOnboarding(): Boolean = withBrainLock { currentUserBrain.hasCompletedOnboarding }
 
-    suspend fun getPreferredTopics(): Set<String> = withBrainLock { currentUserBrain.preferredTopics }
-
     suspend fun restoreContentPreferences(
         preferredTopics: Set<String>,
         blockedTopics: Set<String>,
@@ -1072,25 +977,6 @@ class FlowNeuroEngine internal constructor(
         }
     }
 
-    suspend fun addPreferredTopic(topic: String) {
-        val normalized = topic.trim()
-        if (normalized.isBlank()) return
-        withBrainLock {
-            val newTopics = currentUserBrain.globalVector.topics.toMutableMap()
-            tokenizer.keysOf(normalized).forEach { key -> newTopics[key] = maxOf(newTopics[key] ?: 0.0, 0.5) }
-            currentUserBrain =
-                currentUserBrain.copy(
-                    displayForms = withPickSpellings(currentUserBrain.displayForms, listOf(normalized)),
-                    preferredTopics = currentUserBrain.preferredTopics + normalized,
-                    globalVector =
-                        currentUserBrain.globalVector.copy(
-                            topics = newTopics,
-                        ),
-                )
-            storage.save(deepFlowBookkeeping.persistable(currentUserBrain))
-        }
-    }
-
     /** A pick is written as the viewer chose it ("Cooking"), even before any title writes it. */
     private fun withPickSpellings(
         forms: Map<String, DisplayForm>,
@@ -1111,16 +997,6 @@ class FlowNeuroEngine internal constructor(
     fun pickKeysByLabel(brain: UserBrain): Map<String, List<String>> = brain.preferredTopics.associateWith(tokenizer::keysOf)
 
     /** [topic] is a pick as the viewer typed it, or the key Your taste lists for it. */
-    suspend fun removePreferredTopic(topic: String) {
-        withBrainLock {
-            currentUserBrain =
-                currentUserBrain.copy(
-                    preferredTopics =
-                        currentUserBrain.preferredTopics.filterNot { label -> label == topic || topic in tokenizer.keysOf(label) }.toSet(),
-                )
-            storage.save(deepFlowBookkeeping.persistable(currentUserBrain))
-        }
-    }
 
     suspend fun completeOnboarding(selectedTopics: Set<String>) {
         withBrainLock {

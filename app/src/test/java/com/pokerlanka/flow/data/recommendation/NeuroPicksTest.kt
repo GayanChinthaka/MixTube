@@ -27,33 +27,6 @@ class NeuroPicksTest {
         }
 
     @Test
-    fun `stop boosting removes a pick by the key Your taste shows`() =
-        runBlocking<Unit> {
-            val engine = NeuroLearningBenchmark.engine()
-            engine.completeOnboarding(setOf("Web Development", "Anime"))
-            engine.removePreferredTopic("web development")
-            val brain = engine.getBrainSnapshot()
-            engine.shutdown()
-
-            assertThat(brain.preferredTopics).containsExactly("Anime")
-        }
-
-    @Test
-    fun `boosting never lowers a weight`() =
-        runBlocking<Unit> {
-            val engine = NeuroLearningBenchmark.engine(UserBrain(globalVector = ContentVector(topics = mapOf("chess" to 0.8))))
-            engine.addPreferredTopic("chess")
-            val weight =
-                engine
-                    .getBrainSnapshot()
-                    .globalVector.topics
-                    .getValue("chess")
-            engine.shutdown()
-
-            assertThat(weight).isEqualTo(0.8)
-        }
-
-    @Test
     fun `picks made before spellings were kept read as chosen`() =
         runBlocking<Unit> {
             val engine = NeuroLearningBenchmark.engine(UserBrain(preferredTopics = setOf("R&B", "K-Pop", "Guitar", "Call of Duty")))

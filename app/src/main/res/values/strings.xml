@@ -1278,14 +1278,6 @@
     <string name="action_share">Share</string>
     <string name="action_subscribe">Subscribe</string>
     <!-- User Preferences Screen -->
-    <string name="your_interests_desc">Pick topics to shape your recommendations.</string>
-    <string name="hidden_content_desc">Videos about these topics won\'t be recommended. You can also tap Not interested on any video.</string>
-    <string name="block_topic_title">Block a Topic</string>
-    <string name="block_topic_placeholder">e.g., makeup, fortnite, asmr</string>
-    <string name="quick_add">Quick Add</string>
-    <string name="currently_blocked">Currently Blocked</string>
-    <string name="desc_remove_topic">Remove %1$s</string>
-    <string name="desc_unblock_topic">Unblock %1$s</string>
     <plurals name="selected_count_template">
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
@@ -2521,9 +2513,6 @@
     <string name="crash_continue">Continue</string>
     <string name="crash_report_copied">Full report copied. Paste it into the Logs field.</string>
     <string name="ui_search_settings">Search settings…</string>
-    <string name="ui_custom_interest_title">Add Custom Interest</string>
-    <string name="ui_custom_interest_hint">Custom interest (e.g. Jazz, Astrophysics)</string>
-    <string name="ui_add_interest">Add interest</string>
     <string name="ui_playlist_empty">Playlist is empty</string>
     <plurals name="ui_downloading_videos">
         <item quantity="one">Downloading %1$d video…</item>
@@ -2806,7 +2795,6 @@
     <string name="settings_language_region_title">Language &amp; region</string>
     <string name="settings_playback_title">Player &amp; playback</string>
     <string name="settings_content_title">Feeds &amp; content</string>
-    <string name="settings_topics_title">Interests &amp; blocked topics</string>
     <string name="settings_integrations_title">Integrations</string>
     <string name="settings_backup_title">Backup &amp; restore</string>
     <string name="settings_history_title">History &amp; privacy</string>
@@ -2821,7 +2809,6 @@
     <string name="settings_playback_summary">Autoplay, gestures, captions and player buttons</string>
     <string name="settings_quality_summary">Video, Shorts and music quality</string>
     <string name="settings_content_summary">Home, subscriptions, Shorts and notes</string>
-    <string name="settings_topics_summary">Topics you follow and topics you hide</string>
     <string name="settings_integrations_summary">SponsorBlock, DeArrow, dislikes and more</string>
     <string name="settings_backup_summary">Export, import and automatic backups</string>
     <string name="settings_history_summary">Search history and suggestions</string>
@@ -3018,10 +3005,6 @@
         <item>Challenge</item>
         <item>Family vlog</item>
     </string-array>
-    <string name="settings_topics_tab_interests">Interests</string>
-    <string name="settings_topics_tab_blocked">Blocked</string>
-    <string name="settings_topics_your_topics">Your topics</string>
-    <string name="settings_keywords_topics">interests, not interested, hide, block, mute, recommendations</string>
     <string name="settings_keywords_sponsorblock">skip sponsors, ads, segments, intro, outro</string>
     <string name="settings_keywords_dearrow">clickbait, titles, thumbnails</string>
     <string name="settings_segment_colour">Colour for %1$s</string>

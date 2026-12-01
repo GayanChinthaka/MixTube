@@ -4,14 +4,12 @@ import com.pokerlanka.flow.data.backup.ExportKind
 import com.pokerlanka.flow.data.local.LocalDataManager.AutoBackupFrequency
 import com.pokerlanka.flow.notification.periodDays
 import com.pokerlanka.flow.ui.screens.settings.backup.folderDisplayName
-import com.pokerlanka.flow.ui.screens.settings.topics.unblockedSuggestions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
-import java.util.Locale
 
-class BackupAndTopicsHelpersTest {
+class BackupHelpersTest {
     @Test
     fun `schedule periods match the old worker intervals`() {
         assertNull(AutoBackupFrequency.NONE.periodDays())
@@ -33,11 +31,5 @@ class BackupAndTopicsHelpersTest {
         val now = Instant.ofEpochMilli(1_700_000_000_000)
         assertEquals("flow_master_backup_1700000000000.zip", ExportKind.MASTER.fileName(now))
         assertEquals("flow-watch-history.json", ExportKind.WATCH_HISTORY.fileName(now))
-    }
-
-    @Test
-    fun `blocked suggestions hide whatever the case they were stored in`() {
-        val remaining = unblockedSuggestions(listOf("ASMR", "News", "drama"), blocked = setOf("asmr", "drama"), locale = Locale.ROOT)
-        assertEquals(listOf("News"), remaining)
     }
 }
