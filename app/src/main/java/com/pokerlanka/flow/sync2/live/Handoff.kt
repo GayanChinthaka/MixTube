@@ -20,6 +20,27 @@ import javax.inject.Singleton
  */
 private const val RESULT_MS = 25_000L
 
+/** Why playback didn't move to another device, for the user to be told. */
+enum class MoveFailure {
+    /** No answer: the device went off the network, or Flow isn't running there. */
+    UNREACHABLE,
+
+    /** The user there said no. */
+    DECLINED,
+
+    /** It answered, but couldn't play it. */
+    UNAVAILABLE,
+}
+
+/** What went wrong with the move [this] answers, or null when it went ahead. */
+internal fun LiveMessage.Result?.moveFailure(): MoveFailure? =
+    when {
+        this == null -> MoveFailure.UNREACHABLE
+        ok -> null
+        reason == "declined" -> MoveFailure.DECLINED
+        else -> MoveFailure.UNAVAILABLE
+    }
+
 /**
  * Handoff and remote control between the group's devices, like a single active player (spec/live.md,
  * Playing on another device): this device answers `play` and `cmd` addressed to it, once the user
@@ -123,10 +144,13 @@ class Handoff
         /** True while this device's own Incognito is on, as sent with a `play` or `cmd`; null otherwise, which older apps leave out. */
         private suspend fun incognito(): Boolean? = preferences.deepFlowActive.first().takeIf { it }
 
-        /** Moves this device's session to [to]; this device pauses only once [to] says it started, so a failed handoff never stops the music. */
-        suspend fun transfer(to: String): Boolean {
+        /**
+         * Moves this device's session to [to]; this device stops only once [to] says it started, so a failed
+         * handoff never stops the music. Returns why it failed, or null.
+         */
+        suspend fun transfer(to: String): MoveFailure? {
             val current = now.snapshot()
-            val video = current.video ?: return false
+            val video = current.video ?: return MoveFailure.UNAVAILABLE
             val play =
                 LiveMessage.Play(
                     to,
@@ -139,9 +163,9 @@ class Handoff
                     LiveMessage.PLAYING,
                     incognito(),
                 )
-            val ok = request(play)?.ok == true
-            if (ok) local.release()
-            return ok
+            val failure = request(play).moveFailure()
+            if (failure == null) local.release()
+            return failure
         }
 
         /**
@@ -163,15 +187,15 @@ class Handoff
 
         /**
          * Moves the session of [from], the device the user drives from here, to [to]: [to] starts it
-         * from [from]'s latest `now`, and only then does [from] pause.
+         * from [from]'s latest `now`, and only then does [from] pause. Returns why it failed, or null.
          */
         suspend fun move(
             from: String,
             to: String,
-        ): Boolean {
-            val source = devices.devices.value[from] ?: return false
-            val session = source.now ?: return false
-            val video = session.video ?: return false
+        ): MoveFailure? {
+            val source = devices.devices.value[from] ?: return MoveFailure.UNREACHABLE
+            val session = source.now ?: return MoveFailure.UNAVAILABLE
+            val video = session.video ?: return MoveFailure.UNAVAILABLE
             val at = System.currentTimeMillis()
             val play =
                 LiveMessage.Play(
@@ -185,9 +209,9 @@ class Handoff
                     session.state,
                     incognito(),
                 )
-            val ok = request(play)?.ok == true
-            if (ok) live.send(LiveMessage.Cmd(from, "pause"))
-            return ok
+            val failure = request(play).moveFailure()
+            if (failure == null) live.send(LiveMessage.Cmd(from, "pause"))
+            return failure
         }
 
         /** Controls playback on [to]; true once it applied the command. */

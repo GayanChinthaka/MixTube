@@ -3,12 +3,12 @@ package com.pokerlanka.flow.sync2.live
 import android.content.Context
 import android.media.AudioManager
 import androidx.annotation.MainThread
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.di.ApplicationScope
 import com.pokerlanka.flow.player.EnhancedPlayerManager
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.PlaybackTarget
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -68,7 +68,11 @@ class LocalPlayback
             if (!videos.tryEmit(play.video)) return "busy"
             withTimeoutOrNull(START_MS) {
                 GlobalPlayerState.playerState.first { it.currentVideoId == play.video && it.isPrepared }
-            } ?: return "unavailable"
+            } ?: run {
+                // The sender goes on playing once told this failed, so a start that comes later would play twice.
+                release()
+                return "unavailable"
+            }
             withContext(Dispatchers.Main) {
                 // The sender's queue goes around the video already playing, which goes on where it is.
                 if (play.queue.size > 1) video.setQueue(play.queue.map { videoOf(it, about) }, play.index, startPlayback = false)
@@ -79,11 +83,15 @@ class LocalPlayback
             return null
         }
 
-        /** Lets go once another device has taken over: the video closes, so the remote mini player takes its place. */
+        /**
+         * Lets go once another device has taken over: the video closes as if the user closed it, so the remote
+         * mini player takes its place and the player's startup recovery never loads it again here.
+         */
         suspend fun release() =
             withContext(Dispatchers.Main) {
                 video.stop()
                 GlobalPlayerState.hideMiniPlayer()
+                GlobalPlayerState.requestDismiss()
             }
 
         /** Applies [cmd] to the player; returns why it couldn't, or null. */

@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.flow.R
+import com.pokerlanka.flow.sync2.live.MoveFailure
 import com.pokerlanka.flow.ui.components.PlayingWaveform
 import com.pokerlanka.flow.ui.components.shared.FlowNavRow
 import com.pokerlanka.flow.ui.components.shared.FlowSpinner
@@ -42,12 +43,12 @@ private val TrailingSize = 24.dp
 
 /**
  * What the rows show beyond the devices themselves: which one is checked, being moved to, or just
- * failed, and [carded], the device whose session the card above names, so its row needn't.
+ * failed and why, and [carded], the device whose session the card above names, so its row needn't.
  */
 internal data class PlayOnRowState(
     val active: String?,
     val movingTo: String? = null,
-    val failed: String? = null,
+    val failed: PlayOnFailure? = null,
     val carded: String? = null,
 ) {
     val moving: Boolean get() = movingTo != null
@@ -109,10 +110,18 @@ private fun DeviceRow(
     FlowNavRow(
         title = deviceName(device),
         onClick = { if (!state.moving) onPick(device) },
-        supportingContent = { DeviceStatus(device, moving, failed = device.did == state.failed, carded = device.did == state.carded) },
+        supportingContent = {
+            DeviceStatus(
+                device,
+                moving,
+                failed = state.failed?.takeIf { it.did == device.did }?.reason,
+                carded = device.did == state.carded,
+            )
+        },
         leadingContent = { DeviceTile(deviceKindIcon(device.kind), active) },
         showChevron = false,
-        enabled = device.group != PlayOnGroup.OFFLINE || active,
+        // While playback moves, only the device it moves to stays lit.
+        enabled = (device.group != PlayOnGroup.OFFLINE || active) && (!state.moving || moving),
         selected = active,
         shape = shape,
         trailingContent =
@@ -164,7 +173,7 @@ private fun MovingIndicator() {
 private fun DeviceStatus(
     device: PlayOnDevice,
     moving: Boolean,
-    failed: Boolean,
+    failed: MoveFailure?,
     carded: Boolean,
 ) {
     val title = device.now?.title.orEmpty()
@@ -175,8 +184,14 @@ private fun DeviceStatus(
                 stringResource(R.string.play_on_moving)
             }
 
-            failed -> {
-                stringResource(R.string.play_on_move_failed)
+            failed != null -> {
+                stringResource(
+                    when (failed) {
+                        MoveFailure.UNREACHABLE -> R.string.play_on_failed_unreachable
+                        MoveFailure.DECLINED -> R.string.play_on_failed_declined
+                        MoveFailure.UNAVAILABLE -> R.string.play_on_failed_unavailable
+                    },
+                )
             }
 
             playing && carded -> {
@@ -203,7 +218,7 @@ private fun DeviceStatus(
             }
         }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (playing && !moving && !failed) {
+        if (playing && !moving && failed == null) {
             PlayingWaveform(
                 barCount = 3,
                 barWidth = 2.dp,
@@ -213,8 +228,9 @@ private fun DeviceStatus(
         }
         Text(
             text,
-            color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified,
-            maxLines = 1,
+            color = if (failed != null) MaterialTheme.colorScheme.error else Color.Unspecified,
+            // A failure says what to check, which takes more than one line.
+            maxLines = if (failed != null) 3 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.Player
 import com.pokerlanka.flow.player.EnhancedPlayerManager
+import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.player.error.PlayerDiagnostics
 import com.pokerlanka.flow.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.flow.ui.screens.player.state.PlayerScreenState
@@ -183,6 +184,9 @@ internal fun PlaybackStartupRecoveryEffect(
 
         delay(STARTUP_RECOVERY_DELAY_MS)
 
+        // The video is closing, as when it moved to another linked device: its idle player isn't stuck.
+        if (GlobalPlayerState.dismissRequested.value) return@LaunchedEffect
+
         val manager = EnhancedPlayerManager.getInstance()
         if (manager.hasAbandonedPlayback()) {
             Log.w(TAG, "Startup recovery: playback abandoned for $videoId — not re-preparing")
@@ -220,7 +224,7 @@ internal fun PlaybackStartupRecoveryEffect(
                         (snapshot.isActivelyBuffering && unresolvedStartup)
                 )
 
-        if (stillStuck) {
+        if (stillStuck && !GlobalPlayerState.dismissRequested.value) {
             recoveredVideoId = videoId
             Log.w(
                 TAG,

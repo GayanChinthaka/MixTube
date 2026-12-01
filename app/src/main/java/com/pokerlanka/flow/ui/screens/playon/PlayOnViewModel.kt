@@ -17,6 +17,7 @@ import com.pokerlanka.flow.sync2.live.LiveDevices
 import com.pokerlanka.flow.sync2.live.LiveMessage
 import com.pokerlanka.flow.sync2.live.LivePeer
 import com.pokerlanka.flow.sync2.live.LocalPlayback
+import com.pokerlanka.flow.sync2.live.MoveFailure
 import com.pokerlanka.flow.sync2.live.NowPlaying
 import com.pokerlanka.flow.sync2.live.RemoteChoice
 import com.pokerlanka.flow.sync2.live.TrackDetails
@@ -42,11 +43,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** How long a device's row says a move to it failed. */
-private const val FAILED_MS = 4_000L
+/**
+ * A move that hasn't settled by then is given up as unreachable, so the sheet never stays busy. Above the
+ * 25 s a move waits for the other device's answer.
+ */
+private const val MOVE_TIMEOUT_MS = 30_000L
 
 /** How long an optimistic Play/Pause/Seek/Volume override lasts before falling back to device state. */
 private const val OPTIMISTIC_TTL_MS = 4_000L
@@ -75,6 +80,12 @@ data class PlayOnDevice(
     val now: LiveMessage.Now?,
     val seenAt: Long?,
     val nearby: Boolean = false,
+)
+
+/** A move to [did] that didn't happen, and why, which that device's row says until the next move. */
+data class PlayOnFailure(
+    val did: String,
+    val reason: MoveFailure,
 )
 
 /** Another device's session as the players show it. */
@@ -132,7 +143,7 @@ class PlayOnViewModel
         private val roster = MutableStateFlow<List<LinkedDevice>>(emptyList())
         private val moving = MutableStateFlow(false)
         private val target = MutableStateFlow<String?>(null)
-        private val failure = MutableStateFlow<String?>(null)
+        private val failure = MutableStateFlow<PlayOnFailure?>(null)
         private val me = MutableStateFlow<String?>(null)
         private val closedHints = MutableStateFlow<Map<String, String?>>(emptyMap())
         private val optimistic = MutableStateFlow<OptimisticControl?>(null)
@@ -182,7 +193,7 @@ class PlayOnViewModel
         fun drive(hint: Elsewhere) = remote.choose(hint.did)
 
         /** Brings what [hint] shows here: that device pauses and this one starts where it was. */
-        fun playHere(hint: Elsewhere) = act { handoff.pull(hint.did) }
+        fun playHere(hint: Elsewhere) = act { pullHere(hint.did) }
 
         /** Hides [hint] until its device plays another track. */
         fun closeHint(hint: Elsewhere) = closedHints.update { withClosedHint(it, hint.did, hint.now.video) }
@@ -204,8 +215,8 @@ class PlayOnViewModel
         /** The device playback is being moved to, while the move runs. */
         val movingTo: StateFlow<String?> = target.asStateFlow()
 
-        /** The device a move just failed to reach, for a few seconds. */
-        val failed: StateFlow<String?> = failure.asStateFlow()
+        /** The last move that failed and why, until the next move or until the sheet opens again. */
+        val failed: StateFlow<PlayOnFailure?> = failure.asStateFlow()
 
         val consentRequest: StateFlow<ConsentRequest?> = consent.request
 
@@ -262,6 +273,7 @@ class PlayOnViewModel
          * media volume change here, until the sheet closes. Other devices tell their own changes.
          */
         suspend fun watch() {
+            failure.value = null
             me.value = channel.me()
             refreshLocalSnapshot()
             roster.value = runCatching { actions.devices() }.getOrDefault(roster.value)
@@ -284,20 +296,20 @@ class PlayOnViewModel
                 val driven = remote.did.value
                 when {
                     device.thisDevice -> {
-                        handoff.pull(driven)
+                        pullHere(driven)
                     }
 
                     driven != null && driven != device.did -> {
-                        handoff.move(driven, device.did).also { if (it) remote.choose(device.did) }
+                        handoff.move(driven, device.did).also { if (it == null) remote.choose(device.did) }
                     }
 
                     local.value?.state != LiveMessage.PLAYING && device.now?.video != null -> {
                         remote.choose(device.did)
-                        true
+                        null
                     }
 
                     else -> {
-                        handoff.transfer(device.did).also { if (it) remote.choose(device.did) }
+                        handoff.transfer(device.did).also { if (it == null) remote.choose(device.did) }
                     }
                 }
             }
@@ -438,10 +450,16 @@ class PlayOnViewModel
         /** The name the user knows a device by. */
         fun nameOf(did: String): String = devices.value.firstOrNull { it.did == did }?.name ?: names.value[did] ?: did.take(8)
 
-        /** Runs one action at a time; [to] names the device a move goes to, which its row shows. */
+        /** Playback here again; a session that couldn't start here is unavailable. */
+        private suspend fun pullHere(from: String?): MoveFailure? = if (handoff.pull(from)) null else MoveFailure.UNAVAILABLE
+
+        /**
+         * Runs one action at a time, given up after [MOVE_TIMEOUT_MS]; [to] names the device a move goes to,
+         * which its row shows, and which says why when the move fails.
+         */
         private fun act(
             to: String? = null,
-            block: suspend () -> Boolean,
+            block: suspend () -> MoveFailure?,
         ) {
             if (moving.value) return
             viewModelScope.launch {
@@ -449,21 +467,15 @@ class PlayOnViewModel
                 target.value = to
                 failure.value = null
                 try {
-                    val done = block()
+                    // Wrapped, as a move that went ahead returns null too.
+                    val settled = withTimeoutOrNull(MOVE_TIMEOUT_MS) { Result.success(block()) }
+                    val failed = if (settled == null) MoveFailure.UNREACHABLE else settled.getOrNull()
                     local.value = nowPlaying.snapshot()
-                    if (!done && to != null) showFailure(to)
+                    if (failed != null && to != null) failure.value = PlayOnFailure(to, failed)
                 } finally {
                     target.value = null
                     moving.value = false
                 }
-            }
-        }
-
-        private fun showFailure(did: String) {
-            failure.value = did
-            viewModelScope.launch {
-                delay(FAILED_MS)
-                failure.compareAndSet(did, null)
             }
         }
     }

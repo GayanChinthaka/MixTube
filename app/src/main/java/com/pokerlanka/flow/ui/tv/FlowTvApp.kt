@@ -114,6 +114,15 @@ fun FlowTvApp(
         GlobalPlayerState.setCurrentVideo(null)
     }
 
+    // Closed from outside the shell: the notification's close, or the video moving to another linked device.
+    val dismissRequested by GlobalPlayerState.dismissRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(dismissRequested) {
+        if (dismissRequested) {
+            GlobalPlayerState.resetDismiss()
+            closePlayer()
+        }
+    }
+
     // A page asked for before the shell's NavHost has set its graph, as from a player a link opened.
     var pendingRoute by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingRoute) {

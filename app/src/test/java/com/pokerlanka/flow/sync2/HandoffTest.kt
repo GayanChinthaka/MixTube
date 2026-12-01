@@ -20,7 +20,9 @@ import com.pokerlanka.flow.sync2.live.LivePeer
 import com.pokerlanka.flow.sync2.live.LiveReceived
 import com.pokerlanka.flow.sync2.live.LiveTransport
 import com.pokerlanka.flow.sync2.live.LocalPlayback
+import com.pokerlanka.flow.sync2.live.MoveFailure
 import com.pokerlanka.flow.sync2.live.NowPlaying
+import com.pokerlanka.flow.sync2.live.moveFailure
 import com.pokerlanka.flow.sync2.live.queueWindow
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -39,6 +41,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -187,7 +190,7 @@ class HandoffTest {
             // A's `now` reaches B first, so B starts the track with its title and artist, not blank.
             a.channel.send(playing)
             b.devices.devices.first { it[a.did]?.now != null }
-            assertTrue(a.handoff.transfer(b.did))
+            assertNull(a.handoff.transfer(b.did))
             coVerify {
                 b.local.start(
                     LiveMessage.Play(b.did, "aaaaaaaaaaa", 61_000, true, null, playing.queue, 1, LiveMessage.PLAYING),
@@ -198,6 +201,14 @@ class HandoffTest {
         }
 
     @Test
+    fun a_move_says_why_it_failed() {
+        assertEquals(MoveFailure.UNREACHABLE, null.moveFailure())
+        assertNull(LiveMessage.Result("ab", 1, ok = true).moveFailure())
+        assertEquals(MoveFailure.DECLINED, LiveMessage.Result("ab", 1, ok = false, reason = "declined").moveFailure())
+        assertEquals(MoveFailure.UNAVAILABLE, LiveMessage.Result("ab", 1, ok = false, reason = "unavailable").moveFailure())
+    }
+
+    @Test
     fun a_failed_handoff_never_stops_the_music() =
         live { g ->
             val a = g.device(g.a, g.deviceDb())
@@ -205,7 +216,7 @@ class HandoffTest {
             b.consent.remember(a.did, true)
             coEvery { b.local.start(any(), any()) } returns "unavailable"
             connect(a, b)
-            assertFalse(a.handoff.transfer(b.did))
+            assertEquals(MoveFailure.UNAVAILABLE, a.handoff.transfer(b.did))
             coVerify(exactly = 0) { a.local.release() }
         }
 
@@ -303,7 +314,7 @@ class HandoffTest {
                         .message
                 }
 
-            assertTrue(a.handoff.move(mac, b.did))
+            assertNull(a.handoff.move(mac, b.did))
 
             coVerify {
                 b.local.start(
@@ -332,7 +343,7 @@ class HandoffTest {
                     withTimeoutOrNull(2_000) { b.channel.messages.first { (it.message as? LiveMessage.Cmd)?.to == mac } }
                 }
 
-            assertFalse(a.handoff.move(mac, b.did))
+            assertEquals(MoveFailure.UNAVAILABLE, a.handoff.move(mac, b.did))
             assertEquals(null, paused.await())
         }
 }
