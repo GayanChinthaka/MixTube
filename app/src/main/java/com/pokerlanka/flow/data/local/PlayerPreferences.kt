@@ -380,8 +380,6 @@ class PlayerPreferences(
 
         // Deep Flow (Incognito / No-Engine) mode
         val DEEP_FLOW_ACTIVE = booleanPreferencesKey("deep_flow_active")
-        val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
-        val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
 
         // Home subscription feed rotation cursor
         val HOME_SUBS_ROTATION_CURSOR = intPreferencesKey("home_subs_rotation_cursor")
@@ -4177,41 +4175,18 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.data
             .map { preferences -> preferences[Keys.DEEP_FLOW_ACTIVE] ?: false }
 
-    val deepFlowSaveToHistory: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false }
-
-    suspend fun setDeepFlowSaveToHistory(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_FLOW_SAVE_HISTORY] = enabled
-        }
-    }
-
-    suspend fun isDeepFlowSaveToHistoryEnabled(): Boolean =
-        context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_SAVE_HISTORY] ?: false
-
-    /** Off by default: the search screen shows its Deep Flow switch only once this is turned on. */
-    val deepFlowOnSearch: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_ON_SEARCH] ?: false }
-
-    suspend fun setDeepFlowOnSearch(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_FLOW_ON_SEARCH] = enabled
-        }
-    }
-
     suspend fun setDeepFlowActive(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.DEEP_FLOW_ACTIVE] = enabled
         }
     }
 
-    /** Whether a watch may be written to history: paused history and Deep Flow both stop it. */
-    suspend fun isWatchHistorySavingBlocked(): Boolean =
-        watchHistoryPaused.first() || (isDeepFlowCurrentlyActive() && !isDeepFlowSaveToHistoryEnabled())
+    /** Whether a watch may be written to history: paused history and Incognito both stop it. */
+    suspend fun isWatchHistorySavingBlocked(): Boolean = watchHistoryPaused.first() || isDeepFlowCurrentlyActive()
 
-    suspend fun isDeepFlowCurrentlyActive(): Boolean = context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_ACTIVE] ?: false
+    /** This device's own Incognito switch, or Incognito asked for by a linked device that drives this one. */
+    suspend fun isDeepFlowCurrentlyActive(): Boolean =
+        RemoteIncognito.isActive || (context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_ACTIVE] ?: false)
 
     suspend fun getExportData(): SettingsBackup {
         val device =

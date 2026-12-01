@@ -1,22 +1,14 @@
 package com.pokerlanka.flow.ui.screens.settings.home
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.flow.BuildConfig
-import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.data.update.AppRelease
 import com.pokerlanka.flow.data.update.UpdateRepository
-import com.pokerlanka.flow.player.DeepFlowManager
-import com.pokerlanka.flow.ui.components.shared.DeepFlowState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -40,33 +32,10 @@ sealed interface UpdateCheckState {
 class SettingsHomeViewModel
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
-        private val playerPreferences: PlayerPreferences,
         private val updates: UpdateRepository,
     ) : ViewModel() {
-        val deepFlow: StateFlow<DeepFlowState> =
-            combine(
-                playerPreferences.deepFlowActive,
-                playerPreferences.deepFlowSaveToHistory,
-                playerPreferences.deepFlowOnSearch,
-            ) { active, saveToHistory, onSearch ->
-                DeepFlowState(active, saveToHistory, onSearch)
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
-
         private val _updateCheck = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
         val updateCheck: StateFlow<UpdateCheckState> = _updateCheck.asStateFlow()
-
-        fun setDeepFlowEnabled(enabled: Boolean) {
-            viewModelScope.launch { DeepFlowManager.setEnabled(context, enabled) }
-        }
-
-        fun setDeepFlowSaveToHistory(enabled: Boolean) {
-            viewModelScope.launch { playerPreferences.setDeepFlowSaveToHistory(enabled) }
-        }
-
-        fun setDeepFlowOnSearch(enabled: Boolean) {
-            viewModelScope.launch { playerPreferences.setDeepFlowOnSearch(enabled) }
-        }
 
         fun checkForUpdates() {
             if (!BuildConfig.UPDATER_ENABLED || _updateCheck.value == UpdateCheckState.Checking) return
@@ -84,9 +53,5 @@ class SettingsHomeViewModel
 
         fun consumeUpdateCheck() {
             _updateCheck.update { if (it == UpdateCheckState.Checking) it else UpdateCheckState.Idle }
-        }
-
-        private companion object {
-            const val STOP_TIMEOUT_MS = 5_000L
         }
     }

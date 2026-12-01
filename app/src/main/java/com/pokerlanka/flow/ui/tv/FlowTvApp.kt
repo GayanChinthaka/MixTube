@@ -21,6 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.compose.rememberNavController
+import com.pokerlanka.flow.data.local.RemoteIncognito
 import com.pokerlanka.flow.data.model.Video
 import com.pokerlanka.flow.player.GlobalPlayerState
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
@@ -62,10 +63,16 @@ fun FlowTvApp(
     val shellState = rememberSaveableStateHolder()
     val returnFocus = remember { DpadReturnFocus() }
 
-    fun play(video: Video) {
+    fun open(video: Video) {
         returnFocus.key = video.id
         GlobalPlayerState.setCurrentVideo(video)
         playerViewModel.playVideo(video)
+    }
+
+    // A video picked on the TV itself plays under the TV's own Incognito switch, not the phone's.
+    fun play(video: Video) {
+        RemoteIncognito.end()
+        open(video)
     }
 
     fun playPlaylist(
@@ -75,28 +82,32 @@ fun FlowTvApp(
         shuffle: Boolean,
     ) {
         val start = videos.getOrNull(startIndex) ?: return
+        RemoteIncognito.end()
         returnFocus.key = start.id
         GlobalPlayerState.setCurrentVideo(start)
         playerViewModel.playPlaylist(videos, startIndex, title, shuffle)
     }
 
     // Metadata is resolved by playVideo -> loadVideoInfo; the stub only seeds the id.
+    fun videoStub(
+        videoId: String,
+        short: Boolean = false,
+    ) = Video(
+        id = videoId,
+        title = "",
+        channelName = "",
+        channelId = "",
+        thumbnailUrl = "",
+        duration = 0,
+        viewCount = 0L,
+        uploadDate = "",
+        isShort = short,
+    )
+
     fun playById(
         videoId: String,
         short: Boolean = false,
-    ) = play(
-        Video(
-            id = videoId,
-            title = "",
-            channelName = "",
-            channelId = "",
-            thumbnailUrl = "",
-            duration = 0,
-            viewCount = 0L,
-            uploadDate = "",
-            isShort = short,
-        ),
-    )
+    ) = play(videoStub(videoId, short))
 
     fun closePlayer() {
         playerViewModel.clearVideo()
@@ -125,7 +136,8 @@ fun FlowTvApp(
 
     LaunchedEffect(deeplinkVideoId) {
         val videoId = deeplinkVideoId ?: return@LaunchedEffect
-        playById(videoId, isShort)
+        // A handed-over video arrives here, so it keeps the Incognito the handoff set.
+        open(videoStub(videoId, isShort))
         onDeeplinkConsumed()
     }
 

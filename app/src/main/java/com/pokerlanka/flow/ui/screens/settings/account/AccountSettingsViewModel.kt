@@ -1,13 +1,17 @@
 package com.pokerlanka.flow.ui.screens.settings.account
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.flow.data.account.YouTubeAccount
 import com.pokerlanka.flow.data.account.YouTubeAccountSession
 import com.pokerlanka.flow.data.account.YouTubeAccountStore
 import com.pokerlanka.flow.data.account.YouTubeLibraryImport
+import com.pokerlanka.flow.data.local.PlayerPreferences
+import com.pokerlanka.flow.player.DeepFlowManager
 import com.pokerlanka.flow.ui.screens.settings.SettingsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +48,8 @@ internal data class AccountImports(
 class AccountSettingsViewModel
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
+        playerPreferences: PlayerPreferences,
         private val session: YouTubeAccountSession,
         private val store: YouTubeAccountStore,
         private val libraryImport: YouTubeLibraryImport,
@@ -54,6 +60,8 @@ class AccountSettingsViewModel
                 .asState(AccountPageState.Loading)
 
         val sendWatchHistory: StateFlow<Boolean> = store.sendWatchHistory.asState(true)
+
+        val incognito: StateFlow<Boolean> = playerPreferences.deepFlowActive.asState(false)
 
         private val importState = MutableStateFlow(AccountImports())
         internal val imports: StateFlow<AccountImports> = importState.asStateFlow()
@@ -89,6 +97,8 @@ class AccountSettingsViewModel
         }
 
         fun setSendWatchHistory(enabled: Boolean) = write { store.setSendWatchHistory(enabled) }
+
+        fun setIncognito(enabled: Boolean) = write { DeepFlowManager.setEnabled(context, enabled) }
 
         fun signOut() =
             write {

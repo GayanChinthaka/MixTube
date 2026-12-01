@@ -58,6 +58,9 @@ class LiveConsent
             return answer == ConsentAnswer.ALWAYS || answer == ConsentAnswer.ONCE
         }
 
+        /** The remembered answer for [did], without asking: true allows always, false declines, null not asked yet. */
+        suspend fun remembered(did: String): Boolean? = db.live().consent(did)
+
         fun answer(
             request: ConsentRequest,
             answer: ConsentAnswer,

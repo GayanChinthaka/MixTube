@@ -518,15 +518,9 @@
     <string name="notifications_empty_body">You\'re all caught up! New updates from your subscriptions will appear here.</string>
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
-    <string name="settings_flow_engine_header">Flow Engine</string>
     <!-- Incognito Mode -->
     <string name="deep_flow_mode_title">Incognito Mode</string>
     <string name="deep_flow_mode_subtitle">Pause learning and search history</string>
-    <string name="deep_flow_save_history_title">Save to watch history</string>
-    <string name="deep_flow_save_history_subtitle">Keep watch history without teaching recommendations</string>
-    <string name="deep_flow_on_search_title">Show on search</string>
-    <string name="deep_flow_on_search_subtitle">An Incognito switch above recent searches</string>
-    <string name="deep_flow_long_press_hint">Long-press the Flow logo or name on Home to switch Incognito</string>
     <string name="deep_flow_enabled_message">Incognito enabled</string>
     <string name="deep_flow_disabled_message">Incognito disabled</string>
     <string name="settings_header_about">About</string>

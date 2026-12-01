@@ -33,7 +33,7 @@ sealed interface LiveMessage {
         val index: Int = 0,
     ) : LiveMessage
 
-    /** Hands the sender's whole session to device [to]. */
+    /** Hands the sender's whole session to device [to]; [incognito] is true while the sender is in Incognito. */
     @Serializable
     @SerialName("play")
     data class Play(
@@ -45,9 +45,10 @@ sealed interface LiveMessage {
         val queue: List<String>,
         val index: Int,
         val state: String,
+        val incognito: Boolean? = null,
     ) : LiveMessage
 
-    /** Controls playback on device [to]. */
+    /** Controls playback on device [to]; [incognito] is true while the sender is in Incognito. */
     @Serializable
     @SerialName("cmd")
     data class Cmd(
@@ -56,6 +57,7 @@ sealed interface LiveMessage {
         val pos: Long? = null,
         val vol: Int? = null,
         val queue: List<String>? = null,
+        val incognito: Boolean? = null,
     ) : LiveMessage
 
     /** The outcome of the `play` or `cmd` whose counter is [ref]. */
@@ -71,6 +73,9 @@ sealed interface LiveMessage {
     companion object {
         const val PLAYING = "playing"
         const val PAUSED = "paused"
+
+        /** A `cmd` that only tells whether the sender is in Incognito; it never asks the user. */
+        const val INCOGNITO = "incognito"
 
         /** At most this many videos travel in a queue. */
         const val QUEUE_LIMIT = 50

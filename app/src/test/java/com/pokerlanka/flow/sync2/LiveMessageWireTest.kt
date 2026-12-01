@@ -33,6 +33,19 @@ class LiveMessageWireTest {
     }
 
     @Test
+    fun incognito_goes_out_only_while_it_is_on_and_older_messages_read_as_off() {
+        assertEquals(
+            """{"cmd":"pause","incognito":true,"to":"ab","type":"cmd"}""",
+            wire(LiveMessage.Cmd("ab", "pause", incognito = true)),
+        )
+        val play =
+            LiveMessage.decode(
+                """{"type":"play","to":"ab","video":"v","pos":0,"music":false,"queue":[],"index":0,"state":"playing"}""".toByteArray(),
+            )
+        assertEquals(null, (play as LiveMessage.Play).incognito)
+    }
+
+    @Test
     fun the_short_form_of_older_phones_still_reads() {
         val now = LiveMessage.decode("""{"type":"now","video":"v"}""".toByteArray()) as LiveMessage.Now
         assertEquals(LiveMessage.PAUSED, now.state)

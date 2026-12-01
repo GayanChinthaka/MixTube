@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.pokerlanka.flow.data.local.PlayerPreferences
+import com.pokerlanka.flow.data.local.RemoteIncognito
 import com.pokerlanka.flow.sync.crypto.SyncBytes
 import com.pokerlanka.flow.sync2.crypto.MemberSecrets
 import com.pokerlanka.flow.sync2.data.LinkedDatabase
@@ -30,9 +32,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -83,7 +87,8 @@ class HandoffTest {
                 coEvery { command(any()) } returns null
             }
         val devices = LiveDevices()
-        val handoff = Handoff(channel, devices, consent, local, mockk<NowPlaying> { coEvery { snapshot() } returns now })
+        val handoff =
+            Handoff(channel, devices, consent, local, mockk<NowPlaying> { coEvery { snapshot() } returns now }, PlayerPreferences(context))
         return Device(SyncBytes.toHex(secrets.did), channel, consent, local, handoff, devices)
     }
 
@@ -115,6 +120,61 @@ class HandoffTest {
                     scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
                 }
             }
+        }
+
+    @After
+    fun endIncognito() {
+        RemoteIncognito.end()
+        runBlocking { PlayerPreferences(context).setDeepFlowActive(false) }
+    }
+
+    @Test
+    fun the_driven_device_follows_the_driving_one_in_and_out_of_incognito() =
+        live { g ->
+            val a = g.device(g.a, g.deviceDb())
+            val b = g.device(g.b, g.deviceDb())
+            b.consent.remember(a.did, true)
+            connect(a, b)
+
+            PlayerPreferences(context).setDeepFlowActive(true)
+            assertTrue(a.handoff.control(b.did, "pause"))
+            coVerify { b.local.command(LiveMessage.Cmd(b.did, "pause", incognito = true)) }
+            assertTrue("B records nothing while A drives it in Incognito", RemoteIncognito.isActive)
+
+            PlayerPreferences(context).setDeepFlowActive(false)
+            assertTrue(a.handoff.control(b.did, "play"))
+            assertFalse("the next command without Incognito ends it on B", RemoteIncognito.isActive)
+        }
+
+    @Test
+    fun incognito_on_its_own_never_asks_and_needs_a_device_already_allowed() =
+        live { g ->
+            val a = g.device(g.a, g.deviceDb())
+            val b = g.device(g.b, g.deviceDb())
+            connect(a, b)
+            val result =
+                async(start = CoroutineStart.UNDISPATCHED) {
+                    a.channel.messages
+                        .first { it.message is LiveMessage.Result }
+                        .message as LiveMessage.Result
+                }
+
+            a.handoff.tellIncognito(b.did, incognito = true)
+            assertFalse("a device not allowed yet can't turn it on", result.await().ok)
+            assertEquals(null, b.consent.request.value)
+            assertFalse(RemoteIncognito.isActive)
+
+            b.consent.remember(a.did, true)
+            RemoteIncognito.set(true)
+            val ended =
+                async(start = CoroutineStart.UNDISPATCHED) {
+                    a.channel.messages
+                        .first { it.message is LiveMessage.Result }
+                        .message as LiveMessage.Result
+                }
+            a.handoff.tellIncognito(b.did, incognito = false)
+            assertTrue(ended.await().ok)
+            assertFalse("letting go ends it", RemoteIncognito.isActive)
         }
 
     @Test

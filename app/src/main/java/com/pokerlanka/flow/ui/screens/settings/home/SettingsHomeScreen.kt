@@ -32,8 +32,8 @@ import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.HomeIndex
 
 /**
- * The settings list: Deep Flow, and one row per settings page grouped
- * the way people look for them. Beside a detail pane, [selected] marks the page open next to it.
+ * The settings list: one row per settings page, grouped the way people look for them.
+ * Beside a detail pane, [selected] marks the page open next to it.
  */
 @Composable
 internal fun SettingsHomeScreen(
@@ -44,7 +44,6 @@ internal fun SettingsHomeScreen(
     selectedRowFocus: FocusRequester? = null,
     viewModel: SettingsHomeViewModel = hiltViewModel(),
 ) {
-    val deepFlow by viewModel.deepFlow.collectAsStateWithLifecycle()
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -68,16 +67,12 @@ internal fun SettingsHomeScreen(
             state =
                 SettingsHomeState(
                     selected = selected,
-                    deepFlow = deepFlow,
                     updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
                     selectedRowFocus = selectedRowFocus,
                 ),
             actions =
                 SettingsHomeActions(
                     onOpen = onOpen,
-                    onDeepFlowChange = viewModel::setDeepFlowEnabled,
-                    onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
-                    onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
                     onCheckForUpdates = viewModel::checkForUpdates,
                 ),
         )

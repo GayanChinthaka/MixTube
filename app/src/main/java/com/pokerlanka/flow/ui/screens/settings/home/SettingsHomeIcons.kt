@@ -1,7 +1,6 @@
 package com.pokerlanka.flow.ui.screens.settings.home
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CloudSync
@@ -21,9 +20,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.outlined.WorkHistory
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
 
@@ -49,8 +46,5 @@ internal fun destinationIcon(destination: SettingsDestination): ImageVector =
     }
 
 internal object HomeRowIcons {
-    val DeepFlow: ImageVector = Icons.Outlined.VisibilityOff
-    val DeepFlowHistory: ImageVector = Icons.Outlined.WorkHistory
-    val DeepFlowOnSearch: ImageVector = Icons.AutoMirrored.Outlined.ManageSearch
     val Updates: ImageVector = Icons.Outlined.Update
 }

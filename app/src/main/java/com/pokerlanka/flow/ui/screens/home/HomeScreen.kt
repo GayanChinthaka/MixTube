@@ -8,9 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -179,6 +183,10 @@ fun HomeScreen(
                             null
                         },
                     actions = {
+                        IncognitoToggle(
+                            checked = deepFlowActive,
+                            onCheckedChange = { enabled -> coroutineScope.launch { DeepFlowManager.setEnabled(context, enabled) } },
+                        )
                         IconButton(onClick = onSearchClick) {
                             Icon(
                                 Icons.Outlined.Search,
@@ -227,6 +235,28 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun IncognitoToggle(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    IconToggleButton(
+        checked = checked,
+        onCheckedChange = { enabled ->
+            haptic.performHapticFeedback(if (enabled) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+            onCheckedChange(enabled)
+        },
+        shapes = IconButtonDefaults.toggleableShapes(),
+    ) {
+        Icon(
+            Icons.Outlined.VisibilityOff,
+            contentDescription = stringResource(R.string.deep_flow_mode_title),
+        )
     }
 }
 

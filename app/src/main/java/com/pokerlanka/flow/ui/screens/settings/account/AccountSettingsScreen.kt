@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +42,7 @@ import com.pokerlanka.flow.ui.screens.settings.index.AccountIndex
 
 private val AvatarSize = 40.dp
 
-/** The YouTube account Flow is signed in with: sign in or out, import its library, share watch history. */
+/** The YouTube account Flow is signed in with: sign in or out, Incognito, import its library, share watch history. */
 @Composable
 internal fun AccountSettingsScreen(
     onBack: (() -> Unit)?,
@@ -70,12 +71,14 @@ internal fun AccountSettingsScreen(
                     footer = R.string.youtube_account_device_note,
                 ) {
                     nav(AccountIndex.signIn, onClick = onSignIn, icon = Icons.Outlined.AccountCircle)
+                    switch(AccountIndex.incognito, viewModel.incognito, viewModel::setIncognito, icon = Icons.Outlined.VisibilityOff)
                 }
             }
 
             is AccountPageState.SignedIn -> {
                 group(key = "account.profile", header = R.string.youtube_account_section, footer = R.string.youtube_account_device_note) {
                     row("account.profile.card") { shape -> AccountProfileRow(current.account, shape) }
+                    switch(AccountIndex.incognito, viewModel.incognito, viewModel::setIncognito, icon = Icons.Outlined.VisibilityOff)
                     nav(
                         AccountIndex.signOut,
                         onClick = { confirmSignOut = true },

@@ -1,5 +1,6 @@
 package com.pokerlanka.flow.sync2.live
 
+import com.pokerlanka.flow.data.local.PlayerPreferences
 import com.pokerlanka.flow.di.ApplicationScope
 import com.pokerlanka.flow.player.PlaybackTarget
 import com.pokerlanka.flow.player.RemotePlayer
@@ -24,6 +25,7 @@ class RemoteDriver
         private val choice: RemoteChoice,
         private val handoff: Handoff,
         private val devices: LiveDevices,
+        private val preferences: PlayerPreferences,
         @ApplicationScope private val scope: CoroutineScope,
     ) : RemotePlayer {
         private fun now(): LiveMessage.Now? = choice.did.value?.let { devices.devices.value[it]?.now }
@@ -73,6 +75,21 @@ class RemoteDriver
                         PlaybackTarget.followed.value = null
                     }
                 }
+            }
+            scope.launch { tellIncognito() }
+        }
+
+        /**
+         * Tells the chosen device whether this one is in Incognito when it is chosen and whenever the switch
+         * changes, and tells the device it stops driving that Incognito is over.
+         */
+        private suspend fun tellIncognito() {
+            var told: String? = null
+            choice.did.collectLatest { did ->
+                told?.takeIf { it != did }?.let { handoff.tellIncognito(it, incognito = false) }
+                told = did
+                // The switch is only watched while a device is driven from here.
+                if (did != null) preferences.deepFlowActive.distinctUntilChanged().collect { handoff.tellIncognito(did, it) }
             }
         }
 

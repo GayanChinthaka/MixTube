@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
 import com.pokerlanka.flow.BuildConfig
 import com.pokerlanka.flow.R
 import com.pokerlanka.flow.ui.components.settings.SettingsDestination
@@ -12,17 +11,12 @@ import com.pokerlanka.flow.ui.components.settings.SettingsGroupScope
 import com.pokerlanka.flow.ui.components.settings.SettingsListScope
 import com.pokerlanka.flow.ui.components.settings.SettingsTarget
 import com.pokerlanka.flow.ui.components.settings.nav
-import com.pokerlanka.flow.ui.components.settings.switch
-import com.pokerlanka.flow.ui.components.shared.DeepFlowState
-import com.pokerlanka.flow.ui.components.shared.FlowNavRow
-import com.pokerlanka.flow.ui.components.shared.FlowSwitchRow
 import com.pokerlanka.flow.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.flow.ui.screens.settings.index.HomeIndex
 
 @Immutable
 internal data class SettingsHomeState(
     val selected: SettingsDestination?,
-    val deepFlow: DeepFlowState,
     /** Shown on the update row while a check the user started is running; null when idle. */
     val updateCheckingLabel: String?,
     /** Attached to the [selected] page's row, so a host can return focus to it. */
@@ -31,9 +25,6 @@ internal data class SettingsHomeState(
 
 internal class SettingsHomeActions(
     val onOpen: (SettingsTarget) -> Unit,
-    val onDeepFlowChange: (Boolean) -> Unit,
-    val onSaveHistoryChange: (Boolean) -> Unit,
-    val onShowOnSearchChange: (Boolean) -> Unit,
     val onCheckForUpdates: () -> Unit,
 )
 
@@ -57,32 +48,6 @@ internal fun SettingsListScope.homeContent(
         page(SettingsDestination.SYNC)
         page(SettingsDestination.HISTORY)
         page(SettingsDestination.DOWNLOADS)
-    }
-    // TV Home has no logo to long-press.
-    val deepFlowHint = R.string.deep_flow_long_press_hint.takeUnless { onTv }
-    group(key = "home.engine", header = R.string.settings_flow_engine_header, footer = deepFlowHint) {
-        row(HomeIndex.deepFlow.key) { shape ->
-            FlowSwitchRow(
-                title = stringResource(HomeIndex.deepFlow.title),
-                supportingText = stringResource(R.string.deep_flow_mode_subtitle),
-                checked = state.deepFlow.active,
-                onCheckedChange = actions.onDeepFlowChange,
-                leadingIcon = HomeRowIcons.DeepFlow,
-                shape = shape,
-            )
-        }
-        switch(
-            HomeIndex.deepFlowHistory,
-            checked = state.deepFlow.saveToHistory,
-            onCheckedChange = actions.onSaveHistoryChange,
-            icon = HomeRowIcons.DeepFlowHistory,
-        )
-        switch(
-            HomeIndex.deepFlowOnSearch,
-            checked = state.deepFlow.showOnSearch,
-            onCheckedChange = actions.onShowOnSearchChange,
-            icon = HomeRowIcons.DeepFlowOnSearch,
-        )
     }
     group(key = "home.look", header = R.string.settings_group_look) {
         page(SettingsDestination.APPEARANCE)

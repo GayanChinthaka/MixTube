@@ -1,10 +1,13 @@
 package com.pokerlanka.flow.sync2.live
 
+import com.pokerlanka.flow.data.local.PlayerPreferences
+import com.pokerlanka.flow.data.local.RemoteIncognito
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
@@ -31,6 +34,7 @@ class Handoff
         private val consent: LiveConsent,
         private val local: LocalPlayback,
         private val now: NowPlaying,
+        private val preferences: PlayerPreferences,
     ) {
         private val waiting = ConcurrentHashMap<Long, CompletableDeferred<LiveMessage.Result>>()
         private val applied = MutableSharedFlow<String>(extraBufferCapacity = 4)
@@ -55,11 +59,17 @@ class Handoff
             val me = live.me() ?: return
             when (val message = received.message) {
                 is LiveMessage.Play -> {
-                    if (message.to == me) answer(received) { local.start(message, devices.devices.value[received.sender]?.now) }
+                    if (message.to == me) {
+                        answer(received, message.incognito) { local.start(message, devices.devices.value[received.sender]?.now) }
+                    }
                 }
 
                 is LiveMessage.Cmd -> {
-                    if (message.to == me) answer(received) { local.command(message) }
+                    when {
+                        message.to != me -> Unit
+                        message.cmd == LiveMessage.INCOGNITO -> followIncognito(received, message.incognito == true)
+                        else -> answer(received, message.incognito) { local.command(message) }
+                    }
                 }
 
                 is LiveMessage.Result -> {
@@ -78,12 +88,40 @@ class Handoff
 
         private suspend fun answer(
             received: LiveReceived,
+            incognito: Boolean?,
             apply: suspend () -> String?,
         ) {
-            val reason = if (consent.allows(received.sender)) apply() else "declined"
+            val allowed = consent.allows(received.sender)
+            // Set before playback starts, so not even its first moments are recorded.
+            if (allowed) RemoteIncognito.set(incognito == true)
+            val reason = if (allowed) apply() else "declined"
             live.send(LiveMessage.Result(received.sender, received.seq, reason == null, reason))
             if (reason == null) applied.emit(received.sender)
         }
+
+        /**
+         * Follows the driving device into or out of Incognito. Leaving it is always allowed; entering it
+         * takes a device already allowed here, since this message never puts a question to the user.
+         */
+        private suspend fun followIncognito(
+            received: LiveReceived,
+            incognito: Boolean,
+        ) {
+            val ok = !incognito || consent.remembered(received.sender) == true
+            if (ok) RemoteIncognito.set(incognito)
+            live.send(LiveMessage.Result(received.sender, received.seq, ok, "declined".takeUnless { ok }))
+        }
+
+        /** Tells [to], the device driven from here, whether this device is in Incognito, so it records nothing either. */
+        suspend fun tellIncognito(
+            to: String,
+            incognito: Boolean,
+        ) {
+            live.send(LiveMessage.Cmd(to, LiveMessage.INCOGNITO, incognito = incognito.takeIf { it }))
+        }
+
+        /** True while this device's own Incognito is on, as sent with a `play` or `cmd`; null otherwise, which older apps leave out. */
+        private suspend fun incognito(): Boolean? = preferences.deepFlowActive.first().takeIf { it }
 
         /** Moves this device's session to [to]; this device pauses only once [to] says it started, so a failed handoff never stops the music. */
         suspend fun transfer(to: String): Boolean {
@@ -99,6 +137,7 @@ class Handoff
                     current.queue,
                     current.index,
                     LiveMessage.PLAYING,
+                    incognito(),
                 )
             val ok = request(play)?.ok == true
             if (ok) local.release()
@@ -117,6 +156,8 @@ class Handoff
             live.send(LiveMessage.Cmd(active.did, "pause"))
             val position = active.position(System.currentTimeMillis())
             val play = LiveMessage.Play(me, video, position, playing.music, playing.link, playing.queue, playing.index, LiveMessage.PLAYING)
+            // Playback is back here under this device's own switch.
+            RemoteIncognito.end()
             return local.start(play, playing) == null
         }
 
@@ -142,6 +183,7 @@ class Handoff
                     session.queue,
                     session.index,
                     session.state,
+                    incognito(),
                 )
             val ok = request(play)?.ok == true
             if (ok) live.send(LiveMessage.Cmd(from, "pause"))
@@ -155,7 +197,7 @@ class Handoff
             pos: Long? = null,
             vol: Int? = null,
             queue: List<String>? = null,
-        ): Boolean = request(LiveMessage.Cmd(to, cmd, pos, vol, queue))?.ok == true
+        ): Boolean = request(LiveMessage.Cmd(to, cmd, pos, vol, queue, incognito()))?.ok == true
 
         /** Starts [queue] at [index] on [to], the device the user drives from here; true once it started. */
         suspend fun play(
@@ -165,7 +207,7 @@ class Handoff
             music: Boolean,
         ): Boolean {
             val (ids, at) = queueWindow(queue, index) ?: return false
-            val play = LiveMessage.Play(to, ids[at], 0, music, now.snapshot().link, ids, at, LiveMessage.PLAYING)
+            val play = LiveMessage.Play(to, ids[at], 0, music, now.snapshot().link, ids, at, LiveMessage.PLAYING, incognito())
             return request(play)?.ok == true
         }
 
