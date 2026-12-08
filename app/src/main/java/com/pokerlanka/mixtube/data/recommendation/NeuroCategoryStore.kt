@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
+ * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  *
  * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
  * of the Flow project. Any use of this code in other projects must

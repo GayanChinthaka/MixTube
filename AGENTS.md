@@ -2,7 +2,7 @@
 
 MixTube (`com.pokerlanka.mixtube`) is an Android video app for phones and Android TV, written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, DLNA casting, device-to-device sync (one-time QR sync and Linked devices), and an on-device recommendation engine (FlowNeuroEngine). It follows Material 3 design guidelines closely.
 
-There is one product flavor, `github`, with the in-app updater; it checks releases of `GayanChinthaka/Flow`. Always use flavor-prefixed Gradle tasks — e.g. `assembleGithubDebug`, `compileGithubDebugKotlin` — never bare `assembleDebug`/`compileDebugKotlin`. The app ships in English only (`values/strings.xml`); there are no translations.
+There is one product flavor, `github`, with the in-app updater; it checks releases of `GayanChinthaka/MixTube`. Always use flavor-prefixed Gradle tasks — e.g. `assembleGithubDebug`, `compileGithubDebugKotlin` — never bare `assembleDebug`/`compileDebugKotlin`. The app ships in English only (`values/strings.xml`); there are no translations.
 
 ## graphify
 

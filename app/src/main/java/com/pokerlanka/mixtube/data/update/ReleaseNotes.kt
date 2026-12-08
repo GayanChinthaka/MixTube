@@ -1,6 +1,6 @@
 package com.pokerlanka.mixtube.data.update
 
-private const val REPO_URL = "https://github.com/GayanChinthaka/Flow"
+private const val REPO_URL = "https://github.com/GayanChinthaka/MixTube"
 private const val GITHUB_URL = "https://github.com"
 private const val RELEASE_DATE_LABEL = "**release date"
 

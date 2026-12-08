@@ -1,10 +1,10 @@
 <div align="center">
-  <img alt="Flow" src="Assets/logo.png" width="120">
+  <img alt="MixTube" src="Assets/logo.png" width="120">
 
   <h3>A privacy-respecting YouTube client for Android phones and Android TV, with a recommendation engine that runs on your device.</h3>
 
   <p>
-    <a href="https://github.com/GayanChinthaka/Flow/releases/latest"><b>Download APK</b></a> ·
+    <a href="https://github.com/GayanChinthaka/MixTube/releases/latest"><b>Download APK</b></a> ·
     <a href="#features"><b>Features</b></a> ·
     <a href="#building"><b>Build it yourself</b></a>
   </p>
@@ -77,7 +77,7 @@ The screenshots come from the original project and may show features this fork n
 
 ## Download
 
-Get the APK from the [latest release](https://github.com/GayanChinthaka/Flow/releases/latest).
+Get the APK from the [latest release](https://github.com/GayanChinthaka/MixTube/releases/latest).
 
 | Your device | APK |
 | :--- | :--- |

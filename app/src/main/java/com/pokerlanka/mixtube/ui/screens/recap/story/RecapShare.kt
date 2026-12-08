@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import com.pokerlanka.mixtube.utils.sharedPngUri
 
 private const val SHARE_DIR = "recap"
-private const val SHARE_FILE = "flow_recap.png"
+private const val SHARE_FILE = "mixtube_recap.png"
 
 /**
  * Shares [image] through the system sheet, with [text] alongside for apps that take only text.

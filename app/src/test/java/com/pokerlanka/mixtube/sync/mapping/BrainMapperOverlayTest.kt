@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2025-2026 Flow | A-EDev
  *
- * This file is part of Flow (https://github.com/GayanChinthaka/Flow).
+ * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
 
 package com.pokerlanka.mixtube.sync.mapping

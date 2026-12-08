@@ -6,42 +6,28 @@ build/
 /captures
 .externalNativeBuild
 .cxx
-takeout
-/notes
-/legacy
-algo.md
-newpipe-dev
-# Signing keystore - NEVER COMMIT THIS FILE!
-release.keystore
-generate_key.ps1
-generate_key.sh
-generate_key.bat
-flow-website
-svglogo
-/metro*
-release.ps1
-release.sh
-release.bat
-releasenote.ps1
-releasenote.sh
-build_result.md
-LibreTube-master
-
-# Secrets and Local configuration
-local.properties
-*.keystore
-*.jks
-key.properties
-pipepipe
-graphify-out/
-.claude/
-claude.md
-Flow-desktop/
 
 # Kotlin compiler session/daemon state
 .kotlin/
 
-# Local engine diagnostics (real exported brains - personal data, never commit)
+# Secrets and local configuration - NEVER COMMIT signing keystores or keys!
+local.properties
+*.keystore
+*.jks
+key.properties
+generate_key.ps1
+generate_key.sh
+generate_key.bat
+
+# Local tooling
+graphify-out/
+.claude/
+
+# Local working notes (test fixtures and replay data under notes/ are read by tests)
+/notes
+
+# Personal data: YouTube Takeout exports and exported engine brains, never commit
+takeout
 /diagnostics/
 /app/diagnostics/
 
