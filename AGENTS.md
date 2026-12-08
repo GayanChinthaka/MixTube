@@ -1,6 +1,6 @@
-# Working with Flow as an AI agent
+# Working with MixTube as an AI agent
 
-Flow (`com.pokerlanka.flow`) is an Android video app for phones and Android TV, written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, DLNA casting, device-to-device sync (one-time QR sync and Linked devices), and an on-device recommendation engine (FlowNeuroEngine). It follows Material 3 design guidelines closely.
+MixTube (`com.pokerlanka.mixtube`) is an Android video app for phones and Android TV, written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, DLNA casting, device-to-device sync (one-time QR sync and Linked devices), and an on-device recommendation engine (FlowNeuroEngine). It follows Material 3 design guidelines closely.
 
 There is one product flavor, `github`, with the in-app updater; it checks releases of `GayanChinthaka/Flow`. Always use flavor-prefixed Gradle tasks — e.g. `assembleGithubDebug`, `compileGithubDebugKotlin` — never bare `assembleDebug`/`compileDebugKotlin`. The app ships in English only (`values/strings.xml`); there are no translations.
 
@@ -136,7 +136,7 @@ A legitimate hand-rolled component must therefore:
 
 ## Performance, battery, and thermals — non-negotiable
 
-Flow is a media player that runs for hours at a time. Jank, dropped frames, playback stutter,
+MixTube is a media player that runs for hours at a time. Jank, dropped frames, playback stutter,
 device heat, and battery drain are critical bugs, not cosmetic issues. Every rule below is
 anchored in a real shipped regression that had to be found and fixed on-device — treat them as
 hard constraints, not suggestions.
@@ -216,7 +216,7 @@ hard constraints, not suggestions.
 13. Sustained heat while the app is open = per-frame work; drain with the screen off = CPU/network
     loops. Diagnose in that order: (a) run the rule-2 audit over every composed-but-hidden tree;
     (b) count fetches per user action in logcat — any unexplained second fetch is the bug;
-    (c) check `adb shell dumpsys gfxinfo com.pokerlanka.flow` for continuous frame production
+    (c) check `adb shell dumpsys gfxinfo com.pokerlanka.mixtube` for continuous frame production
     while the UI should be idle; (d) only then suspect the player path. Do not "fix" heat by
     degrading visible design, motion, or update smoothness — find the invisible work instead.
 
@@ -238,7 +238,7 @@ hard constraints, not suggestions.
 
 ## Dependency injection and service-locator migration
 
-Flow uses Hilt, but some legacy app-owned classes are still reached through static/companion
+MixTube uses Hilt, but some legacy app-owned classes are still reached through static/companion
 `getInstance()` calls. Treat those calls as migration debt, not as the pattern for new code. The
 goal is explicit, testable dependencies while preserving object identity, lifecycle, startup cost,
 and playback behavior.

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pokerlanka.flow.benchmark"
+    namespace = "com.pokerlanka.mixtube.benchmark"
     compileSdk = 37
 
     compileOptions {

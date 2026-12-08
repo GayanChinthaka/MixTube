@@ -51,13 +51,13 @@ fun translatedLocaleTags(): List<String> =
         .sorted()
 
 android {
-    namespace = "com.pokerlanka.flow"
+    namespace = "com.pokerlanka.mixtube"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "com.pokerlanka.flow"
+        applicationId = "com.pokerlanka.mixtube"
         minSdk = 26
         targetSdk = 36
         versionCode = 220
@@ -66,7 +66,7 @@ android {
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
 
-        testInstrumentationRunner = "com.pokerlanka.flow.HiltTestRunner"
+        testInstrumentationRunner = "com.pokerlanka.mixtube.HiltTestRunner"
         vectorDrawables {
             useSupportLibrary = true
         }

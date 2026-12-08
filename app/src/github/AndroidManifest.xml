@@ -7,7 +7,7 @@
     <application>
 
         <receiver
-            android:name="com.pokerlanka.flow.updater.UpdateInstallReceiver"
+            android:name="com.pokerlanka.mixtube.updater.UpdateInstallReceiver"
             android:exported="false" />
 
         <service

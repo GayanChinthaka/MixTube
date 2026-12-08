@@ -29,26 +29,26 @@
 }
 
 ## Keep data models and serialization structures
--keep class com.pokerlanka.flow.data.model.** { *; }
--keep class com.pokerlanka.flow.data.local.** { *; }
--keep class com.pokerlanka.flow.data.lyrics.** { *; }
+-keep class com.pokerlanka.mixtube.data.model.** { *; }
+-keep class com.pokerlanka.mixtube.data.local.** { *; }
+-keep class com.pokerlanka.mixtube.data.lyrics.** { *; }
 
 ## Gson-persisted models that live OUTSIDE the packages above (issue #996): without an
 ## explicit keep, R8 may strip the generic Signature of MusicTrack.artists, and cached
 ## history/queues then deserialize artist entries as LinkedTreeMaps that crash the music
 ## feed with a ClassCastException on first access. Any new Gson-persisted model must be
 ## added here (or live in a kept package), whatever package it renders from.
--keep class com.pokerlanka.flow.data.music.model.MusicTrack { *; }
--keep class com.pokerlanka.flow.data.music.model.MusicArtist { *; }
--keep class com.pokerlanka.flow.data.music.model.MusicItemType { *; }
--keep class com.pokerlanka.flow.data.music.Playlist { *; }
--keep class com.pokerlanka.flow.data.music.DownloadedTrack { *; }
+-keep class com.pokerlanka.mixtube.data.music.model.MusicTrack { *; }
+-keep class com.pokerlanka.mixtube.data.music.model.MusicArtist { *; }
+-keep class com.pokerlanka.mixtube.data.music.model.MusicItemType { *; }
+-keep class com.pokerlanka.mixtube.data.music.Playlist { *; }
+-keep class com.pokerlanka.mixtube.data.music.DownloadedTrack { *; }
 
 ## Shazam recognition models + kotlinx serializers
--keepclasseswithmembers class com.pokerlanka.flow.data.recognition.shazam.** {
+-keepclasseswithmembers class com.pokerlanka.mixtube.data.recognition.shazam.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keepclassmembers class com.pokerlanka.flow.data.recognition.shazam.** {
+-keepclassmembers class com.pokerlanka.mixtube.data.recognition.shazam.** {
     *** Companion;
 }
 

@@ -1,0 +1,134 @@
+package com.pokerlanka.mixtube.sync2
+
+import android.app.Application
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.Configuration
+import androidx.work.WorkManager
+import com.pokerlanka.mixtube.sync.apply.CollectionLedger
+import com.pokerlanka.mixtube.sync.apply.LedgerEntry
+import com.pokerlanka.mixtube.sync.apply.SyncChangeLedgerStore
+import com.pokerlanka.mixtube.sync.crypto.SyncBytes
+import com.pokerlanka.mixtube.sync.protocol.SyncCollection
+import com.pokerlanka.mixtube.sync2.data.SentRecord
+import com.pokerlanka.mixtube.sync2.device.DeviceKeys
+import com.pokerlanka.mixtube.sync2.device.StoreCredentials
+import com.pokerlanka.mixtube.sync2.engine.Session
+import com.pokerlanka.mixtube.sync2.lan.LanSync
+import com.pokerlanka.mixtube.sync2.roster.Op
+import com.pokerlanka.mixtube.sync2.service.LinkedError
+import com.pokerlanka.mixtube.sync2.service.LinkedReset
+import com.pokerlanka.mixtube.sync2.service.LinkedSync
+import com.pokerlanka.mixtube.sync2.store.StoreException
+import com.pokerlanka.mixtube.sync2.store.StorePaths
+import io.mockk.coEvery
+import io.mockk.coJustRun
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.IOException
+
+/** A restore or import while linked starts both syncs over instead of sending every missing record as a deletion. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], application = Application::class)
+class LinkedResetTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    /** A store that can't be reached, as when restoring offline. */
+    private val unreachable =
+        dagger.Lazy {
+            mockk<LinkedSync> {
+                coEvery {
+                    open(
+                        any(),
+                        any(),
+                    )
+                } throws StoreException.Network(IOException())
+            }
+        }
+
+    /** These groups live on a store; a LAN farewell is never asked for. */
+    private val noLan = dagger.Lazy<LanSync> { error("not a LAN group") }
+
+    @Before
+    fun workManager() {
+        if (!WorkManager.isInitialized()) WorkManager.initialize(context, Configuration.Builder().build())
+    }
+
+    @Test
+    fun replaced_data_asks_before_forgetting_a_group_it_can_t_leave_then_forgets_all_of_it() =
+        runTest {
+            val g = LinkedGroup(this).apply { create() }
+            val db = g.deviceDb()
+            val local = heldStore(db)
+            val path = StorePaths.log(SyncBytes.toHex(g.a.did), 1)
+            local.addEntries(g.store.roster)
+            local.putObject(path, byteArrayOf(1))
+            db.sent().upsert(listOf(SentRecord(LINK, SyncCollection.WATCH_HISTORY, "aaaaaaaaaaa", "hash", 0)))
+            val ledger = SyncChangeLedgerStore(context)
+            ledger.update(SyncCollection.WATCH_HISTORY) { CollectionLedger(true, mapOf("aaaaaaaaaaa" to LedgerEntry(hash = 1, atMs = 1))) }
+
+            val keys =
+                mockk<DeviceKeys> {
+                    coEvery { load() } returns g.a
+                    coJustRun { delete() }
+                }
+            val reset = LinkedReset(context, db, local, ledger, keys, StoreCredentials(context), unreachable, noLan)
+            reset.dataReplaced()
+
+            assertEquals(CollectionLedger(), ledger.load(SyncCollection.WATCH_HISTORY))
+            assertEquals("the user is asked, nothing is forgotten silently", LinkedError.UNREACHABLE, reset.leaveFailed.value)
+            assertTrue(db.groups().group() != null)
+
+            reset.forget()
+            assertNull(reset.leaveFailed.value)
+            assertNull(db.groups().group())
+            assertTrue(db.sent().forCollection(LINK, SyncCollection.WATCH_HISTORY).isEmpty())
+            assertTrue(local.entries().isEmpty())
+            assertNull(local.getObject(path))
+            coVerify { keys.delete() }
+        }
+
+    @Test
+    fun replaced_data_tells_the_other_devices_this_one_left() =
+        runTest {
+            val g = LinkedGroup(this).apply { create() }
+            val db = g.deviceDb()
+            val keys =
+                mockk<DeviceKeys> {
+                    coEvery { load() } returns g.a
+                    coJustRun { delete() }
+                }
+            val sync = dagger.Lazy { mockk<LinkedSync> { coEvery { open(any(), any()) } coAnswers { Session.open(db, g.store, g.a) } } }
+
+            LinkedReset(
+                context,
+                db,
+                heldStore(db),
+                SyncChangeLedgerStore(context),
+                keys,
+                StoreCredentials(context),
+                sync,
+                noLan,
+            ).dataReplaced()
+
+            assertEquals(
+                "a leave carries no data, so nothing is sent as a deletion",
+                Op.LEAVE,
+                g.store.roster
+                    .last()
+                    .op,
+            )
+            assertTrue(g.store.objects.isEmpty())
+            assertEquals(null, db.groups().group())
+            coVerify { keys.delete() }
+        }
+}

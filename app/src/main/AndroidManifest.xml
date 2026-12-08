@@ -121,13 +121,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <!-- Lets a TV remote app open Flow with com.pokerlanka.flow://open.
+            <!-- Lets a TV remote app open Flow with com.pokerlanka.mixtube://open.
                  The remote protocol sends only links, and a sideloaded app has no Play Store link. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.pokerlanka.flow" android:host="open" />
+                <data android:scheme="com.pokerlanka.mixtube" android:host="open" />
             </intent-filter>
         </activity>
 
@@ -258,11 +258,11 @@
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.pokerlanka.flow.action.CANCEL_DOWNLOAD" />
-                <action android:name="com.pokerlanka.flow.action.RETRY_DOWNLOAD" />
-                <action android:name="com.pokerlanka.flow.action.PAUSE_DOWNLOAD" />
-                <action android:name="com.pokerlanka.flow.action.RESUME_DOWNLOAD" />
-                <action android:name="com.pokerlanka.flow.action.DISMISS_NOTIFICATION" />
+                <action android:name="com.pokerlanka.mixtube.action.CANCEL_DOWNLOAD" />
+                <action android:name="com.pokerlanka.mixtube.action.RETRY_DOWNLOAD" />
+                <action android:name="com.pokerlanka.mixtube.action.PAUSE_DOWNLOAD" />
+                <action android:name="com.pokerlanka.mixtube.action.RESUME_DOWNLOAD" />
+                <action android:name="com.pokerlanka.mixtube.action.DISMISS_NOTIFICATION" />
             </intent-filter>
         </receiver>
 

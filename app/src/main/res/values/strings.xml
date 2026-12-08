@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flow</string>
-    <string name="app_launcher_name" translatable="false">Flow</string>
+    <string name="app_name">MixTube</string>
+    <string name="app_launcher_name" translatable="false">MixTube</string>
     <string name="subscriptions_search_placeholder">Search subscriptions ...</string>
     <string name="subscriptions_sort_label">Sort channels</string>
     <string name="subscriptions_sort_default">Default</string>
@@ -50,7 +50,7 @@
     <string name="copy_logs">Copy logs</string>
     <string name="logs_copied">Logs copied</string>
     <string name="logs_copy_failed">Couldn\'t copy logs</string>
-    <string name="channel_error_log_clip_label">Flow channel error log</string>
+    <string name="channel_error_log_clip_label">MixTube channel error log</string>
     <string name="shorts">Shorts</string>
     <string name="failed_to_load_channel">Failed to load channel</string>
     <string name="subscribers">Subscribers</string>
@@ -73,7 +73,7 @@
     <string name="local_media_empty_title">No %1$s found</string>
     <string name="local_media_empty_body">Videos and music stored on this device will appear here.</string>
     <string name="local_media_permission_title">Permission needed</string>
-    <string name="local_media_permission_body">Allow access to your media so Flow can find and play local videos and music.</string>
+    <string name="local_media_permission_body">Allow access to your media so MixTube can find and play local videos and music.</string>
     <string name="local_media_grant">Grant access</string>
     <string name="library_settings_data_header"><![CDATA[Settings & Data]]></string>
     <string name="about">About</string>
@@ -143,7 +143,7 @@
     <string name="check_out_video_template">Check out this video: %1$s\nhttps://youtube.com/watch?v=%2$s</string>
     <string name="share_link_only_template">https://youtube.com/watch?v=%1$s</string>
     <string name="check_out_short_template">Check out this short: %1$s\nhttps://youtube.com/shorts/%2$s</string>
-    <string name="link_not_supported">Flow can\'t open this kind of link</string>
+    <string name="link_not_supported">MixTube can\'t open this kind of link</string>
     <string name="content_settings_share_without_text_title">Share links without text</string>
     <string name="content_settings_share_without_text_subtitle">Share just the video link, without the “Check out this video” message</string>
     <string name="quality_auto">Auto</string>
@@ -327,7 +327,7 @@
     <string name="transcript_too_long_to_copy">Too long to copy. Save it as a file instead</string>
     <string name="transcript_saved">Transcript saved</string>
     <string name="transcript_save_failed">Couldn\'t save the transcript</string>
-    <string name="app_name_uppercase">FLOW</string>
+    <string name="app_name_uppercase">MIXTUBE</string>
     <string name="notification_badge_9_plus">9+</string>
     <string name="personalized_feed">Your personalized feed</string>
     <plurals name="videos_curated_template">
@@ -383,11 +383,11 @@
     <string name="player_time_separator"> / </string>
     <string name="empty_downloads">No downloads yet</string>
     <string name="downloads_recover_title">Find downloads from an earlier install</string>
-    <string name="downloads_recover_body">Flow saves downloads in Download/Flow and Music/Flow. To list the files an earlier install saved there, allow access to videos and audio.</string>
+    <string name="downloads_recover_body">MixTube saves downloads in Download/MixTube and Music/MixTube. To list the files an earlier install saved there, allow access to videos and audio.</string>
     <string name="downloads_recover_allow">Allow access</string>
     <string name="downloads_recover_dismiss">Not now</string>
     <string name="downloads_folder_lost_title">Choose your download folder again</string>
-    <string name="downloads_folder_lost_body">Flow lost access to the folder you picked for downloads, as happens after a reinstall. Choose it again to find your earlier downloads and keep saving there.</string>
+    <string name="downloads_folder_lost_body">MixTube lost access to the folder you picked for downloads, as happens after a reinstall. Choose it again to find your earlier downloads and keep saving there.</string>
     <string name="downloads_folder_lost_choose">Choose folder</string>
     <plurals name="downloads_recovered_count">
         <item quantity="one">Found %d download from an earlier install</item>
@@ -525,7 +525,7 @@
     <string name="deep_flow_disabled_message">Incognito disabled</string>
     <string name="settings_header_about">About</string>
     <string name="settings_header_notifications">Notifications</string>
-    <string name="settings_item_notifications_subtitle">Control which notifications Flow can send</string>
+    <string name="settings_item_notifications_subtitle">Control which notifications MixTube can send</string>
     <string name="notif_settings_title">Notification Preferences</string>
     <string name="notif_type_new_videos">New Videos</string>
     <string name="notif_type_new_videos_subtitle">Notify when subscribed channels upload new videos</string>
@@ -536,22 +536,22 @@
     <string name="notif_type_reminders">Screen Time Reminders</string>
     <string name="notif_type_reminders_subtitle">Bedtime and break reminders from Time Management</string>
     <string name="notif_type_updates">App Updates</string>
-    <string name="notif_type_updates_subtitle">Get notified when a new version of Flow is available</string>
+    <string name="notif_type_updates_subtitle">Get notified when a new version of MixTube is available</string>
     <string name="notif_type_general">General Notifications</string>
     <string name="notif_type_general_subtitle">Miscellaneous app alerts and announcements</string>
     <string name="notif_system_settings">System Notification Settings</string>
     <string name="notif_system_settings_subtitle">Open Android settings to manage per-channel permissions</string>
     <string name="notif_check_interval_section_header">Feed Check Schedule</string>
     <string name="notif_master_toggle">Enable notifications</string>
-    <string name="notif_master_toggle_subtitle">Let Flow check for new videos in the background</string>
+    <string name="notif_master_toggle_subtitle">Let MixTube check for new videos in the background</string>
     <string name="notif_background_restricted_title">Background checks are restricted</string>
-    <string name="notif_background_restricted_subtitle">Android blocks checks while Flow is closed. Tap to allow background activity.</string>
+    <string name="notif_background_restricted_subtitle">Android blocks checks while MixTube is closed. Tap to allow background activity.</string>
     <string name="notif_check_interval">New Video Check Interval</string>
     <string name="notif_check_interval_subtitle_template">Check every %s</string>
     <string name="notif_check_interval_disabled">Background notification checks are disabled</string>
     <string name="notif_check_interval_off_new_videos">Off while New Videos is off</string>
     <string name="notif_check_interval_dialog_title">Check Interval</string>
-    <string name="notif_check_interval_dialog_body">How often Flow checks your subscriptions for new videos.</string>
+    <string name="notif_check_interval_dialog_body">How often MixTube checks your subscriptions for new videos.</string>
     <string name="notif_interval_15m">15 minutes</string>
     <string name="notif_interval_30m">30 minutes</string>
     <string name="notif_interval_1h">1 hour</string>
@@ -564,7 +564,7 @@
     <string name="settings_item_app_language">App Language</string>
     <string name="settings_item_app_language_subtitle">Use your device language or choose one manually</string>
     <string name="settings_item_buffer_subtitle">Configure video buffering behavior</string>
-    <string name="settings_item_about_flow">About Flow</string>
+    <string name="settings_item_about_flow">About MixTube</string>
     <string name="settings_region_dialog_title">Select Region</string>
     <string name="settings_language_dialog_title">Select App Language</string>
     <string name="settings_language_system_default">System default</string>
@@ -704,8 +704,8 @@
     <string name="theme_name_pure_light">Pure Light</string>
     <string name="theme_name_cream_paper">Cream Paper</string>
     <string name="theme_desc_cream_paper">Warm paper tones for cosy daytime reading.</string>
-    <string name="theme_name_classic_dark">Flow Default</string>
-    <string name="theme_desc_classic_dark">The original Flow palette with the YouTube red accent.</string>
+    <string name="theme_name_classic_dark">MixTube Default</string>
+    <string name="theme_desc_classic_dark">The original MixTube palette with the YouTube red accent.</string>
     <string name="theme_name_true_black">True Black</string>
     <string name="theme_name_monochrome">Monochrome</string>
     <string name="theme_desc_monochrome">A neutral, distraction-free palette with maximum clarity.</string>
@@ -811,7 +811,7 @@
     <string name="pause_watch_history_title">Pause watch history</string>
     <string name="pause_watch_history_subtitle">Stop saving what you watch. Incognito also pauses learning</string>
     <string name="content_settings_show_app_logo_title">Show app logo icon</string>
-    <string name="content_settings_show_app_logo_subtitle">Show the Flow logo in the Home top bar</string>
+    <string name="content_settings_show_app_logo_subtitle">Show the MixTube logo in the Home top bar</string>
     <string name="settings_top_bar_hide_on_scroll_title">Hide top bar on scroll</string>
     <string name="settings_top_bar_hide_on_scroll_summary">On Home and Subscriptions</string>
     <string name="settings_video_card_style_title">Card style</string>
@@ -887,7 +887,7 @@
     <string name="content_settings_subs_ungrouped_title">Ungrouped group</string>
     <string name="content_settings_subs_ungrouped_subtitle">A chip for channels in no group</string>
     <string name="content_settings_nav_order_title">Tab order and default</string>
-    <string name="content_settings_nav_order_subtitle">Drag to reorder. Choose the tab Flow opens on.</string>
+    <string name="content_settings_nav_order_subtitle">Drag to reorder. Choose the tab MixTube opens on.</string>
     <string name="settings_subs_shorts_shelf_title">Subscriptions shorts shelf</string>
     <string name="settings_subs_shorts_shelf_subtitle">Show a Shorts shelf in the subscription feed</string>
     <string name="settings_home_shorts_shelf_title">Home screen shorts shelf</string>
@@ -950,8 +950,8 @@
     <string name="player_settings_background_play">Background Play</string>
     <string name="pip_listen_in_background">Listen in background</string>
     <string name="player_settings_background_play_subtitle">Continue playing when app is in background</string>
-    <string name="player_settings_keep_playing_after_swipe">Keep playing after closing Flow</string>
-    <string name="player_settings_keep_playing_after_swipe_subtitle">Playback continues when you swipe Flow away from recent apps</string>
+    <string name="player_settings_keep_playing_after_swipe">Keep playing after closing MixTube</string>
+    <string name="player_settings_keep_playing_after_swipe_subtitle">Playback continues when you swipe MixTube away from recent apps</string>
     <string name="player_settings_shorts_background_play">Shorts Background Play</string>
     <string name="player_settings_shorts_background_play_subtitle">Continue playing Shorts when app is in background</string>
     <string name="player_settings_shorts_pip">Shorts Picture-in-Picture</string>
@@ -1126,13 +1126,13 @@
     <string name="player_settings_audio_original_desc">Uses the video\'s native audio track</string>
     <string name="player_settings_subtitle_language">Preferred Subtitle Language</string>
     <string name="player_settings_subtitle_language_dialog_title">Subtitle Language</string>
-    <string name="player_settings_subtitle_language_dialog_body">Captions open in this language when available. Otherwise Flow translates an existing track.</string>
+    <string name="player_settings_subtitle_language_dialog_body">Captions open in this language when available. Otherwise MixTube translates an existing track.</string>
     <string name="player_settings_subtitle_language_none">No preference</string>
     <string name="player_settings_subtitle_language_none_desc">Use the first caption track the video offers</string>
     <string name="player_settings_auto_enable_subtitles">Turn Captions On Automatically</string>
     <string name="player_settings_auto_enable_subtitles_subtitle">Turn on captions in your preferred language</string>
     <string name="player_settings_video_codec_dialog_title">Default Video Codec</string>
-    <string name="player_settings_video_codec_dialog_body">The codec Flow picks first. You can still choose any codec from the quality menu. H.264 plays smoothest on most devices. AV1 and VP9 use less data but need more power.</string>
+    <string name="player_settings_video_codec_dialog_body">The codec MixTube picks first. You can still choose any codec from the quality menu. H.264 plays smoothest on most devices. AV1 and VP9 use less data but need more power.</string>
     <string name="player_settings_video_codec_auto_desc">Let the app choose (prefers H.264)</string>
     <string name="player_settings_video_codec_fallback">Fallback Codec</string>
     <string name="player_settings_video_codec_fallback_auto">Automatic</string>
@@ -1231,7 +1231,7 @@
     <string name="cache_videos_size_title">Video cache size</string>
     <string name="cache_songs_size_title">Song cache size</string>
     <string name="cache_artwork_size_title">Artwork cache size</string>
-    <string name="cache_size_applies_on_restart">Applies the next time Flow starts.</string>
+    <string name="cache_size_applies_on_restart">Applies the next time MixTube starts.</string>
     <string name="cache_size_custom">Custom…</string>
     <string name="cache_size_custom_field">Size</string>
     <string name="cache_size_custom_range">From 50 MB to 50 GB</string>
@@ -1240,7 +1240,7 @@
     <string name="cache_size_mb_value">%1$s MB</string>
     <string name="cache_size_gb_value">%1$s GB</string>
     <string name="buffer_cache_size_link">Cache size</string>
-    <string name="buffer_cache_size_link_summary">How much video and music Flow keeps on disk</string>
+    <string name="buffer_cache_size_link_summary">How much video and music MixTube keeps on disk</string>
     <string name="btn_back">Back</string>
     <string name="back">Back</string>
     <!-- Shorts Screen -->
@@ -1340,9 +1340,9 @@
     <string name="concurrent_downloads_summary">How many files download at the same time</string>
     <string name="performance_optimization_note">More at once can be faster but uses more battery and heat.</string>
     <string name="location_dialog_subtitle">Choose where downloaded files are saved on your device.</string>
-    <string name="location_downloads_label">Downloads / Flow</string>
+    <string name="location_downloads_label">Downloads / MixTube</string>
     <string name="location_internal_app_label">Internal App Storage</string>
-    <string name="location_internal_app_desc">Private to Flow. Removed if you uninstall.</string>
+    <string name="location_internal_app_desc">Private to MixTube. Removed if you uninstall.</string>
     <string name="location_custom_saf_label">Browse…</string>
     <string name="location_custom_saf_desc">Pick any folder using the system file picker</string>
     <string name="download_location_not_writable">Can\'t save there. Using %1$s</string>
@@ -1360,7 +1360,7 @@
     <string name="about_reddit_subtitle">r/Flow_Official</string>
     <string name="github_subtitle">Source code &amp; Issues</string>
     <string name="newpipe_extractor_title">NewPipe Extractor</string>
-    <string name="newpipe_extractor_credit">Where Flow\'s YouTube extraction began</string>
+    <string name="newpipe_extractor_credit">Where MixTube\'s YouTube extraction began</string>
     <string name="about_license">License</string>
     <string name="about_notices">Open source notices</string>
     <string name="about_notices_summary">Word lists and code from other projects</string>
@@ -1412,7 +1412,7 @@
     <string name="persona_initiate_title">The Initiate</string>
     <string name="persona_initiate_description">Just getting started. Your profile is still forming.</string>
     <string name="persona_audiophile_title">The Audiophile</string>
-    <string name="persona_audiophile_description">You use Flow mostly for Music. The vibe is everything.</string>
+    <string name="persona_audiophile_description">You use MixTube mostly for Music. The vibe is everything.</string>
     <string name="persona_livewire_title">The Livewire</string>
     <string name="persona_livewire_description">You love the raw energy of Livestreams and premieres.</string>
     <string name="persona_night_owl_title">The Night Owl</string>
@@ -1445,7 +1445,7 @@
     <string name="settings_pause_music_muted_summary">Resume when the volume comes back</string>
     <string name="home_new_videos">New videos</string>
     <string name="playback_background_restricted_title">Background activity is restricted</string>
-    <string name="playback_background_restricted_subtitle">Your phone may stop Flow when you swipe it away. Tap to allow it.</string>
+    <string name="playback_background_restricted_subtitle">Your phone may stop MixTube when you swipe it away. Tap to allow it.</string>
     <string name="music_content_language_title">Content language</string>
     <string name="music_content_language_follow_app">Follow app language</string>
     <string name="music_content_language_dialog_title">Select content language</string>
@@ -1517,7 +1517,7 @@
     <string name="eq_spatial_high">High</string>
     <string name="eq_edit">Edit equalizer</string>
     <string name="eq_system">System equalizer</string>
-    <string name="eq_system_desc">Adds to Flow\'s own equalizer</string>
+    <string name="eq_system_desc">Adds to MixTube\'s own equalizer</string>
     <string name="eq_graph_description">Response curve, %1$d bands. Drag a point to change it.</string>
     <string name="eq_graph_hint">Tap the curve to add a band</string>
     <string name="eq_name">Name</string>
@@ -1604,7 +1604,7 @@
     <string name="download_menu_style_compact">Compact</string>
     <string name="download_ask_every_time_title">Ask every time</string>
     <string name="download_ask_every_time_summary">When off, Download uses your download quality</string>
-    <string name="share_download_with_flow">Download with Flow</string>
+    <string name="share_download_with_flow">Download with MixTube</string>
     <string name="share_download_not_a_video">Only videos can be downloaded from a shared link</string>
     <string name="downloads_storage_card_title">Storage summary</string>
     <string name="downloads_storage_card_summary">Show the space used and free at the top of Downloads</string>
@@ -1653,7 +1653,7 @@
     <string name="subtitle_timing_step_template">%1$s s</string>
     <string name="download_subtitle_file">Subtitle file</string>
     <string name="download_subtitle_file_subtitle">Save captions in your subtitle language beside videos downloaded without the menu</string>
-    <string name="subtitle_add_file_failed">Flow can’t read that file as subtitles</string>
+    <string name="subtitle_add_file_failed">MixTube can’t read that file as subtitles</string>
     <string name="off">Off</string>
     <string name="on">On</string>
     <string name="player_settings">Player Settings</string>
@@ -1701,7 +1701,7 @@
     <string name="check_for_updates">Check for Updates</string>
     <string name="check_for_updates_subtitle">Tap to check for the latest version</string>
     <string name="checking_for_updates">Checking for updates…</string>
-    <string name="flow_is_up_to_date">Flow is up to date!</string>
+    <string name="flow_is_up_to_date">MixTube is up to date!</string>
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection.</string>
     <!-- Device Sync (FLOW-SYNC/1) -->
     <string name="sync_devices_title">Sync devices</string>
@@ -1727,7 +1727,7 @@
     <string name="play_on_nothing_hint">Start a song or video, then pick where it plays.</string>
     <string name="play_on_status_nearby">%1$s · same Wi-Fi</string>
     <string name="play_on_moving">Moving playback…</string>
-    <string name="play_on_failed_unreachable">Couldn\'t reach it. Check that Flow is open there and both devices are on the same Wi-Fi.</string>
+    <string name="play_on_failed_unreachable">Couldn\'t reach it. Check that MixTube is open there and both devices are on the same Wi-Fi.</string>
     <string name="play_on_failed_declined">It didn\'t allow playing there</string>
     <string name="play_on_failed_unavailable">It couldn\'t play this</string>
     <string name="play_on_not_available">Not available</string>
@@ -1746,11 +1746,11 @@
     <string name="linked_create_title">Create a group</string>
     <string name="linked_where_title">Where should your devices sync?</string>
     <string name="linked_restore_where_title">Where is the group?</string>
-    <string name="linked_where_server">A Flow sync server</string>
+    <string name="linked_where_server">A MixTube sync server</string>
     <string name="linked_where_server_body">Your own server: live updates and the fastest sync. Needs its address and admin token</string>
     <string name="linked_where_webdav">A WebDAV folder</string>
     <string name="linked_where_webdav_body">Nextcloud or another WebDAV server. Needs the folder\'s address, user name and password</string>
-    <string name="linked_webdav_body">Use an empty folder just for Flow. The login is kept only in this device\'s secure storage, and is handed to devices you link.</string>
+    <string name="linked_webdav_body">Use an empty folder just for MixTube. The login is kept only in this device\'s secure storage, and is handed to devices you link.</string>
     <string name="linked_webdav_url">Folder address</string>
     <string name="linked_webdav_url_hint">https://cloud.example.org/remote.php/dav/files/you/flow-sync/</string>
     <string name="linked_webdav_user">User name</string>
@@ -1822,7 +1822,7 @@
     <string name="linked_recovery_notice_not_mine">It wasn\'t me</string>
     <string name="linked_recovery_due_title">Make new recovery words</string>
     <string name="linked_recovery_due_body">The device that set your recovery key has left the group. Until you make new words on one of your devices, this one receives changes but doesn\'t send any.</string>
-    <string name="linked_error_restore_unfinished">The restore isn\'t finished yet. Flow will finish it on the next sync.</string>
+    <string name="linked_error_restore_unfinished">The restore isn\'t finished yet. MixTube will finish it on the next sync.</string>
     <string name="linked_error_recovery_due">Make new recovery words first. The device that set them has left the group.</string>
     <string name="linked_leave_stops_others">This device set your current recovery words, so your other devices will stop sending changes until you make new words on one of them.</string>
     <string name="linked_remove_also">%1$s added these devices. Tick any you don\'t recognise to remove them too.</string>
@@ -1844,7 +1844,7 @@
     <string name="linked_intro_title">Keep your devices in sync</string>
     <string name="linked_intro_body">History, playlists, likes and settings stay the same on your phone, TV and computer. End-to-end encrypted.</string>
     <string name="linked_other_ways">Other ways in</string>
-    <string name="linked_store_server">Flow sync server</string>
+    <string name="linked_store_server">MixTube sync server</string>
     <string name="linked_store_webdav">WebDAV folder</string>
     <string name="linked_store_lan">This network</string>
     <string name="linked_synced_at">Synced %1$s</string>
@@ -1880,7 +1880,7 @@
     <string name="linked_replace_words">Replace recovery words</string>
     <string name="linked_replace_words_hint">Get new words if the old ones were lost or someone else saw them</string>
     <string name="linked_replace_words_title">Replace your recovery words?</string>
-    <string name="linked_replace_words_body">Flow makes new recovery words and new encryption keys for your devices. The old words stop working: they can\'t restore this group or read anything synced from now on. Write the new words down when they appear.</string>
+    <string name="linked_replace_words_body">MixTube makes new recovery words and new encryption keys for your devices. The old words stop working: they can\'t restore this group or read anything synced from now on. Write the new words down when they appear.</string>
     <string name="linked_replace">Replace</string>
     <string name="linked_words_title">Write down your recovery words</string>
     <string name="linked_words_body">They are the only way back in if you lose every device. They are shown once; keep them somewhere safe and offline.</string>
@@ -1995,12 +1995,12 @@
     <string name="sync_error_peer_also_receive">The other device is also set to Receive. Set it to Send, then try again.</string>
     <string name="sync_error_qr_expired">This code has expired. Ask the other device to create a fresh one. If codes keep expiring right away, check that the date and time are correct on both devices.</string>
     <string name="sync_error_qr_wrong_version">Incompatible app version on the other device.</string>
-    <string name="sync_error_qr_not_flow">That doesn\'t look like valid Flow connection data.</string>
+    <string name="sync_error_qr_not_flow">That doesn\'t look like valid MixTube connection data.</string>
     <string name="sync_error_qr_bad_address">The connection data is missing a valid network address.</string>
-    <string name="sync_error_qr_not_local">This code points outside your local network, so Flow won\'t connect to it. Only use codes shown by your own devices.</string>
+    <string name="sync_error_qr_not_local">This code points outside your local network, so MixTube won\'t connect to it. Only use codes shown by your own devices.</string>
     <string name="sync_error_no_peer">No device connected before the code expired. Check that both devices are on the same Wi-Fi, then try again.</string>
     <string name="sync_error_unreachable">Couldn\'t reach the other device. Check that both devices are on the same Wi-Fi and that a VPN or firewall isn\'t blocking the connection.</string>
-    <string name="sync_error_timeout">The other device stopped responding. Keep Flow open on both devices and try again.</string>
+    <string name="sync_error_timeout">The other device stopped responding. Keep MixTube open on both devices and try again.</string>
     <string name="sync_error_peer_closed">The other device closed the connection. Check it for a message, then try again.</string>
     <string name="sync_error_corrupted">The data was damaged on the way. Try again.</string>
     <string name="sync_error_apply_failed">The data arrived but couldn\'t be saved. Nothing on this device was changed.</string>
@@ -2008,7 +2008,7 @@
     <string name="sync_error_code_not_confirmed">The verification codes weren\'t confirmed, so nothing was transferred.</string>
     <string name="sync_error_code_rejected">The other device didn\'t confirm the verification code, so nothing was transferred.</string>
     <string name="sync_error_declined">The merge was declined. Nothing was transferred.</string>
-    <string name="sync_error_protocol">The two devices couldn\'t agree on the sync steps. Update Flow on both devices and try again.</string>
+    <string name="sync_error_protocol">The two devices couldn\'t agree on the sync steps. Update MixTube on both devices and try again.</string>
     <string name="sync_error_peer">The other device reported a problem: %1$s</string>
     <string name="sync_step_title_pair">Pair devices</string>
     <string name="sync_step_title_scan">Scan QR code</string>
@@ -2030,7 +2030,7 @@
     <string name="sync_collection_likes_body">Liked and disliked videos and music.</string>
     <string name="sync_collection_subscriptions_body">The channels you follow.</string>
     <string name="sync_collection_settings_body">Playback, appearance and download preferences.</string>
-    <string name="sync_collection_recommendation_profile_body">What Flow has learned about what you watch.</string>
+    <string name="sync_collection_recommendation_profile_body">What MixTube has learned about what you watch.</string>
     <string name="sync_waiting_for_peer">Waiting for the other device to connect…</string>
     <string name="sync_cancel_session">Cancel sync</string>
     <string name="sync_expires_label">QR code expires</string>
@@ -2179,7 +2179,7 @@
     <string name="history_delete_shorts_title">Delete Shorts?</string>
     <string name="history_delete_shorts_body">This removes all Shorts from your watch history. Other videos are kept.</string>
     <!-- Music recognition (Shazam) -->
-    <string name="search_in_flow">Search in Flow</string>
+    <string name="search_in_flow">Search in MixTube</string>
     <string name="close_popup_player">Close popup player</string>
     <string name="more_videos">More videos</string>
     <string name="close_more_videos">Close more videos</string>
@@ -2195,7 +2195,7 @@
     <string name="interface_mode_tv_summary">Always use the remote-friendly television interface</string>
     <string name="tv_player_queue">Queue</string>
     <string name="tv_remote_guide_title">Remote &amp; keypad guide</string>
-    <string name="tv_remote_guide_subtitle">A quick reference for navigating Flow from the couch</string>
+    <string name="tv_remote_guide_subtitle">A quick reference for navigating MixTube from the couch</string>
     <string name="tv_guide_navigation_title">Navigation</string>
     <string name="tv_guide_search_title">Search &amp; browse</string>
     <string name="tv_guide_playback_title">Playback</string>
@@ -2229,7 +2229,7 @@
     <string name="tv_rail_playing_on_description">Playing on %1$s: %2$s</string>
     <!-- Home-screen widgets -->
     <string name="widget_quick_actions_label">Quick actions</string>
-    <string name="widget_quick_actions_description">Search Flow and jump to downloads, history, or recognition</string>
+    <string name="widget_quick_actions_description">Search MixTube and jump to downloads, history, or recognition</string>
     <string name="widget_recently_played_label">Continue watching</string>
     <string name="widget_recently_played_description">Pick up videos where you left off</string>
     <string name="widget_downloads_label">Downloads</string>
@@ -2267,7 +2267,7 @@
         <item quantity="other">%d videos</item>
     </plurals>
     <string name="settings_widgets_title">Widgets</string>
-    <string name="settings_widgets_summary">Put Flow on your home screen</string>
+    <string name="settings_widgets_summary">Put MixTube on your home screen</string>
     <string name="settings_widgets_add_header">Add to home screen</string>
     <string name="settings_widgets_footer">Tap one to place it, or long-press your home screen.</string>
     <string name="settings_widgets_unsupported">Your launcher can\'t add widgets for apps. Long-press your home screen to add one.</string>
@@ -2283,7 +2283,7 @@
     <string name="ui_remove_from_library">Remove from library</string>
     <string name="ui_try_sabr_download">Try SABR Download</string>
     <string name="ui_audio_only">Audio Only</string>
-    <string name="crash_title">Flow closed unexpectedly</string>
+    <string name="crash_title">MixTube closed unexpectedly</string>
     <string name="crash_subtitle">This report stays on your device until you share it.</string>
     <string name="crash_summary_error">Error</string>
     <string name="crash_summary_message">Message</string>
@@ -2335,7 +2335,7 @@
     <string name="notification_import_complete">Import complete</string>
     <string name="notification_imported">Imported %1$d %2$s</string>
     <string name="notification_download_complete">Download complete</string>
-    <string name="notification_channel_downloads_name">Flow Downloads</string>
+    <string name="notification_channel_downloads_name">MixTube Downloads</string>
     <!-- Download notification subtitle while paused; %1$s is the reason or a hint -->
     <string name="notification_download_paused">Paused — %1$s</string>
     <string name="notification_download_paused_hint">tap to resume</string>
@@ -2356,10 +2356,10 @@
     </plurals>
     <string name="notification_update_available">Update Available: %1$s</string>
     <string name="notification_tap_to_update">Tap to update to the latest version.</string>
-    <string name="update_downloading_notification">Downloading Flow %1$s</string>
-    <string name="update_ready_notification">Flow %1$s is ready</string>
+    <string name="update_downloading_notification">Downloading MixTube %1$s</string>
+    <string name="update_ready_notification">MixTube %1$s is ready</string>
     <string name="update_ready_notification_text">Verified. Tap to install.</string>
-    <string name="update_title">Flow %1$s is here</string>
+    <string name="update_title">MixTube %1$s is here</string>
     <string name="update_version_change">%1$s → %2$s</string>
     <string name="update_not_now">Not now</string>
     <string name="update_skip_version">Skip this version</string>
@@ -2371,11 +2371,11 @@
     <string name="update_action_allow">Allow installs</string>
     <string name="update_action_install">Install update</string>
     <string name="update_action_installing">Installing</string>
-    <string name="update_permission_notice">Allow Flow to install updates. Android asks for this once.</string>
+    <string name="update_permission_notice">Allow MixTube to install updates. Android asks for this once.</string>
     <string name="update_failed_network">The download stopped. Check your connection and try again.</string>
     <string name="update_failed_storage">There is not enough space for the update.</string>
     <string name="update_failed_checksum">The file did not match the release, so it was deleted. Try again.</string>
-    <string name="update_failed_package">The file was not a Flow update, so it was deleted.</string>
+    <string name="update_failed_package">The file was not a MixTube update, so it was deleted.</string>
     <string name="update_failed_install">Android could not install the update. Try again.</string>
     <string name="notification_video_live">Video is live</string>
     <string name="notification_channel_live">%1$s is now live: %2$s</string>
@@ -2394,7 +2394,7 @@
     <string name="notification_channel_reminders">Reminders</string>
     <string name="notification_channel_updates">App Updates</string>
     <string name="notification_channel_new_version">New versions</string>
-    <string name="notification_channel_new_version_description">Tells you when a new version of Flow is out</string>
+    <string name="notification_channel_new_version_description">Tells you when a new version of MixTube is out</string>
     <string name="notification_channel_imports">Data Import</string>
     <!-- Localization follow-up: errors and import screens (#738) -->
     <string name="error_no_internet_found">No internet connection found</string>
@@ -2443,7 +2443,7 @@
         <item quantity="other">%1$d files hidden</item>
     </plurals>
     <string name="local_manage">Manage</string>
-    <string name="local_partial_access_title">Flow can see only the videos you picked</string>
+    <string name="local_partial_access_title">MixTube can see only the videos you picked</string>
     <string name="local_partial_access_body">Allow access to all videos to see the rest.</string>
     <string name="local_open_settings">Open settings</string>
     <string name="local_permission_denied_body">Allow access to videos and music in the app settings to see them here.</string>
@@ -2503,7 +2503,7 @@
     <string name="downloads_sort_largest">Largest</string>
     <string name="downloads_sort_title">Title</string>
     <string name="downloads_sort_channel">Channel</string>
-    <string name="downloads_storage_used">%1$s in Flow</string>
+    <string name="downloads_storage_used">%1$s in MixTube</string>
     <string name="downloads_storage_free">%1$s free</string>
     <string name="downloads_storage_videos">Videos %1$s</string>
     <string name="downloads_storage_music">Music %1$s</string>
@@ -2585,7 +2585,7 @@
     <string name="settings_about_summary">Version, licence and links</string>
     <string name="settings_theme_summary">Palette and light or dark style</string>
     <string name="settings_font_title">Font</string>
-    <string name="settings_font_summary">The typeface used across Flow</string>
+    <string name="settings_font_summary">The typeface used across MixTube</string>
     <string name="font_system_default">System default</string>
     <string name="font_condensed">Condensed</string>
     <string name="font_serif">Serif</string>
@@ -2671,7 +2671,7 @@
     <string name="translation_server_title">Translation server</string>
     <string name="settings_translation_server_summary">Not set</string>
     <string name="translation_server_value">%1$s · %2$s</string>
-    <string name="translation_server_dialog_body">Flow sends the text you translate to this server. Flow has no server of its own.</string>
+    <string name="translation_server_dialog_body">MixTube sends the text you translate to this server. MixTube has no server of its own.</string>
     <string name="translation_server_libretranslate">LibreTranslate</string>
     <string name="translation_server_lingva">Lingva</string>
     <string name="translation_server_url_hint">Server address</string>
@@ -2721,14 +2721,14 @@
     <string name="settings_section_watched">Watched videos</string>
     <string name="settings_section_sharing">Sharing</string>
     <string name="settings_section_links">Links</string>
-    <string name="content_settings_open_links_title">Open YouTube links in Flow</string>
+    <string name="content_settings_open_links_title">Open YouTube links in MixTube</string>
     <string name="content_settings_open_links_subtitle">Choose which links open here</string>
     <string name="content_settings_open_links_all">On for every YouTube address</string>
     <string name="content_settings_open_links_some">On for %1$d of %2$d addresses</string>
     <string name="content_settings_open_links_off">Off. Links open in another app</string>
     <string name="content_settings_open_links_system_asks">Android asks which app to use</string>
     <string name="content_settings_shared_links_title">Shared links</string>
-    <string name="content_settings_shared_links_subtitle">What a video shared to Flow does</string>
+    <string name="content_settings_shared_links_subtitle">What a video shared to MixTube does</string>
     <string name="content_settings_shared_links_dialog_body">Links you tap in other apps always play.</string>
     <string name="content_settings_shared_links_play">Play right away</string>
     <string name="content_settings_shared_links_ask_while_playing">Ask while something plays</string>
@@ -2769,7 +2769,7 @@
     <string name="settings_section_proxy_sign_in">Sign-in</string>
     <string name="settings_show_password">Show password</string>
     <string name="settings_hide_password">Hide password</string>
-    <string name="settings_creator_role">Creator and developer of Flow</string>
+    <string name="settings_creator_role">Creator and developer of MixTube</string>
     <string name="device_info_section_device">Device</string>
     <string name="device_info_section_system">System</string>
     <string name="device_info_section_display">Display</string>
@@ -2852,7 +2852,7 @@
     <string name="settings_custom_theme_in_use">In use</string>
     <string name="settings_custom_theme_export_failed">The theme could not be saved</string>
     <!-- Flow Recap -->
-    <string name="recap_title">Flow Recap</string>
+    <string name="recap_title">MixTube Recap</string>
     <string name="recap_summary">What you watched and listened to, month by month</string>
     <string name="recap_period_month">Month</string>
     <string name="recap_period_year">Year</string>
@@ -2860,7 +2860,7 @@
     <string name="recap_source_all">Everything</string>
     <string name="recap_source_video">Videos</string>
     <string name="recap_source_music">Music</string>
-    <string name="recap_total_time">Time in Flow</string>
+    <string name="recap_total_time">Time in MixTube</string>
     <string name="recap_delta_up">%1$s more than the time before</string>
     <string name="recap_delta_down">%1$s less than the time before</string>
     <string name="recap_delta_same">About the same as the time before</string>
@@ -2937,7 +2937,7 @@
         <item quantity="other">%d videos</item>
     </plurals>
     <string name="recap_empty_title">Your recap starts now</string>
-    <string name="recap_empty_body">Flow keeps these stats on this device only. Watch and listen for a while and they fill in.</string>
+    <string name="recap_empty_body">MixTube keeps these stats on this device only. Watch and listen for a while and they fill in.</string>
     <string name="recap_period_empty">Nothing recorded for this period</string>
     <string name="recap_insights_title">What stood out</string>
     <string name="recap_insight_night_owl">Night owl</string>
@@ -2958,7 +2958,7 @@
     <string name="recap_ready_body">See what you watched and listened to, and share it if you like</string>
     <string name="recap_ready_open">Open</string>
     <string name="recap_ready_dismiss">Not now</string>
-    <string name="recap_story_intro">Your %1$s in Flow</string>
+    <string name="recap_story_intro">Your %1$s in MixTube</string>
     <plurals name="recap_story_intro_body">
         <item quantity="one">Spread over %d day</item>
         <item quantity="other">Spread over %d days</item>
@@ -2979,12 +2979,12 @@
     <string name="recap_story_sponsor">Time SponsorBlock gave back</string>
     <string name="recap_story_share">Share</string>
     <string name="recap_story_share_title">Share your recap</string>
-    <string name="recap_story_share_text">My %1$s in Flow: %2$s</string>
+    <string name="recap_story_share_text">My %1$s in MixTube: %2$s</string>
     <string name="recap_story_close">Close</string>
     <string name="recap_story_next">Next</string>
     <string name="recap_story_previous">Previous</string>
     <string name="recap_story_page">Page %1$d of %2$d</string>
-    <string name="recap_story_made_with">Made with Flow</string>
+    <string name="recap_story_made_with">Made with MixTube</string>
     <string name="recap_story_pause">Pause</string>
     <string name="recap_story_play">Play</string>
     <string name="recap_summary_top_channel">Top channel</string>
@@ -3099,18 +3099,18 @@
     <string name="ai_lists_status_count">%1$s channels and %2$s artists, updated %3$s</string>
     <string name="ai_lists_status_count_now">%1$s channels and %2$s artists, updated just now</string>
     <string name="ai_music_attribution_soul_title">Music list by Soul Over AI</string>
-    <string name="ai_music_attribution_soul_summary">CC BY 4.0, changed by Flow</string>
+    <string name="ai_music_attribution_soul_summary">CC BY 4.0, changed by MixTube</string>
     <string name="ai_music_attribution_blocker_title">Music list by Spotify AI Blocker</string>
     <string name="ai_music_attribution_blocker_summary">MIT, © CennoxX</string>
     <string name="ai_list_source_title">List source</string>
-    <string name="ai_list_source_default">Flow</string>
-    <string name="ai_list_source_dialog_body">Use another server that publishes the list, such as one you host. Leave the URL empty to use Flow\'s.</string>
+    <string name="ai_list_source_default">MixTube</string>
+    <string name="ai_list_source_dialog_body">Use another server that publishes the list, such as one you host. Leave the URL empty to use MixTube\'s.</string>
     <string name="ai_list_source_url_hint">Server URL</string>
     <string name="ai_list_source_url_placeholder" translatable="false">https://</string>
     <string name="ai_list_source_key_hint">Public key (optional)</string>
     <string name="ai_list_source_key_help">Only needed when the server signs the list with its own key</string>
     <string name="ai_list_source_invalid">Enter an https URL and, if given, a valid Ed25519 public key</string>
-    <string name="ai_list_source_reset">Use Flow\'s</string>
+    <string name="ai_list_source_reset">Use MixTube\'s</string>
     <string name="ai_report_header">Report AI channels</string>
     <string name="ai_report_enabled_title">Report from the video menu</string>
     <string name="ai_report_enabled_summary">Adds Report AI channel to each video\'s menu</string>
@@ -3137,7 +3137,7 @@
     <string name="youtube_account_summary">Your YouTube home feed, age-restricted search and library</string>
     <string name="youtube_account_section">Account</string>
     <string name="youtube_account_sign_in">Sign in with Google</string>
-    <string name="youtube_account_sign_in_summary">Use your YouTube recommendations, search and library in Flow</string>
+    <string name="youtube_account_sign_in_summary">Use your YouTube recommendations, search and library in MixTube</string>
     <string name="youtube_account_device_note">Your sign-in stays on this device. It is never in backups or sync.</string>
     <string name="youtube_account_section_library">Library</string>
     <string name="youtube_account_import_subscriptions">Import subscriptions</string>
@@ -3156,11 +3156,11 @@
     <string name="youtube_account_import_failed">Import failed. Check your connection and try again.</string>
     <string name="youtube_account_section_history">Watch history</string>
     <string name="youtube_account_send_history">Send watch history to YouTube</string>
-    <string name="youtube_account_send_history_summary">What you watch in Flow helps YouTube recommend for this account</string>
+    <string name="youtube_account_send_history_summary">What you watch in MixTube helps YouTube recommend for this account</string>
     <string name="youtube_account_sign_out">Sign out</string>
-    <string name="youtube_account_sign_out_summary">Remove this account from Flow</string>
+    <string name="youtube_account_sign_out_summary">Remove this account from MixTube</string>
     <string name="youtube_account_sign_out_title">Sign out of YouTube?</string>
-    <string name="youtube_account_sign_out_text">Home goes back to Flow\'s own feed. What you imported stays in your library.</string>
+    <string name="youtube_account_sign_out_text">Home goes back to MixTube\'s own feed. What you imported stays in your library.</string>
     <string name="youtube_sign_in_title">Sign in to YouTube</string>
     <string name="youtube_sign_in_choose_account">Choose an account on this device</string>
     <string name="youtube_sign_in_failed">Couldn\'t sign in. Try again.</string>

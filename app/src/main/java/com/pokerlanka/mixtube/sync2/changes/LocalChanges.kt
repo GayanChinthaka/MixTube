@@ -1,0 +1,77 @@
+package com.pokerlanka.mixtube.sync2.changes
+
+import com.pokerlanka.mixtube.data.local.LikedVideosRepository
+import com.pokerlanka.mixtube.data.local.SubscriptionRepository
+import com.pokerlanka.mixtube.data.localmedia.LocalMediaIds
+import com.pokerlanka.mixtube.player.GlobalPlayerState
+import com.pokerlanka.mixtube.sync.mapping.LikesMapper
+import com.pokerlanka.mixtube.sync.mapping.SubscribedChannelsMapper
+import com.pokerlanka.mixtube.sync.protocol.SyncCollection
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.transform
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** What a player has loaded, and whether it is meant to play. */
+internal data class PlayerItem(
+    val item: String?,
+    val playing: Boolean,
+)
+
+/** Whether going from [before] to [after] settles [before]'s history entry: playback paused or stopped, or moved on. */
+internal fun historySettled(
+    before: PlayerItem,
+    after: PlayerItem,
+): Boolean = (before.playing && !after.playing) || (before.item != null && before.item != after.item)
+
+/**
+ * Changes to the collections a push sends, as they are stored: the Room collections from [TableChanges],
+ * likes and followed channels from their stores, compared as a push exports them so that details a
+ * push leaves out, such as a channel's latest video, don't count. Settings are left out. Watch history
+ * is saved every few seconds while something plays, so it counts only once playback settles.
+ */
+@Singleton
+class LocalChanges
+    @Inject
+    constructor(
+        private val tables: TableChanges,
+        private val likes: LikedVideosRepository,
+        private val subscriptions: SubscriptionRepository,
+    ) {
+        /** Each collection as it changes, until cancelled; this includes what a sync applies. */
+        fun stored(): Flow<String> =
+            merge(
+                tables.changes.transform { collections -> (collections - SyncCollection.WATCH_HISTORY).forEach { emit(it) } },
+                likes
+                    .getAllLikedVideos()
+                    .map { liked -> liked.filterNot { LocalMediaIds.isLocal(it.videoId) }.map { LikesMapper.likedToCanonical(it, "") } }
+                    .changes(SyncCollection.LIKES),
+                subscriptions
+                    .getAllSubscriptions()
+                    .map { channels -> channels.map { SubscribedChannelsMapper.toCanonical(it, "") } }
+                    .changes(SyncCollection.SUBSCRIBED_CHANNELS),
+            )
+
+        /** Each time the player pauses, stops or moves on to another video, until cancelled. */
+        fun historySettles(): Flow<Unit> =
+            combine(GlobalPlayerState.currentVideo, GlobalPlayerState.playerState) { video, state ->
+                PlayerItem(video?.id, state.playWhenReady && !state.hasEnded)
+            }.settles()
+
+        private fun Flow<PlayerItem>.settles(): Flow<Unit> =
+            flow {
+                var before: PlayerItem? = null
+                distinctUntilChanged().collect { after ->
+                    if (before?.let { historySettled(it, after) } == true) emit(Unit)
+                    before = after
+                }
+            }
+
+        private fun <T> Flow<T>.changes(collection: String): Flow<String> = distinctUntilChanged().drop(1).map { collection }
+    }
