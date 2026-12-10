@@ -1352,19 +1352,9 @@
     <string name="location_manual_hint">/storage/emulated/0/…</string>
     <string name="location_manual_confirm">Save</string>
     <!-- About Screen -->
-    <string name="about_creator">Creator</string>
-    <string name="about_creator_name">A-EDev</string>
-    <string name="about_website">Website</string>
-    <string name="about_website_address">flow-tube.org</string>
-    <string name="about_reddit">Reddit</string>
-    <string name="about_reddit_subtitle">r/Flow_Official</string>
     <string name="github_subtitle">Source code &amp; Issues</string>
-    <string name="newpipe_extractor_title">NewPipe Extractor</string>
-    <string name="newpipe_extractor_credit">Where MixTube\'s YouTube extraction began</string>
-    <string name="about_license">License</string>
     <string name="about_notices">Open source notices</string>
     <string name="about_notices_summary">Word lists and code from other projects</string>
-    <string name="about_license_name">GNU GPL v3</string>
     <string name="about_device_info">Device Info</string>
     <string name="v_version_template">v%1$s (%2$s)</string>
     <string name="section_app">App</string>
@@ -2769,7 +2759,6 @@
     <string name="settings_section_proxy_sign_in">Sign-in</string>
     <string name="settings_show_password">Show password</string>
     <string name="settings_hide_password">Hide password</string>
-    <string name="settings_creator_role">Creator and developer of MixTube</string>
     <string name="device_info_section_device">Device</string>
     <string name="device_info_section_system">System</string>
     <string name="device_info_section_display">Display</string>
