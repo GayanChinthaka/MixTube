@@ -21,7 +21,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -34,10 +33,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
@@ -66,6 +63,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val MILLIS_PER_SECOND = 1000L
+private val HomeLogoSize = 48.dp
 
 // Below this a preview has shown too little to be worth resuming from; the video opens as any other.
 private const val MIN_HANDOFF_POSITION_MS = 1_000L
@@ -161,27 +159,8 @@ fun HomeScreen(
             header = {
                 MixTubeTopBar(
                     title = {
-                        Text(
-                            stringResource(R.string.app_name_uppercase),
-                            modifier = logoClicks,
-                            style =
-                                MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 1.sp,
-                                ),
-                        )
+                        if (showAppLogoIcon) HomeLogo(Modifier.size(HomeLogoSize).then(logoClicks))
                     },
-                    leading =
-                        if (showAppLogoIcon) {
-                            {
-                                MixTubeHeaderLogoIcon(
-                                    isIncognitoModeActive = incognitoModeActive,
-                                    modifier = Modifier.size(32.dp).then(logoClicks),
-                                )
-                            }
-                        } else {
-                            null
-                        },
                     actions = {
                         IncognitoToggle(
                             checked = incognitoModeActive,

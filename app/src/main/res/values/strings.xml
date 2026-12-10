@@ -327,7 +327,6 @@
     <string name="transcript_too_long_to_copy">Too long to copy. Save it as a file instead</string>
     <string name="transcript_saved">Transcript saved</string>
     <string name="transcript_save_failed">Couldn\'t save the transcript</string>
-    <string name="app_name_uppercase">MIXTUBE</string>
     <string name="notification_badge_9_plus">9+</string>
     <string name="personalized_feed">Your personalized feed</string>
     <plurals name="videos_curated_template">
