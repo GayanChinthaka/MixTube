@@ -27,7 +27,6 @@ internal object SettingsIndex {
             DownloadsIndex.all +
             LocalMediaIndex.all +
             NotificationsIndex.all +
-            NetworkIndex.all +
             HistoryIndex.all +
             WidgetsIndex.all +
             AboutIndex.all

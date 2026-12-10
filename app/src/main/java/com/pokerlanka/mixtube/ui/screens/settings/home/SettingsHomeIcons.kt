@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Update
@@ -39,7 +38,6 @@ internal fun destinationIcon(destination: SettingsDestination): ImageVector =
         SettingsDestination.HISTORY -> Icons.Outlined.History
         SettingsDestination.DOWNLOADS -> Icons.Outlined.Download
         SettingsDestination.NOTIFICATIONS -> Icons.Outlined.NotificationsNone
-        SettingsDestination.NETWORK -> Icons.Outlined.Public
         SettingsDestination.WIDGETS -> Icons.Outlined.Widgets
         SettingsDestination.ABOUT -> Icons.Outlined.Info
         else -> Icons.Outlined.Settings

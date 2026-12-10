@@ -38,7 +38,6 @@ enum class SettingsDestination(
     DOWNLOADS("downloads", R.string.settings_downloads_title),
     LOCAL_MEDIA("local_media", R.string.settings_local_media_title, DOWNLOADS),
     NOTIFICATIONS("notifications", R.string.settings_header_notifications),
-    NETWORK("network", R.string.settings_network_title),
     ABOUT("about", R.string.settings_item_about_mixtube),
     REMOTE_GUIDE("remote_guide", R.string.tv_remote_guide_title, ABOUT),
     ;

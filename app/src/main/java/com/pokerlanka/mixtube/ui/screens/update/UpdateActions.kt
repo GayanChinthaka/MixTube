@@ -3,12 +3,9 @@
 package com.pokerlanka.mixtube.ui.screens.update
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Download
@@ -17,61 +14,52 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeActionButton
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
 
-private val BarPadding = 20.dp
-private val BarSpacing = 12.dp
+private val ActionSpacing = 10.dp
 private const val PERCENT = 100
 
-/** "Not now" or Cancel, then the one action the current stage offers, filling with download or install progress. */
+/** The one action the current stage offers, filling with download or install progress, then "Not now" or Cancel. */
 @Composable
-internal fun UpdateActionBar(
+internal fun UpdateActions(
     stage: UpdateStage,
     onPrimary: () -> Unit,
     onSecondary: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Box(
-        Modifier.fillMaxWidth().padding(bottom = LocalMixTubeBottomInsets.current.contentBottom),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth().padding(BarPadding),
-            horizontalArrangement = Arrangement.spacedBy(BarSpacing, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = onSecondary,
-                enabled = stage !is UpdateStage.Installing,
-                modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
-            ) {
-                Text(stringResource(if (stage is UpdateStage.Downloading) R.string.cancel else R.string.update_not_now))
+    val height = ButtonDefaults.MediumContainerHeight
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ActionSpacing)) {
+        val action = stage.action()
+        val fill =
+            when (stage) {
+                is UpdateStage.Downloading -> stage.progress ?: 0f
+                is UpdateStage.Installing -> stage.progress ?: 0f
+                else -> null
             }
-            val action = stage.action()
-            val fill =
-                when (stage) {
-                    is UpdateStage.Downloading -> stage.progress ?: 0f
-                    is UpdateStage.Installing -> stage.progress ?: 0f
-                    else -> null
-                }
-            MixTubeActionButton(
-                text = action.label(),
-                onClick = onPrimary,
-                enabled = action.enabled,
-                leading = action.icon,
-                progress = fill?.let { { it } },
-                modifier = Modifier.weight(1f),
-            )
+        MixTubeActionButton(
+            text = action.label(),
+            onClick = onPrimary,
+            enabled = action.enabled,
+            leading = action.icon,
+            progress = fill?.let { { it } },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedButton(
+            onClick = onSecondary,
+            shapes = ButtonDefaults.shapesFor(height),
+            enabled = stage !is UpdateStage.Installing,
+            contentPadding = ButtonDefaults.contentPaddingFor(height),
+            modifier = Modifier.fillMaxWidth().heightIn(min = height),
+        ) {
+            Text(stringResource(if (stage is UpdateStage.Downloading) R.string.cancel else R.string.update_not_now))
         }
     }
 }

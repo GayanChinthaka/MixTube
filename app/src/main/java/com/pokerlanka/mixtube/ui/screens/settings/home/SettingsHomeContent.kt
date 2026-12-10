@@ -62,10 +62,8 @@ internal fun SettingsListScope.homeContent(
     }
     group(key = "home.system", header = R.string.settings_group_system) {
         page(SettingsDestination.NOTIFICATIONS)
-        page(SettingsDestination.NETWORK)
     }
     group(key = "home.about", header = R.string.settings_header_about) {
-        page(SettingsDestination.ABOUT)
         if (BuildConfig.UPDATER_ENABLED) {
             nav(
                 HomeIndex.checkForUpdates,
@@ -76,6 +74,7 @@ internal fun SettingsListScope.homeContent(
                 icon = HomeRowIcons.Updates,
             )
         }
+        page(SettingsDestination.ABOUT)
     }
 }
 

@@ -1,43 +1,25 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package com.pokerlanka.mixtube.ui.screens.update
 
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SyncAlt
-import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,26 +35,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pokerlanka.mixtube.BuildConfig
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.data.update.AppRelease
-import com.pokerlanka.mixtube.data.update.AppVersions
-import com.pokerlanka.mixtube.data.update.UpdateFailure
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeLogo
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
-private val ContentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)
-private val HeroSize = 96.dp
-private val HeroLogoWidth = 44.dp
-private val HeaderSpacing = 12.dp
-private val FactSpacing = 8.dp
-private val NoticePadding = 16.dp
+private val HorizontalPadding = 16.dp
+private val TopPadding = 8.dp
+private val BottomPadding = 24.dp
+private val CardSpacing = 16.dp
 
 /**
  * A new release and the path to installing it. Downloads keep going when the page is closed, so
@@ -94,7 +65,7 @@ fun UpdateScreen(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
             MixTubeTopBar(
-                title = "",
+                title = stringResource(R.string.update_screen_title),
                 onBack = onClose,
                 actions = {
                     if (release != null) {
@@ -110,116 +81,42 @@ fun UpdateScreen(
                 },
             )
         },
-        bottomBar = {
-            if (release != null) {
-                UpdateActionBar(
-                    stage = state.stage,
-                    onPrimary = {
-                        if (state.stage == UpdateStage.NeedsPermission) {
-                            runCatching { context.startActivity(viewModel.installPermissionIntent()) }
-                        } else {
-                            viewModel.primaryAction()
-                        }
-                    },
-                    onSecondary = { if (state.stage is UpdateStage.Downloading) viewModel.cancelDownload() else onClose() },
-                )
-            }
-        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            when {
-                state.loading -> {
-                    MixTubeLoadingIndicator()
-                }
-
-                release == null -> {
-                    MixTubeEmptyState(title = stringResource(R.string.mixtube_is_up_to_date), icon = Icons.Outlined.Verified)
-                }
-
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth(),
-                        contentPadding = ContentPadding,
-                    ) {
-                        item(key = "header") { ReleaseHeader(release) }
-                        item(key = "notice") { StageNotice(state.stage) }
-                        state.notes?.let { releaseNotes(it) }
+            LazyColumn(
+                modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth(),
+                contentPadding =
+                    PaddingValues(
+                        start = HorizontalPadding,
+                        top = TopPadding,
+                        end = HorizontalPadding,
+                        bottom = mixTubeBottomContentPadding(BottomPadding),
+                    ),
+                verticalArrangement = Arrangement.spacedBy(CardSpacing),
+            ) {
+                item(key = "status") {
+                    if (release == null) {
+                        UpdateStatusCard(checking = state.loading)
+                    } else {
+                        UpdateStatusCard(
+                            release = release,
+                            stage = state.stage,
+                            onPrimary = {
+                                if (state.stage == UpdateStage.NeedsPermission) {
+                                    runCatching { context.startActivity(viewModel.installPermissionIntent()) }
+                                } else {
+                                    viewModel.primaryAction()
+                                }
+                            },
+                            onSecondary = { if (state.stage is UpdateStage.Downloading) viewModel.cancelDownload() else onClose() },
+                        )
                     }
                 }
+                state.notes?.let { notes -> item(key = "notes") { ReleaseNotesCard(notes) } }
             }
         }
     }
 }
-
-@Composable
-private fun ReleaseHeader(release: AppRelease) {
-    val context = LocalContext.current
-    val dateFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
-    Column(verticalArrangement = Arrangement.spacedBy(HeaderSpacing), modifier = Modifier.padding(bottom = HeaderSpacing)) {
-        Surface(
-            shape = MaterialShapes.SoftBurst.toShape(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(HeroSize),
-        ) {
-            Box(contentAlignment = Alignment.Center) { MixTubeLogo(Modifier.width(HeroLogoWidth)) }
-        }
-        Text(
-            text = stringResource(R.string.update_title, release.version),
-            style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(FactSpacing), verticalArrangement = Arrangement.spacedBy(FactSpacing)) {
-            ReleaseFact(
-                Icons.Outlined.SyncAlt,
-                stringResource(
-                    R.string.update_version_change,
-                    AppVersions.installedLabel(BuildConfig.VERSION_NAME, BuildConfig.NIGHTLY_RUN),
-                    release.version,
-                ),
-            )
-            release.apk?.sizeBytes?.takeIf { it > 0 }?.let {
-                ReleaseFact(
-                    Icons.Outlined.Download,
-                    Formatter.formatShortFileSize(context, it),
-                )
-            }
-            release.publishedAt?.let {
-                ReleaseFact(Icons.Outlined.CalendarToday, it.atZone(ZoneId.systemDefault()).toLocalDate().format(dateFormatter))
-            }
-        }
-    }
-}
-
-@Composable
-private fun StageNotice(stage: UpdateStage) {
-    val (icon, text) =
-        when (stage) {
-            UpdateStage.NeedsPermission -> Icons.Outlined.Shield to R.string.update_permission_notice
-            is UpdateStage.Failed -> Icons.Outlined.ErrorOutline to stage.reason.messageRes()
-            else -> return
-        }
-    val failed = stage is UpdateStage.Failed
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (failed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.fillMaxWidth().padding(bottom = HeaderSpacing),
-    ) {
-        Row(Modifier.padding(NoticePadding), horizontalArrangement = Arrangement.spacedBy(HeaderSpacing)) {
-            Icon(icon, contentDescription = null)
-            Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-private fun UpdateFailure.messageRes(): Int =
-    when (this) {
-        UpdateFailure.NETWORK -> R.string.update_failed_network
-        UpdateFailure.STORAGE -> R.string.update_failed_storage
-        UpdateFailure.CHECKSUM -> R.string.update_failed_checksum
-        UpdateFailure.PACKAGE -> R.string.update_failed_package
-        UpdateFailure.INSTALL -> R.string.update_failed_install
-    }
 
 @Composable
 private fun UpdateMenu(

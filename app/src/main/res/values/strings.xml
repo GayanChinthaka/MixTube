@@ -927,26 +927,6 @@
     <string name="player_settings_minimize_to_audio_bar_subtitle">Collapsed videos keep playing as sound only</string>
     <string name="player_mini_player_continue_watching_label">Continue watching</string>
     <!-- Player Settings -->
-    <string name="proxy_settings_title">Proxy Settings</string>
-    <string name="proxy_settings_description">Route remote traffic through an HTTP or SOCKS5 proxy. Casting and local devices stay direct.</string>
-    <string name="proxy_settings_enabled">Enable Proxy</string>
-    <string name="proxy_settings_enabled_subtitle">Use the configured proxy for remote network traffic</string>
-    <string name="proxy_settings_type">Proxy Type</string>
-    <string name="proxy_settings_host">Host</string>
-    <string name="proxy_settings_port">Port</string>
-    <string name="proxy_settings_username">Username</string>
-    <string name="proxy_settings_password">Password</string>
-    <string name="proxy_settings_optional_auth">Leave these empty if the proxy has no sign-in.</string>
-    <string name="proxy_settings_bypass_vpn">Skip the proxy on VPN</string>
-    <string name="proxy_settings_bypass_vpn_subtitle">Connect directly while a VPN is on</string>
-    <string name="proxy_settings_vpn_paused">Proxy paused</string>
-    <string name="proxy_settings_vpn_paused_subtitle">A VPN is on, so traffic connects directly.</string>
-    <string name="proxy_settings_restart_notice">Downloads and long streams may need a restart to use the new proxy.</string>
-    <string name="proxy_type_http">HTTP</string>
-    <string name="proxy_type_socks5">SOCKS5</string>
-    <string name="proxy_settings_invalid_host">Enter a proxy host before enabling the proxy.</string>
-    <string name="proxy_settings_invalid_port">Enter a valid proxy port between 1 and 65535.</string>
-    <string name="proxy_settings_saved">Proxy settings saved</string>
     <string name="player_settings_background_play">Background Play</string>
     <string name="pip_listen_in_background">Listen in background</string>
     <string name="player_settings_background_play_subtitle">Continue playing when app is in background</string>
@@ -2350,6 +2330,9 @@
     <string name="update_ready_notification">MixTube %1$s is ready</string>
     <string name="update_ready_notification_text">Verified. Tap to install.</string>
     <string name="update_title">MixTube %1$s is here</string>
+    <string name="update_screen_title">Updates</string>
+    <string name="update_installed_version">Installed: %1$s</string>
+    <string name="update_release_notes_title">What\'s new</string>
     <string name="update_version_change">%1$s → %2$s</string>
     <string name="update_not_now">Not now</string>
     <string name="update_skip_version">Skip this version</string>
@@ -2558,7 +2541,6 @@
     <string name="settings_integrations_title">Integrations</string>
     <string name="settings_history_title">History &amp; privacy</string>
     <string name="settings_downloads_title">Downloads &amp; storage</string>
-    <string name="settings_network_title">Network</string>
     <string name="settings_group_look">Look &amp; feel</string>
     <string name="settings_group_watching">Watching</string>
     <string name="settings_group_data">Your data</string>
@@ -2571,7 +2553,6 @@
     <string name="settings_integrations_summary">SponsorBlock, DeArrow, dislikes and more</string>
     <string name="settings_history_summary">Search history and suggestions</string>
     <string name="settings_downloads_summary">Download locations, defaults and media cache</string>
-    <string name="settings_network_summary">Proxy for remote traffic</string>
     <string name="settings_about_summary">Version, licence and links</string>
     <string name="settings_theme_summary">Palette and light or dark style</string>
     <string name="settings_font_title">Font</string>
@@ -2755,10 +2736,6 @@
     <string name="settings_storage_usage">%1$s free of %2$s</string>
     <string name="settings_location_default">Default</string>
     <string name="settings_section_notification_types">Notify me about</string>
-    <string name="settings_section_proxy_server">Server</string>
-    <string name="settings_section_proxy_sign_in">Sign-in</string>
-    <string name="settings_show_password">Show password</string>
-    <string name="settings_hide_password">Hide password</string>
     <string name="device_info_section_device">Device</string>
     <string name="device_info_section_system">System</string>
     <string name="device_info_section_display">Display</string>

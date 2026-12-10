@@ -20,7 +20,6 @@ import com.pokerlanka.mixtube.ui.screens.settings.downloads.DownloadSettingsScre
 import com.pokerlanka.mixtube.ui.screens.settings.history.HistorySettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.integrations.IntegrationsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.localmedia.LocalMediaSettingsScreen
-import com.pokerlanka.mixtube.ui.screens.settings.network.NetworkSettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.notifications.NotificationSettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.playback.BufferSettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.playback.PlaybackSettingsScreen
@@ -138,10 +137,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.NOTIFICATIONS -> {
             NotificationSettingsScreen(onBack = onBack, highlight = target.highlight)
-        }
-
-        SettingsDestination.NETWORK -> {
-            NetworkSettingsScreen(onBack = onBack, highlight = target.highlight)
         }
 
         SettingsDestination.WIDGETS -> {
