@@ -1,4 +1,4 @@
-package com.pokerlanka.mixtube.player.dlna
+package com.pokerlanka.mixtube.player.cast
 
 import com.pokerlanka.mixtube.player.stream.model.Stream
 

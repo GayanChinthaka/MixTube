@@ -9,12 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.PictureInPictureHelper
 import com.pokerlanka.mixtube.player.SleepTimerManager
-import com.pokerlanka.mixtube.player.dlna.DlnaCastManager
 import com.pokerlanka.mixtube.ui.components.videoplayer.controls.PlayerControlActions
 import com.pokerlanka.mixtube.ui.components.videoplayer.controls.PlayerControlsOverlay
 import com.pokerlanka.mixtube.ui.components.videoplayer.controls.PlayerControlsUiState
@@ -44,6 +44,7 @@ internal fun VideoStageControls(
     onSbSubmitClick: () -> Unit,
     onCastClick: () -> Unit,
 ) {
+    val castingTo by session.castViewModel.castingTo.collectAsStateWithLifecycle()
     val video = session.video
     val context = session.context
     val activity = session.activity
@@ -129,7 +130,7 @@ internal fun VideoStageControls(
             sbSubmitEnabled = prefs.sbSubmitEnabled,
             isSponsorBlockAvailable = prefs.sponsorBlockEnabled && sponsorSegments.any { it.endTime > it.startTime },
             isSponsorBlockOffForVideo = sponsorBlockOffForVideo,
-            isCasting = DlnaCastManager.isCasting,
+            isCasting = castingTo != null,
             isLive = isLive,
             isLiveChatAvailable = playerUiState.isLiveChatAvailable,
             isCommentsAvailable = isCommentsAvailable,

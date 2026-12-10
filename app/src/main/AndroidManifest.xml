@@ -90,6 +90,10 @@
         android:requestLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="true">
 
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.pokerlanka.mixtube.player.cast.CastOptionsProvider" />
+
         <!--
             Samsung keep-alive hints (same as NewPipe).
             Prevents Samsung’s DeX and screen-off battery manager from killing the

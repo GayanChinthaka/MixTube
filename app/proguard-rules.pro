@@ -65,3 +65,6 @@
 -dontwarn javax.annotation.**
 -dontwarn org.slf4j.**
 -dontwarn java.beans.**
+
+# Google Cast builds its options provider from the class name in the manifest.
+-keep class com.pokerlanka.mixtube.player.cast.CastOptionsProvider { <init>(); }

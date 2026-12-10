@@ -110,7 +110,7 @@ class PlayerScreenStateTest {
         listOf(
             PlayerSheet.SleepTimer,
             PlayerSheet.Download,
-            PlayerSheet.Dlna,
+            PlayerSheet.Cast,
         )
 
     /** Every snapshot-backed property except the wall-clock timestamp, keyed by name. */

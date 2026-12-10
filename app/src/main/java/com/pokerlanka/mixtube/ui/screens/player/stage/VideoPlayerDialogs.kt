@@ -44,6 +44,7 @@ internal fun VideoPlayerDialogs(
         uiState = playerUiState,
         video = completeVideo,
         viewModel = playerViewModel,
+        castViewModel = session.castViewModel,
         prefs = prefs,
         hostedInSidePanel = hostedInSidePanel,
         mediaSheetExpandedHeight = mediaSheetHeights.expanded,

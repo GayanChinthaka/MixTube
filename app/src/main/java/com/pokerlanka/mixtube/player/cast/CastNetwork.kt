@@ -1,4 +1,4 @@
-package com.pokerlanka.mixtube.player.dlna
+package com.pokerlanka.mixtube.player.cast
 
 import com.pokerlanka.mixtube.utils.LanAddress
 import java.net.Inet4Address

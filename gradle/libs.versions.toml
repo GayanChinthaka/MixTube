@@ -20,6 +20,7 @@ ktor = "3.6.1"
 kotlinxSerialization = "1.11.0"
 gson = "2.14.0"
 media3 = "1.11.0"
+castFramework = "22.3.1"
 room = "2.8.5"
 datastore = "1.1.7"  # 1.2.1 breaks DataStore unit tests on Windows (renameTo on repeat edits)
 glance = "1.2.0"
@@ -100,6 +101,7 @@ androidx-media3-datasource = { group = "androidx.media3", name = "media3-datasou
 androidx-media3-datasource-okhttp = { group = "androidx.media3", name = "media3-datasource-okhttp", version.ref = "media3" }
 androidx-media3-muxer = { group = "androidx.media3", name = "media3-muxer", version.ref = "media3" }
 androidx-media3-inspector = { group = "androidx.media3", name = "media3-inspector", version.ref = "media3" }
+play-services-cast-framework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "castFramework" }
 androidx-media = { group = "androidx.media", name = "media", version.ref = "media" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }

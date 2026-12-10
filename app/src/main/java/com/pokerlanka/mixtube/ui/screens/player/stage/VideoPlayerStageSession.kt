@@ -6,6 +6,7 @@ import androidx.compose.runtime.Stable
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.player.state.EnhancedPlayerState
 import com.pokerlanka.mixtube.ui.components.videoplayer.PlayerDraggableState
+import com.pokerlanka.mixtube.ui.screens.player.CastViewModel
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.player.effects.AudioSystemInfo
 import com.pokerlanka.mixtube.ui.screens.player.effects.PipPreferences
@@ -38,4 +39,5 @@ internal class VideoPlayerStageSession(
     /** Whether the window shows the fullscreen layout yet, which trails the request while it rotates. */
     val isFullscreenShown: Boolean,
     val ambient: PlayerAmbient,
+    val castViewModel: CastViewModel,
 )

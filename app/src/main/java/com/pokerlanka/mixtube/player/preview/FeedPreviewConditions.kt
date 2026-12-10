@@ -14,7 +14,7 @@ import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
 import com.pokerlanka.mixtube.player.GlobalPlayerState
 import com.pokerlanka.mixtube.player.PlaybackTarget
-import com.pokerlanka.mixtube.player.dlna.DlnaCastManager
+import com.pokerlanka.mixtube.player.cast.CastController
 import com.pokerlanka.mixtube.utils.isWifiOrEthernet
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
@@ -41,6 +41,7 @@ internal class FeedPreviewConditions
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val castController: CastController,
     ) {
         val lowRamDevice: Boolean by lazy {
             context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
@@ -140,9 +141,8 @@ internal class FeedPreviewConditions
             ) { videoPlaying, videoLoaded -> videoPlaying || videoLoaded }
                 .distinctUntilChanged()
 
-        /** A DLNA renderer, or another device this one drives ("Play on"); the latter has no mixtube and is read on each change. */
-        fun casting(): Flow<Boolean> =
-            DlnaCastManager.currentDevice.map { it != null || PlaybackTarget.remote != null }.distinctUntilChanged()
+        /** A Cast device, or another device this one drives ("Play on"); the latter has no flow and is read on each change. */
+        fun casting(): Flow<Boolean> = castController.castingTo.map { it != null || PlaybackTarget.remote != null }.distinctUntilChanged()
 
         private fun NetworkCapabilities?.toPreviewNetwork(): PreviewNetwork {
             val kbps = this?.linkDownstreamBandwidthKbps ?: 0

@@ -17,7 +17,6 @@ import androidx.media3.common.util.UnstableApi
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.GlobalPlayerState
-import com.pokerlanka.mixtube.player.dlna.DlnaCastManager
 import com.pokerlanka.mixtube.ui.components.layout.mixTubeWindowAdaptiveInfo
 import com.pokerlanka.mixtube.ui.components.videoplayer.DraggablePlayerLayout
 import com.pokerlanka.mixtube.ui.components.videoplayer.MiniPlayerDock
@@ -308,6 +307,7 @@ fun VideoPlayerHost(
             56.dp
         }
 
+    val castViewModel: CastViewModel = hiltViewModel(activity)
     val stageSession =
         VideoPlayerStageSession(
             video = video,
@@ -325,6 +325,7 @@ fun VideoPlayerHost(
             pipPreferences = pipPreferences,
             isFullscreenShown = fullscreenShown,
             ambient = rememberPlayerAmbient(prefs, fullscreenShown, expandedSurfacesMounted, localIsInPipMode, playerLayoutMode),
+            castViewModel = castViewModel,
         )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -421,10 +422,7 @@ fun VideoPlayerHost(
                         screenState.showControls = false
                         screenState.open(PlayerSheet.SbSubmit)
                     },
-                    onCastClick = {
-                        DlnaCastManager.startDiscovery(context)
-                        screenState.open(PlayerSheet.Dlna)
-                    },
+                    onCastClick = { screenState.open(PlayerSheet.Cast) },
                 )
             },
             bodyContent = { alpha, videoHeightPx, offscreenBottomPx ->

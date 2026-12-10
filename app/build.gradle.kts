@@ -372,6 +372,8 @@ dependencies {
     implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.androidx.media3.muxer)
     implementation(libs.androidx.media3.inspector)
+    // Google Cast. A phone without Google Play services runs without the Cast devices.
+    implementation(libs.play.services.cast.framework)
     implementation(libs.androidx.media)
 
     // --- Database & Storage ---

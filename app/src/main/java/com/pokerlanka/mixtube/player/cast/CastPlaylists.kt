@@ -1,4 +1,4 @@
-package com.pokerlanka.mixtube.player.dlna
+package com.pokerlanka.mixtube.player.cast
 
 import androidx.annotation.OptIn
 import androidx.media3.common.C

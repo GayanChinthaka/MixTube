@@ -1636,13 +1636,11 @@
     <!-- Cast / Chromecast -->
     <string name="cast_to_tv">Cast to TV</string>
     <string name="cast_connected">Casting</string>
-    <string name="dlna_cast_to_device">Cast to Device</string>
-    <string name="dlna_no_devices">No DLNA/UPnP renderers found on this network.\n\nMake sure your TV or media player (VLC, Kodi, etc.) is on the same Wi-Fi network and has media renderer mode enabled.</string>
-    <string name="dlna_searching">Searching for DLNA devices...</string>
-    <string name="dlna_google_cast_unsupported">Chromecast and other Google Cast devices aren\'t supported.</string>
-    <string name="dlna_now_casting">Now casting: %1$s</string>
-    <string name="dlna_cast_no_stream">This video can\'t be cast</string>
-    <string name="dlna_stop_casting">Stop Casting</string>
+    <string name="cast_searching">Looking for Cast devices…</string>
+    <string name="cast_no_devices">No Cast devices found. Check that the TV or Chromecast is on the same Wi-Fi as this phone.</string>
+    <string name="cast_now_casting">%1$s is playing on %2$s</string>
+    <string name="cast_stop">Stop casting</string>
+    <string name="cast_no_stream">This video can\'t be cast</string>
     <!-- Subtitle customization -->
     <string name="subtitle_customization_title">Subtitle Customization</string>
     <string name="subtitle_preview_text">Preview Subtitle Text</string>

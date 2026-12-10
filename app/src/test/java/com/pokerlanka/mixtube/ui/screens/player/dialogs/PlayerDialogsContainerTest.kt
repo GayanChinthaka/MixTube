@@ -18,6 +18,7 @@ import com.pokerlanka.mixtube.data.local.DownloadDialogStyle
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.player.state.EnhancedPlayerState
 import com.pokerlanka.mixtube.ui.components.videoplayer.settings.PlayerSettingsPage
+import com.pokerlanka.mixtube.ui.screens.player.CastViewModel
 import com.pokerlanka.mixtube.ui.screens.player.fakePlayerState
 import com.pokerlanka.mixtube.ui.screens.player.fakeUiState
 import com.pokerlanka.mixtube.ui.screens.player.fakeVideo
@@ -25,6 +26,9 @@ import com.pokerlanka.mixtube.ui.screens.player.relaxedVideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerScreenState
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerSheet
 import com.pokerlanka.mixtube.ui.screens.player.state.rememberVideoPlayerPreferences
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Ignore
 import org.junit.Rule
@@ -60,6 +64,7 @@ class PlayerDialogsContainerTest {
                     uiState = fakeUiState(video = video),
                     video = video,
                     viewModel = relaxedVideoPlayerViewModel(),
+                    castViewModel = relaxedCastViewModel(),
                     prefs = rememberVideoPlayerPreferences(LocalContext.current),
                 )
             }
@@ -125,11 +130,11 @@ class PlayerDialogsContainerTest {
     }
 
     @Test
-    fun dlnaSheetMountsTheDevicePicker() {
-        setContainer(PlayerScreenState().apply { open(PlayerSheet.Dlna) })
+    fun castSheetMountsTheDevicePicker() {
+        setContainer(PlayerScreenState().apply { open(PlayerSheet.Cast) })
 
-        waitForText(R.string.dlna_cast_to_device)
-        rule.onNodeWithText(string(R.string.dlna_cast_to_device)).assertExists()
+        waitForText(R.string.cast_to_tv)
+        rule.onNodeWithText(string(R.string.cast_no_devices)).assertExists()
     }
 
     @Test
@@ -141,3 +146,10 @@ class PlayerDialogsContainerTest {
         rule.onNodeWithContentDescription(string(R.string.back)).assertExists()
     }
 }
+
+private fun relaxedCastViewModel(): CastViewModel =
+    mockk<CastViewModel>(relaxed = true).also {
+        every { it.devices } returns MutableStateFlow(emptyList())
+        every { it.searching } returns MutableStateFlow(false)
+        every { it.castingTo } returns MutableStateFlow(null)
+    }

@@ -22,7 +22,6 @@ import com.pokerlanka.mixtube.data.local.DEFAULT_SPHERICAL_DRAG_SPEED
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.PictureInPictureHelper
-import com.pokerlanka.mixtube.player.dlna.DlnaCastManager
 import com.pokerlanka.mixtube.player.state.EnhancedPlayerState
 import com.pokerlanka.mixtube.ui.components.videoplayer.settings.SettingsMenuDialog
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
@@ -150,10 +149,7 @@ internal fun PlayerSettingsSheetHost(
         sphericalDragSpeed = sphericalDragSpeed.takeIf { playerState.showsSpherical },
         onSphericalDragSpeedSelected = { scope.launch { playerPreferences.setSphericalDragSpeed(it) } },
         onStatsForNerds = { screenState.showStatsForNerds = true },
-        onCastClick = {
-            DlnaCastManager.startDiscovery(context)
-            screenState.open(PlayerSheet.Dlna)
-        },
+        onCastClick = { screenState.open(PlayerSheet.Cast) },
         onPipClick = {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
                 PictureInPictureHelper.isPlayerPopupSupported(context)

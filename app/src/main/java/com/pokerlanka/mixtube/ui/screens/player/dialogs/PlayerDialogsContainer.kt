@@ -1,19 +1,12 @@
 package com.pokerlanka.mixtube.ui.screens.player.dialogs
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.player.EnhancedPlayerManager
-import com.pokerlanka.mixtube.player.dlna.DlnaCastManager
 import com.pokerlanka.mixtube.player.state.EnhancedPlayerState
-import com.pokerlanka.mixtube.ui.components.shared.DlnaDevicePickerDialog
+import com.pokerlanka.mixtube.ui.screens.player.CastViewModel
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerScreenState
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerSheet
@@ -28,6 +21,7 @@ internal fun PlayerDialogsContainer(
     uiState: VideoPlayerUiState,
     video: Video,
     viewModel: VideoPlayerViewModel,
+    castViewModel: CastViewModel,
     prefs: VideoPlayerPreferencesState,
     hostedInSidePanel: Boolean = false,
     mediaSheetExpandedHeight: Dp? = null,
@@ -74,50 +68,7 @@ internal fun PlayerDialogsContainer(
         )
     }
 
-    if (screenState.activeSheet == PlayerSheet.Dlna) {
-        val dlnaDevices by DlnaCastManager.devices.collectAsStateWithLifecycle()
-        val isDlnaDiscovering by DlnaCastManager.isDiscovering.collectAsStateWithLifecycle()
-        val context = LocalContext.current
-        DlnaDevicePickerDialog(
-            devices = dlnaDevices,
-            isDiscovering = isDlnaDiscovering,
-            isCasting = DlnaCastManager.isCasting,
-            title = video.title,
-            onDeviceSelected = { device ->
-                val playerManager = EnhancedPlayerManager.getInstance()
-                val currentPlayerUrl =
-                    playerManager
-                        .getPlayer()
-                        ?.currentMediaItem
-                        ?.localConfiguration
-                        ?.uri
-                        ?.toString()
-                val (videoOnlyStreams, muxedStreams) = playerManager.getCastVideoStreams().partition { it.isVideoOnly }
-                val casting =
-                    DlnaCastManager.castStreamInfo(
-                        device = device,
-                        title = video.title,
-                        currentPlayerUrl = currentPlayerUrl,
-                        videoOnlyStreams = videoOnlyStreams,
-                        audioStreams = playerManager.getCastAudioStreams(),
-                        muxedStreams = muxedStreams,
-                        durationSeconds = playerManager.getDuration() / 1000,
-                    )
-                if (casting) {
-                    playerManager.pause()
-                } else {
-                    Toast.makeText(context, R.string.dlna_cast_no_stream, Toast.LENGTH_SHORT).show()
-                }
-                screenState.closeSheet()
-            },
-            onStopCasting = {
-                DlnaCastManager.disconnect()
-                screenState.closeSheet()
-            },
-            onDismiss = {
-                DlnaCastManager.stopDiscovery()
-                screenState.closeSheet()
-            },
-        )
+    if (screenState.activeSheet == PlayerSheet.Cast) {
+        PlayerCastHost(video = video, castViewModel = castViewModel, onClose = { screenState.closeSheet() })
     }
 }
