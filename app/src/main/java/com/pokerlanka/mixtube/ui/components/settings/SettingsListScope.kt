@@ -14,7 +14,11 @@ import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
 import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 
 internal val SettingsRowGap = MixTubeSegmentedGap
+
 private val GroupHeaderTopPadding = 8.dp
+
+/** The page's first header sits just under the top bar, with no group above it to separate from. */
+private val FirstHeaderTopPadding = 4.dp
 
 /** Lines the header text up with the row titles below it, whose own padding is 16 dp. */
 private val GroupHeaderInset = 12.dp
@@ -50,13 +54,18 @@ class SettingsListScope internal constructor(
         key: String,
         @StringRes text: Int,
     ) {
+        val first = keys.isEmpty
         lazy.item(key = keys.add(key)) {
             SettingsColumnFrame(Modifier.padding(horizontal = GroupHeaderInset)) {
                 SettingsHighlightFrame(key = key, shape = RectangleShape) {
-                    MixTubeSectionHeader(
-                        text = stringResource(text),
-                        modifier = Modifier.padding(top = GroupHeaderTopPadding),
-                    )
+                    if (first) {
+                        MixTubeSectionHeader(text = stringResource(text), topPadding = FirstHeaderTopPadding)
+                    } else {
+                        MixTubeSectionHeader(
+                            text = stringResource(text),
+                            modifier = Modifier.padding(top = GroupHeaderTopPadding),
+                        )
+                    }
                 }
             }
         }

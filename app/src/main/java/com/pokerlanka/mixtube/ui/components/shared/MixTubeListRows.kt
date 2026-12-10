@@ -47,8 +47,8 @@ private val SwitchRowVerticalPadding = 6.dp
 private val RowLeadingIconSize = 22.dp
 private val NavRowTrailingIconSize = 20.dp
 private val NavRowTrailingSpacing = 2.dp
-private val SectionHeaderPadding =
-    PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp)
+private val SectionHeaderHorizontalPadding = 20.dp
+private val SectionHeaderBottomPadding = 4.dp
 
 private const val DISABLED_CONTENT_ALPHA = 0.4f
 
@@ -213,18 +213,28 @@ fun MixTubeSwitchRow(
     }
 }
 
-/** The section label above a group of [MixTubeSelectionRow]/[MixTubeNavRow]/[MixTubeSwitchRow]s. */
+/**
+ * The section label above a group of [MixTubeSelectionRow]/[MixTubeNavRow]/[MixTubeSwitchRow]s.
+ * [topPadding] separates it from the group above; a header at the top of a page needs less.
+ */
 @Composable
 fun MixTubeSectionHeader(
     text: String,
     modifier: Modifier = Modifier,
+    topPadding: Dp = 18.dp,
 ) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(SectionHeaderPadding),
+        modifier =
+            modifier.padding(
+                start = SectionHeaderHorizontalPadding,
+                end = SectionHeaderHorizontalPadding,
+                top = topPadding,
+                bottom = SectionHeaderBottomPadding,
+            ),
     )
 }
 
