@@ -166,7 +166,7 @@ fun MixTubeNavRow(
 }
 
 /**
- * A row whose whole width toggles its trailing [Switch]. The switch itself is not clickable so the
+ * A row whose whole width toggles its trailing [Switch]. [leadingContent] replaces the icon with any content. The switch itself is not clickable so the
  * row is a single [Role.Switch] target. The library's toggleable overload is not used because it
  * reports [Role.Checkbox] and tints the whole row while checked, which is a checklist, not a switch.
  */
@@ -183,6 +183,7 @@ fun MixTubeSwitchRow(
     enabled: Boolean = true,
     shape: Shape = RectangleShape,
     titleBadge: Boolean = false,
+    leadingContent: (@Composable () -> Unit)? = null,
 ) {
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
@@ -197,7 +198,7 @@ fun MixTubeSwitchRow(
                 },
         enabled = enabled,
         supportingContent = rowSupportingContent(supportingText),
-        leadingContent = rowLeadingContent(leadingIcon, leadingPainter),
+        leadingContent = leadingContent ?: rowLeadingContent(leadingIcon, leadingPainter),
         trailingContent = {
             MixTubeSwitch(
                 checked = checked,

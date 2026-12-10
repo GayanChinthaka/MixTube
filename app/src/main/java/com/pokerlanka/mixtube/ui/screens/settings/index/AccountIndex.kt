@@ -9,24 +9,51 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsDestination
 internal object AccountIndex {
     private val page = SettingsDestination.ACCOUNT
 
+    /** The account card at the top of the page, which holds the sign-in, sign-out and advanced login buttons. */
+    const val PROFILE_KEY = "account.profile"
+
     private fun entry(
         key: String,
         title: Int,
         summary: Int,
         section: Int,
+        onCard: Boolean = false,
     ) = SettingEntry(
         key = "account.$key",
         title = title,
         summary = summary,
         section = section,
         destination = page,
+        revealVia = PROFILE_KEY.takeIf { onCard },
         availability = SettingAvailability.NotOnTv,
     )
 
     val signIn =
-        entry("sign_in", R.string.youtube_account_sign_in, R.string.youtube_account_sign_in_summary, R.string.youtube_account_section)
+        entry(
+            "sign_in",
+            R.string.youtube_account_sign_in,
+            R.string.youtube_account_sign_in_summary,
+            R.string.youtube_account_section,
+            onCard = true,
+        )
+    val advancedLogin =
+        entry(
+            "advanced_login",
+            R.string.youtube_account_advanced_login,
+            R.string.youtube_account_advanced_login_summary,
+            R.string.youtube_account_section,
+            onCard = true,
+        )
+    val signOut =
+        entry(
+            "sign_out",
+            R.string.youtube_account_sign_out,
+            R.string.youtube_account_sign_out_summary,
+            R.string.youtube_account_section,
+            onCard = true,
+        )
     val incognito =
-        entry("incognito", R.string.incognito_mode_title, R.string.incognito_mode_subtitle, R.string.youtube_account_section)
+        entry("incognito", R.string.incognito_mode_title, R.string.incognito_mode_subtitle, R.string.youtube_account_section_general)
     val importSubscriptions =
         entry(
             "import_subscriptions",
@@ -48,8 +75,6 @@ internal object AccountIndex {
             R.string.youtube_account_send_history_summary,
             R.string.youtube_account_section_history,
         )
-    val signOut =
-        entry("sign_out", R.string.youtube_account_sign_out, R.string.youtube_account_sign_out_summary, R.string.youtube_account_section)
 
-    val all = listOf(signIn, incognito, importSubscriptions, importLikes, sendWatchHistory, signOut)
+    val all = listOf(signIn, advancedLogin, incognito, importSubscriptions, importLikes, sendWatchHistory, signOut)
 }

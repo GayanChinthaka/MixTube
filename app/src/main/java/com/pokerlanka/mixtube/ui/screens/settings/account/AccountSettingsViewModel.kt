@@ -71,6 +71,27 @@ class AccountSettingsViewModel
         /** An import that failed, for the page to say so once. */
         internal val importFailures: Flow<Unit> = importFailureEvents.receiveAsFlow()
 
+        private val advancedLoginChecking = MutableStateFlow(false)
+
+        /** Whether tokens from the advanced login are being checked with YouTube. */
+        internal val advancedLoginRunning: StateFlow<Boolean> = advancedLoginChecking.asStateFlow()
+
+        private val advancedLoginEvents = Channel<Boolean>(Channel.CONFLATED)
+
+        /** The outcome of each advanced login: true once signed in, false when YouTube refused the tokens. */
+        internal val advancedLoginResults: Flow<Boolean> = advancedLoginEvents.receiveAsFlow()
+
+        /** Signs in with tokens pasted into the advanced login, saved only once YouTube confirms them. */
+        internal fun signInWithTokens(tokens: AdvancedLoginTokens) {
+            if (!advancedLoginChecking.compareAndSet(expect = false, update = true)) return
+            viewModelScope.launch {
+                val result = session.signIn(tokens.cookie, tokens.visitorData, tokens.dataSyncId)
+                if (result.isSuccess) importState.value = AccountImports()
+                advancedLoginChecking.value = false
+                advancedLoginEvents.trySend(result.isSuccess)
+            }
+        }
+
         fun importSubscriptions() {
             if (importState.value.subscriptionsRunning) return
             importState.update { it.copy(subscriptionsRunning = true) }

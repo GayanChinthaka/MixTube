@@ -5,7 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -48,8 +47,7 @@ fun SettingsGroupScope.switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        leadingIcon = icon,
-        leadingPainter = iconRes?.let { painterResource(it) },
+        leadingContent = settingsRowLeading(icon, iconRes?.let { res -> { painterResource(res) } }, enabled),
         shape = shape,
         titleBadge = entry.isNew(),
     )
@@ -74,8 +72,7 @@ fun SettingsGroupScope.switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        leadingIcon = icon,
-        leadingPainter = iconRes?.let { painterResource(it) },
+        leadingContent = settingsRowLeading(icon, iconRes?.let { res -> { painterResource(res) } }, enabled),
         shape = shape,
         titleBadge = entry.isNew(),
     )
@@ -98,7 +95,7 @@ fun SettingsGroupScope.choice(
         onClick = onClick,
         enabled = enabled,
         showChevron = false,
-        leadingIcon = icon,
+        leadingContent = settingsRowLeading(icon, null, enabled),
         shape = shape,
         titleBadge = entry.isNew(),
     )
@@ -129,8 +126,7 @@ fun SettingsGroupScope.nav(
         enabled = enabled,
         showChevron = showChevron,
         selected = selected,
-        leadingIcon = icon,
-        leadingPainter = iconRes?.let { painterResource(it) },
+        leadingContent = settingsRowLeading(icon, iconRes?.let { res -> { painterResource(res) } }, enabled),
         shape = shape,
         titleBadge = entry.isNew(),
     )
@@ -175,7 +171,7 @@ private fun InfoRow(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        leadingContent = icon?.let { { Icon(imageVector = it, contentDescription = null) } },
+        leadingContent = settingsRowLeading(icon, null, enabled = true),
         supportingContent = value?.let { { Text(it) } },
     ) {
         MixTubeBadgedTitle(title = title, badge = badge)

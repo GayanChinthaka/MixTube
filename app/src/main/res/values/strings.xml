@@ -2706,20 +2706,6 @@
     <string name="content_settings_shared_links_always_ask">Always ask</string>
     <string name="shared_link_play_now">Play now</string>
     <string name="shared_link_play_now_desc">Replaces what is playing</string>
-    <string-array name="settings_block_suggestions">
-        <item>ASMR</item>
-        <item>Unboxing</item>
-        <item>Reaction</item>
-        <item>Vlogs</item>
-        <item>News</item>
-        <item>Politics</item>
-        <item>Gaming</item>
-        <item>Clickbait</item>
-        <item>Drama</item>
-        <item>Gossip</item>
-        <item>Challenge</item>
-        <item>Family vlog</item>
-    </string-array>
     <string name="settings_segment_colour">Colour for %1$s</string>
     <string name="settings_truncated">%1$s…</string>
     <string name="settings_quick_download_quality">Download quality</string>
@@ -3127,6 +3113,15 @@
     <string name="youtube_account_sign_out_summary">Remove this account from MixTube</string>
     <string name="youtube_account_sign_out_title">Sign out of YouTube?</string>
     <string name="youtube_account_sign_out_text">Home goes back to MixTube\'s own feed. What you imported stays in your library.</string>
+    <string name="youtube_account_section_general">General</string>
+    <string name="youtube_account_not_signed_in">Not signed in</string>
+    <string name="youtube_account_sign_in_button">Sign in</string>
+    <string name="youtube_account_advanced_login">Advanced login</string>
+    <string name="youtube_account_advanced_login_summary">Sign in by pasting your YouTube cookie and tokens</string>
+    <string name="youtube_account_advanced_login_hint">Paste the values after each = sign. MixTube checks them with YouTube and reads the name, email and handle from your account.</string>
+    <string name="youtube_account_advanced_login_field">Tokens</string>
+    <string name="youtube_account_signing_in">Signing in…</string>
+    <string name="youtube_account_advanced_login_failed">Could not sign in with these tokens. Check the cookie and try again.</string>
     <string name="youtube_sign_in_title">Sign in to YouTube</string>
     <string name="youtube_sign_in_choose_account">Choose an account on this device</string>
     <string name="youtube_sign_in_failed">Couldn\'t sign in. Try again.</string>
