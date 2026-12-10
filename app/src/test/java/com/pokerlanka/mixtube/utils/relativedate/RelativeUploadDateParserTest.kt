@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -96,7 +96,7 @@ class RelativeUploadDateParserTest {
     }
 
     @Test
-    fun `every language Flow ships a translation for parses`() {
+    fun `every language MixTube ships a translation for parses`() {
         val cases =
             listOf(
                 Triple("ar", "منذ 11 شهرًا", 11 * monthMs),

@@ -38,9 +38,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.PlaylistInfo
 import com.pokerlanka.mixtube.data.playlist.PlaylistListOrder
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.library.PlaylistCreationFabMenu
 import com.pokerlanka.mixtube.ui.components.library.PlaylistLibraryFilterRow
 import com.pokerlanka.mixtube.ui.components.library.PlaylistOwnershipFilter
@@ -89,7 +89,7 @@ fun PlaylistsScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title =
                     stringResource(
                         if (isReordering) R.string.playlists_reorder else R.string.library_playlists_label,
@@ -181,7 +181,7 @@ fun PlaylistsScreen(
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)
-                            .floatAboveBottomChrome(LocalFlowBottomInsets.current)
+                            .floatAboveBottomChrome(LocalMixTubeBottomInsets.current)
                             .padding(FabMenuPadding),
                 )
             }

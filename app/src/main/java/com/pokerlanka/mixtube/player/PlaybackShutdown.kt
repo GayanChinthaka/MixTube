@@ -9,7 +9,7 @@ import android.content.Context
  * a screen is still open.
  */
 internal object PlaybackShutdown {
-    /** The sleep timer's Close app: also removes Flow's tasks. The process is left to Android: with nothing running it is only cached. */
+    /** The sleep timer's Close app: also removes MixTube's tasks. The process is left to Android: with nothing running it is only cached. */
     fun closeApp(context: Context) {
         stopPlayers()
         context.getSystemService(ActivityManager::class.java)?.appTasks?.forEach { it.finishAndRemoveTask() }

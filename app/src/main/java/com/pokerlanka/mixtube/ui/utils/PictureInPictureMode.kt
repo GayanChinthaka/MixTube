@@ -14,7 +14,7 @@ import androidx.core.util.Consumer
 /**
  * Whether the activity is in picture-in-picture, as the PiP guide reads it: written from the
  * activity's own callback, so the first frame drawn in the PiP window already sees it. A value
- * relayed through a flow and an effect lands a frame or more later, and that frame shows whatever
+ * relayed through a mixtube and an effect lands a frame or more later, and that frame shows whatever
  * layout the full window had.
  */
 @Composable

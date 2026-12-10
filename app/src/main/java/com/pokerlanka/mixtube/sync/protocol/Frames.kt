@@ -44,7 +44,7 @@ object SyncCollection {
     const val PLAYLISTS = "playlists"
     const val LIKES = "likes"
     const val SETTINGS = "settings"
-    const val FLOW_NEURO_BRAIN = "flow_neuro_brain"
+    const val MIXTUBE_NEURO_BRAIN = "flow_neuro_brain"
 
     /** Subscription **groups** (the folders), not the channels themselves. */
     const val SUBSCRIPTIONS = "subscriptions"
@@ -61,7 +61,7 @@ object SyncCollection {
             PLAYLISTS,
             LIKES,
             SETTINGS,
-            FLOW_NEURO_BRAIN,
+            MIXTUBE_NEURO_BRAIN,
             SUBSCRIBED_CHANNELS,
             SUBSCRIPTIONS,
         )

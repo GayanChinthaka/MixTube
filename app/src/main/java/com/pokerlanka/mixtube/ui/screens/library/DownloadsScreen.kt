@@ -53,8 +53,8 @@ import com.pokerlanka.mixtube.data.local.dao.DownloadCollectionSummary
 import com.pokerlanka.mixtube.data.music.DownloadedTrack
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
 import com.pokerlanka.mixtube.data.video.storage.StorageAccess
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowSnackbarHostState
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeSnackbarHostState
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.library.ActiveDownloadActions
 import com.pokerlanka.mixtube.ui.components.library.DownloadCollectionsShelf
 import com.pokerlanka.mixtube.ui.components.library.DownloadsRecoveryCard
@@ -65,13 +65,13 @@ import com.pokerlanka.mixtube.ui.components.library.MusicDownloadsList
 import com.pokerlanka.mixtube.ui.components.library.RemoveDownloadCollectionDialog
 import com.pokerlanka.mixtube.ui.components.library.VideosDownloadsList
 import com.pokerlanka.mixtube.ui.components.library.libraryHeaderIsOneRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionAction
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionToolbar
-import com.pokerlanka.mixtube.ui.components.shared.FlowSortChip
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionAction
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionToolbar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSortChip
 import com.pokerlanka.mixtube.ui.components.shared.dismissKeyboardOnPress
-import com.pokerlanka.mixtube.ui.components.shared.flowGridColumns
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeGridColumns
 
 @Composable
 fun DownloadsScreen(
@@ -87,7 +87,7 @@ fun DownloadsScreen(
     val showStorageCard by viewModel.showStorageCard.collectAsStateWithLifecycle()
     val confirmDelete by viewModel.confirmDelete.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val shellSnackbar = LocalFlowSnackbarHostState.current
+    val shellSnackbar = LocalMixTubeSnackbarHostState.current
     val snackbarHostState = shellSnackbar ?: remember { SnackbarHostState() }
     var access by remember { mutableStateOf(StorageAccess.read(context)) }
     var recoveryDismissed by rememberSaveable { mutableStateOf(false) }
@@ -168,7 +168,7 @@ fun DownloadsScreen(
             onCancelAll = { removeIncompleteOf = selectedKind },
         )
     val sortChip: @Composable () -> Unit = {
-        FlowSortChip(
+        MixTubeSortChip(
             options = DownloadSort.entries,
             selected = uiState.sort,
             default = DownloadSort.NEWEST,
@@ -196,7 +196,7 @@ fun DownloadsScreen(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title =
                     if (selectionMode) {
                         pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size)
@@ -256,7 +256,7 @@ fun DownloadsScreen(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
-                val musicColumns = flowGridColumns(compact = 1, medium = 1, expanded = 2)
+                val musicColumns = mixTubeGridColumns(compact = 1, medium = 1, expanded = 2)
                 Crossfade(
                     targetState = selectedKind,
                     animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
@@ -311,12 +311,12 @@ fun DownloadsScreen(
                     }
                 }
             }
-            FlowSelectionToolbar(
+            MixTubeSelectionToolbar(
                 visible = selectionMode && selectedIds.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size),
                 actions =
                     listOf(
-                        FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) {
+                        MixTubeSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) {
                             delete(PendingDeletion(selectedIds, title = null))
                         },
                     ),
@@ -353,7 +353,7 @@ fun DownloadsScreen(
 
     removeIncompleteOf?.let { kind ->
         val count = if (kind == MediaKind.Videos) uiState.incompleteVideoDownloads.size else uiState.incompleteMusicDownloads.size
-        FlowAlertDialog(
+        MixTubeAlertDialog(
             onDismissRequest = { removeIncompleteOf = null },
             title = { Text(stringResource(R.string.remove_incomplete_downloads)) },
             text = { Text(pluralStringResource(R.plurals.remove_incomplete_downloads_message, count, count)) },

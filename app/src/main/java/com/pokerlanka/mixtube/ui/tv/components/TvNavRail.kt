@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.components.layout.navigation.icon
 import com.pokerlanka.mixtube.ui.tv.navigation.TV_SETTINGS_ROUTE
 
@@ -71,7 +71,7 @@ import com.pokerlanka.mixtube.ui.tv.navigation.TV_SETTINGS_ROUTE
  */
 @Composable
 fun TvNavRail(
-    tabs: List<FlowTab>,
+    tabs: List<MixTubeTab>,
     selectedRoute: String?,
     onSelect: (String) -> Unit,
     onFocusChanged: (Boolean) -> Unit,

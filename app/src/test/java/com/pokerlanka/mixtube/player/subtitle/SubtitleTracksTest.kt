@@ -78,7 +78,7 @@ class SubtitleTracksTest {
     }
 
     @Test
-    fun `flow's own caption tracks and online videos never list embedded tracks`() {
+    fun `mixtube's own caption tracks and online videos never list embedded tracks`() {
         val tracks = SubtitleTracks()
         tracks.load("local_1", emptyList(), acceptsEmbedded = true)
         assertThat(tracks.onTracksChanged(textTracks(format(MediaLoader.subtitleTrackId(0), "en", forced = false)))).isFalse()
@@ -92,7 +92,7 @@ class SubtitleTracksTest {
 
     @Test
     fun `caption indexes are read back from prefixed format ids`() {
-        assertThat(MediaLoader.subtitleTrackIndex("2:flow-subtitle-12")).isEqualTo(12)
+        assertThat(MediaLoader.subtitleTrackIndex("2:mixtube-subtitle-12")).isEqualTo(12)
         assertThat(MediaLoader.subtitleTrackIndex(MediaLoader.subtitleTrackId(0))).isEqualTo(0)
         assertThat(MediaLoader.subtitleTrackIndex("3")).isNull()
         assertThat(MediaLoader.subtitleTrackIndex(null)).isNull()

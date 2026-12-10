@@ -13,7 +13,7 @@ import com.pokerlanka.mixtube.data.local.dao.WatchHistoryDao
 import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.model.toUiModel
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionFeedRepository
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionRefreshPlan
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionWatchedVideos
@@ -56,7 +56,7 @@ class SubscriptionsViewModel
         private val playerPreferences: PlayerPreferences,
         private val subscriptionGroupDao: SubscriptionGroupDao,
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
-        private val neuroEngine: FlowNeuroEngine,
+        private val neuroEngine: MixTubeNeuroEngine,
         private val watchHistoryDao: WatchHistoryDao,
     ) : ViewModel() {
         companion object {
@@ -80,7 +80,7 @@ class SubscriptionsViewModel
 
         /**
          * Starts the preference/feed collectors. Deliberately not run from `init`: the TV shell
-         * hoists this ViewModel at launch (see `FlowTvApp`), so constructing it would kick off the
+         * hoists this ViewModel at launch (see `MixTubeTvApp`), so constructing it would kick off the
          * subscription RSS fetch before the user ever opens Subscriptions. Called from the screens
          * instead, so the work still begins exactly when the feed becomes visible.
          *

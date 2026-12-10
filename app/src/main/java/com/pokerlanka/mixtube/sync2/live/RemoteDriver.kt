@@ -89,7 +89,7 @@ class RemoteDriver
                 told?.takeIf { it != did }?.let { handoff.tellIncognito(it, incognito = false) }
                 told = did
                 // The switch is only watched while a device is driven from here.
-                if (did != null) preferences.deepFlowActive.distinctUntilChanged().collect { handoff.tellIncognito(did, it) }
+                if (did != null) preferences.incognitoModeActive.distinctUntilChanged().collect { handoff.tellIncognito(did, it) }
             }
         }
 

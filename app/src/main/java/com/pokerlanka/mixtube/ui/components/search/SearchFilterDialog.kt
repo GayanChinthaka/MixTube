@@ -38,8 +38,8 @@ import com.pokerlanka.mixtube.data.local.SearchFilter
 import com.pokerlanka.mixtube.data.local.SortType
 import com.pokerlanka.mixtube.data.local.UploadDate
 import com.pokerlanka.mixtube.data.local.WatchState
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
 
 /**
  * Search filters, laid out the way YouTube's own dialog is: one row per single-choice group with
@@ -58,7 +58,7 @@ fun SearchFilterDialog(
     var draft by remember(filter) { mutableStateOf(filter) }
     val videoFilters = draft.contentType != ContentType.CHANNELS && draft.contentType != ContentType.PLAYLISTS
 
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.search_filters_title)) },
         text = {
@@ -120,7 +120,7 @@ fun SearchFilterDialog(
                     ) {
                         SearchFeature.entries.forEach { feature ->
                             val selected = feature in draft.features
-                            FlowFilterChip(
+                            MixTubeFilterChip(
                                 label = stringResource(feature.labelRes()),
                                 selected = selected,
                                 onClick = {

@@ -27,8 +27,8 @@ import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.innertube.YouTube
 import com.pokerlanka.mixtube.innertube.models.MediaInfo
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
 import com.pokerlanka.mixtube.ui.components.shared.rememberDateDisplaySettings
 import com.pokerlanka.mixtube.ui.components.shared.rememberDateLabels
 import com.pokerlanka.mixtube.utils.DateContext
@@ -102,7 +102,7 @@ fun MediaDetailsPage(
     MediaDetailRows(details = mediaDetailLines(subject, state), quickActions = quickActions)
     if (state.isLoading) {
         Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-            FlowLoadingIndicator()
+            MixTubeLoadingIndicator()
         }
     }
 }
@@ -120,7 +120,7 @@ fun MediaDetailRows(
         rows =
             details.map { (label, value) ->
                 QuickActionRow(key = label) { shape ->
-                    FlowNavRow(
+                    MixTubeNavRow(
                         title = value,
                         supportingText = label,
                         onClick = {

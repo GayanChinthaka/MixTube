@@ -9,7 +9,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/** The kinds of translation server the viewer can run or point Flow at (#892). There is no preset one. */
+/** The kinds of translation server the viewer can run or point MixTube at (#892). There is no preset one. */
 enum class TranslationServerType(
     val key: String,
 ) {
@@ -101,7 +101,7 @@ data class TranslationServer(
         private const val LONG_LINE_CHARS = 500
 
         /**
-         * The address with a trailing slash, or null when it is not one Flow sends text to: `https`,
+         * The address with a trailing slash, or null when it is not one MixTube sends text to: `https`,
          * or plain `http` only to this device or the local network, where a home server often has no
          * certificate. An address typed without a scheme is taken as `https`.
          */

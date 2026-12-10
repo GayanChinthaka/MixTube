@@ -13,10 +13,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSegmentedGap
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 
 /** A folder on the settings row kit: its name, how many files and how much space, selected when open. */
 @Composable
@@ -36,13 +36,13 @@ internal fun LocalFolderRow(
             folder.items.size,
             folder.items.size,
         )
-    FlowNavRow(
+    MixTubeNavRow(
         title = folder.name,
         supportingText = "$files $separator ${Formatter.formatShortFileSize(context, folder.sizeBytes)}",
         leadingIcon = Icons.Outlined.Folder,
         onClick = onClick,
         selected = selected,
-        shape = flowRowGroupShape(index, count),
+        shape = mixTubeRowGroupShape(index, count),
     )
 }
 
@@ -54,8 +54,8 @@ internal fun LocalFolderList(
     onOpenFolder: (String) -> Unit,
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = flowBottomContentPadding()),
-        verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = mixTubeBottomContentPadding()),
+        verticalArrangement = Arrangement.spacedBy(MixTubeSegmentedGap),
     ) {
         itemsIndexed(state.folders, key = { _, folder -> folder.id }) { index, folder ->
             LocalFolderRow(

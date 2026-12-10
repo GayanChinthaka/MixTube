@@ -99,7 +99,7 @@ class SyncApplier
                             SyncSerialization.encodeSubscriptions(tracker.groups(node))
                         }
 
-                        SyncCollection.FLOW_NEURO_BRAIN -> {
+                        SyncCollection.MIXTUBE_NEURO_BRAIN -> {
                             SyncSerialization.encodeBrain(brains.exportBrain(node, hlc))
                         }
 
@@ -218,12 +218,12 @@ class SyncApplier
                 }
 
                 // Brain: stateful CRDT merge + engine reload.
-                fresh[SyncCollection.FLOW_NEURO_BRAIN]?.let { rc ->
-                    failedCollection = SyncCollection.FLOW_NEURO_BRAIN
+                fresh[SyncCollection.MIXTUBE_NEURO_BRAIN]?.let { rc ->
+                    failedCollection = SyncCollection.MIXTUBE_NEURO_BRAIN
                     val snapshots = SyncSerialization.decodeBrainSnapshots(rc.lines)
                     if (snapshots.isNotEmpty()) {
                         brains.mergeBrain(snapshots, peer.deviceId, node, myDeviceId, hlc)
-                        stats[SyncCollection.FLOW_NEURO_BRAIN] = ApplyStats(updated = 1)
+                        stats[SyncCollection.MIXTUBE_NEURO_BRAIN] = ApplyStats(updated = 1)
                     }
                 }
 

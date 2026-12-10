@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  * Test-source-set only — never shipped in the APK.
@@ -7,7 +7,7 @@
 
 package com.pokerlanka.mixtube.data.recommendation.eval
 
-import com.pokerlanka.mixtube.data.recommendation.FlowPersona
+import com.pokerlanka.mixtube.data.recommendation.MixTubePersona
 import com.pokerlanka.mixtube.data.recommendation.NeuroClusters
 import com.pokerlanka.mixtube.data.recommendation.NeuroDiscovery
 import com.pokerlanka.mixtube.data.recommendation.NeuroMaintenance
@@ -23,7 +23,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Offline diagnostic over a REAL exported brain (Settings → Export Data →
- * engine profile, or Flow Personality → export). Runs the production
+ * engine profile, or MixTube Personality → export). Runs the production
  * clustering, scheduling, and discovery code on the user's actual data so
  * cluster shape, rotation state, and repetition defenses can be inspected
  * instead of guessed at.
@@ -104,7 +104,7 @@ internal object BrainDiagnostic {
         val brain = NeuroMaintenance.runIfNeeded(rawBrain, tokenizer)
         val discovery = NeuroDiscovery(NeuroTopicCatalog.TOPIC_CATEGORIES, tokenizer)
         val persona =
-            FlowPersona.entries.find { it.name == brain.lastPersona } ?: FlowPersona.EXPLORER
+            MixTubePersona.entries.find { it.name == brain.lastPersona } ?: MixTubePersona.EXPLORER
 
         // ── Clusters, exactly as production builds them ──
         val clusters =

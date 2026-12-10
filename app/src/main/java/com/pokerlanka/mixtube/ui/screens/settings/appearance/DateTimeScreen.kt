@@ -21,7 +21,7 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.option
 import com.pokerlanka.mixtube.ui.components.settings.toggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.components.shared.rememberDateLabels
 import com.pokerlanka.mixtube.ui.screens.settings.index.DateTimeIndex
 import com.pokerlanka.mixtube.utils.DateContext
@@ -37,7 +37,7 @@ private const val SAMPLE_AGE_DAYS = 215L
 private val PreviewPadding = 16.dp
 private val PreviewSpacing = 4.dp
 
-/** How upload dates read across Flow, with a live preview of each place they appear. */
+/** How upload dates read across MixTube, with a live preview of each place they appear. */
 @Composable
 internal fun DateTimeScreen(
     onBack: (() -> Unit)?,
@@ -84,10 +84,10 @@ internal fun DateTimeScreen(
         }
     val overrideOptions =
         listOf(
-            FlowToggleOption(DateContextMode.DEFAULT, stringResource(R.string.datetime_override_default)),
-            FlowToggleOption(DateContextMode.RELATIVE, stringResource(R.string.datetime_override_relative)),
-            FlowToggleOption(DateContextMode.EXACT, stringResource(R.string.datetime_override_exact)),
-            FlowToggleOption(DateContextMode.BOTH, stringResource(R.string.datetime_override_both)),
+            MixTubeToggleOption(DateContextMode.DEFAULT, stringResource(R.string.datetime_override_default)),
+            MixTubeToggleOption(DateContextMode.RELATIVE, stringResource(R.string.datetime_override_relative)),
+            MixTubeToggleOption(DateContextMode.EXACT, stringResource(R.string.datetime_override_exact)),
+            MixTubeToggleOption(DateContextMode.BOTH, stringResource(R.string.datetime_override_both)),
         )
 
     SettingsPage(

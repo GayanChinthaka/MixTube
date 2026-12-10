@@ -182,7 +182,7 @@ class OneBadItemTest {
             assertTrue("read ${files.served} bytes", files.served < 70L * 1024 * 1024)
         }
 
-    /** The Flow server, refusing [refused]. */
+    /** The MixTube server, refusing [refused]. */
     private class PickyServer(
         private val real: MemoryStore,
         private val refused: String,
@@ -234,7 +234,7 @@ class OneBadItemTest {
             assertNotNull(Session.open(db, g.store, g.b).startReading("other-link"))
         }
 
-    /** The Flow server, where reading a path or a key's name in [failing] throws what it names. */
+    /** The MixTube server, where reading a path or a key's name in [failing] throws what it names. */
     private class FailingServer(
         private val real: MemoryStore,
     ) : Remote,

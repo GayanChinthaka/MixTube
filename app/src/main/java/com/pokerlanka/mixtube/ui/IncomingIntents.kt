@@ -76,7 +76,7 @@ internal class IncomingIntents(
     }
 
     private companion object {
-        /** The share-menu entry Download with Flow: an activity-alias of MainActivity in the manifest. */
+        /** The share-menu entry Download with MixTube: an activity-alias of MainActivity in the manifest. */
         const val DOWNLOAD_SHARE_ALIAS = ".DownloadShareAlias"
     }
 }

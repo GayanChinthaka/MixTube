@@ -22,7 +22,7 @@ internal class IncomingLinks {
     private val _route = mutableStateOf<String?>(null)
     val route: State<String?> = _route
 
-    /** A video shared to Download with Flow, which opens the download menu instead of the player. */
+    /** A video shared to Download with MixTube, which opens the download menu instead of the player. */
     private val _downloadVideoId = mutableStateOf<String?>(null)
     val downloadVideoId: State<String?> = _downloadVideoId
 
@@ -54,7 +54,7 @@ internal class IncomingLinks {
         _downloadVideoId.value = null
     }
 
-    /** A link shared to Download with Flow; false when it names no video or short. */
+    /** A link shared to Download with MixTube; false when it names no video or short. */
     fun openDownload(text: String): Boolean {
         _downloadVideoId.value =
             when (val destination = parseYouTubeLink(text)?.let(::linkDestination)) {
@@ -66,7 +66,7 @@ internal class IncomingLinks {
     }
 
     /**
-     * Opens a YouTube link from another app; false when Flow has no page for it. A recreated activity
+     * Opens a YouTube link from another app; false when MixTube has no page for it. A recreated activity
      * gets its intent again with its back stack restored, so then only playback is re-requested, and
      * not even that for a shared video, whose choices were already made or are still on screen.
      */

@@ -44,8 +44,8 @@ import androidx.compose.ui.unit.sp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync.SyncState
 import com.pokerlanka.mixtube.sync.protocol.ApplyStats
-import com.pokerlanka.mixtube.ui.components.shared.FlowSpinner
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSpinner
 import com.pokerlanka.mixtube.utils.copyPlainText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -319,7 +319,7 @@ internal fun SyncBusyContent(label: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        FlowSpinner()
+        MixTubeSpinner()
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,

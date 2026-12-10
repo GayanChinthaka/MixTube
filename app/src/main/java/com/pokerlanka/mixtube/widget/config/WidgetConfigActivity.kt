@@ -12,7 +12,7 @@ import com.pokerlanka.mixtube.data.local.AppFontPreferences
 import com.pokerlanka.mixtube.data.local.LocalDataManager
 import com.pokerlanka.mixtube.ui.screens.widgets.PlaylistConfigScreen
 import com.pokerlanka.mixtube.ui.screens.widgets.QuickActionsConfigScreen
-import com.pokerlanka.mixtube.ui.startup.FlowTheme
+import com.pokerlanka.mixtube.ui.startup.MixTubeTheme
 import com.pokerlanka.mixtube.ui.startup.themeSettings
 import com.pokerlanka.mixtube.widget.playlist.PlaylistWidgetReceiver
 import com.pokerlanka.mixtube.widget.quickactions.QuickActionsWidgetReceiver
@@ -50,7 +50,7 @@ class WidgetConfigActivity : ComponentActivity() {
         val theme = LocalDataManager(applicationContext).themeSettings(appFontPreferences)
         setContent {
             val settings = theme.collectAsState(initial = null).value ?: return@setContent
-            FlowTheme(settings) {
+            MixTubeTheme(settings) {
                 when (provider) {
                     QuickActionsWidgetReceiver::class.java.name -> QuickActionsConfigScreen(glanceId, onDone = ::done)
                     PlaylistWidgetReceiver::class.java.name -> PlaylistConfigScreen(glanceId, onDone = ::done)

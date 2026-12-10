@@ -18,8 +18,8 @@ import com.pokerlanka.mixtube.data.local.WatchProgressStore
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.ChannelMemoryRepository
 import com.pokerlanka.mixtube.data.recommendation.FeedExclusions
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedInput
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.NeighbourChannel
 import com.pokerlanka.mixtube.data.recommendation.NeighbourChannelsRepository
 import com.pokerlanka.mixtube.data.recommendation.NeuroScoring
@@ -244,13 +244,13 @@ class HomeViewModel
                         videos = HomeFeedCache.videos,
                         shorts = HomeFeedCache.shorts,
                         isLoading = false,
-                        isFlowFeed = true,
+                        isMixTubeFeed = true,
                         lastRefreshTime = HomeFeedCache.timestamp,
                     )
                 }
             } else {
                 hydratePersistentHomeFeed()
-                loadFlowFeed(forceRefresh = true)
+                loadMixTubeFeed(forceRefresh = true)
             }
         }
 
@@ -303,7 +303,7 @@ class HomeViewModel
             }
 
             viewModelScope.launch {
-                FlowNeuroEngine.initialize(context)
+                MixTubeNeuroEngine.initialize(context)
             }
 
             viewModelScope.launch {
@@ -407,7 +407,7 @@ class HomeViewModel
             )
         }
 
-        private fun HomeUiState.isReadyForPrefetch(): Boolean = videos.isNotEmpty() && !isLoading && isFlowFeed && hasMorePages
+        private fun HomeUiState.isReadyForPrefetch(): Boolean = videos.isNotEmpty() && !isLoading && isMixTubeFeed && hasMorePages
 
         private fun startHomePrefetch(request: FeedPrefetchRequest?) {
             request ?: return
@@ -538,7 +538,7 @@ class HomeViewModel
             )
 
         private suspend fun feedExclusions(): FeedExclusions =
-            runCatching { FlowNeuroEngine.feedExclusions() }
+            runCatching { MixTubeNeuroEngine.feedExclusions() }
                 .getOrDefault(FeedExclusions.NONE)
                 .hidingChannels(subscriptionScope().hidden)
 
@@ -553,7 +553,7 @@ class HomeViewModel
                     }.getOrElse { emptyList() }
                 if (cached.isEmpty()) return@launch
                 // Cards the viewer already had on screen are old news; only the rest come back (#1447).
-                val feedHistory = runCatching { FlowNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
+                val feedHistory = runCatching { MixTubeNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
                 val unseen = unseenCachedCards(cached.filterWatched(watchedVideoIds.value)) { (feedHistory[it]?.showCount ?: 0) > 0 }
                 if (unseen.isEmpty()) return@launch
 
@@ -567,7 +567,7 @@ class HomeViewModel
                     HomeFeedCache.update(videos, state.shorts)
                     state.copy(
                         videos = videos,
-                        isFlowFeed = true,
+                        isMixTubeFeed = true,
                         error = null,
                         lastRefreshTime = System.currentTimeMillis(),
                     )
@@ -587,7 +587,7 @@ class HomeViewModel
             }
         }
 
-        fun loadFlowFeed(forceRefresh: Boolean = false) {
+        fun loadMixTubeFeed(forceRefresh: Boolean = false) {
             if (_uiState.value.isLoading && !forceRefresh) return
 
             wave2Job?.cancel()
@@ -606,7 +606,7 @@ class HomeViewModel
                         searchPages.reset()
                         // A refresh restarts the discovery tree at its roots (broad pass);
                         // load-more regenerations then dig deeper per cluster.
-                        discoveryQueries.addAll(FlowNeuroEngine.generateDiscoveryQueries(resetDepth = true))
+                        discoveryQueries.addAll(MixTubeNeuroEngine.generateDiscoveryQueries(resetDepth = true))
                         currentQueryIndex = 0
 
                         val userSubs = subscriptionScope().boosted
@@ -639,7 +639,12 @@ class HomeViewModel
                                         async {
                                             val seedInputs = feedSources.historySeedInputs()
                                             val longTermInputs = feedSources.longTermSeedInputs()
-                                            val seedIds = FlowNeuroEngine.selectRelatedSeeds(seedInputs, MAX_RELATED_SEEDS, longTermInputs)
+                                            val seedIds =
+                                                MixTubeNeuroEngine.selectRelatedSeeds(
+                                                    seedInputs,
+                                                    MAX_RELATED_SEEDS,
+                                                    longTermInputs,
+                                                )
                                             feedSources.fetchRelatedGraph(seedInputs + longTermInputs, seedIds, ::cacheFilters)
                                         }
 
@@ -672,10 +677,10 @@ class HomeViewModel
                                     }.associate { it.channelId to it.channelThumbnail }
                             }.getOrElse { emptyMap() }
 
-                        // Extract shorts from all sources for the shelf, ranked by FlowNeuro
+                        // Extract shorts from all sources for the shelf, ranked by MixTubeNeuro
                         val now = System.currentTimeMillis()
-                        val brain = FlowNeuroEngine.getBrainSnapshot()
-                        val taste = feedTasteProfile(brain, FlowNeuroEngine.getPersona(brain))
+                        val brain = MixTubeNeuroEngine.getBrainSnapshot()
+                        val taste = feedTasteProfile(brain, MixTubeNeuroEngine.getPersona(brain))
 
                         val exclusions = feedExclusions()
                         // Subscriptions come from the store, which is local: the network top-up runs
@@ -696,7 +701,7 @@ class HomeViewModel
                         if (feedShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
                             // A refresh replaces the shelf; appending kept the same reels at its front.
                             val ranked =
-                                FlowNeuroEngine
+                                MixTubeNeuroEngine
                                     .rank(feedShorts, userSubs)
                                     .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
                             rankedShorts = ranked
@@ -735,18 +740,18 @@ class HomeViewModel
                                 now = now,
                                 freshSlotTarget = dynamicFreshSubSlots(userSubs.size),
                                 subAvatarMap = subAvatarMap,
-                                rank = { pool -> FlowNeuroEngine.rank(pool, userSubs, trace = trace) },
+                                rank = { pool -> MixTubeNeuroEngine.rank(pool, userSubs, trace = trace) },
                                 rankRelevant = { pool ->
-                                    FlowNeuroEngine.rank(pool, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, trace)
+                                    MixTubeNeuroEngine.rank(pool, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, trace)
                                 },
-                                share = FlowNeuroEngine::shareByInterest,
+                                share = MixTubeNeuroEngine::shareByInterest,
                                 rawNeighbours = rawNeighbours,
                                 searchOf = queriesById(discoveryPairs)::get,
                             )
 
                         Log.d(
                             TAG,
-                            "Flow candidates: subs=${lanes.subsPoolSize}, discovery=${lanes.discoveryPoolSize}, " +
+                            "MixTube candidates: subs=${lanes.subsPoolSize}, discovery=${lanes.discoveryPoolSize}, " +
                                 "memory=${lanes.memoryPoolSize}, related=${rawRelated.size}, subCount=${userSubs.size}",
                         )
 
@@ -788,7 +793,7 @@ class HomeViewModel
 
                         Log.d(
                             TAG,
-                            "Flow mix: freshLane=${mix.freshAdded}, final=${finalMix.size}, " +
+                            "MixTube mix: freshLane=${mix.freshAdded}, final=${finalMix.size}, " +
                                 "quotas=${mix.quotas}, selected=${mix.sourceMix.sourceCounts}",
                         )
 
@@ -833,7 +838,7 @@ class HomeViewModel
                                     isRefreshing = false,
                                     hasMorePages = true,
                                     loadMoreFailed = false,
-                                    isFlowFeed = true,
+                                    isMixTubeFeed = true,
                                     lastRefreshTime = now,
                                 )
                             if (holdBack) {
@@ -968,10 +973,10 @@ class HomeViewModel
                             if (wave2Valid.isEmpty()) return@wave2
 
                             val wave2Ranked =
-                                FlowNeuroEngine
+                                MixTubeNeuroEngine
                                     .shareByInterest(
                                         demoteByFit(
-                                            FlowNeuroEngine.rank(wave2Valid, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, snapshotTrace),
+                                            MixTubeNeuroEngine.rank(wave2Valid, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, snapshotTrace),
                                             taste,
                                         ),
                                     ).take(15)
@@ -1019,12 +1024,12 @@ class HomeViewModel
         private suspend fun reportQueryNovelty(pairs: List<Pair<String, List<Video>>>) {
             if (pairs.isEmpty()) return
             runCatching {
-                val recentlyShown = FlowNeuroEngine.getRecentlyShownVideoIds(48L)
+                val recentlyShown = MixTubeNeuroEngine.getRecentlyShownVideoIds(48L)
                 if (recentlyShown.isEmpty()) return
                 pairs.forEach { (query, queryResults) ->
                     if (queryResults.size >= 5) {
                         val novel = queryResults.count { it.id !in recentlyShown }
-                        FlowNeuroEngine.reportQueryResultNovelty(
+                        MixTubeNeuroEngine.reportQueryResultNovelty(
                             query,
                             novel.toDouble() / queryResults.size,
                         )
@@ -1064,8 +1069,8 @@ class HomeViewModel
                     .filter { it.source == HomeFeedCacheRepository.SOURCE_RELATED }
                     .mapTo(HashSet()) { it.video.id }
             val reserveVideos =
-                FlowNeuroEngine.shareByInterest(
-                    FlowNeuroEngine.rank(
+                MixTubeNeuroEngine.shareByInterest(
+                    MixTubeNeuroEngine.rank(
                         reserveRows
                             .map { it.video }
                             .filterValid()
@@ -1110,7 +1115,7 @@ class HomeViewModel
         ): Int {
             val seedInputs = loadMoreSeedInputs()
             val longTermInputs = feedSources.longTermSeedInputs()
-            val seedIds = FlowNeuroEngine.selectRelatedSeeds(seedInputs, LOAD_MORE_GRAPH_SEEDS, longTermInputs)
+            val seedIds = MixTubeNeuroEngine.selectRelatedSeeds(seedInputs, LOAD_MORE_GRAPH_SEEDS, longTermInputs)
             if (seedIds.isEmpty()) return 0
 
             val graphFetch = feedSources.fetchRelatedGraph(seedInputs + longTermInputs, seedIds, ::cacheFilters)
@@ -1121,10 +1126,10 @@ class HomeViewModel
                     .filterRecentHomeSuggestionGraph(now)
             val graphMetadata = graphCandidates.associateBy { it.video.id }
             val graphRanked =
-                FlowNeuroEngine.shareByInterest(
+                MixTubeNeuroEngine.shareByInterest(
                     demoteByFit(
                         applyGraphBoost(
-                            FlowNeuroEngine.rank(
+                            MixTubeNeuroEngine.rank(
                                 graphCandidates.map { it.video },
                                 userSubs,
                                 NeuroScoring.LANE_RELEVANCE_FLOOR,
@@ -1182,8 +1187,8 @@ class HomeViewModel
                 if (accountFeed.isActive) return loadNextAccountPage(generation)
                 val now = System.currentTimeMillis()
                 val userSubs = subscriptionScope().boosted
-                val brain = FlowNeuroEngine.getBrainSnapshot()
-                val taste = feedTasteProfile(brain, FlowNeuroEngine.getPersona(brain))
+                val brain = MixTubeNeuroEngine.getBrainSnapshot()
+                val taste = feedTasteProfile(brain, MixTubeNeuroEngine.getPersona(brain))
                 val currentIds =
                     _uiState.value.videos
                         .map { it.id }
@@ -1250,7 +1255,7 @@ class HomeViewModel
                 }
 
                 if (currentQueryIndex >= discoveryQueries.size) {
-                    discoveryQueries.addAll(unaskedQueries(FlowNeuroEngine.generateDiscoveryQueries(), discoveryQueries))
+                    discoveryQueries.addAll(unaskedQueries(MixTubeNeuroEngine.generateDiscoveryQueries(), discoveryQueries))
                 }
 
                 // The next page of a search already filling Home takes one of the two searches.
@@ -1286,7 +1291,7 @@ class HomeViewModel
                 val rawVideos = searches.flatMap { it.second }
                 if (!homePrefetchQueue.isCurrent(generation)) return PrefetchAttempt(LoadMoreOutcome.EXHAUSTED)
 
-                // Extract shorts for shelf — rank through FlowNeuro
+                // Extract shorts for shelf — rank through MixTubeNeuro
                 val moreShorts =
                     rawVideos
                         .extractShorts()
@@ -1295,7 +1300,7 @@ class HomeViewModel
                         .filterNot(feedExclusions()::hidesFromRecommendations)
                 if (moreShorts.isNotEmpty() && playerPreferences.effectiveHomeShortsShelfEnabled.first()) {
                     val rankedMore =
-                        FlowNeuroEngine
+                        MixTubeNeuroEngine
                             .rank(moreShorts, userSubs)
                             .recentlyShownLast { NeuroScoring.isRecentlySeen(brain.feedHistory[it], now) }
                     _uiState.update { state ->
@@ -1311,10 +1316,10 @@ class HomeViewModel
                             .filterRecentHomeSuggestion(now)
                     if (newVideos.isEmpty()) return
                     val rankedDiscovery =
-                        FlowNeuroEngine
+                        MixTubeNeuroEngine
                             .shareByInterest(
                                 demoteByFit(
-                                    FlowNeuroEngine.rank(newVideos, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, snapshotTrace),
+                                    MixTubeNeuroEngine.rank(newVideos, userSubs, NeuroScoring.LANE_RELEVANCE_FLOOR, snapshotTrace),
                                     taste,
                                 ),
                             ).let { spreadAcrossSearches(it, queries::get, it.size) }
@@ -1363,7 +1368,7 @@ class HomeViewModel
                     val fallbackInputs = loadMoreSeedInputs()
                     val fallbackLongTerm = feedSources.longTermSeedInputs()
                     val fallbackSeeds =
-                        FlowNeuroEngine.selectRelatedSeeds(fallbackInputs, LOAD_MORE_FALLBACK_SEEDS, fallbackLongTerm)
+                        MixTubeNeuroEngine.selectRelatedSeeds(fallbackInputs, LOAD_MORE_FALLBACK_SEEDS, fallbackLongTerm)
                     if (fallbackSeeds.isNotEmpty() && homePrefetchQueue.isCurrent(generation)) {
                         val fallbackFetch =
                             feedSources.fetchRelatedGraph(fallbackInputs + fallbackLongTerm, fallbackSeeds, ::cacheFilters)
@@ -1374,10 +1379,10 @@ class HomeViewModel
                                 .filterRecentHomeSuggestionGraph(now)
                         val fallbackMetadata = fallbackCandidates.associateBy { it.video.id }
                         val fallbackRanked =
-                            FlowNeuroEngine.shareByInterest(
+                            MixTubeNeuroEngine.shareByInterest(
                                 demoteByFit(
                                     applyGraphBoost(
-                                        FlowNeuroEngine.rank(
+                                        MixTubeNeuroEngine.rank(
                                             fallbackCandidates.map { it.video },
                                             userSubs,
                                             NeuroScoring.LANE_RELEVANCE_FLOOR,
@@ -1432,7 +1437,7 @@ class HomeViewModel
                         isRefreshing = false,
                         hasMorePages = accountFeed.hasMore,
                         loadMoreFailed = false,
-                        isFlowFeed = true,
+                        isMixTubeFeed = true,
                         error = null,
                         lastRefreshTime = now,
                     )
@@ -1583,7 +1588,7 @@ class HomeViewModel
             cachedOnScreenIds = null
             var keptFeed = false
             _uiState.update {
-                keptFeed = it.isFlowFeed && it.videos.isNotEmpty()
+                keptFeed = it.isMixTubeFeed && it.videos.isNotEmpty()
                 if (keptFeed) {
                     it.copy(isLoading = false, isRefreshing = false)
                 } else {
@@ -1591,7 +1596,7 @@ class HomeViewModel
                         isLoading = false,
                         isRefreshing = false,
                         hasMorePages = false,
-                        isFlowFeed = false,
+                        isMixTubeFeed = false,
                         error = error,
                     )
                 }
@@ -1653,7 +1658,7 @@ class HomeViewModel
             wave2Job?.cancel()
             HomeFeedCache.clear()
             _uiState.update { it.copy(isRefreshing = true) }
-            loadFlowFeed(forceRefresh = true)
+            loadMixTubeFeed(forceRefresh = true)
         }
 
         /**
@@ -1682,7 +1687,7 @@ class HomeViewModel
                         }
                     if (uploads.isEmpty()) return@launch
                     // Passive channel profiling: upload titles teach the engine what each channel is about.
-                    runCatching { FlowNeuroEngine.onChannelUploadsObserved(uploads) }
+                    runCatching { MixTubeNeuroEngine.onChannelUploadsObserved(uploads) }
                     subscriptionFeedRepository.mergeChannelTabUploads(uploads)
                     mergeLateSubscriptions(uploads, userSubs)
                 }
@@ -1704,7 +1709,7 @@ class HomeViewModel
                     .values
                     .flatMap { uploads -> uploads.sortedByDescending { it.timestamp }.take(LATE_SUBS_PER_CHANNEL) }
             val late =
-                FlowNeuroEngine
+                MixTubeNeuroEngine
                     .rank(candidates, userSubs)
                     .distinctBy { it.channelId }
                     .take(LATE_SUBS_MAX)
@@ -1751,10 +1756,10 @@ class HomeViewModel
                         }
                     if (fresh.isEmpty()) return@launch
                     val now = System.currentTimeMillis()
-                    val brain = FlowNeuroEngine.getBrainSnapshot()
+                    val brain = MixTubeNeuroEngine.getBrainSnapshot()
                     val exclusions = feedExclusions()
                     val ranked =
-                        FlowNeuroEngine.rank(
+                        MixTubeNeuroEngine.rank(
                             fresh
                                 .filterValid()
                                 .filterWatched(watchedVideoIds.value)
@@ -1794,7 +1799,7 @@ class HomeViewModel
             userSubs: Set<String>,
             now: Long,
         ) {
-            val brain = FlowNeuroEngine.getBrainSnapshot()
+            val brain = MixTubeNeuroEngine.getBrainSnapshot()
             val exclusions = feedExclusions()
             val candidates =
                 runCatching { channelMemory.storedUploads(now) }
@@ -1805,7 +1810,7 @@ class HomeViewModel
             if (candidates.isEmpty()) return
             val pick =
                 channelMemoryPicks(
-                    ranked = FlowNeuroEngine.rank(candidates, userSubs),
+                    ranked = MixTubeNeuroEngine.rank(candidates, userSubs),
                     onScreenIds = pageIds,
                     onScreenMemoryChannels = page.mapTo(HashSet()) { it.channelId },
                     room = 1,
@@ -1827,7 +1832,7 @@ class HomeViewModel
             _uiState.update { it.copy(pendingFeed = null) }
             resetHomePrefetch()
             wave2Job?.cancel()
-            loadFlowFeed(forceRefresh = true)
+            loadMixTubeFeed(forceRefresh = true)
         }
 
         private fun cacheCandidates(
@@ -1886,7 +1891,7 @@ class HomeViewModel
                         val cooldown = feedSources.activeSavedSeedCooldown(now)
                         val seedInputs = savedInterestSeedInputs(feedSources.gatherSavedSeedSources(), cooldown)
                         val longTermInputs = feedSources.longTermSeedInputs().filterNot { it.id in cooldown }
-                        val seeds = FlowNeuroEngine.selectRelatedSeeds(seedInputs, MAX_SAVED_SEEDS, longTermInputs)
+                        val seeds = MixTubeNeuroEngine.selectRelatedSeeds(seedInputs, MAX_SAVED_SEEDS, longTermInputs)
                         if (seeds.isEmpty()) return@launch
                         feedSources.markSeedsUsed(seeds, now)
 
@@ -1903,11 +1908,11 @@ class HomeViewModel
                         val existing = _uiState.value.videos.mapTo(HashSet()) { it.id }
                         val relatedMetadata = relatedCandidates.associateBy { it.video.id }
                         val enriched =
-                            FlowNeuroEngine
+                            MixTubeNeuroEngine
                                 .shareByInterest(
                                     demoteByFit(
                                         applyGraphBoost(
-                                            FlowNeuroEngine.rank(
+                                            MixTubeNeuroEngine.rank(
                                                 relatedCandidates
                                                     .map { it.video }
                                                     .filterNot { existing.contains(it.id) },
@@ -1951,7 +1956,7 @@ class HomeViewModel
             val knownIds = _uiState.value.shorts.mapTo(HashSet()) { it.id }
             val ids = feedImpressionIds(visibleIds, knownIds)
             if (ids.isEmpty()) return
-            viewModelScope.launch { FlowNeuroEngine.recordFeedImpressions(ids) }
+            viewModelScope.launch { MixTubeNeuroEngine.recordFeedImpressions(ids) }
         }
 
         // Viewport impressions: count only items actually scrolled into view.
@@ -1960,7 +1965,7 @@ class HomeViewModel
             val knownIds = _uiState.value.videos.mapTo(HashSet()) { it.id }
             val ids = feedImpressionIds(visibleKeys, knownIds)
             if (ids.isEmpty()) return
-            viewModelScope.launch { FlowNeuroEngine.recordFeedImpressions(ids) }
+            viewModelScope.launch { MixTubeNeuroEngine.recordFeedImpressions(ids) }
             val state = _uiState.value
             val neighbourChannelIds =
                 ids

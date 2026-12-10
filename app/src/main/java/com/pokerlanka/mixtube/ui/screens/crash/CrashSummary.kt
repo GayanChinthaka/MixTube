@@ -112,7 +112,7 @@ private fun isThrowHelper(frame: String): Boolean {
         method.substringBeforeLast('.').substringAfterLast('.') in ThrowHelperClasses
 }
 
-/** The first [count] frames, plus the first of Flow's own frames when it comes later. */
+/** The first [count] frames, plus the first of MixTube's own frames when it comes later. */
 private fun List<String>.headKeepingOwnFrame(count: Int): List<String> {
     val own = drop(count).firstOrNull { APP_PACKAGE in it } ?: return take(count)
     return take(count) + SKIPPED_FRAMES + own

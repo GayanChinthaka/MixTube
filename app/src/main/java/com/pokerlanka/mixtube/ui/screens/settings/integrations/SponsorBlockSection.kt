@@ -31,10 +31,10 @@ import com.pokerlanka.mixtube.data.model.SponsorBlockCategories
 import com.pokerlanka.mixtube.ui.components.settings.SettingsListScope
 import com.pokerlanka.mixtube.ui.components.settings.choice
 import com.pokerlanka.mixtube.ui.components.settings.switch
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
 import com.pokerlanka.mixtube.ui.components.shared.skipDpadFocus
 import com.pokerlanka.mixtube.ui.screens.settings.index.IntegrationsIndex
 import com.pokerlanka.mixtube.ui.theme.defaultSponsorBlockColor
@@ -64,7 +64,7 @@ internal fun SettingsListScope.sponsorBlockSection(
         switch(IntegrationsIndex.contribute, viewModel.submitButton, viewModel::setSubmitButton, enabled = enabled)
         if (submitButton) {
             row(IntegrationsIndex.userId.key) { shape ->
-                FlowNavRow(
+                MixTubeNavRow(
                     title = stringResource(IntegrationsIndex.userId.title),
                     supportingText =
                         userId?.let { stringResource(R.string.settings_truncated, it.take(USER_ID_PREVIEW_LENGTH)) }
@@ -134,11 +134,11 @@ private fun SegmentRow(
         Text(label)
     }
     if (menuOpen) {
-        FlowChoiceDialog(
+        MixTubeChoiceDialog(
             title = label,
             options =
                 SponsorBlockCategories.actionsFor(category).map {
-                    FlowChoice(it, segmentActionLabel(category, it), segmentActionDetail(category, it))
+                    MixTubeChoice(it, segmentActionLabel(category, it), segmentActionDetail(category, it))
                 },
             selected = action,
             onSelect = onActionSelected,
@@ -147,7 +147,7 @@ private fun SegmentRow(
             footer =
                 if (LocalDpadNavigation.current) {
                     {
-                        FlowNavRow(
+                        MixTubeNavRow(
                             title = stringResource(R.string.settings_segment_colour, label),
                             onClick = {
                                 menuOpen = false

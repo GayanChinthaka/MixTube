@@ -43,7 +43,7 @@ import org.junit.Test
  * player manager, the stream hand-off and the secondary loaders are entered in.
  *
  * The collaborators are mocks so the sequence itself is what is asserted; the state assertions are
- * the reducers' output seen through the flow the ViewModel shares with the applier. What each
+ * the reducers' output seen through the mixtube the ViewModel shares with the applier. What each
  * reducer writes field by field is pinned in `PlayerPlaybackReducersTest`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

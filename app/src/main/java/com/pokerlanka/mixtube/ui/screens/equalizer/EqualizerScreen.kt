@@ -52,15 +52,15 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.audio.eq.EqMode
 import com.pokerlanka.mixtube.data.audio.eq.EqState
 import com.pokerlanka.mixtube.ui.components.equalizer.EqBandEditor
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowGlobalActionsMode
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBarMenuItem
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBarOverflow
-import com.pokerlanka.mixtube.ui.components.shared.FlowModalSheetDefaults
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowPaneState
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowSheetState
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeGlobalActionsMode
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBarMenuItem
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBarOverflow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeModalSheetDefaults
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubePaneState
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubeSheetState
 import com.pokerlanka.mixtube.utils.shareLink
 import kotlinx.coroutines.launch
 
@@ -88,7 +88,7 @@ fun EqualizerScreen(
     var dialog by remember { mutableStateOf<EqDialog?>(null) }
     val hasSystemEqualizer = remember { viewModel.systemEqualizerIntent() != null }
     val undoLabel = stringResource(R.string.undo)
-    val panes = rememberFlowPaneState()
+    val panes = rememberMixTubePaneState()
     val twoPane = !inSettings && panes.showsSidePane
 
     val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(viewModel::importFromFile) }
@@ -115,44 +115,44 @@ fun EqualizerScreen(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.floatAboveBottomChrome(LocalMixTubeBottomInsets.current)) },
         topBar = {
             if (showPresets) {
-                FlowTopBar(
+                MixTubeTopBar(
                     title = stringResource(R.string.eq_presets),
                     onBack = { showPresets = false },
-                    globalActions = FlowGlobalActionsMode.None,
+                    globalActions = MixTubeGlobalActionsMode.None,
                 )
             } else {
-                FlowTopBar(
+                MixTubeTopBar(
                     title = stringResource(R.string.equalizer),
                     onBack = onBack,
-                    globalActions = FlowGlobalActionsMode.None,
+                    globalActions = MixTubeGlobalActionsMode.None,
                     actions = {
                         IconButton(onClick = viewModel::undo, enabled = canUndo) {
                             Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = undoLabel)
                         }
                         CompareButton(onBypass = viewModel::setBypass)
-                        FlowTopBarOverflow(
+                        MixTubeTopBarOverflow(
                             items =
                                 listOf(
-                                    FlowTopBarMenuItem(
+                                    MixTubeTopBarMenuItem(
                                         stringResource(R.string.eq_presets),
                                         { showPresets = true },
                                         icon = Icons.Outlined.LibraryMusic,
                                     ),
-                                    FlowTopBarMenuItem(
+                                    MixTubeTopBarMenuItem(
                                         stringResource(R.string.eq_import_file),
                                         { openFile.launch(IMPORT_TYPES) },
                                         icon = Icons.Outlined.UploadFile,
                                     ),
-                                    FlowTopBarMenuItem(
+                                    MixTubeTopBarMenuItem(
                                         stringResource(R.string.eq_paste_text),
                                         { dialog = EqDialog.Paste },
                                         icon = Icons.Outlined.ContentPaste,
                                     ),
-                                    FlowTopBarMenuItem(exportTitle, { share(null) }, icon = Icons.Outlined.IosShare),
-                                    FlowTopBarMenuItem(
+                                    MixTubeTopBarMenuItem(exportTitle, { share(null) }, icon = Icons.Outlined.IosShare),
+                                    MixTubeTopBarMenuItem(
                                         stringResource(R.string.reset),
                                         viewModel::resetCurve,
                                         icon = Icons.Outlined.RestartAlt,
@@ -225,9 +225,9 @@ private fun BandSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberFlowSheetState(),
-        modifier = FlowModalSheetDefaults.modifier,
-        contentWindowInsets = FlowModalSheetDefaults.contentWindowInsets,
+        sheetState = rememberMixTubeSheetState(),
+        modifier = MixTubeModalSheetDefaults.modifier,
+        contentWindowInsets = MixTubeModalSheetDefaults.contentWindowInsets,
     ) {
         EqBandEditor(
             index = index,

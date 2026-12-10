@@ -8,7 +8,7 @@ import com.pokerlanka.mixtube.data.localmedia.LocalMediaDetails
 import com.pokerlanka.mixtube.data.localmedia.LocalMediaIds
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.FeedExclusions
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.video.AutoDownloadResolution
 import com.pokerlanka.mixtube.data.video.AutoDownloadTrigger
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
@@ -287,7 +287,7 @@ internal class PlaybackLoadController(
 
     private fun refreshFeedExclusions() {
         scope.launch(ioDispatcher) {
-            runCatching { FlowNeuroEngine.getInstance(context).feedExclusions() }.onSuccess { exclusions = it }
+            runCatching { MixTubeNeuroEngine.getInstance(context).feedExclusions() }.onSuccess { exclusions = it }
         }
     }
 }

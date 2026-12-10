@@ -94,7 +94,7 @@ class VisitorIdentityStore
             prefs.edit().putString(KEY_REROLLS, RerollBudget.format(history - takenAtMs)).apply()
         }
 
-        // Earlier versions kept the visitor in the backed-up flow_prefs. It is deleted rather than
+        // Earlier versions kept the visitor in the backed-up mixtube_prefs. It is deleted rather than
         // moved, so a visitor walled before this version is not carried into it.
         private fun dropLegacyCopy() {
             val legacy = context.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE)

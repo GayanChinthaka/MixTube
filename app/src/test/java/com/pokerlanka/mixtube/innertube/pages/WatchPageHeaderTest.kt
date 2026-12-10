@@ -21,7 +21,7 @@ class WatchPageHeaderTest {
     }
 
     @Test
-    fun `leaves a place without a link, since Flow has no page for one`() {
+    fun `leaves a place without a link, since MixTube has no page for one`() {
         val header = Json.parseToJsonElement(watchResponse(primary = PRIMARY)).toWatchPageHeader(ownVideoId = "abc")
 
         val line = requireNotNull(header.superTitle)

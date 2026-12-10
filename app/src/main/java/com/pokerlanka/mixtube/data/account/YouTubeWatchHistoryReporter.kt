@@ -17,7 +17,7 @@ private const val TAG = "YouTubeWatchHistory"
 private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 
 /**
- * Files what Flow plays in the signed-in account's YouTube watch history, so YouTube's own
+ * Files what MixTube plays in the signed-in account's YouTube watch history, so YouTube's own
  * recommendations learn from it. Off the player path: it is told a playback started, and reports
  * it on the network pool with a request of its own. Nothing here touches the stream being played.
  */
@@ -38,8 +38,8 @@ class YouTubeWatchHistoryReporter
             if (!YOUTUBE_VIDEO_ID.matches(videoId) || !dedupe.shouldReport(videoId)) return
             scope.launch(dispatcher) {
                 if (!store.sendWatchHistory.first()) return@launch
-                // Paused history and Deep Flow keep a watch out of Flow's history; they keep it out of YouTube's too.
-                if (privacyGate.isWatchHistoryPaused() || privacyGate.isDeepFlowActive()) return@launch
+                // Paused history and Incognito keep a watch out of MixTube's history; they keep it out of YouTube's too.
+                if (privacyGate.isWatchHistoryPaused() || privacyGate.isIncognitoModeActive()) return@launch
                 session.current() ?: return@launch
                 YouTube
                     .reportWatch(videoId)

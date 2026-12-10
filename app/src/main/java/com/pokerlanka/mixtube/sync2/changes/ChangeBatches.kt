@@ -24,7 +24,7 @@ private const val BRAIN_INTERVAL_MS = 6 * 60 * 60 * 1000L
 /** The collection of profile names (spec/protocol.md, Profiles); its batches name no link. */
 const val PROFILES = "profiles"
 
-internal val BRAINS = setOf(SyncCollection.FLOW_NEURO_BRAIN)
+internal val BRAINS = setOf(SyncCollection.MIXTUBE_NEURO_BRAIN)
 
 /** Whether a brain last uploaded at [sentAt] may go out again at [nowMs]. */
 internal fun brainUploadDue(

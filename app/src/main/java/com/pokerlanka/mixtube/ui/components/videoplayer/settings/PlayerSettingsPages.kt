@@ -24,15 +24,15 @@ import com.pokerlanka.mixtube.player.QualityOption
 import com.pokerlanka.mixtube.player.SubtitleOption
 import com.pokerlanka.mixtube.player.state.SubtitleOrigin
 import com.pokerlanka.mixtube.player.stream.VideoCodecUtils
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionRow
 import com.pokerlanka.mixtube.ui.components.shared.MediaAudioTrackRow
 import com.pokerlanka.mixtube.ui.components.shared.MediaPlaybackSpeedPicker
 import com.pokerlanka.mixtube.ui.components.shared.MediaQualitySelectorContent
 import com.pokerlanka.mixtube.ui.components.shared.MediaQualitySelectorOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionRow
 import com.pokerlanka.mixtube.ui.components.shared.audioTrackFallbackLabel
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 import com.pokerlanka.mixtube.ui.components.shared.playbackSpeedLabel
 
 @Composable
@@ -132,13 +132,13 @@ internal fun PlayerSettingsSphericalDragSpeedPage(
             runCatching { selectedFocusRequester.requestFocus() }
         }
     }
-    FlowRowGroup {
+    MixTubeRowGroup {
         SPHERICAL_DRAG_SPEEDS.forEachIndexed { index, speed ->
             val selected = speed == currentSpeed
-            FlowSelectionRow(
+            MixTubeSelectionRow(
                 title = playbackSpeedLabel(speed),
                 selected = selected,
-                shape = flowRowGroupShape(index, SPHERICAL_DRAG_SPEEDS.size),
+                shape = mixTubeRowGroupShape(index, SPHERICAL_DRAG_SPEEDS.size),
                 onClick = { onSpeedSelected(speed) },
                 modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
@@ -161,14 +161,14 @@ internal fun PlayerSettingsAudioPage(
             runCatching { selectedFocusRequester.requestFocus() }
         }
     }
-    FlowRowGroup {
+    MixTubeRowGroup {
         availableAudioTracks.forEachIndexed { index, track ->
             val selected = index == currentAudioTrack
             MediaAudioTrackRow(
                 label = audioTrackDisplayLabel(track, index),
                 supportingText = track.language.takeIf { it.isNotBlank() },
                 selected = selected,
-                shape = flowRowGroupShape(index, availableAudioTracks.size),
+                shape = mixTubeRowGroupShape(index, availableAudioTracks.size),
                 onClick = { onTrackSelected(index) },
                 modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
@@ -198,17 +198,17 @@ internal fun PlayerSettingsSubtitlesPage(
             runCatching { selectedFocusRequester.requestFocus() }
         }
     }
-    FlowRowGroup {
-        FlowSelectionRow(
+    MixTubeRowGroup {
+        MixTubeSelectionRow(
             title = stringResource(R.string.off),
             selected = !subtitlesEnabled,
-            shape = flowRowGroupShape(0, rowCount),
+            shape = mixTubeRowGroupShape(0, rowCount),
             onClick = onDisableSubtitles,
             modifier = if (!subtitlesEnabled) Modifier.focusRequester(selectedFocusRequester) else Modifier,
         )
         availableSubtitles.forEachIndexed { index, subtitle ->
             val selected = subtitle.url == selectedSubtitleUrl && subtitlesEnabled
-            FlowSelectionRow(
+            MixTubeSelectionRow(
                 title = subtitleRowTitle(subtitle, index),
                 supportingText =
                     when (subtitle.origin) {
@@ -226,7 +226,7 @@ internal fun PlayerSettingsSubtitlesPage(
                         }
                     },
                 selected = selected,
-                shape = flowRowGroupShape(index + 1, rowCount),
+                shape = mixTubeRowGroupShape(index + 1, rowCount),
                 onClick = { onSubtitleSelected(index) },
                 modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
@@ -238,19 +238,19 @@ internal fun PlayerSettingsSubtitlesPage(
     }
     Spacer(modifier = Modifier.height(SubtitleStyleRowSpacing))
     val navRows = if (onAddSubtitleFile != null) 2 else 1
-    FlowRowGroup {
+    MixTubeRowGroup {
         if (onAddSubtitleFile != null) {
-            FlowNavRow(
+            MixTubeNavRow(
                 title = stringResource(R.string.subtitle_add_file),
                 leadingIcon = Icons.Filled.FileOpen,
-                shape = flowRowGroupShape(0, navRows),
+                shape = mixTubeRowGroupShape(0, navRows),
                 onClick = onAddSubtitleFile,
             )
         }
-        FlowNavRow(
+        MixTubeNavRow(
             title = stringResource(R.string.subtitle_style),
             leadingIcon = Icons.Filled.Tune,
-            shape = flowRowGroupShape(navRows - 1, navRows),
+            shape = mixTubeRowGroupShape(navRows - 1, navRows),
             onClick = onShowStyleCustomizer,
         )
     }

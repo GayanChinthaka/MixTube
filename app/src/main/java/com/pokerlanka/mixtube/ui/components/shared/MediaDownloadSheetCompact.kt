@@ -228,15 +228,15 @@ fun MediaDownloadSheetCompact(
             Spacer(Modifier.height(16.dp))
 
             if (hasVideo && hasAudio) {
-                FlowConnectedToggleGroup(
+                MixTubeConnectedToggleGroup(
                     options =
                         listOf(
-                            FlowToggleOption(
+                            MixTubeToggleOption(
                                 value = false,
                                 label = stringResource(R.string.video),
                                 icon = Icons.Outlined.VideoLibrary,
                             ),
-                            FlowToggleOption(
+                            MixTubeToggleOption(
                                 value = true,
                                 label = stringResource(R.string.download_audio),
                                 icon = Icons.Outlined.MusicNote,

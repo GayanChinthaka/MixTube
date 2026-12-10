@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class DownloadKind { VIDEO, MUSIC, SHORT }
 
-/** Everything Flow embeds into a downloaded file so it can be identified and re-imported later. */
+/** Everything MixTube embeds into a downloaded file so it can be identified and re-imported later. */
 @Serializable
 data class DownloadTags(
     val schema: Int = SCHEMA_VERSION,

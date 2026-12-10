@@ -58,13 +58,13 @@ fun MediaPlaybackSpeedPicker(
             runCatching { selectedFocusRequester.requestFocus() }
         }
     }
-    FlowRowGroup(modifier = modifier.fillMaxWidth()) {
+    MixTubeRowGroup(modifier = modifier.fillMaxWidth()) {
         speeds.forEachIndexed { index, speed ->
             val selected = speed == currentSpeed
-            FlowSelectionRow(
+            MixTubeSelectionRow(
                 title = playbackSpeedLabel(speed),
                 selected = selected,
-                shape = flowRowGroupShape(index, speeds.size),
+                shape = mixTubeRowGroupShape(index, speeds.size),
                 onClick = {
                     onSpeedSelected(speed)
                     onSpeedRowSelected(speed)

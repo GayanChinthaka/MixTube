@@ -41,9 +41,9 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
 import com.pokerlanka.mixtube.ui.components.shared.ChannelGroupBadge
-import com.pokerlanka.mixtube.ui.components.shared.FlowNewBadge
-import com.pokerlanka.mixtube.ui.components.shared.flowArtistShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNewBadge
 import com.pokerlanka.mixtube.ui.components.shared.focusLift
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeArtistShape
 import com.pokerlanka.mixtube.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.mixtube.ui.components.shared.titleMarquee
 import com.pokerlanka.mixtube.ui.components.shared.titleMarqueeOverflow
@@ -62,7 +62,7 @@ private val NewBadgeSpacing = 3.dp
  * circular, so the two kinds stay distinguishable before the label is read.
  */
 @Composable
-internal fun subscriptionAvatarShape(isMusic: Boolean): Shape = if (isMusic) flowArtistShape() else CircleShape
+internal fun subscriptionAvatarShape(isMusic: Boolean): Shape = if (isMusic) mixTubeArtistShape() else CircleShape
 
 @Composable
 internal fun ChannelAvatarItem(
@@ -141,7 +141,7 @@ internal fun ChannelAvatarItem(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false).titleMarquee(),
             )
-            if (hasNewUploads) FlowNewBadge()
+            if (hasNewUploads) MixTubeNewBadge()
         }
     }
 }

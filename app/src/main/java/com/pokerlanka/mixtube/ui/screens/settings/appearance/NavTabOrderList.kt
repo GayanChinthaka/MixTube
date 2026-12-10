@@ -32,10 +32,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.DEFAULT_NAV_TAB_ORDER
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.components.layout.navigation.icon
-import com.pokerlanka.mixtube.ui.components.shared.FlowReorderButtons
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeReorderButtons
 import com.pokerlanka.mixtube.ui.components.shared.ReorderHandle
 import sh.calvin.reorderable.ReorderableColumn
 
@@ -49,14 +49,14 @@ private val RowIconSpacing = 12.dp
 @Composable
 internal fun NavTabOrderList(
     order: List<Int>,
-    enabledTabs: Set<FlowTab>,
-    defaultTab: FlowTab,
+    enabledTabs: Set<MixTubeTab>,
+    defaultTab: MixTubeTab,
     onOrderChanged: (List<Int>) -> Unit,
-    onDefaultSelected: (FlowTab) -> Unit,
+    onDefaultSelected: (MixTubeTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val persistedTabs = remember(order) { (order + DEFAULT_NAV_TAB_ORDER).distinct().mapNotNull(FlowTab::fromId) }
+    val persistedTabs = remember(order) { (order + DEFAULT_NAV_TAB_ORDER).distinct().mapNotNull(MixTubeTab::fromId) }
     // Held locally so a drop shows its result at once instead of snapping back until DataStore emits.
     var tabs by remember(persistedTabs) { mutableStateOf(persistedTabs) }
 
@@ -67,7 +67,7 @@ internal fun NavTabOrderList(
         if (from == to || to !in tabs.indices) return false
         val updated = tabs.toMutableList().apply { add(to, removeAt(from)) }
         tabs = updated
-        onOrderChanged(updated.map(FlowTab::id))
+        onOrderChanged(updated.map(MixTubeTab::id))
         return true
     }
 
@@ -119,7 +119,7 @@ internal fun NavTabOrderList(
                                 modifier = Modifier.weight(1f),
                             )
                             if (LocalDpadNavigation.current) {
-                                FlowReorderButtons(
+                                MixTubeReorderButtons(
                                     onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                     onMoveDown = if (index < tabs.lastIndex) ({ move(index, index + 1) }) else null,
                                 )

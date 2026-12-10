@@ -71,7 +71,7 @@ class LanDiscovery(
         registration = listener
     }
 
-    /** Reports each Flow service that answers, other than this device's [own] names: its address, port and tag. */
+    /** Reports each MixTube service that answers, other than this device's [own] names: its address, port and tag. */
     fun discover(
         own: Set<String>,
         onFound: (host: String, port: Int, tag: String?) -> Unit,

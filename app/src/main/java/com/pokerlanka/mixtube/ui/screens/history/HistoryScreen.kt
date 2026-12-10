@@ -37,16 +37,16 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.VideoHistoryEntry
 import com.pokerlanka.mixtube.data.music.model.MusicTrack
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBarMenuItem
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBarOverflow
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBarMenuItem
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBarOverflow
 import com.pokerlanka.mixtube.ui.components.library.HistoryFilterRow
 import com.pokerlanka.mixtube.ui.components.library.HistoryList
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowSearchField
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSearchField
 import kotlinx.coroutines.launch
 
 private val SearchFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
@@ -92,16 +92,16 @@ fun HistoryScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = stringResource(R.string.library_history_label),
                 onBack = onBackClick,
                 actions = {
-                    FlowTopBarOverflow(
+                    MixTubeTopBarOverflow(
                         items =
                             buildList {
                                 if (uiState.shortsEnabled) {
                                     add(
-                                        FlowTopBarMenuItem(
+                                        MixTubeTopBarMenuItem(
                                             label = stringResource(R.string.history_delete_shorts),
                                             enabled = uiState.historyEntries.any { it.isShort },
                                             onClick = { showClearShortsDialog = true },
@@ -109,7 +109,7 @@ fun HistoryScreen(
                                     )
                                 }
                                 add(
-                                    FlowTopBarMenuItem(
+                                    MixTubeTopBarMenuItem(
                                         label = stringResource(R.string.clear_all),
                                         enabled = uiState.historyEntries.isNotEmpty(),
                                         onClick = { showClearDialog = true },
@@ -121,7 +121,7 @@ fun HistoryScreen(
             )
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalMixTubeBottomInsets.current))
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { paddingValues ->
@@ -132,7 +132,7 @@ fun HistoryScreen(
                     .background(MaterialTheme.colorScheme.background)
                     .padding(paddingValues),
         ) {
-            FlowSearchField(
+            MixTubeSearchField(
                 query = searchQuery,
                 onQueryChange = viewModel::setSearchQuery,
                 placeholder = stringResource(R.string.search_watch_history),
@@ -170,7 +170,7 @@ fun HistoryScreen(
                 }
 
                 displayEntries.isEmpty() -> {
-                    FlowEmptyState(
+                    MixTubeEmptyState(
                         modifier = Modifier.fillMaxSize(),
                         title =
                             if (uiState.historyEntries.isEmpty()) {
@@ -204,7 +204,7 @@ fun HistoryScreen(
     }
 
     if (showClearDialog) {
-        FlowAlertDialog(
+        MixTubeAlertDialog(
             onDismissRequest = { showClearDialog = false },
             title = { Text(stringResource(R.string.clear_watch_history_alert_title)) },
             text = { Text(stringResource(R.string.clear_watch_history_alert_body)) },
@@ -227,7 +227,7 @@ fun HistoryScreen(
     }
 
     if (showClearShortsDialog) {
-        FlowAlertDialog(
+        MixTubeAlertDialog(
             onDismissRequest = { showClearShortsDialog = false },
             title = { Text(stringResource(R.string.history_delete_shorts_title)) },
             text = { Text(stringResource(R.string.history_delete_shorts_body)) },

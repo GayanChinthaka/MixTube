@@ -169,7 +169,7 @@ class StoreLoginTest {
     }
 
     @Test
-    fun a_login_on_a_group_with_a_flow_server_is_ignored() =
+    fun a_login_on_a_group_with_a_mixtube_server_is_ignored() =
         runTest {
             val g = LinkedGroup(this).apply { create() }
             publish(g)

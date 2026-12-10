@@ -5,8 +5,8 @@ import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.mixtube.data.local.HomeFeedCacheRepository
 import com.pokerlanka.mixtube.data.local.ViewHistory
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
 import com.pokerlanka.mixtube.data.stats.ViewFormat
 import com.pokerlanka.mixtube.player.state.PlaybackCompletion
@@ -54,8 +54,8 @@ class WatchSessionTrackerTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        mockkObject(FlowNeuroEngine.Companion)
-        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
+        mockkObject(MixTubeNeuroEngine.Companion)
+        every { MixTubeNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
         coEvery { repository.getRelatedCandidates(any()) } returns emptyList()
     }
 
@@ -211,7 +211,7 @@ class WatchSessionTrackerTest {
                     any(),
                 )
             }
-            verify(exactly = 0) { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
+            verify(exactly = 0) { MixTubeNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
         }
 
     @Test
@@ -225,7 +225,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, any())
+                MixTubeNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, InteractionType.WATCHED, any())
             }
         }
 
@@ -240,7 +240,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, any(), any())
+                MixTubeNeuroEngine.onVideoInteractionAsync(any(), match { it.id == "v1" }, any(), any())
             }
         }
 
@@ -255,7 +255,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                FlowNeuroEngine.onVideoInteractionAsync(any(), match { it.description == "rich" }, any(), any())
+                MixTubeNeuroEngine.onVideoInteractionAsync(any(), match { it.description == "rich" }, any(), any())
             }
         }
 
@@ -272,7 +272,7 @@ class WatchSessionTrackerTest {
             advanceUntilIdle()
 
             verify(exactly = 1) {
-                FlowNeuroEngine.onVideoInteractionAsync(
+                MixTubeNeuroEngine.onVideoInteractionAsync(
                     any(),
                     match { it.id == "v1" && it.description == "rich" && it.tags == listOf("guitar playalong") },
                     InteractionType.WATCHED,

@@ -47,11 +47,11 @@ import com.pokerlanka.mixtube.data.model.VideoCollaborator
 import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigator
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarStack
 import com.pokerlanka.mixtube.ui.components.shared.ChannelOrganizeTarget
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButton
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButtonSize
 import com.pokerlanka.mixtube.ui.components.shared.LocalYouTubeFramesOnly
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnail
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButtonSize
 import com.pokerlanka.mixtube.ui.components.shared.SaveVideoSheet
 import com.pokerlanka.mixtube.ui.components.shared.card.LocalVideoCardPreferences
 import com.pokerlanka.mixtube.ui.components.shared.card.channelAvatarUrls
@@ -75,7 +75,7 @@ private enum class VideoMenuPage { Actions, Details, Collaborators, Save, Report
  * can drop the video passes [onRemoveFromCollection] with its [removeFromCollectionLabel] and icon;
  * it is the last row of the Options group. [whyShown] says why a feed shows
  * the video, on the Details page. [onPlayNow] puts Play now first in the Playback group, for a video
- * that is not open yet, such as one shared to Flow.
+ * that is not open yet, such as one shared to MixTube.
  */
 @Composable
 fun VideoQuickActionsBottomSheet(
@@ -300,7 +300,7 @@ private fun channelRow(
     }
 
     return QuickActionRow("channel") { shape ->
-        FlowNavRow(
+        MixTubeNavRow(
             title = channelLabel,
             onClick = {
                 if (isCollaboration) {
@@ -339,13 +339,13 @@ private fun channelRow(
                                 isSubscribed = isSubscribed,
                                 beforeOpen = onDismiss,
                             )
-                        FlowSubscribeButton(
+                        MixTubeSubscribeButton(
                             isSubscribed = isSubscribed,
                             onSubscribeClick = toggle,
                             onUnsubscribeClick = toggle,
                             isNotificationsEnabled = video.channelId in notifyingChannelIds,
                             onNotificationChange = { bell.setNotifications(video.channelId, it) },
-                            size = FlowSubscribeButtonSize.Compact,
+                            size = MixTubeSubscribeButtonSize.Compact,
                             showSubscribedLabel = false,
                             onManageGroups = organize.onManageGroups,
                         )
@@ -377,7 +377,7 @@ private fun feedRows(
             onDismiss()
         },
         QuickActionRow("watched") { shape ->
-            FlowNavRow(
+            MixTubeNavRow(
                 title = stringResource(if (isWatched) R.string.mark_as_unwatched else R.string.mark_as_watched),
                 leadingIcon = if (isWatched) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                 onClick = {
@@ -402,7 +402,7 @@ private fun feedRows(
         },
         if (reportAi && video.channelId.isNotBlank()) {
             QuickActionRow("report_ai") { shape ->
-                FlowNavRow(
+                MixTubeNavRow(
                     title = stringResource(R.string.ai_report_action),
                     leadingIcon = Icons.Outlined.Flag,
                     onClick = onReportAi,
@@ -438,7 +438,7 @@ private fun moreRows(
             }
         },
         QuickActionRow("details") { shape ->
-            FlowNavRow(
+            MixTubeNavRow(
                 title = stringResource(R.string.details_metadata),
                 leadingIcon = Icons.Outlined.Info,
                 onClick = onOpenDetails,
@@ -458,7 +458,7 @@ internal fun actionRow(
     onClick: () -> Unit,
 ): QuickActionRow =
     QuickActionRow(key) { shape ->
-        FlowNavRow(
+        MixTubeNavRow(
             title = title,
             supportingText = supporting,
             leadingIcon = icon,

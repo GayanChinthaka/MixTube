@@ -43,10 +43,10 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.player.stream.StoryboardLevel
 import com.pokerlanka.mixtube.player.stream.StoryboardSpec
-import com.pokerlanka.mixtube.ui.components.shared.FlowSpinner
 import com.pokerlanka.mixtube.ui.components.shared.MediaSeekBar
 import com.pokerlanka.mixtube.ui.components.shared.MediaTextBadge
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnailDefaults
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSpinner
 import com.pokerlanka.mixtube.ui.components.videoplayer.controls.SeekPreviewThumbnail
 import com.pokerlanka.mixtube.ui.components.videoplayer.controls.anchoredToThumb
 import com.pokerlanka.mixtube.ui.components.videoplayer.gesture.DOUBLE_TAP_SEEK_WINDOW_MS
@@ -202,7 +202,7 @@ internal fun HomePreviewControls(
                 horizontalArrangement = Arrangement.spacedBy(MediaThumbnailDefaults.BadgePadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (state.buffering) FlowSpinner(modifier = Modifier.size(SpinnerSize), color = PlayerScrimContent)
+                if (state.buffering) MixTubeSpinner(modifier = Modifier.size(SpinnerSize), color = PlayerScrimContent)
                 MediaTextBadge(text = formatDuration(remaining))
             }
         }

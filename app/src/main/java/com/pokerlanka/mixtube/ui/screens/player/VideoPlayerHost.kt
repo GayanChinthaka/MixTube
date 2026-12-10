@@ -18,7 +18,7 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.GlobalPlayerState
 import com.pokerlanka.mixtube.player.dlna.DlnaCastManager
-import com.pokerlanka.mixtube.ui.components.layout.flowWindowAdaptiveInfo
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeWindowAdaptiveInfo
 import com.pokerlanka.mixtube.ui.components.videoplayer.DraggablePlayerLayout
 import com.pokerlanka.mixtube.ui.components.videoplayer.MiniPlayerDock
 import com.pokerlanka.mixtube.ui.components.videoplayer.PlayerDraggableState
@@ -118,7 +118,7 @@ fun VideoPlayerHost(
     val windowLayoutMode = playerWindowLayoutModeFor(windowSizeClass, isLandscapeWindow)
     val isLargeWindow = windowLayoutMode != PlayerLayoutMode.COMPACT
     val isTwoPaneWindow = windowLayoutMode == PlayerLayoutMode.WIDE
-    val paneScaffoldDirective = calculatePaneScaffoldDirective(flowWindowAdaptiveInfo())
+    val paneScaffoldDirective = calculatePaneScaffoldDirective(mixTubeWindowAdaptiveInfo())
     val detailPaneWidth = if (isTwoPaneWindow) paneScaffoldDirective.supportingPaneReserve() else 0.dp
     val playerLayoutMode =
         playerLayoutModeFor(

@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -52,7 +52,7 @@ internal fun DeleteDownloadsDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.delete_download_dialog_title)) },
         text = {

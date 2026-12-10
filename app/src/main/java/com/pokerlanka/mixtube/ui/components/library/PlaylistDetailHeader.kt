@@ -55,9 +55,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowActionButtonPair
-import com.pokerlanka.mixtube.ui.components.shared.FlowPairAction
-import com.pokerlanka.mixtube.ui.components.shared.FlowSortChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeActionButtonPair
+import com.pokerlanka.mixtube.ui.components.shared.MixTubePairAction
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSortChip
 import com.pokerlanka.mixtube.ui.components.shared.thumbnailUrlOrNull
 
 private val HeaderPadding: Dp = 16.dp
@@ -230,9 +230,9 @@ private fun PlaylistNote(text: String) {
 
 @Composable
 private fun PlaylistPrimaryActions(actions: PlaylistHeaderActions) {
-    FlowActionButtonPair(
-        primary = FlowPairAction(Icons.Filled.PlayArrow, stringResource(R.string.play_all), actions.onPlayAll),
-        secondary = FlowPairAction(Icons.Filled.Shuffle, stringResource(R.string.shuffle), actions.onShuffle),
+    MixTubeActionButtonPair(
+        primary = MixTubePairAction(Icons.Filled.PlayArrow, stringResource(R.string.play_all), actions.onPlayAll),
+        secondary = MixTubePairAction(Icons.Filled.Shuffle, stringResource(R.string.shuffle), actions.onShuffle),
     )
 }
 
@@ -329,7 +329,7 @@ internal fun PlaylistSortChip(
     modifier: Modifier = Modifier,
     default: PlaylistSortOrder = PlaylistSortOrder.MANUAL,
 ) {
-    FlowSortChip(
+    MixTubeSortChip(
         options = options,
         selected = selected,
         default = default,

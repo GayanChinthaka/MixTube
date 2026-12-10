@@ -54,7 +54,7 @@ fun MediaChannelSubscribeRow(
             val avatar =
                 Modifier
                     .size(AvatarSize)
-                    .clip(flowArtistShape())
+                    .clip(mixTubeArtistShape())
                     .background(colors.surfaceContainerHighest)
             if (thumbnailUrl.isNullOrBlank()) {
                 Box(avatar, contentAlignment = Alignment.Center) {
@@ -71,13 +71,13 @@ fun MediaChannelSubscribeRow(
         },
         supportingContent = supportingText?.let { text -> { Text(text) } },
         trailingContent = {
-            FlowSubscribeButton(
+            MixTubeSubscribeButton(
                 isSubscribed = subscribed,
                 onSubscribeClick = onToggle,
                 onUnsubscribeClick = onToggle,
                 isNotificationsEnabled = notifying,
                 onNotificationChange = onNotificationsChange,
-                size = FlowSubscribeButtonSize.Compact,
+                size = MixTubeSubscribeButtonSize.Compact,
                 onManageGroups = organize?.onManageGroups,
             )
         },

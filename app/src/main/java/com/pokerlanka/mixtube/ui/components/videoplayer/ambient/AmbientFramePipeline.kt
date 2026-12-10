@@ -483,7 +483,7 @@ internal class AmbientStill(
 )
 
 /**
- * Returns once [isPlaying] turns true or a new frame is drawn. A flow that ends without either
+ * Returns once [isPlaying] turns true or a new frame is drawn. A mixtube that ends without either
  * (a Shorts page with no player passes `flowOf(false)`) holds until cancelled instead of throwing.
  */
 internal suspend fun awaitPlayingOrNewFrame(

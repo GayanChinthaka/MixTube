@@ -7,7 +7,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.pokerlanka.mixtube.data.community.PostCommentsLoader
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionPost
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionPostsPagingSource
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionPostsRepository
@@ -31,7 +31,7 @@ class SubscriptionPostsViewModel
     @Inject
     constructor(
         private val repository: SubscriptionPostsRepository,
-        private val neuroEngine: FlowNeuroEngine,
+        private val neuroEngine: MixTubeNeuroEngine,
     ) : ViewModel() {
         private val scope = MutableStateFlow<PostsScope?>(null)
 

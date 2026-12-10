@@ -26,16 +26,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowGlobalActionsMode
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeGlobalActionsMode
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
 import kotlinx.coroutines.flow.first
 
-internal val SettingsMaxContentWidth = FlowMaxContentWidth
+internal val SettingsMaxContentWidth = MixTubeMaxContentWidth
 internal val SettingsHorizontalPadding = 16.dp
 private val SettingsBottomSpacing = 32.dp
 private const val HIGHLIGHT_VISIBLE_OFFSET_PX = -160
@@ -83,16 +83,16 @@ fun SettingsPage(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = title,
                 subtitle = subtitle,
                 onBack = onBack,
                 actions = actions,
-                globalActions = FlowGlobalActionsMode.None,
+                globalActions = MixTubeGlobalActionsMode.None,
             )
         },
         snackbarHost = {
-            snackbarHostState?.let { SnackbarHost(it, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) }
+            snackbarHostState?.let { SnackbarHost(it, Modifier.floatAboveBottomChrome(LocalMixTubeBottomInsets.current)) }
         },
     ) { padding ->
         Column(
@@ -111,7 +111,7 @@ fun SettingsPage(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(SettingsRowGap),
                     contentPadding =
-                        PaddingValues(bottom = flowBottomContentPadding(SettingsBottomSpacing)),
+                        PaddingValues(bottom = mixTubeBottomContentPadding(SettingsBottomSpacing)),
                 ) {
                     keys.reset()
                     SettingsListScope(this, keys, onTv = onTv).content()

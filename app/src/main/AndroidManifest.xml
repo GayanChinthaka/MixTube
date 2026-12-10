@@ -77,14 +77,14 @@
     </queries>
 
     <application
-        android:name=".FlowApplication"
+        android:name=".MixTubeApplication"
         android:allowBackup="false"
         android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_launcher_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Flow"
+        android:theme="@style/Theme.MixTube"
         android:usesCleartextTraffic="true"
         android:resizeableActivity="true"
         android:requestLegacyExternalStorage="true"
@@ -116,12 +116,12 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
-            android:theme="@style/Theme.Flow.Starting">
+            android:theme="@style/Theme.MixTube.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <!-- Lets a TV remote app open Flow with com.pokerlanka.mixtube://open.
+            <!-- Lets a TV remote app open MixTube with com.pokerlanka.mixtube://open.
                  The remote protocol sends only links, and a sideloaded app has no Play Store link. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -140,7 +140,7 @@
             android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
-            android:theme="@style/Theme.Flow.Starting"
+            android:theme="@style/Theme.MixTube.Starting"
             android:windowSoftInputMode="adjustResize"
             android:windowLayoutInDisplayCutoutMode="shortEdges">
 
@@ -272,7 +272,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.Flow">
+            android:theme="@style/Theme.MixTube">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -322,11 +322,11 @@
                 android:resource="@xml/widget_downloads_info" />
         </receiver>
 
-        <!-- Download with Flow in the share menu: a shared link opens the download menu. -->
+        <!-- Download with MixTube in the share menu: a shared link opens the download menu. -->
         <activity-alias
             android:name=".DownloadShareAlias"
             android:exported="true"
-            android:label="@string/share_download_with_flow"
+            android:label="@string/share_download_with_mixtube"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -335,7 +335,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Files Flow hands to other apps: recap cards and playlist files, only from their cache folders. -->
+        <!-- Files MixTube hands to other apps: recap cards and playlist files, only from their cache folders. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

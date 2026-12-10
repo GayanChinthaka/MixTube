@@ -194,9 +194,9 @@ class MediaLoaderTest {
 
     @Test
     fun `a downloaded file plays progressive from disk with its container type`() {
-        loader().load(localFilePath = "/storage/Flow/video.webm")
+        loader().load(localFilePath = "/storage/MixTube/video.webm")
         assertThat(loaded.kind).isEqualTo("progressive")
-        assertThat(loaded.uri).isEqualTo("file:///storage/Flow/video.webm")
+        assertThat(loaded.uri).isEqualTo("file:///storage/MixTube/video.webm")
         assertThat(loaded.mimeType).isEqualTo(MimeTypes.VIDEO_WEBM)
 
         loader().load(localFilePath = "content://media/external/video/7.mp4")

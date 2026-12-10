@@ -32,7 +32,7 @@ internal class OkHttpAiListFetcher(
                 Request
                     .Builder()
                     .url(baseUrl + path)
-                    .header("User-Agent", "Flow/${BuildConfig.VERSION_NAME}")
+                    .header("User-Agent", "MixTube/${BuildConfig.VERSION_NAME}")
                     .cacheControl(NO_STORE)
                     .apply { etag?.let { header("If-None-Match", it) } }
                     .build()

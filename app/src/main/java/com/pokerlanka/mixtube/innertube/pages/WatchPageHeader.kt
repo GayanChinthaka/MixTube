@@ -25,7 +25,7 @@ enum class ChannelBadge { VERIFIED, ARTIST }
 
 internal fun JsonElement.toWatchPageHeader(ownVideoId: String?): WatchPageHeader {
     val primary = watchInfoRenderer("videoPrimaryInfoRenderer")
-    // Flow has a page for a hashtag but none for a place, so a location run stays plain text.
+    // MixTube has a page for a hashtag but none for a place, so a location run stays plain text.
     val superTitle =
         primary?.get("superTitleLink").runsToRichText(ownVideoId)?.let { line ->
             line.copy(spans = line.spans.filter { it.target is RichTextTarget.Hashtag })
@@ -85,7 +85,7 @@ internal fun JsonElement.watchInfoRenderer(name: String): JsonObject? =
         .orEmpty()
         .firstNotNullOfOrNull { it.objectOrNull()?.get(name).objectOrNull() }
 
-/** Runs joined into one text, each run that carries an endpoint Flow can follow kept as a span. */
+/** Runs joined into one text, each run that carries an endpoint MixTube can follow kept as a span. */
 internal fun JsonElement?.runsToRichText(ownVideoId: String?): RichText? {
     val runs = objectOrNull()?.get("runs").arrayOrNull() ?: return null
     val text = StringBuilder()

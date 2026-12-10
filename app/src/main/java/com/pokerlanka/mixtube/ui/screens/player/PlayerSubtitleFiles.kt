@@ -28,7 +28,7 @@ internal class PlayerSubtitleFiles(
 ) {
     /**
      * Adds the subtitle file at [uri] to the device file or download that is playing and remembers
-     * it for that video; false when it is not a subtitle file Flow can read.
+     * it for that video; false when it is not a subtitle file MixTube can read.
      */
     suspend fun add(uri: Uri): Boolean {
         val videoId = playerManager.playerState.value.currentVideoId ?: return false

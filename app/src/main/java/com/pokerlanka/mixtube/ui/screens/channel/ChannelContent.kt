@@ -66,7 +66,7 @@ import com.pokerlanka.mixtube.ui.components.channel.ChannelRow
 import com.pokerlanka.mixtube.ui.components.channel.ChannelTabItems
 import com.pokerlanka.mixtube.ui.components.channel.ChannelTabRow
 import com.pokerlanka.mixtube.ui.components.channel.PostsPaneMaxWidth
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedShelfActions
 import com.pokerlanka.mixtube.ui.components.shared.FeedShelfSections
 import com.pokerlanka.mixtube.ui.components.shared.FeedShelfSlots
@@ -284,7 +284,7 @@ internal fun ChannelContent(
             // Off on a D-pad, which also stops focus at a row's edge from paging to the next tab.
             userScrollEnabled = !dpad,
         ) { page ->
-            val listPadding = PaddingValues(top = contentTopInset, bottom = flowBottomContentPadding())
+            val listPadding = PaddingValues(top = contentTopInset, bottom = mixTubeBottomContentPadding())
             val tab = visibleTabs.getOrElse(page) { visibleTabs.first() }
 
             when {

@@ -3,11 +3,11 @@ package com.pokerlanka.mixtube.ui.screens.settings.index
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.settings.SettingEntry
 import com.pokerlanka.mixtube.ui.components.settings.SettingsDestination
-import com.pokerlanka.mixtube.widget.core.FlowWidgetEntry
-import com.pokerlanka.mixtube.widget.core.FlowWidgets
+import com.pokerlanka.mixtube.widget.core.MixTubeWidgetEntry
+import com.pokerlanka.mixtube.widget.core.MixTubeWidgets
 
 internal object WidgetsIndex {
-    fun entryFor(widget: FlowWidgetEntry) =
+    fun entryFor(widget: MixTubeWidgetEntry) =
         SettingEntry(
             key = "widgets.${widget.id}",
             title = widget.label,
@@ -16,5 +16,5 @@ internal object WidgetsIndex {
             destination = SettingsDestination.WIDGETS,
         )
 
-    val all = FlowWidgets.catalog.map(::entryFor)
+    val all = MixTubeWidgets.catalog.map(::entryFor)
 }

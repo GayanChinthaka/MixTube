@@ -41,8 +41,8 @@ import com.pokerlanka.mixtube.ui.components.PlayingWaveform
 import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigator
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
 import com.pokerlanka.mixtube.ui.components.shared.ChannelOrganizeTarget
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButton
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButtonSize
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButtonSize
 import com.pokerlanka.mixtube.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.mixtube.ui.components.shared.videoMetadataLine
 import com.pokerlanka.mixtube.ui.theme.PlayerScrimContent
@@ -121,13 +121,13 @@ internal fun ShortsMetadataOverlay(
                                 },
                             isSubscribed = isSubscribed,
                         )
-                    FlowSubscribeButton(
+                    MixTubeSubscribeButton(
                         isSubscribed = isSubscribed,
                         onSubscribeClick = onSubscribeToggle,
                         onUnsubscribeClick = onSubscribeToggle,
                         isNotificationsEnabled = isNotificationsEnabled,
                         onNotificationChange = onNotificationChange,
-                        size = FlowSubscribeButtonSize.Compact,
+                        size = MixTubeSubscribeButtonSize.Compact,
                         showSubscribedLabel = false,
                         onManageGroups = organize.onManageGroups,
                     )

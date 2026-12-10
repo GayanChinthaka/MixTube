@@ -6,7 +6,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 
-/** With system touch feedback off, every haptic Flow uses must still have an effect to play (#1915). */
+/** With system touch feedback off, every haptic MixTube uses must still have an effect to play (#1915). */
 class TouchFeedbackOverrideTest {
     private val usedTypes =
         listOf(

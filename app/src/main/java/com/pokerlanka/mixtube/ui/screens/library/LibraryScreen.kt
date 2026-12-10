@@ -32,14 +32,14 @@ import com.pokerlanka.mixtube.data.music.model.MusicTrack
 import com.pokerlanka.mixtube.data.stats.RecapPeriod
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
 import com.pokerlanka.mixtube.ui.OnTabReselected
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.library.LibraryNavigationRow
 import com.pokerlanka.mixtube.ui.components.library.LibrarySection
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
 import com.pokerlanka.mixtube.ui.components.stats.RecapEntryCard
 import java.time.format.TextStyle
 
@@ -77,7 +77,7 @@ fun LibraryScreen(
     val hiddenSections by viewModel.hiddenSections.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
     val listState = rememberLazyListState()
-    OnTabReselected(FlowTab.Library.route) { listState.animateScrollToItem(0) }
+    OnTabReselected(MixTubeTab.Library.route) { listState.animateScrollToItem(0) }
     val openSection: (LibrarySection) -> Unit = { section ->
         when (section) {
             LibrarySection.HISTORY -> onNavigateToHistory()
@@ -96,7 +96,7 @@ fun LibraryScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
-        topBar = { FlowTopBar(title = stringResource(R.string.library)) },
+        topBar = { MixTubeTopBar(title = stringResource(R.string.library)) },
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -105,7 +105,7 @@ fun LibraryScreen(
                     .fillMaxSize()
                     .padding(padding)
                     .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(top = ListVerticalPadding, bottom = flowBottomContentPadding(ListVerticalPadding)),
+            contentPadding = PaddingValues(top = ListVerticalPadding, bottom = mixTubeBottomContentPadding(ListVerticalPadding)),
             verticalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {
             item(key = "recap", contentType = "recap") {
@@ -135,7 +135,7 @@ fun LibraryScreen(
             val settingsSections = visibleSettingsSections(hidden)
             if (shelfPreviewsEnabled && isLibraryEmpty) {
                 item(key = "library-empty", contentType = "empty") {
-                    FlowEmptyState(
+                    MixTubeEmptyState(
                         title = stringResource(R.string.library_empty_title),
                         subtitle = stringResource(R.string.library_empty_body),
                         icon = Icons.Outlined.VideoLibrary,
@@ -165,7 +165,7 @@ fun LibraryScreen(
             val emptyLibraryDownloads = shelfPreviewsEnabled && isLibraryEmpty && LibrarySection.DOWNLOADS in contentSections
             if (emptyLibraryDownloads || settingsSections.isNotEmpty()) {
                 item(key = "settings-data", contentType = "navigation-section") {
-                    Column(modifier = Modifier.widthIn(max = FlowMaxContentWidth).padding(horizontal = 16.dp)) {
+                    Column(modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).padding(horizontal = 16.dp)) {
                         LibrarySectionHeader(stringResource(R.string.library_settings_data_header))
                         if (emptyLibraryDownloads) {
                             LibraryNavigationRow(

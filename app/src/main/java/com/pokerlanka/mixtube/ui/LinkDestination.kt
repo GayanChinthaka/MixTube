@@ -31,7 +31,7 @@ internal fun linkTextOf(intent: Intent): String? =
     }
 
 /**
- * Null for a link Flow has no page for: a search, a YouTube Music album, and a mix, which YouTube
+ * Null for a link MixTube has no page for: a search, a YouTube Music album, and a mix, which YouTube
  * builds around a video and cannot be browsed on its own.
  */
 internal fun linkDestination(link: YouTubeLink): LinkDestination? =

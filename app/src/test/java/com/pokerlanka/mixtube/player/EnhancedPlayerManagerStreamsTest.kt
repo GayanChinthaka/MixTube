@@ -237,11 +237,11 @@ class EnhancedPlayerManagerStreamsTest {
                 videoStreams = emptyList(),
                 audioStreams = emptyList(),
                 audioStream = null,
-                localFilePath = "/storage/Flow/vid_1.mp4",
+                localFilePath = "/storage/MixTube/vid_1.mp4",
             )
 
             assertThat(lastSource.kind).isEqualTo("progressive")
-            assertThat(lastSource.uri).isEqualTo("file:///storage/Flow/vid_1.mp4")
+            assertThat(lastSource.uri).isEqualTo("file:///storage/MixTube/vid_1.mp4")
             assertThat(harness.quality.isAdaptiveLadderActive).isFalse()
         }
 

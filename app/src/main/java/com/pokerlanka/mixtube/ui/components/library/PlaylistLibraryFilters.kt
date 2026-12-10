@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.PlaylistInfo
 import com.pokerlanka.mixtube.data.playlist.PlaylistListOrder
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
-import com.pokerlanka.mixtube.ui.components.shared.FlowSortChip
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSortChip
 
 private val FilterRowPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 private val MenuIconSize = 16.dp
@@ -69,7 +69,7 @@ internal fun PlaylistLibraryFilterRow(
             items = if (showKinds) MediaKind.entries else emptyList(),
             key = { it.name },
         ) { kind ->
-            FlowFilterChip(
+            MixTubeFilterChip(
                 label = stringResource(kind.labelRes),
                 selected = selectedKind == kind,
                 onClick = { onKindSelected(kind) },
@@ -78,7 +78,7 @@ internal fun PlaylistLibraryFilterRow(
 
         item(key = "ownership-filter") {
             Box {
-                FlowFilterChip(
+                MixTubeFilterChip(
                     label = selectedOwnership.label(),
                     selected = selectedOwnership != PlaylistOwnershipFilter.All,
                     onClick = { ownershipExpanded = true },
@@ -113,7 +113,7 @@ internal fun PlaylistLibraryFilterRow(
         }
 
         item(key = "order") {
-            FlowSortChip(
+            MixTubeSortChip(
                 options = PlaylistListOrder.entries,
                 selected = selectedOrder,
                 default = PlaylistListOrder.NEWEST,

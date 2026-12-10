@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MixTube Play glyph (same tight-crop viewport as ic_mixtube_badge_shape) so
+     the two layers can be tinted independently. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="36dp"
+    android:viewportWidth="20.08"
+    android:viewportHeight="15.22">
+    <group
+        android:scaleX="0.2482"
+        android:scaleY="0.2482"
+        android:translateX="-15.88"
+        android:translateY="-29.07">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="m 68.428411,139.90424 c 1.315932,0 33.244569,-1.59297 33.244569,-1.59297 0,0 -0.0956,-4.54527 -0.0693,-4.7789 0.1804,-1.60212 1.61436,-1.80297 3.46298,-0.6926 0,0 20.36032,12.27861 21.33193,12.81301 0.97161,0.5344 1.67207,1.91087 -0.0693,2.97816 -1.74137,1.06729 -20.52057,11.98285 -21.19341,12.25894 -0.67284,0.27609 -3.35501,1.31693 -3.38506,-0.47616 l -0.0779,-4.64904 -17.107099,-1.59297 17.107099,-1.66223 v -3.53224 l -24.448607,-2.07778 24.379347,-1.80075 v -3.46298 z" />
+    </group>
+</vector>

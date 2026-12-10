@@ -13,7 +13,7 @@ import java.io.IOException
 
 /**
  * Settings that belong to the device: downloads, language, region, player controls,
- * storage and update checks. They used to live in player_preferences and flow_preferences; [DeviceKeysCopy] copies
+ * storage and update checks. They used to live in player_preferences and mixtube_preferences; [DeviceKeysCopy] copies
  * them here once.
  */
 internal val Context.devicePreferencesDataStore: DataStore<Preferences> by safePreferencesDataStore(

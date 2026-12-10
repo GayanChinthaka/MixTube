@@ -3,7 +3,7 @@ package com.pokerlanka.mixtube.data.shorts.queue
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.local.PlaylistRepository
 import com.pokerlanka.mixtube.data.local.SubscriptionRepository
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.shorts.ShortsFeedRepository
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionFeedRepository
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionWatchedVideos
@@ -22,7 +22,7 @@ class ShortsQueueLoaderFactory
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
         private val playerPreferences: PlayerPreferences,
         private val handoff: ShortsQueueHandoff,
-        private val neuroEngine: FlowNeuroEngine,
+        private val neuroEngine: MixTubeNeuroEngine,
     ) {
         fun create(source: ShortsQueueSource): ShortsQueueController {
             val resolved = resolve(source)

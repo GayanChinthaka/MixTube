@@ -8,7 +8,7 @@ import com.pokerlanka.mixtube.data.account.YouTubeAccountSession
 import com.pokerlanka.mixtube.data.account.YouTubeAccountStore
 import com.pokerlanka.mixtube.data.account.YouTubeLibraryImport
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
-import com.pokerlanka.mixtube.player.DeepFlowManager
+import com.pokerlanka.mixtube.player.IncognitoModeManager
 import com.pokerlanka.mixtube.ui.screens.settings.SettingsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -61,7 +61,7 @@ class AccountSettingsViewModel
 
         val sendWatchHistory: StateFlow<Boolean> = store.sendWatchHistory.asState(true)
 
-        val incognito: StateFlow<Boolean> = playerPreferences.deepFlowActive.asState(false)
+        val incognito: StateFlow<Boolean> = playerPreferences.incognitoModeActive.asState(false)
 
         private val importState = MutableStateFlow(AccountImports())
         internal val imports: StateFlow<AccountImports> = importState.asStateFlow()
@@ -98,7 +98,7 @@ class AccountSettingsViewModel
 
         fun setSendWatchHistory(enabled: Boolean) = write { store.setSendWatchHistory(enabled) }
 
-        fun setIncognito(enabled: Boolean) = write { DeepFlowManager.setEnabled(context, enabled) }
+        fun setIncognito(enabled: Boolean) = write { IncognitoModeManager.setEnabled(context, enabled) }
 
         fun signOut() =
             write {

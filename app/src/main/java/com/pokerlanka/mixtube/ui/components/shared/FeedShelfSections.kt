@@ -84,7 +84,7 @@ fun FeedShelfSections(
     val renderable = remember(sections, slots) { sections.filter { it.hasRenderableItems(slots) } }
     if (renderable.isEmpty()) {
         if (isLoading) {
-            FlowLoadingIndicator(modifier = Modifier.padding(top = topInset))
+            MixTubeLoadingIndicator(modifier = Modifier.padding(top = topInset))
         }
         return
     }

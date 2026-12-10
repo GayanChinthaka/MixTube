@@ -25,9 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Channel
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowConnectedToggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConnectedToggleGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 
 private val ContentHorizontalPadding = 16.dp
 private val SelectorVerticalPadding = 8.dp
@@ -102,15 +102,15 @@ internal fun SubscriptionsManageContent(
     )
 
     Column(modifier = modifier.fillMaxSize()) {
-        FlowConnectedToggleGroup(
+        MixTubeConnectedToggleGroup(
             options =
                 listOf(
-                    FlowToggleOption(
+                    MixTubeToggleOption(
                         value = 0,
                         label = stringResource(R.string.video),
                         icon = Icons.Default.OndemandVideo,
                     ),
-                    FlowToggleOption(
+                    MixTubeToggleOption(
                         value = 1,
                         label = stringResource(R.string.subscriptions_music_chip_label),
                         icon = Icons.Default.MusicNote,
@@ -133,7 +133,7 @@ internal fun SubscriptionsManageContent(
                     start = ContentHorizontalPadding,
                     end = ContentHorizontalPadding,
                     top = 4.dp,
-                    bottom = flowBottomContentPadding(),
+                    bottom = mixTubeBottomContentPadding(),
                 ),
             verticalArrangement = Arrangement.spacedBy(ListItemSpacing),
         ) {

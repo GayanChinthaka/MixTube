@@ -18,8 +18,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
- * Reads the tags Flow embedded into a download (see [Mp4Remuxer] and [Mp4TagWriter]) back from a
- * file or content Uri. Files without Flow ids still yield their title, artist, album and cover,
+ * Reads the tags MixTube embedded into a download (see [Mp4Remuxer] and [Mp4TagWriter]) back from a
+ * file or content Uri. Files without MixTube ids still yield their title, artist, album and cover,
  * falling back to the platform retriever when Media3 finds nothing.
  */
 @OptIn(UnstableApi::class)
@@ -31,7 +31,7 @@ class DownloadTagReader
         suspend fun read(uri: Uri): EmbeddedTags? =
             withContext(Dispatchers.IO) {
                 val embedded = EmbeddedTags.fromEntries(entries(uri))
-                if (embedded.flow != null) return@withContext embedded
+                if (embedded.mixtube != null) return@withContext embedded
                 val platform = readWithPlatform(uri)
                 val merged =
                     platform?.let { embedded.withFallback(it.title, it.artist, it.album, it.cover) } ?: embedded
@@ -62,7 +62,7 @@ class DownloadTagReader
             return try {
                 if (uri.scheme == null || uri.scheme == "file") retriever.setDataSource(uri.path) else retriever.setDataSource(context, uri)
                 EmbeddedTags(
-                    flow = null,
+                    mixtube = null,
                     title = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),
                     artist = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),
                     album = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM),

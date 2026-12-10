@@ -30,9 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.innertube.pages.channel.ChannelFilterGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowDropdownFilterChip
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
-import com.pokerlanka.mixtube.ui.components.shared.FlowSearchField
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeDropdownFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSearchField
 
 /**
  * A tab's filter bar. YouTube ships two controls here and they are not interchangeable: a sort menu
@@ -59,7 +59,7 @@ internal fun ChannelFilterBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (searchActive && showListControls) {
-            FlowSearchField(
+            MixTubeSearchField(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
                 placeholder = stringResource(R.string.channel_search_hint),
@@ -110,7 +110,7 @@ internal fun ChannelFilterBar(
                         )
                     } else {
                         val option = group.options[optionIndex]
-                        FlowFilterChip(
+                        MixTubeFilterChip(
                             label = option.label,
                             selected = optionIndex == chosen,
                             onClick = { onFilterSelected(groupIndex, optionIndex) },
@@ -147,7 +147,7 @@ private fun ChannelFilterDropdown(
             .orEmpty()
 
     Box {
-        FlowDropdownFilterChip(
+        MixTubeDropdownFilterChip(
             label = label,
             selected = selectedIndex >= 0,
             onClick = { expanded = true },

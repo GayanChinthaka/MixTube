@@ -3,7 +3,7 @@ package com.pokerlanka.mixtube.data.model
 import com.pokerlanka.mixtube.data.local.SponsorBlockAction
 
 /**
- * The SponsorBlock categories Flow fetches, configures and submits, in the order settings list them.
+ * The SponsorBlock categories MixTube fetches, configures and submits, in the order settings list them.
  * `chapter` is left out: chapters are not something to act on.
  */
 object SponsorBlockCategories {

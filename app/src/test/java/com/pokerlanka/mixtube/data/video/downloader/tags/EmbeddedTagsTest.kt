@@ -37,8 +37,8 @@ class EmbeddedTagsTest {
     @Test
     fun `embedded tags come from mdta entries and fill gaps from display frames`() {
         val entries =
-            FlowTagFields.encode(full.copy(album = null, lyrics = null)).map { (field, value) ->
-                MdtaMetadataEntry(FlowTagFields.mdtaKey(field), value.toByteArray(), MdtaMetadataEntry.TYPE_INDICATOR_STRING)
+            MixTubeTagFields.encode(full.copy(album = null, lyrics = null)).map { (field, value) ->
+                MdtaMetadataEntry(MixTubeTagFields.mdtaKey(field), value.toByteArray(), MdtaMetadataEntry.TYPE_INDICATOR_STRING)
             } +
                 listOf(
                     TextInformationFrame("TALB", null, listOf("Frame album")),
@@ -48,7 +48,7 @@ class EmbeddedTagsTest {
 
         val embedded = EmbeddedTags.fromEntries(entries)
 
-        assertThat(embedded.flow).isEqualTo(full.copy(album = "Frame album", lyrics = "frame lyrics"))
+        assertThat(embedded.mixtube).isEqualTo(full.copy(album = "Frame album", lyrics = "frame lyrics"))
         assertThat(embedded.album).isEqualTo("Frame album")
         assertThat(embedded.artist).isEqualTo("A, with comma, B")
         assertThat(embedded.cover).isEqualTo(byteArrayOf(1, 2, 3))
@@ -65,7 +65,7 @@ class EmbeddedTagsTest {
                 ),
             )
 
-        assertThat(embedded.flow).isNull()
+        assertThat(embedded.mixtube).isNull()
         assertThat(embedded.comment).isEqualTo("https://example.com/watch")
         assertThat(embedded.description).isEqualTo("Vorbis description")
     }
@@ -84,14 +84,14 @@ class EmbeddedTagsTest {
         val entries =
             listOf(
                 InternalFrame("com.apple.iTunes", "videoId", "nope"),
-                InternalFrame(FlowTagFields.NAMESPACE, "kind", "VIDEO"),
+                InternalFrame(MixTubeTagFields.NAMESPACE, "kind", "VIDEO"),
                 TextInformationFrame("TIT2", null, listOf("Plain title")),
                 TextInformationFrame("TPE1", null, listOf("Plain artist")),
             )
 
         val embedded = EmbeddedTags.fromEntries(entries)
 
-        assertThat(embedded.flow).isNull()
+        assertThat(embedded.mixtube).isNull()
         assertThat(embedded.title).isEqualTo("Plain title")
         assertThat(embedded.artist).isEqualTo("Plain artist")
     }
@@ -100,16 +100,16 @@ class EmbeddedTagsTest {
     fun `track frame fills number and total`() {
         val entries =
             listOf(
-                InternalFrame(FlowTagFields.NAMESPACE, "videoId", "v"),
-                InternalFrame(FlowTagFields.NAMESPACE, "kind", "MUSIC"),
+                InternalFrame(MixTubeTagFields.NAMESPACE, "videoId", "v"),
+                InternalFrame(MixTubeTagFields.NAMESPACE, "kind", "MUSIC"),
                 TextInformationFrame("TIT2", null, listOf("Song")),
                 TextInformationFrame("TRCK", null, listOf("4/9")),
             )
 
-        val flow = EmbeddedTags.fromEntries(entries).flow!!
+        val mixtube = EmbeddedTags.fromEntries(entries).mixtube!!
 
-        assertThat(flow.title).isEqualTo("Song")
-        assertThat(flow.trackNumber).isEqualTo(4)
-        assertThat(flow.trackTotal).isEqualTo(9)
+        assertThat(mixtube.title).isEqualTo("Song")
+        assertThat(mixtube.trackNumber).isEqualTo(4)
+        assertThat(mixtube.trackTotal).isEqualTo(9)
     }
 }

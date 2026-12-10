@@ -28,7 +28,7 @@ import com.pokerlanka.mixtube.ui.components.shared.CommentSortFilter
 import com.pokerlanka.mixtube.ui.components.shared.CommentThreadState
 import com.pokerlanka.mixtube.ui.components.shared.CommentsTimedFollow
 import com.pokerlanka.mixtube.ui.components.shared.CommentsTimedFollowRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowCommentsList
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeCommentsList
 import com.pokerlanka.mixtube.ui.components.shared.rememberMediaArtworkTint
 
 /**
@@ -99,7 +99,7 @@ fun PlayerCommentsPanel(
             CommentsTimedFollowRow(timedFollow)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-        FlowCommentsList(
+        MixTubeCommentsList(
             comments = comments,
             isLoading = isLoading,
             listState = listState,

@@ -10,7 +10,7 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.runBlocking
 
-/** A local HTTP server that answers every request with [handle], standing in for a Flow sync server. */
+/** A local HTTP server that answers every request with [handle], standing in for a MixTube sync server. */
 class StandInServer(
     handle: suspend ApplicationCall.() -> Unit,
 ) : AutoCloseable {

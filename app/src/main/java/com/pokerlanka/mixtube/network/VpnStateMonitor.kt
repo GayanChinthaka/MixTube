@@ -14,7 +14,7 @@ import javax.inject.Singleton
 
 /**
  * Whether this app's traffic runs through a VPN. It reads the app's own default network, so a VPN
- * that excludes Flow by split tunnelling counts as off.
+ * that excludes MixTube by split tunnelling counts as off.
  */
 @Singleton
 class VpnStateMonitor
@@ -50,7 +50,7 @@ class VpnStateMonitor
             }.distinctUntilChanged()
     }
 
-/** Whether this app's default network is a VPN right now, for a one-off read outside a flow. */
+/** Whether this app's default network is a VPN right now, for a one-off read outside a mixtube. */
 fun Context.appTrafficUsesVpn(): Boolean =
     runCatching {
         val connectivity = getSystemService(ConnectivityManager::class.java)

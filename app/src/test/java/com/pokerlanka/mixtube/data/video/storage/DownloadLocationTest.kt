@@ -18,7 +18,7 @@ class DownloadLocationTest {
     val temp = TemporaryFolder()
 
     private val staging by lazy { temp.newFolder("staging") }
-    private val defaultFolder by lazy { temp.newFolder("Download", "Flow") }
+    private val defaultFolder by lazy { temp.newFolder("Download", "MixTube") }
     private val privateFolder by lazy { temp.newFolder("private") }
     private val blocked = mutableSetOf<File>()
     private val grantedTrees = mutableSetOf<String>()
@@ -105,8 +105,8 @@ class DownloadLocationTest {
     @Test
     fun `document ids map to their storage paths`() {
         val root = "/storage/emulated/0"
-        assertEquals("/storage/emulated/0/Movies/Flow", documentIdToPath("primary:Movies/Flow", root))
-        assertEquals("/storage/emulated/0/Flow/a b.mp4", documentIdToPath("primary:Flow/a b.mp4", root))
+        assertEquals("/storage/emulated/0/Movies/MixTube", documentIdToPath("primary:Movies/MixTube", root))
+        assertEquals("/storage/emulated/0/MixTube/a b.mp4", documentIdToPath("primary:MixTube/a b.mp4", root))
         assertEquals("/storage/emulated/0", documentIdToPath("primary:", "$root/"))
         assertEquals("/storage/1A2B-3C4D/Music", documentIdToPath("1A2B-3C4D:Music", root))
         assertEquals("/storage/emulated/0/Download/x.mp4", documentIdToPath("raw:/storage/emulated/0/Download/x.mp4", root))
@@ -129,13 +129,13 @@ class DownloadLocationTest {
 
     @Test
     fun `default and typed locations are never lost`() {
-        val locations = listOf(DownloadLocation.DEFAULT, DownloadLocation(path = "/storage/emulated/0/Movies/Flow"))
+        val locations = listOf(DownloadLocation.DEFAULT, DownloadLocation(path = "/storage/emulated/0/Movies/MixTube"))
         assertNull(lostDownloadTree(locations, grantedTrees = emptySet(), hasAllFilesAccess = false))
     }
 
     @Test
     fun `all files access reaches a picked folder through its path`() {
-        val withPath = DownloadLocation(path = "/storage/emulated/0/Download/Flow", treeUri = "content://provider/tree/a")
+        val withPath = DownloadLocation(path = "/storage/emulated/0/Download/MixTube", treeUri = "content://provider/tree/a")
         assertNull(lostDownloadTree(listOf(withPath), grantedTrees = emptySet(), hasAllFilesAccess = true))
         val withoutPath = DownloadLocation(treeUri = "content://provider/tree/b")
         assertEquals(

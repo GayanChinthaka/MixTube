@@ -22,8 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.pokerlanka.mixtube.data.model.Channel
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButton
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButtonSize
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButtonSize
 import com.pokerlanka.mixtube.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.mixtube.ui.components.shared.toOrganizeTarget
 import com.pokerlanka.mixtube.ui.theme.extendedColors
@@ -81,13 +81,13 @@ internal fun ChannelRow(
                     target = remember(channel) { channel.toOrganizeTarget() },
                     isSubscribed = isSubscribed,
                 )
-            FlowSubscribeButton(
+            MixTubeSubscribeButton(
                 isSubscribed = isSubscribed,
                 onSubscribeClick = onSubscribeClick,
                 onUnsubscribeClick = onUnsubscribeClick,
                 isNotificationsEnabled = isNotificationsEnabled,
                 onNotificationChange = onNotificationChange,
-                size = FlowSubscribeButtonSize.Compact,
+                size = MixTubeSubscribeButtonSize.Compact,
                 onManageGroups = organize.onManageGroups,
             )
         }

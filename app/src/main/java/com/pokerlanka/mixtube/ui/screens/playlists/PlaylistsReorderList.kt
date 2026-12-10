@@ -27,9 +27,9 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.PlaylistInfo
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowReorderButtons
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeReorderButtons
 import com.pokerlanka.mixtube.ui.components.shared.ReorderHandle
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -73,7 +73,7 @@ internal fun PlaylistsReorderList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
+        contentPadding = PaddingValues(bottom = mixTubeBottomContentPadding()),
     ) {
         itemsIndexed(ordered, key = { _, playlist -> playlist.id }) { index, playlist ->
             ReorderableItem(reorderState, key = playlist.id) { isDragging ->
@@ -98,7 +98,7 @@ internal fun PlaylistsReorderList(
                             },
                         trailing = {
                             if (LocalDpadNavigation.current) {
-                                FlowReorderButtons(
+                                MixTubeReorderButtons(
                                     onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                     onMoveDown = if (index < ordered.lastIndex) ({ move(index, index + 1) }) else null,
                                 )

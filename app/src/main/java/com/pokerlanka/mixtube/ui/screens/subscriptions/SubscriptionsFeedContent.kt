@@ -26,10 +26,10 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.ui.components.FEED_MAX_AUTO_COLUMNS
 import com.pokerlanka.mixtube.ui.components.FeedCardMinWidth
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.rememberFeedGridLayout
-import com.pokerlanka.mixtube.ui.components.shared.FlowPullToRefreshBox
 import com.pokerlanka.mixtube.ui.components.shared.MediaShortsShelf
+import com.pokerlanka.mixtube.ui.components.shared.MixTubePullToRefreshBox
 import com.pokerlanka.mixtube.ui.components.shared.card.MediaVideoCard
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardLayout
 import com.pokerlanka.mixtube.ui.components.shared.dpadFocusGroup
@@ -75,7 +75,7 @@ internal fun SubscriptionsFeedContent(
         }
     }
 
-    FlowPullToRefreshBox(
+    MixTubePullToRefreshBox(
         isRefreshing = state.isLoading,
         onRefresh = onRefresh,
         state = pullRefreshState,
@@ -99,7 +99,7 @@ internal fun SubscriptionsFeedContent(
                 columns = plan.cells,
                 state = gridState,
                 modifier = Modifier.fillMaxSize().dpadFocusGroup(),
-                contentPadding = plan.contentPadding(top = FeedTopPadding + topPadding, bottom = flowBottomContentPadding()),
+                contentPadding = plan.contentPadding(top = FeedTopPadding + topPadding, bottom = mixTubeBottomContentPadding()),
                 verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
             ) {
                 item(key = "subscriptions_header", contentType = "subscriptions_header", span = { GridItemSpan(maxLineSpan) }) {

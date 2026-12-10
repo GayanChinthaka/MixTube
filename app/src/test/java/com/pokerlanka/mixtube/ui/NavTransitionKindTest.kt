@@ -11,9 +11,9 @@ class NavTransitionKindTest {
         searchIsTab: Boolean = false,
     ) = navTransitionKind(
         fromRoute = from,
-        fromTab = flowTabForDestination(from, shortsSourceArg = null),
+        fromTab = mixTubeTabForDestination(from, shortsSourceArg = null),
         toRoute = to,
-        toTab = flowTabForDestination(to, shortsSourceArg = null),
+        toTab = mixTubeTabForDestination(to, shortsSourceArg = null),
         searchIsTab = searchIsTab,
     )
 

@@ -4,40 +4,41 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.ui.components.layout.navigation.DOWNLOADS_ROUTE
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.screens.search.SEARCH_ROUTE_PATTERN
 import java.net.URI
 import java.net.URLEncoder
 
 /** The tab whose root screen [route] is, or null for every screen that is not a tab root. */
-internal fun flowTabForDestination(
+internal fun mixTubeTabForDestination(
     route: String?,
     shortsSourceArg: String?,
-): FlowTab? =
+): MixTubeTab? =
     when (route) {
         null -> null
-        SHORTS_ROUTE_PATTERN -> FlowTab.Shorts.takeIf { ShortsQueueSource.decode(shortsSourceArg) == ShortsQueueSource.Feed }
-        SEARCH_ROUTE_PATTERN -> FlowTab.Search
-        else -> FlowTab.entries.firstOrNull { it.route == route }
+        SHORTS_ROUTE_PATTERN -> MixTubeTab.Shorts.takeIf { ShortsQueueSource.decode(shortsSourceArg) == ShortsQueueSource.Feed }
+        SEARCH_ROUTE_PATTERN -> MixTubeTab.Search
+        else -> MixTubeTab.entries.firstOrNull { it.route == route }
     }
 
-internal fun NavBackStackEntry.flowTab(): FlowTab? = flowTabForDestination(destination.route, arguments?.getString(SHORTS_ROUTE_ARG))
+internal fun NavBackStackEntry.mixTubeTab(): MixTubeTab? =
+    mixTubeTabForDestination(destination.route, arguments?.getString(SHORTS_ROUTE_ARG))
 
 /** The tab a route handed in from outside the graph (a widget, a shortcut) names, if any. */
-internal fun flowTabForRoute(
+internal fun mixTubeTabForRoute(
     route: String,
     downloadsTab: Boolean,
-): FlowTab? =
-    FlowTab.entries.firstOrNull { it.route == route }
-        ?: FlowTab.Downloads.takeIf { route == DOWNLOADS_ROUTE && downloadsTab }
+): MixTubeTab? =
+    MixTubeTab.entries.firstOrNull { it.route == route }
+        ?: MixTubeTab.Downloads.takeIf { route == DOWNLOADS_ROUTE && downloadsTab }
 
 /** Downloads as its tab when the bar has one, else as a page over the current screen. */
 internal fun NavController.openDownloads(
-    tabs: List<FlowTab>,
+    tabs: List<MixTubeTab>,
     startRoute: String,
 ) {
-    if (FlowTab.Downloads in tabs) {
-        navigateToTab(FlowTab.Downloads, startRoute)
+    if (MixTubeTab.Downloads in tabs) {
+        navigateToTab(MixTubeTab.Downloads, startRoute)
     } else {
         navigate(DOWNLOADS_ROUTE) { launchSingleTop = true }
     }
@@ -45,7 +46,7 @@ internal fun NavController.openDownloads(
 
 /** Switches tabs the way the bar does: one copy per tab, each keeping its own saved state. */
 internal fun NavController.navigateToTab(
-    tab: FlowTab,
+    tab: MixTubeTab,
     startRoute: String,
 ) {
     navigate(tab.route) {
@@ -76,14 +77,14 @@ internal enum class TabTap {
  * was turned on is part of its saved stack, so switching to it would restore that page.
  */
 internal fun tabTapAction(
-    tapped: FlowTab,
-    currentTab: FlowTab?,
-    selectedTab: FlowTab,
+    tapped: MixTubeTab,
+    currentTab: MixTubeTab?,
+    selectedTab: MixTubeTab,
     searchIsTab: Boolean,
-    startTab: FlowTab,
+    startTab: MixTubeTab,
 ): TabTap =
     when {
-        currentTab == FlowTab.Search && tapped != FlowTab.Search && (!searchIsTab || tapped == startTab) -> TabTap.LEAVE_SEARCH
+        currentTab == MixTubeTab.Search && tapped != MixTubeTab.Search && (!searchIsTab || tapped == startTab) -> TabTap.LEAVE_SEARCH
         currentTab == tapped -> TabTap.SCROLL_TO_TOP
         currentTab == null && tapped == selectedTab -> TabTap.POP_TO_ROOT
         else -> TabTap.SWITCH
@@ -92,14 +93,14 @@ internal fun tabTapAction(
 /** Carries out a [TabTap] that changes the screen; [selectedTab] is the tab whose pages are showing. */
 internal fun NavController.tapTab(
     action: TabTap,
-    tab: FlowTab,
-    selectedTab: FlowTab,
+    tab: MixTubeTab,
+    selectedTab: MixTubeTab,
     startRoute: String,
 ) {
     when (action) {
         TabTap.LEAVE_SEARCH -> {
             closeSearch()
-            if (currentBackStackEntry?.flowTab() == FlowTab.Search || tab != selectedTab) navigateToTab(tab, startRoute)
+            if (currentBackStackEntry?.mixTubeTab() == MixTubeTab.Search || tab != selectedTab) navigateToTab(tab, startRoute)
         }
 
         TabTap.POP_TO_ROOT -> {
@@ -118,14 +119,14 @@ internal fun NavController.tapTab(
 
 /** Closes the Search pages on top without keeping them; Search as the opening screen has nothing under it and stays. */
 internal fun NavController.closeSearch() {
-    while (currentBackStackEntry?.flowTab() == FlowTab.Search && previousBackStackEntry != null) popBackStack()
+    while (currentBackStackEntry?.mixTubeTab() == MixTubeTab.Search && previousBackStackEntry != null) popBackStack()
 }
 
 /** The first visible tab that is not [leaving]: where a video from the Shorts tab plays, and where back leads from Search as the opening tab. */
 internal fun exitTab(
-    tabs: List<FlowTab>,
-    leaving: FlowTab,
-): FlowTab = tabs.firstOrNull { it != leaving } ?: FlowTab.Home
+    tabs: List<MixTubeTab>,
+    leaving: MixTubeTab,
+): MixTubeTab = tabs.firstOrNull { it != leaving } ?: MixTubeTab.Home
 
 /**
  * The pages inside a tab that keep the bar when the user asks for it: content people browse. Settings,
@@ -145,14 +146,14 @@ internal val PAGES_WITH_NAVIGATION_BAR: Set<String> =
 
 /** Whether the bar shows on the screen at [route]: every tab's first screen, Search when [onSearch], listed pages when [onInnerPages]. */
 internal fun navigationBarShown(
-    currentTab: FlowTab?,
+    currentTab: MixTubeTab?,
     route: String?,
     onSearch: Boolean,
     onInnerPages: Boolean,
 ): Boolean = currentTab.showsNavigationBar(onSearch) || (onInnerPages && currentTab == null && route in PAGES_WITH_NAVIGATION_BAR)
 
 /** Search is a tab, but it keeps the back-button layout of the other search screens, so no bar unless [onSearch] asks for it. */
-internal fun FlowTab?.showsNavigationBar(onSearch: Boolean = false): Boolean = this != null && (this != FlowTab.Search || onSearch)
+internal fun MixTubeTab?.showsNavigationBar(onSearch: Boolean = false): Boolean = this != null && (this != MixTubeTab.Search || onSearch)
 
 internal fun youtubeChannelUrl(channelIdOrHandle: String): String? {
     val value = channelIdOrHandle.trim()

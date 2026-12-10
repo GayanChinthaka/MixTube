@@ -48,17 +48,17 @@ import com.pokerlanka.mixtube.data.local.VideoCardStyle
 import com.pokerlanka.mixtube.data.local.VideoHistoryEntry
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
-import com.pokerlanka.mixtube.player.DeepFlowManager
+import com.pokerlanka.mixtube.player.IncognitoModeManager
 import com.pokerlanka.mixtube.ui.OnTabReselected
 import com.pokerlanka.mixtube.ui.TabScrollEventBus
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowScrollAwayLayout
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.layout.topbar.rememberFlowScrollAwayState
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeScrollAwayLayout
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.rememberMixTubeScrollAwayState
 import com.pokerlanka.mixtube.ui.components.rememberFeedGridLayout
-import com.pokerlanka.mixtube.ui.components.shared.FlowPullToRefreshBox
+import com.pokerlanka.mixtube.ui.components.shared.MixTubePullToRefreshBox
 import com.pokerlanka.mixtube.ui.components.shared.card.LocalVideoCardThumbnailOverlay
 import com.pokerlanka.mixtube.ui.screens.home.chips.HomeChipRow
 import com.pokerlanka.mixtube.ui.utils.reachUnderStatusBar
@@ -93,12 +93,12 @@ fun HomeScreen(
     val homeFeedEnabled by preferences.homeFeedEnabled.collectAsStateWithLifecycle(initialValue = true)
     val refreshHomeOnReselect by preferences.refreshHomeOnReselect.collectAsStateWithLifecycle(initialValue = true)
     val showAppLogoIcon by preferences.showAppLogoIcon.collectAsStateWithLifecycle(initialValue = true)
-    val deepFlowActive by preferences.deepFlowActive.collectAsStateWithLifecycle(initialValue = false)
+    val incognitoModeActive by preferences.incognitoModeActive.collectAsStateWithLifecycle(initialValue = false)
 
     val gridStates = rememberHomeGridStates()
     val coroutineScope = rememberCoroutineScope()
     val chips by viewModel.chips.collectAsStateWithLifecycle()
-    val headerState = rememberFlowScrollAwayState()
+    val headerState = rememberMixTubeScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val snackbarHostState = remember { SnackbarHostState() }
     val refreshFailed = stringResource(R.string.home_refresh_failed)
@@ -138,28 +138,28 @@ fun HomeScreen(
 
     val haptic = LocalHapticFeedback.current
     val homeLabel = stringResource(R.string.nav_home)
-    val deepFlowLabel = stringResource(R.string.deep_flow_mode_title)
-    val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(FlowTab.Home.route) }
-    val toggleDeepFlow: () -> Unit = {
+    val incognitoModeLabel = stringResource(R.string.incognito_mode_title)
+    val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(MixTubeTab.Home.route) }
+    val toggleIncognitoMode: () -> Unit = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        coroutineScope.launch { DeepFlowManager.toggle(context) }
+        coroutineScope.launch { IncognitoModeManager.toggle(context) }
     }
-    val logoClicks = Modifier.homeLogoClicks(homeLabel, deepFlowLabel, onClick = reselectHome, onLongClick = toggleDeepFlow)
-    OnTabReselected(FlowTab.Home.route) { headerState.show(headerSpec) }
+    val logoClicks = Modifier.homeLogoClicks(homeLabel, incognitoModeLabel, onClick = reselectHome, onLongClick = toggleIncognitoMode)
+    OnTabReselected(MixTubeTab.Home.route) { headerState.show(headerSpec) }
 
     Scaffold(
         modifier = modifier.fillMaxSize().reachUnderStatusBar(),
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalMixTubeBottomInsets.current))
         },
     ) { padding ->
-        FlowScrollAwayLayout(
+        MixTubeScrollAwayLayout(
             modifier = Modifier.padding(padding),
             state = headerState,
             hideOnScroll = topBarHideOnScroll,
             header = {
-                FlowTopBar(
+                MixTubeTopBar(
                     title = {
                         Text(
                             stringResource(R.string.app_name_uppercase),
@@ -174,8 +174,8 @@ fun HomeScreen(
                     leading =
                         if (showAppLogoIcon) {
                             {
-                                FlowHeaderLogoIcon(
-                                    isDeepFlowActive = deepFlowActive,
+                                MixTubeHeaderLogoIcon(
+                                    isIncognitoModeActive = incognitoModeActive,
                                     modifier = Modifier.size(32.dp).then(logoClicks),
                                 )
                             }
@@ -184,8 +184,8 @@ fun HomeScreen(
                         },
                     actions = {
                         IncognitoToggle(
-                            checked = deepFlowActive,
-                            onCheckedChange = { enabled -> coroutineScope.launch { DeepFlowManager.setEnabled(context, enabled) } },
+                            checked = incognitoModeActive,
+                            onCheckedChange = { enabled -> coroutineScope.launch { IncognitoModeManager.setEnabled(context, enabled) } },
                         )
                         IconButton(onClick = onSearchClick) {
                             Icon(
@@ -255,7 +255,7 @@ private fun IncognitoToggle(
     ) {
         Icon(
             Icons.Outlined.VisibilityOff,
-            contentDescription = stringResource(R.string.deep_flow_mode_title),
+            contentDescription = stringResource(R.string.incognito_mode_title),
         )
     }
 }
@@ -285,7 +285,7 @@ private fun ResettableHomePullToRefreshBox(
     content: @Composable BoxScope.() -> Unit,
 ) {
     key(resetKey) {
-        FlowPullToRefreshBox(
+        MixTubePullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             indicatorTopPadding = indicatorTopPadding,

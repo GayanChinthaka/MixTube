@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import com.pokerlanka.mixtube.ui.components.layout.rememberFlowPaneScaffoldDirective
+import com.pokerlanka.mixtube.ui.components.layout.rememberMixTubePaneScaffoldDirective
 import com.pokerlanka.mixtube.ui.components.settings.LocalNewSettings
 import com.pokerlanka.mixtube.ui.components.settings.SettingsDestination
 import com.pokerlanka.mixtube.ui.components.settings.SettingsTarget
@@ -54,7 +54,7 @@ fun SettingsHost(
     options: SettingsHostOptions = SettingsHostOptions(),
     onOpenSignIn: () -> Unit = {},
 ) {
-    val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberFlowPaneScaffoldDirective())
+    val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberMixTubePaneScaffoldDirective())
     val scope = rememberCoroutineScope()
     var stack by rememberSaveable { mutableStateOf(emptyList<String>()) }
     // A page leaves composition while a sub-page covers it; this keeps its scroll for the way back.

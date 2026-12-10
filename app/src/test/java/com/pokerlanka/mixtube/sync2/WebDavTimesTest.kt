@@ -38,7 +38,7 @@ class WebDavTimesTest {
     private fun nextcloudItem(
         path: String,
         modified: String,
-    ) = """<d:response><d:href>/remote.php/dav/files/user/Flow/$path</d:href><d:propstat><d:prop>""" +
+    ) = """<d:response><d:href>/remote.php/dav/files/user/MixTube/$path</d:href><d:propstat><d:prop>""" +
         """<d:getlastmodified>$modified</d:getlastmodified></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"""
 
     private val nextcloud =
@@ -53,13 +53,13 @@ class WebDavTimesTest {
     private val koofr =
         """<?xml version="1.0" encoding="UTF-8"?>""" +
             """<D:multistatus xmlns:D="DAV:">""" +
-            """<D:response><D:href>/dav/Koofr/Flow/dev/</D:href><D:propstat><D:prop>""" +
+            """<D:response><D:href>/dav/Koofr/MixTube/dev/</D:href><D:propstat><D:prop>""" +
             """<D:getlastmodified>Mon, 2 Nov 2026 08:00:00 GMT</D:getlastmodified></D:prop>""" +
             """<D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>""" +
-            """<D:response><D:href>https://app.koofr.net/dav/Koofr/Flow/dev/$a/</D:href><D:propstat><D:prop>""" +
+            """<D:response><D:href>https://app.koofr.net/dav/Koofr/MixTube/dev/$a/</D:href><D:propstat><D:prop>""" +
             """<D:getlastmodified>Tue, 3 Nov 2026 07:04:05 GMT</D:getlastmodified></D:prop>""" +
             """<D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>""" +
-            """<D:response><D:href>/dav/Koofr/Flow/dev/$b/</D:href><D:propstat><D:prop><D:getlastmodified/></D:prop>""" +
+            """<D:response><D:href>/dav/Koofr/MixTube/dev/$b/</D:href><D:propstat><D:prop><D:getlastmodified/></D:prop>""" +
             """<D:status>HTTP/1.1 404 Not Found</D:status></D:propstat></D:response>""" +
             """</D:multistatus>"""
 
@@ -76,7 +76,7 @@ class WebDavTimesTest {
     fun nextcloud_answers_each_device_folder_time() {
         val times = read(nextcloud)
         assertTrue(times.propagates)
-        assertEquals(at(14, 9, 30, 0), times.modified["/remote.php/dav/files/user/Flow/dev/$a/"])
+        assertEquals(at(14, 9, 30, 0), times.modified["/remote.php/dav/files/user/MixTube/dev/$a/"])
         assertEquals(mapOf(a to at(14, 9, 30, 0), b to at(13, 22, 5, 9)), deviceTimes(times))
     }
 
@@ -84,8 +84,8 @@ class WebDavTimesTest {
     fun koofr_items_parse_but_its_folder_times_are_not_taken_for_writes() {
         val times = read(koofr)
         assertFalse(times.propagates)
-        assertEquals(at(3, 7, 4, 5), times.modified["https://app.koofr.net/dav/Koofr/Flow/dev/$a/"])
-        assertNull("an item without the property is left out", times.modified["/dav/Koofr/Flow/dev/$b/"])
+        assertEquals(at(3, 7, 4, 5), times.modified["https://app.koofr.net/dav/Koofr/MixTube/dev/$a/"])
+        assertNull("an item without the property is left out", times.modified["/dav/Koofr/MixTube/dev/$b/"])
         assertEquals(emptyMap<String, Long>(), deviceTimes(times))
     }
 

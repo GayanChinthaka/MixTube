@@ -369,7 +369,7 @@ class SyncManager
                     SyncCollection.PLAYLISTS to Capability(1, produce = true, consume = true),
                     SyncCollection.LIKES to Capability(1, produce = true, consume = true),
                     SyncCollection.SETTINGS to Capability(1, produce = true, consume = true),
-                    SyncCollection.FLOW_NEURO_BRAIN to
+                    SyncCollection.MIXTUBE_NEURO_BRAIN to
                         Capability(13, produce = true, consume = true, keySpec = NeuroKeySpec.VERSION, keyLanguage = keyLanguage),
                     SyncCollection.SUBSCRIBED_CHANNELS to Capability(1, produce = true, consume = true),
                     SyncCollection.SUBSCRIPTIONS to Capability(1, produce = true, consume = true),
@@ -408,7 +408,7 @@ class SyncManager
                     }
 
                     QrCodec.QrError.MALFORMED, QrCodec.QrError.BAD_KEY, QrCodec.QrError.BAD_SESSION -> {
-                        R.string.sync_error_qr_not_flow
+                        R.string.sync_error_qr_not_mixtube
                     }
 
                     QrCodec.QrError.BAD_ADDRESS -> {

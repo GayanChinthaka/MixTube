@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.flowActionShape
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeActionShape
 
 private val CardPadding = 16.dp
 private val CardSpacing = 16.dp
@@ -30,7 +30,7 @@ private val BadgeSize = 48.dp
 private val BadgeIcon = 24.dp
 
 /**
- * The way into Flow Recap. [readyLabel] names a month that just closed with a recap waiting, which
+ * The way into MixTube Recap. [readyLabel] names a month that just closed with a recap waiting, which
  * turns the card into an invitation with its own open and dismiss actions.
  */
 @Composable
@@ -49,7 +49,7 @@ fun RecapEntryCard(
     ) {
         Column(Modifier.padding(CardPadding), verticalArrangement = Arrangement.spacedBy(CardSpacing / 2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(CardSpacing), verticalAlignment = Alignment.CenterVertically) {
-                Surface(modifier = Modifier.size(BadgeSize), shape = flowActionShape(), color = MaterialTheme.colorScheme.primary) {
+                Surface(modifier = Modifier.size(BadgeSize), shape = mixTubeActionShape(), color = MaterialTheme.colorScheme.primary) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Outlined.Insights, contentDescription = null, modifier = Modifier.size(BadgeIcon))
                     }

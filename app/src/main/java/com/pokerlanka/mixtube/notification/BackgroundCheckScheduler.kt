@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 /**
  * Keeps the periodic background checks in step with the notification switches, wherever they are
  * changed (settings, onboarding, a restored backup). A check whose notifications are off is
- * cancelled, so Flow is never woken for a result it would throw away.
+ * cancelled, so MixTube is never woken for a result it would throw away.
  */
 internal object BackgroundCheckScheduler {
     fun subscriptionCheckWanted(

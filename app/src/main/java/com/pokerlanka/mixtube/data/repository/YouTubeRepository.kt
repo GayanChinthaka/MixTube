@@ -429,7 +429,7 @@ class YouTubeRepository
             val info = getChannelInfo(channelId) ?: return
             val tags = info.keywords
             if (tags.isEmpty() && info.description.isNullOrBlank()) return
-            com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+            com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
                 .onChannelTagsLearned(context, channelId, tags, info.description)
         }
 

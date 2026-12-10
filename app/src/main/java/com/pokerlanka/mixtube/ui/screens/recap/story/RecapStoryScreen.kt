@@ -63,10 +63,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.stats.RecapPeriod
 import com.pokerlanka.mixtube.data.stats.RecapSummary
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.shared.FittedShareCard
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.drawSegmentedProgress
 import com.pokerlanka.mixtube.ui.components.stats.spentTimeLabel
 import com.pokerlanka.mixtube.ui.screens.recap.RecapSource
@@ -102,7 +102,7 @@ internal fun RecapStoryScreen(
     val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
 
     if (summary == null) {
-        Box(Modifier.fillMaxSize()) { FlowLoadingIndicator() }
+        Box(Modifier.fillMaxSize()) { MixTubeLoadingIndicator() }
     } else {
         StoryPager(summary, periodLabel(period, locale), locale, onClose)
     }
@@ -132,7 +132,7 @@ private fun StoryPager(
         label = "storyChrome",
     )
     // The music mini player floats over the story; the pages and controls stay above it.
-    val chromeAboveSystem = LocalFlowBottomInsets.current.chromeAboveSystem
+    val chromeAboveSystem = LocalMixTubeBottomInsets.current.chromeAboveSystem
     val step: (
         Int,
     ) -> Unit = { delta -> scope.launch { pager.animateScrollToPage((pager.currentPage + delta).coerceIn(0, pages.lastIndex)) } }

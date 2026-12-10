@@ -58,11 +58,11 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.update.AppRelease
 import com.pokerlanka.mixtube.data.update.AppVersions
 import com.pokerlanka.mixtube.data.update.UpdateFailure
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.FlowLogo
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLogo
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -93,7 +93,7 @@ fun UpdateScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = "",
                 onBack = onClose,
                 actions = {
@@ -129,16 +129,16 @@ fun UpdateScreen(
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             when {
                 state.loading -> {
-                    FlowLoadingIndicator()
+                    MixTubeLoadingIndicator()
                 }
 
                 release == null -> {
-                    FlowEmptyState(title = stringResource(R.string.flow_is_up_to_date), icon = Icons.Outlined.Verified)
+                    MixTubeEmptyState(title = stringResource(R.string.mixtube_is_up_to_date), icon = Icons.Outlined.Verified)
                 }
 
                 else -> {
                     LazyColumn(
-                        modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth(),
+                        modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth(),
                         contentPadding = ContentPadding,
                     ) {
                         item(key = "header") { ReleaseHeader(release) }
@@ -161,7 +161,7 @@ private fun ReleaseHeader(release: AppRelease) {
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.size(HeroSize),
         ) {
-            Box(contentAlignment = Alignment.Center) { FlowLogo(Modifier.width(HeroLogoWidth)) }
+            Box(contentAlignment = Alignment.Center) { MixTubeLogo(Modifier.width(HeroLogoWidth)) }
         }
         Text(
             text = stringResource(R.string.update_title, release.version),

@@ -19,9 +19,9 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.music.DownloadedTrack
 import com.pokerlanka.mixtube.data.music.model.MusicTrack
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.library.LibrarySection
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 import com.pokerlanka.mixtube.ui.screens.library.LibraryViewModel
 import com.pokerlanka.mixtube.ui.screens.library.libraryShelves
 import com.pokerlanka.mixtube.ui.screens.library.visibleContentSections
@@ -57,13 +57,13 @@ fun TvLibraryScreen(
     TvScreenFrame(modifier = modifier) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = flowBottomContentPadding(extra = 24.dp)),
+            contentPadding = PaddingValues(bottom = mixTubeBottomContentPadding(extra = 24.dp)),
             verticalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {
             val hidden = hiddenSections ?: return@LazyColumn
             if (isLibraryEmpty) {
                 item(key = "library-empty", contentType = "empty") {
-                    FlowEmptyState(
+                    MixTubeEmptyState(
                         title = stringResource(R.string.library_empty_title),
                         subtitle = stringResource(R.string.library_empty_body),
                         icon = Icons.Outlined.VideoLibrary,

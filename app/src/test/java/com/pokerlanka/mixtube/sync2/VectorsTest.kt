@@ -67,7 +67,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The FLOW-SYNC/2 shared test vectors, copied unchanged from `Flow-Tube/flow-sync` into
+ * The FLOW-SYNC/2 shared test vectors, copied unchanged from `MixTube-Tube/flow-sync` into
  * `resources/sync2/`. The reference library, the server, Desktop and Android must all pass them.
  */
 class VectorsTest {

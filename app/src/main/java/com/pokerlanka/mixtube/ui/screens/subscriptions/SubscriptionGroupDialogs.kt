@@ -57,13 +57,13 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.data.model.SubscriptionGroup
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowReorderButtons
-import com.pokerlanka.mixtube.ui.components.shared.FlowSearchField
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeReorderButtons
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSearchField
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.ui.components.shared.ReorderHandle
-import com.pokerlanka.mixtube.ui.utils.flowWindowDpSize
+import com.pokerlanka.mixtube.ui.utils.mixTubeWindowDpSize
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -87,7 +87,7 @@ internal fun SubscriptionGroupsManagerDialog(
     onHiddenChange: (SubscriptionGroup, Boolean) -> Unit,
     onOrderChanged: (List<String>) -> Unit,
 ) {
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.manage_groups)) },
         text = {
@@ -162,7 +162,7 @@ private fun SubscriptionGroupsReorderList(
         return true
     }
 
-    val windowHeight = flowWindowDpSize().height
+    val windowHeight = mixTubeWindowDpSize().height
     val moveUpLabel = stringResource(R.string.move_up)
     val moveDownLabel = stringResource(R.string.move_down)
     LazyColumn(
@@ -197,7 +197,7 @@ private fun SubscriptionGroupsReorderList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (LocalDpadNavigation.current) {
-                            FlowReorderButtons(
+                            MixTubeReorderButtons(
                                 onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
                                 onMoveDown = if (index < ordered.lastIndex) ({ move(index, index + 1) }) else null,
                             )
@@ -294,7 +294,7 @@ internal fun SubscriptionCreateEditGroupDialog(
             }
         }
 
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -310,14 +310,14 @@ internal fun SubscriptionCreateEditGroupDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                FlowSwitchRow(
+                MixTubeSwitchRow(
                     title = stringResource(R.string.group_show_in_all),
                     checked = inAll && !hidden,
                     onCheckedChange = { inAll = it },
                     enabled = !hidden,
                     supportingText = if (hidden) stringResource(R.string.group_show_in_all_hidden) else null,
                 )
-                FlowSearchField(
+                MixTubeSearchField(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     placeholder = stringResource(R.string.search_channels_hint),
@@ -388,7 +388,7 @@ internal fun SubscriptionCreateEditGroupDialog(
 }
 
 /**
- * The group manager and the create or edit dialog it hands off to, as one flow: shown while the user
+ * The group manager and the create or edit dialog it hands off to, as one mixtube: shown while the user
  * manages groups, and [onDismiss] once they leave it.
  */
 @Composable

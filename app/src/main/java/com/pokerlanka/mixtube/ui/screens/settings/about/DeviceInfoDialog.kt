@@ -25,8 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.utils.DeviceDetails
 import com.pokerlanka.mixtube.utils.DeviceFactGroup
 import com.pokerlanka.mixtube.utils.copyPlainText
@@ -51,13 +51,13 @@ internal fun DeviceInfoDialog(onDismiss: () -> Unit) {
         value = withContext(Dispatchers.IO) { DeviceDetails.collect(context) }
     }
 
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             val loaded = groups
             if (loaded == null) {
-                Box(Modifier.fillMaxWidth().height(LoadingHeight), contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
+                Box(Modifier.fillMaxWidth().height(LoadingHeight), contentAlignment = Alignment.Center) { MixTubeLoadingIndicator() }
             } else {
                 SelectionContainer(Modifier.heightIn(max = ContentMaxHeight).verticalScroll(rememberScrollState())) {
                     Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {

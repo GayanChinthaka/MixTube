@@ -39,7 +39,7 @@ class CommunityPostsPageTest {
                           "post": {
                             "backstagePostRenderer": {
                               "postId": "post-1",
-                              "authorText": {"runs": [{"text": "Flow"}]},
+                              "authorText": {"runs": [{"text": "MixTube"}]},
                               "authorThumbnail": {"thumbnails": [
                                 {"url": "//avatar-small", "width": 40, "height": 40},
                                 {"url": "//avatar-large", "width": 80, "height": 80}
@@ -86,7 +86,7 @@ class CommunityPostsPageTest {
         val page = response.toCommunityPostsPage("Fallback", "fallback-avatar")
         val post = page.posts.single()
         assertEquals("post-1", post.id)
-        assertEquals("Flow", post.authorName)
+        assertEquals("MixTube", post.authorName)
         assertEquals("https://avatar-large", post.authorAvatarUrl)
         assertEquals("Hello community", post.text)
         assertEquals(listOf("https://post-large"), (post.attachment as PostAttachment.Images).urls)

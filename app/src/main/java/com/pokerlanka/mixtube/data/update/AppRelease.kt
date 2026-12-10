@@ -2,7 +2,7 @@ package com.pokerlanka.mixtube.data.update
 
 import java.time.Instant
 
-/** A published Flow release that is newer than the running build. */
+/** A published MixTube release that is newer than the running build. */
 data class AppRelease(
     val version: String,
     val tag: String,

@@ -31,13 +31,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.stats.RecapPeriod
 import com.pokerlanka.mixtube.data.stats.RecapSummary
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.shared.FlowConnectedToggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConnectedToggleGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -51,7 +51,7 @@ private enum class RecapScope { MONTH, YEAR, ALL }
 
 /**
  * Everything the recap ledgers hold for one period: always available, any month, any year. Cards
- * flow into as many columns as the width allows; every chart draws once and then holds still.
+ * mixtube into as many columns as the width allows; every chart draws once and then holds still.
  */
 @Composable
 internal fun RecapScreen(
@@ -69,7 +69,7 @@ internal fun RecapScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { FlowTopBar(title = stringResource(R.string.recap_title), onBack = onBack) },
+        topBar = { MixTubeTopBar(title = stringResource(R.string.recap_title), onBack = onBack) },
     ) { padding ->
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(CardMinWidth),
@@ -79,7 +79,7 @@ internal fun RecapScreen(
                     start = GridPadding,
                     top = GridPadding,
                     end = GridPadding,
-                    bottom = flowBottomContentPadding(GridPadding),
+                    bottom = mixTubeBottomContentPadding(GridPadding),
                 ),
             verticalItemSpacing = GridSpacing,
             horizontalArrangement = Arrangement.spacedBy(GridSpacing),
@@ -87,13 +87,13 @@ internal fun RecapScreen(
             when {
                 state.loading -> {
                     item(key = "loading", span = StaggeredGridItemSpan.FullLine) {
-                        FlowLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight))
+                        MixTubeLoadingIndicator(Modifier.fillMaxWidth().height(LoadingHeight))
                     }
                 }
 
                 state.isEmpty -> {
                     item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
-                        FlowEmptyState(
+                        MixTubeEmptyState(
                             title = stringResource(R.string.recap_empty_title),
                             subtitle = stringResource(R.string.recap_empty_body),
                             icon = Icons.Outlined.Insights,
@@ -120,7 +120,7 @@ private fun LazyStaggeredGridScope.recapCards(
 ) {
     if (summary.isEmpty) {
         item(key = "period-empty", span = StaggeredGridItemSpan.FullLine) {
-            FlowEmptyState(title = stringResource(R.string.recap_period_empty), icon = Icons.Outlined.Insights)
+            MixTubeEmptyState(title = stringResource(R.string.recap_period_empty), icon = Icons.Outlined.Insights)
         }
         return
     }
@@ -202,18 +202,18 @@ private fun RecapControls(
         }
     val scopes =
         listOf(
-            FlowToggleOption(RecapScope.MONTH, stringResource(R.string.recap_period_month)),
-            FlowToggleOption(RecapScope.YEAR, stringResource(R.string.recap_period_year)),
-            FlowToggleOption(RecapScope.ALL, stringResource(R.string.recap_period_all)),
+            MixTubeToggleOption(RecapScope.MONTH, stringResource(R.string.recap_period_month)),
+            MixTubeToggleOption(RecapScope.YEAR, stringResource(R.string.recap_period_year)),
+            MixTubeToggleOption(RecapScope.ALL, stringResource(R.string.recap_period_all)),
         )
     val sources =
         listOf(
-            FlowToggleOption(RecapSource.ALL, stringResource(R.string.recap_source_all)),
-            FlowToggleOption(RecapSource.VIDEO, stringResource(R.string.recap_source_video)),
-            FlowToggleOption(RecapSource.MUSIC, stringResource(R.string.recap_source_music)),
+            MixTubeToggleOption(RecapSource.ALL, stringResource(R.string.recap_source_all)),
+            MixTubeToggleOption(RecapSource.VIDEO, stringResource(R.string.recap_source_video)),
+            MixTubeToggleOption(RecapSource.MUSIC, stringResource(R.string.recap_source_music)),
         )
     Column(verticalArrangement = Arrangement.spacedBy(ControlSpacing)) {
-        FlowConnectedToggleGroup(options = scopes, selected = scope, onSelected = { selected ->
+        MixTubeConnectedToggleGroup(options = scopes, selected = scope, onSelected = { selected ->
             when (selected) {
                 RecapScope.MONTH -> state.months.firstOrNull()?.let { onPeriod(RecapPeriod.Month(it)) }
                 RecapScope.YEAR -> state.years.firstOrNull()?.let { onPeriod(RecapPeriod.Year(it)) }
@@ -224,7 +224,7 @@ private fun RecapControls(
             is RecapPeriod.Month -> {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(ControlSpacing)) {
                     items(state.months, key = { it.toString() }) { month ->
-                        FlowFilterChip(
+                        MixTubeFilterChip(
                             label = "${month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)} ${month.year}",
                             selected = month == period.month,
                             onClick = { onPeriod(RecapPeriod.Month(month)) },
@@ -236,7 +236,7 @@ private fun RecapControls(
             is RecapPeriod.Year -> {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(ControlSpacing)) {
                     items(state.years, key = { it }) { year ->
-                        FlowFilterChip(
+                        MixTubeFilterChip(
                             label = year.toString(),
                             selected = year == period.year,
                             onClick = { onPeriod(RecapPeriod.Year(year)) },
@@ -249,6 +249,6 @@ private fun RecapControls(
                 Unit
             }
         }
-        FlowConnectedToggleGroup(options = sources, selected = state.source, onSelected = onSource)
+        MixTubeConnectedToggleGroup(options = sources, selected = state.source, onSelected = onSource)
     }
 }

@@ -22,7 +22,7 @@ private const val RESULT_MS = 25_000L
 
 /** Why playback didn't move to another device, for the user to be told. */
 enum class MoveFailure {
-    /** No answer: the device went off the network, or Flow isn't running there. */
+    /** No answer: the device went off the network, or MixTube isn't running there. */
     UNREACHABLE,
 
     /** The user there said no. */
@@ -142,7 +142,7 @@ class Handoff
         }
 
         /** True while this device's own Incognito is on, as sent with a `play` or `cmd`; null otherwise, which older apps leave out. */
-        private suspend fun incognito(): Boolean? = preferences.deepFlowActive.first().takeIf { it }
+        private suspend fun incognito(): Boolean? = preferences.incognitoModeActive.first().takeIf { it }
 
         /**
          * Moves this device's session to [to]; this device stops only once [to] says it started, so a failed

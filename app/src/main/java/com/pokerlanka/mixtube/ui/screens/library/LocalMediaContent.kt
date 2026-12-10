@@ -39,14 +39,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.localmedia.LocalMediaItem
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.library.LibrarySelection
 import com.pokerlanka.mixtube.ui.components.library.libraryGridLayoutFor
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowPullToRefreshBox
-import com.pokerlanka.mixtube.ui.components.shared.FlowSegmentedGap
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnailDefaults
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubePullToRefreshBox
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
 import com.pokerlanka.mixtube.ui.components.shared.animateMediaGridItem
 
 private val GridSpacing = 12.dp
@@ -81,7 +81,7 @@ internal fun LocalMediaContent(
 ) {
     val isVideos = state.selection.kind == MediaKind.Videos
     val filters = state.selection.filters
-    FlowPullToRefreshBox(
+    MixTubePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = rememberPullToRefreshState(),
@@ -95,7 +95,7 @@ internal fun LocalMediaContent(
                 remember(state.items.size, grid, asGrid) { if (asGrid) grid.partialRows(state.items.size) else emptySet() }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(if (showFolders) 1 else columns),
-                contentPadding = PaddingValues(start = gridPadding, end = gridPadding, bottom = flowBottomContentPadding()),
+                contentPadding = PaddingValues(start = gridPadding, end = gridPadding, bottom = mixTubeBottomContentPadding()),
                 horizontalArrangement = Arrangement.spacedBy(grid.spacing),
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -114,7 +114,7 @@ internal fun LocalMediaContent(
                                     if (index <
                                         state.folders.lastIndex
                                     ) {
-                                        FlowSegmentedGap
+                                        MixTubeSegmentedGap
                                     } else {
                                         0.dp
                                     },
@@ -134,7 +134,7 @@ internal fun LocalMediaContent(
                         fullWidth("summary") { PlayAllRow(state.items, isVideos, rowInset(columns, showFolders), actions) }
                     } else if (state.totalCount == 0) {
                         fullWidth("empty") {
-                            FlowEmptyState(
+                            MixTubeEmptyState(
                                 title =
                                     stringResource(
                                         R.string.local_media_empty_title,
@@ -147,7 +147,7 @@ internal fun LocalMediaContent(
                         }
                     } else {
                         fullWidth("no_results") {
-                            FlowEmptyState(
+                            MixTubeEmptyState(
                                 title =
                                     stringResource(
                                         R.string.local_media_empty_title,

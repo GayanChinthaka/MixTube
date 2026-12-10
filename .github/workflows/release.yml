@@ -118,19 +118,19 @@ jobs:
             # Create friendly names for release assets and updater compatibility
             if [[ "$filename" == *"universal"* ]]; then
               cp "$apk_path" "release-apks/MixTube-v${VERSION}.apk"
-              cp "$apk_path" "release-apks/flow.apk"
+              cp "$apk_path" "release-apks/mixtube.apk"
             elif [[ "$filename" == *"arm64-v8a"* ]]; then
               cp "$apk_path" "release-apks/MixTube-v${VERSION}-arm64-v8a.apk"
-              cp "$apk_path" "release-apks/flow-arm64-v8a.apk"
+              cp "$apk_path" "release-apks/mixtube-arm64-v8a.apk"
             elif [[ "$filename" == *"armeabi-v7a"* ]]; then
               cp "$apk_path" "release-apks/MixTube-v${VERSION}-armeabi-v7a.apk"
-              cp "$apk_path" "release-apks/flow-armeabi-v7a.apk"
+              cp "$apk_path" "release-apks/mixtube-armeabi-v7a.apk"
             elif [[ "$filename" == *"x86_64"* ]]; then
               cp "$apk_path" "release-apks/MixTube-v${VERSION}-x86_64.apk"
-              cp "$apk_path" "release-apks/flow-x86_64.apk"
+              cp "$apk_path" "release-apks/mixtube-x86_64.apk"
             elif [[ "$filename" == *"x86"* ]]; then
               cp "$apk_path" "release-apks/MixTube-v${VERSION}-x86.apk"
-              cp "$apk_path" "release-apks/flow-x86.apk"
+              cp "$apk_path" "release-apks/mixtube-x86.apk"
             else
               cp "$apk_path" "release-apks/MixTube-v${VERSION}-${filename}"
             fi

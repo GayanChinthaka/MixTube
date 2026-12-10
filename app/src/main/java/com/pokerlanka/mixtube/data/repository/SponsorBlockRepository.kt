@@ -123,7 +123,7 @@ class SponsorBlockRepository
                             .addQueryParameter("endTime", endTime.toString())
                             .addQueryParameter("category", category)
                             .addQueryParameter("userID", userId)
-                            .addQueryParameter("userAgent", "FlowYouTube/1.0")
+                            .addQueryParameter("userAgent", "MixTubeYouTube/1.0")
                             .addQueryParameter("UUID", uuid)
                             .addQueryParameter("duration", duration.toString())
                             .build()
@@ -150,7 +150,7 @@ class SponsorBlockRepository
             private const val SKIP_ACTION = "skip"
             private val hashedJson = Json { ignoreUnknownKeys = true }
 
-            /** The lookup for [videoId], by hash prefix, asking for every category and action type Flow handles. */
+            /** The lookup for [videoId], by hash prefix, asking for every category and action type MixTube handles. */
             internal fun segmentsUrl(videoId: String): HttpUrl =
                 SKIP_SEGMENTS_URL
                     .toHttpUrl()

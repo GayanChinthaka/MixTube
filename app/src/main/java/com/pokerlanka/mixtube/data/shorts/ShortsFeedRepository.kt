@@ -17,7 +17,7 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.model.toShortVideo
 import com.pokerlanka.mixtube.data.model.toVideo
 import com.pokerlanka.mixtube.data.recommendation.FeedExclusions
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.ShortsSeedInput
 import com.pokerlanka.mixtube.data.recommendation.ShortsSeedSource
 import com.pokerlanka.mixtube.data.shorts.feed.InnerTubeShortsFeedSources
@@ -70,7 +70,7 @@ class ShortsFeedRepository
         /** The first page. A fresh pager is reused on a seedless open, so a return visit costs nothing. */
         suspend fun openFeed(seedVideoId: String?): List<ShortVideo> =
             withContext(PerformanceDispatcher.networkIO) {
-                FlowNeuroEngine.initialize(context)
+                MixTubeNeuroEngine.initialize(context)
                 lock.withLock {
                     val existing = pager
                     if (seedVideoId == null && existing != null && System.currentTimeMillis() - openedAtMillis < FEED_TTL_MS) {
@@ -104,8 +104,8 @@ class ShortsFeedRepository
         suspend fun recordShown(videoId: String) {
             if (videoId.isBlank()) return
             runCatching {
-                FlowNeuroEngine.initialize(context)
-                FlowNeuroEngine.recordSeenShorts(listOf(videoId))
+                MixTubeNeuroEngine.initialize(context)
+                MixTubeNeuroEngine.recordSeenShorts(listOf(videoId))
             }.onFailure { Log.w(TAG, "Failed to record shown Short $videoId", it) }
         }
 
@@ -156,13 +156,13 @@ class ShortsFeedRepository
             }.getOrElse { emptyList() }
 
         private suspend fun excludedChannelIds(): Set<String> =
-            runCatching { FlowNeuroEngine.getExcludedChannelIds() }.getOrDefault(emptySet())
+            runCatching { MixTubeNeuroEngine.getExcludedChannelIds() }.getOrDefault(emptySet())
 
         private suspend fun feedExclusions(): FeedExclusions =
-            runCatching { FlowNeuroEngine.feedExclusions() }.getOrDefault(FeedExclusions.NONE)
+            runCatching { MixTubeNeuroEngine.feedExclusions() }.getOrDefault(FeedExclusions.NONE)
 
         private suspend fun blockedTextMatcher(): (String, String) -> Boolean =
-            runCatching { FlowNeuroEngine.blockedContentMatcher() }.getOrElse { { _, _ -> false } }
+            runCatching { MixTubeNeuroEngine.blockedContentMatcher() }.getOrElse { { _, _ -> false } }
 
         private suspend fun watchedReelIds(): Set<String> {
             if (!playerPreferences.hideWatchedShorts.first()) return emptySet()
@@ -174,31 +174,31 @@ class ShortsFeedRepository
                 override suspend fun rank(
                     videos: List<Video>,
                     subscribedChannelIds: Set<String>,
-                ): List<Video> = runCatching { FlowNeuroEngine.rank(videos, subscribedChannelIds) }.getOrDefault(videos)
+                ): List<Video> = runCatching { MixTubeNeuroEngine.rank(videos, subscribedChannelIds) }.getOrDefault(videos)
 
                 override suspend fun discoveryQueries(resetDepth: Boolean): List<String> =
-                    runCatching { FlowNeuroEngine.generateDiscoveryQueries(resetDepth) }.getOrDefault(emptyList())
+                    runCatching { MixTubeNeuroEngine.generateDiscoveryQueries(resetDepth) }.getOrDefault(emptyList())
 
                 override suspend fun selectSeeds(
                     candidates: List<ShortsSeedInput>,
                     maxSeeds: Int,
-                ): List<String> = runCatching { FlowNeuroEngine.selectShortsSeeds(candidates, maxSeeds) }.getOrDefault(emptyList())
+                ): List<String> = runCatching { MixTubeNeuroEngine.selectShortsSeeds(candidates, maxSeeds) }.getOrDefault(emptyList())
 
                 override suspend fun reportQueryNovelty(
                     query: String,
                     novelRatio: Double,
                 ) {
-                    runCatching { FlowNeuroEngine.reportQueryResultNovelty(query, novelRatio) }
+                    runCatching { MixTubeNeuroEngine.reportQueryResultNovelty(query, novelRatio) }
                 }
 
                 override suspend fun recentlyShownIds(): Set<String> =
-                    runCatching { FlowNeuroEngine.getRecentlyShownVideoIds() }.getOrDefault(emptySet())
+                    runCatching { MixTubeNeuroEngine.getRecentlyShownVideoIds() }.getOrDefault(emptySet())
             }
 
         private val feedContext =
             object : ShortsFeedContext {
                 override suspend fun profile(): ShortsFeedProfile {
-                    val interactions = runCatching { FlowNeuroEngine.getBrainSnapshot().totalInteractions }.getOrDefault(0)
+                    val interactions = runCatching { MixTubeNeuroEngine.getBrainSnapshot().totalInteractions }.getOrDefault(0)
                     return ShortsFeedProfile(
                         subscribedChannelIds = subscriptionRepository.getAllSubscriptionIds(),
                         isColdStart = interactions < COLD_START_INTERACTIONS,
@@ -206,11 +206,11 @@ class ShortsFeedRepository
                 }
 
                 override suspend fun filters(): ShortsFeedFilters {
-                    val brain = runCatching { FlowNeuroEngine.getBrainSnapshot() }.getOrNull()
+                    val brain = runCatching { MixTubeNeuroEngine.getBrainSnapshot() }.getOrNull()
                     val aiMatcher = aiList.currentMatcher()
                     return ShortsFeedFilters(
                         watchedIds = watchedReelIds(),
-                        seenIds = runCatching { FlowNeuroEngine.getRecentlySeenShorts() }.getOrDefault(emptySet()),
+                        seenIds = runCatching { MixTubeNeuroEngine.getRecentlySeenShorts() }.getOrDefault(emptySet()),
                         suppressedIds = brain?.suppressedVideoIds?.keys.orEmpty(),
                         excludedChannelIds = excludedChannelIds(),
                         isBlockedText = blockedTextMatcher(),

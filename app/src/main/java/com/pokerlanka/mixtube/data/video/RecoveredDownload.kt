@@ -24,7 +24,7 @@ internal data class FoundFile(
 }
 
 /**
- * The rows a file found on disk is recorded with. A file Flow tagged comes back as the download it
+ * The rows a file found on disk is recorded with. A file MixTube tagged comes back as the download it
  * was, under its real video id with its channel, album and counts; a file whose comment names its
  * video keeps that id; any other file gets an id made from its path and whatever title and artist
  * it carries. Pure, so it is unit tested.
@@ -47,8 +47,8 @@ internal object RecoveredDownload {
     ): String = knownIdFor(tags, sourceUrl) ?: "recovered_${path.hashCode().toLong() and 0xFFFFFFFFL}"
 
     /**
-     * The video the file is a copy of: Flow's own tag, or else the watch URL in its comment, which
-     * yt-dlp writes by default and Flow wrote before it had tags of its own.
+     * The video the file is a copy of: MixTube's own tag, or else the watch URL in its comment, which
+     * yt-dlp writes by default and MixTube wrote before it had tags of its own.
      */
     fun knownIdFor(
         tags: DownloadTags?,

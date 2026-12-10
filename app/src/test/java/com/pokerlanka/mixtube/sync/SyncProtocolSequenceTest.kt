@@ -47,7 +47,7 @@ class SyncProtocolSequenceTest {
             override suspend fun confirmConsent(summary: TransferSummary) = true
         }
 
-    private fun hello(tag: String) = Hello("dev-$tag", "Flow ($tag)", "android", "1.0")
+    private fun hello(tag: String) = Hello("dev-$tag", "MixTube ($tag)", "android", "1.0")
 
     private fun playlistsPayload(): Map<String, CollectionWire> {
         // Mirror the desktop's canonical playlist shape, INCLUDING items + a null youtubeId, so the

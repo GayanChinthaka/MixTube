@@ -53,9 +53,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowActionButton
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
-import com.pokerlanka.mixtube.ui.components.shared.flowActionShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeActionButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeActionShape
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -120,7 +120,7 @@ fun CrashReportScreen(
                 Row(
                     modifier =
                         Modifier
-                            .widthIn(max = FlowMaxContentWidth)
+                            .widthIn(max = MixTubeMaxContentWidth)
                             .fillMaxWidth()
                             .navigationBarsPadding()
                             .padding(BarPadding),
@@ -143,7 +143,7 @@ fun CrashReportScreen(
                         )
                         Text(stringResource(R.string.crash_report), style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     }
-                    FlowActionButton(
+                    MixTubeActionButton(
                         text = stringResource(R.string.crash_continue),
                         onClick = onContinue,
                         modifier = Modifier.weight(1f),
@@ -154,7 +154,7 @@ fun CrashReportScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
-                modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth(),
                 contentPadding = PagePadding,
                 verticalArrangement = Arrangement.spacedBy(Spacing),
             ) {
@@ -181,7 +181,11 @@ fun CrashReportScreen(
 @Composable
 private fun CrashHeader() {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing)) {
-        Surface(shape = flowActionShape(), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.size(IconContainerSize)) {
+        Surface(
+            shape = mixTubeActionShape(),
+            color = MaterialTheme.colorScheme.errorContainer,
+            modifier = Modifier.size(IconContainerSize),
+        ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.Outlined.BugReport,

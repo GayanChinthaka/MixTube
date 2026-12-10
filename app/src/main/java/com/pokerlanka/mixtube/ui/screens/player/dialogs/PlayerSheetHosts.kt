@@ -36,17 +36,17 @@ import com.pokerlanka.mixtube.innertube.models.response.VideoChapter
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.state.EnhancedPlayerState
 import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigator
-import com.pokerlanka.mixtube.ui.components.shared.FlowDescriptionBottomSheet
 import com.pokerlanka.mixtube.ui.components.shared.MediaDownloadPrompt
 import com.pokerlanka.mixtube.ui.components.shared.MediaSheetSlot
 import com.pokerlanka.mixtube.ui.components.shared.MediaSleepTimerSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeDescriptionBottomSheet
 import com.pokerlanka.mixtube.ui.components.shared.defaultSheetExpandedHeight
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionUndo
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.FlowChaptersBottomSheet
-import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.FlowPlaylistQueueBottomSheet
-import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.FlowTranscriptBottomSheet
 import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.LiveChatList
+import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.MixTubeChaptersBottomSheet
+import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.MixTubePlaylistQueueBottomSheet
+import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.MixTubeTranscriptBottomSheet
 import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.PlayerCommentsPanel
 import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.TranscriptChapter
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
@@ -80,7 +80,7 @@ internal fun PlayerChaptersSheetHost(
     val chaptersPositionMs by remember {
         derivedStateOf { (screenState.currentPosition / 1_000L) * 1_000L }
     }
-    FlowChaptersBottomSheet(
+    MixTubeChaptersBottomSheet(
         chapters = chapters,
         currentPosition = chaptersPositionMs,
         durationMs = screenState.duration,
@@ -114,7 +114,7 @@ internal fun PlayerQueueSheetHost(
     val quickActions = sharedQuickActionsViewModel()
     val removedFromQueue = stringResource(R.string.removed_from_queue)
 
-    FlowPlaylistQueueBottomSheet(
+    MixTubePlaylistQueueBottomSheet(
         queueVideos = queueVideos,
         currentQueueIndex = currentQueueIndex,
         playlistTitle = playerState.queueTitle,
@@ -159,7 +159,7 @@ internal fun PlayerDescriptionSheetHost(
     LaunchedEffect(video.id) {
         viewModel.loadDescription(video.id)
     }
-    FlowDescriptionBottomSheet(
+    MixTubeDescriptionBottomSheet(
         video = video,
         onHashtagClick = { tag -> navigator.openSearch("#$tag") },
         descriptionPage = descriptionPage,
@@ -208,7 +208,7 @@ internal fun PlayerTranscriptSheetHost(
                 TranscriptChapter(startMs = chapter.startTimeSeconds.toLong() * 1000L, title = chapter.title)
             }
         }
-    FlowTranscriptBottomSheet(
+    MixTubeTranscriptBottomSheet(
         cues = transcript.cues,
         isLoading = transcript.isLoading,
         currentPositionMs = { screenState.currentPosition },

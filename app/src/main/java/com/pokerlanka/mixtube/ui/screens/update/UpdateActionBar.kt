@@ -26,9 +26,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
-import com.pokerlanka.mixtube.ui.components.shared.FlowActionButton
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeActionButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
 
 private val BarPadding = 20.dp
 private val BarSpacing = 12.dp
@@ -42,11 +42,11 @@ internal fun UpdateActionBar(
     onSecondary: () -> Unit,
 ) {
     Box(
-        Modifier.fillMaxWidth().padding(bottom = LocalFlowBottomInsets.current.contentBottom),
+        Modifier.fillMaxWidth().padding(bottom = LocalMixTubeBottomInsets.current.contentBottom),
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth().padding(BarPadding),
+            modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth().padding(BarPadding),
             horizontalArrangement = Arrangement.spacedBy(BarSpacing, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -64,7 +64,7 @@ internal fun UpdateActionBar(
                     is UpdateStage.Installing -> stage.progress ?: 0f
                     else -> null
                 }
-            FlowActionButton(
+            MixTubeActionButton(
                 text = action.label(),
                 onClick = onPrimary,
                 enabled = action.enabled,

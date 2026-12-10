@@ -11,17 +11,17 @@ import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 
 /**
- * What a media file says about itself. [flow] is set only when the file carries Flow's own ids;
+ * What a media file says about itself. [mixtube] is set only when the file carries MixTube's own ids;
  * the display fields and [cover] are filled from whatever standard tags the file has.
  */
 @OptIn(UnstableApi::class)
 class EmbeddedTags(
-    val flow: DownloadTags?,
+    val mixtube: DownloadTags?,
     val title: String?,
     val artist: String?,
     val album: String?,
     val cover: ByteArray?,
-    /** The description Flow wrote, or a Vorbis `DESCRIPTION`; MP4 `desc` needs [Mp4TextAtoms]. */
+    /** The description MixTube wrote, or a Vorbis `DESCRIPTION`; MP4 `desc` needs [Mp4TextAtoms]. */
     val description: String? = null,
     /** `©cmt`, ID3 `COMM` or a Vorbis `COMMENT`; yt-dlp puts the watch URL here by default. */
     val comment: String? = null,
@@ -35,7 +35,7 @@ class EmbeddedTags(
         cover: ByteArray?,
     ): EmbeddedTags =
         EmbeddedTags(
-            flow = flow,
+            mixtube = mixtube,
             title = this.title ?: title,
             artist = this.artist ?: artist,
             album = this.album ?: album,
@@ -57,12 +57,15 @@ class EmbeddedTags(
                 when (entry) {
                     is MdtaMetadataEntry -> {
                         if (entry.typeIndicator == MdtaMetadataEntry.TYPE_INDICATOR_STRING) {
-                            FlowTagFields.fieldFromMdtaKey(entry.key)?.let { fields.putIfAbsent(it, String(entry.value, Charsets.UTF_8)) }
+                            MixTubeTagFields
+                                .fieldFromMdtaKey(
+                                    entry.key,
+                                )?.let { fields.putIfAbsent(it, String(entry.value, Charsets.UTF_8)) }
                         }
                     }
 
                     is InternalFrame -> {
-                        if (entry.domain == FlowTagFields.NAMESPACE) fields.putIfAbsent(entry.description, entry.text)
+                        if (entry.domain == MixTubeTagFields.NAMESPACE) fields.putIfAbsent(entry.description, entry.text)
                     }
 
                     is TextInformationFrame -> {
@@ -82,19 +85,19 @@ class EmbeddedTags(
                     }
                 }
             }
-            val title = frames[FRAME_TITLE] ?: fields[FlowTagFields.TITLE]
-            if (title != null) fields.putIfAbsent(FlowTagFields.TITLE, title)
-            val flow = FlowTagFields.decode(fields)?.fillFromFrames(frames, comment)
+            val title = frames[FRAME_TITLE] ?: fields[MixTubeTagFields.TITLE]
+            if (title != null) fields.putIfAbsent(MixTubeTagFields.TITLE, title)
+            val mixtube = MixTubeTagFields.decode(fields)?.fillFromFrames(frames, comment)
             return EmbeddedTags(
-                flow = flow,
+                mixtube = mixtube,
                 title = title,
-                artist = frames[FRAME_ARTIST] ?: flow?.displayArtist(),
-                album = frames[FRAME_ALBUM] ?: flow?.album,
+                artist = frames[FRAME_ARTIST] ?: mixtube?.displayArtist(),
+                album = frames[FRAME_ALBUM] ?: mixtube?.album,
                 cover = entries.coverPicture(),
-                description = (flow?.description ?: vorbis[VORBIS_DESCRIPTION])?.takeIf(String::isNotBlank),
+                description = (mixtube?.description ?: vorbis[VORBIS_DESCRIPTION])?.takeIf(String::isNotBlank),
                 comment = (comment ?: vorbis[VORBIS_COMMENT])?.takeIf(String::isNotBlank),
                 lyrics =
-                    listOf(flow?.lyrics, frames[FRAME_LYRICS], id3Lyrics, vorbis[VORBIS_LYRICS], vorbis[VORBIS_UNSYNCED_LYRICS])
+                    listOf(mixtube?.lyrics, frames[FRAME_LYRICS], id3Lyrics, vorbis[VORBIS_LYRICS], vorbis[VORBIS_UNSYNCED_LYRICS])
                         .firstOrNull { !it.isNullOrBlank() },
             )
         }

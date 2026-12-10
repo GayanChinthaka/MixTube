@@ -36,7 +36,7 @@ private const val PERCENT = 100
 
 /**
  * Downloads one release APK in the foreground, hashing it as it arrives. The file is kept only if
- * its SHA-256 matches the digest GitHub published and it is a Flow package; anything else is
+ * its SHA-256 matches the digest GitHub published and it is a MixTube package; anything else is
  * deleted and reported as a failure.
  */
 class UpdateDownloadWorker(
@@ -61,7 +61,7 @@ class UpdateDownloadWorker(
                 ) {
                     return@withContext fail(UpdateFailure.CHECKSUM, part)
                 }
-                if (!isFlowPackage(part)) return@withContext fail(UpdateFailure.PACKAGE, part)
+                if (!isMixTubePackage(part)) return@withContext fail(UpdateFailure.PACKAGE, part)
                 if (!part.renameTo(UpdateFiles.apkFile(applicationContext, version))) return@withContext fail(UpdateFailure.STORAGE, part)
                 notifyReady()
                 Result.success()
@@ -113,7 +113,7 @@ class UpdateDownloadWorker(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private fun isFlowPackage(apk: File): Boolean =
+    private fun isMixTubePackage(apk: File): Boolean =
         applicationContext.packageManager.getPackageArchiveInfo(apk.path, 0)?.packageName == applicationContext.packageName
 
     private fun fail(
@@ -189,12 +189,12 @@ internal object UpdateFiles {
     fun apkFile(
         context: Context,
         version: String,
-    ) = File(directory(context), "flow-$version.apk")
+    ) = File(directory(context), "mixtube-$version.apk")
 
     fun partFile(
         context: Context,
         version: String,
-    ) = File(directory(context), "flow-$version.apk.part")
+    ) = File(directory(context), "mixtube-$version.apk.part")
 
     /** Deletes every downloaded update except [keepVersion]'s. */
     fun clean(

@@ -1,7 +1,7 @@
 package com.pokerlanka.mixtube.ui.screens.home
 
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowPersona
+import com.pokerlanka.mixtube.data.recommendation.MixTubePersona
 import com.pokerlanka.mixtube.data.recommendation.UserBrain
 import kotlinx.coroutines.flow.map
 
@@ -36,15 +36,15 @@ internal data class FeedTasteProfile(
 
 internal fun feedTasteProfile(
     brain: UserBrain,
-    persona: FlowPersona,
+    persona: MixTubePersona,
 ): FeedTasteProfile {
     val comfort =
         when (persona) {
-            FlowPersona.DEEP_DIVER, FlowPersona.SCHOLAR,
-            FlowPersona.BINGER, FlowPersona.AUDIOPHILE,
+            MixTubePersona.DEEP_DIVER, MixTubePersona.SCHOLAR,
+            MixTubePersona.BINGER, MixTubePersona.AUDIOPHILE,
             -> 0
 
-            FlowPersona.SKIMMER -> DURATION_COMFORT_SKIMMER_SEC
+            MixTubePersona.SKIMMER -> DURATION_COMFORT_SKIMMER_SEC
 
             else -> DURATION_COMFORT_DEFAULT_SEC
         }

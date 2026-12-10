@@ -37,13 +37,13 @@ import com.pokerlanka.mixtube.data.audio.eq.BuiltInEqPresets
 import com.pokerlanka.mixtube.data.audio.eq.EqMode
 import com.pokerlanka.mixtube.data.audio.eq.EqPreset
 import com.pokerlanka.mixtube.data.audio.eq.EqState
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSegmentedGap
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionRow
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionRow
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 
 private val ItemInset = 12.dp
 
@@ -59,42 +59,42 @@ internal fun EqualizerPresetsPage(
     onDialog: (EqDialog) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val bottom = flowBottomContentPadding(32.dp)
+    val bottom = mixTubeBottomContentPadding(32.dp)
     val selectedId = state.active.presetId
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap),
+        verticalArrangement = Arrangement.spacedBy(MixTubeSegmentedGap),
         contentPadding = PaddingValues(top = 8.dp, bottom = bottom),
     ) {
         item("import") {
             EqFramed {
-                FlowRowGroup {
-                    FlowNavRow(
+                MixTubeRowGroup {
+                    MixTubeNavRow(
                         title = stringResource(R.string.eq_import_file),
                         supportingText = stringResource(R.string.eq_import_file_desc),
                         onClick = onImportFile,
                         leadingIcon = Icons.Outlined.UploadFile,
                         showChevron = false,
-                        shape = flowRowGroupShape(0, 2),
+                        shape = mixTubeRowGroupShape(0, 2),
                     )
-                    FlowNavRow(
+                    MixTubeNavRow(
                         title = stringResource(R.string.eq_paste_text),
                         onClick = onPaste,
                         leadingIcon = Icons.Outlined.ContentPaste,
                         showChevron = false,
-                        shape = flowRowGroupShape(1, 2),
+                        shape = mixTubeRowGroupShape(1, 2),
                     )
                 }
             }
         }
         if (state.userPresets.isNotEmpty()) {
-            item("yours-header") { EqFramed { FlowSectionHeader(stringResource(R.string.eq_your_presets)) } }
+            item("yours-header") { EqFramed { MixTubeSectionHeader(stringResource(R.string.eq_your_presets)) } }
             itemsIndexed(state.userPresets, key = { _, preset -> preset.id }) { index, preset ->
                 EqFramed(Modifier.padding(horizontal = ItemInset)) {
                     UserPresetRow(
                         preset = preset,
                         selected = preset.id == selectedId,
-                        shape = flowRowGroupShape(index, state.userPresets.size),
+                        shape = mixTubeRowGroupShape(index, state.userPresets.size),
                         onClick = {
                             viewModel.selectPreset(preset.id)
                             onSelected()
@@ -107,17 +107,17 @@ internal fun EqualizerPresetsPage(
                 }
             }
         }
-        item("built-in-header") { EqFramed { FlowSectionHeader(stringResource(R.string.eq_built_in)) } }
+        item("built-in-header") { EqFramed { MixTubeSectionHeader(stringResource(R.string.eq_built_in)) } }
         itemsIndexed(BuiltInEqPresets.all, key = { _, preset -> preset.id }) { index, preset ->
             EqFramed(Modifier.padding(horizontal = ItemInset)) {
-                FlowSelectionRow(
+                MixTubeSelectionRow(
                     title = stringResource(preset.nameRes),
                     selected = preset.id == selectedId,
                     onClick = {
                         viewModel.selectPreset(preset.id)
                         onSelected()
                     },
-                    shape = flowRowGroupShape(index, BuiltInEqPresets.all.size),
+                    shape = mixTubeRowGroupShape(index, BuiltInEqPresets.all.size),
                 )
             }
         }
@@ -141,7 +141,7 @@ private fun UserPresetRow(
             preset.mode == EqMode.GRAPHIC -> stringResource(R.string.eq_mode_graphic)
             else -> pluralStringResource(R.plurals.eq_band_total, preset.curve.bands.size, preset.curve.bands.size)
         }
-    FlowNavRow(
+    MixTubeNavRow(
         title = preset.name,
         supportingText = summary,
         onClick = onClick,

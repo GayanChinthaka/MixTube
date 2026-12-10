@@ -1,13 +1,13 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  *
- * Flow is free software: you can redistribute it and/or modify
+ * MixTube is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
  *
- * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * This recommendation algorithm (MixTubeNeuroEngine) is the intellectual property
  * of the Flow project. Any use of this code in other projects must
  * explicitly credit "Flow Android Client" and link back to the original repository.
  */
@@ -389,7 +389,7 @@ internal class NeuroDiscovery(
             "tap",
             "tip",
             "web",
-            "flow",
+            "mixtube",
             "mix",
             "beat",
             "sound",
@@ -537,7 +537,7 @@ internal class NeuroDiscovery(
         now: Long = System.currentTimeMillis(),
         depth: Int = 0,
         channelEdges: Map<String, Double> = emptyMap(),
-        personaProvider: (UserBrain) -> FlowPersona,
+        personaProvider: (UserBrain) -> MixTubePersona,
     ): List<DiscoveryQuery> {
         val persona = personaProvider(brain)
         val blocked = brain.blockedTopics
@@ -561,7 +561,7 @@ internal class NeuroDiscovery(
         // and depth walks each cluster's members like a tree on load-more.
         val maxClusters =
             when (persona) {
-                FlowPersona.SPECIALIST -> 3
+                MixTubePersona.SPECIALIST -> 3
                 else -> NeuroScoring.MAX_CLUSTERS_PER_REFRESH
             }
         val selection = selectDiverseTopics(matureTopics, brain, now, depth, maxClusters, channelEdges)
@@ -933,7 +933,7 @@ internal class NeuroDiscovery(
         queries: MutableList<DiscoveryQuery>,
         selection: TopicSelection,
         brain: UserBrain,
-        persona: FlowPersona,
+        persona: MixTubePersona,
         isMatureBrain: Boolean,
     ) {
         val primary = selection.primary.firstOrNull { isDiscoveryEligible(it, isMatureBrain) } ?: return
@@ -952,13 +952,13 @@ internal class NeuroDiscovery(
                 }
 
                 v.duration > 0.75 ||
-                    persona == FlowPersona.DEEP_DIVER ||
-                    persona == FlowPersona.SCHOLAR -> {
+                    persona == MixTubePersona.DEEP_DIVER ||
+                    persona == MixTubePersona.SCHOLAR -> {
                     longFormWords.random()
                 }
 
                 v.duration < 0.30 ||
-                    persona == FlowPersona.SKIMMER -> {
+                    persona == MixTubePersona.SKIMMER -> {
                     shortFormWords.random()
                 }
 

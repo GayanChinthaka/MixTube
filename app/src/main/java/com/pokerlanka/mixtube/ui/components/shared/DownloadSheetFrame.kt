@@ -67,13 +67,13 @@ internal fun DownloadSheetFrame(
 ) {
     if (slot == null) {
         QuickActionsSheet(onDismiss = onDismiss, expandFully = true) { sheet ->
-            FlowSheetHeader(title = title, onClose = sheet::close, showDragHandle = false, dividerAlpha = null)
+            MixTubeSheetHeader(title = title, onClose = sheet::close, showDragHandle = false, dividerAlpha = null)
             content(sheet)
             footer(sheet)
         }
         return
     }
-    val sheetState = rememberFlowBottomSheetState()
+    val sheetState = rememberMixTubeBottomSheetState()
     val latestOnDismiss by rememberUpdatedState(onDismiss)
     // The sheet reports its own dismissal once its exit animation ends, so a hand-off replaces it.
     var handOff by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -87,7 +87,7 @@ internal fun DownloadSheetFrame(
                 onDismiss = { latestOnDismiss() },
             )
         }
-    FlowBottomSheet(
+    MixTubeBottomSheet(
         onDismiss = { handOff?.invoke() ?: latestOnDismiss() },
         modifier = if (slot.asSidePanel) Modifier.fillMaxSize() else Modifier,
         state = sheetState,
@@ -99,7 +99,7 @@ internal fun DownloadSheetFrame(
         containerColor = MaterialTheme.colorScheme.surface,
         onProgressChange = slot.onProgressChange,
         header = { dragModifier ->
-            FlowSheetHeader(
+            MixTubeSheetHeader(
                 inSidePane = slot.asSidePanel,
                 title = title,
                 onClose = controller::close,

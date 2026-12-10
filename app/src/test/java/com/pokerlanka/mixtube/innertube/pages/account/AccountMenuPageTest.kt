@@ -10,8 +10,8 @@ class AccountMenuPageTest {
 
         assertThat(info).isEqualTo(
             AccountInfo(
-                name = "Flow Tester",
-                email = "flow.tester@example.com",
+                name = "MixTube Tester",
+                email = "mixtube.tester@example.com",
                 channelHandle = "@flowtester",
                 avatarUrl = "https://yt3.ggpht.com/avatar=s176-c-k-c0x00ffffff-no-rj",
             ),

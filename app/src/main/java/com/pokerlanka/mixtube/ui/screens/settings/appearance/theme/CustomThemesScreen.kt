@@ -44,7 +44,7 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.SettingsTarget
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.notice
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 import com.pokerlanka.mixtube.ui.screens.settings.index.CustomThemeIndex
 import com.pokerlanka.mixtube.ui.theme.CustomTheme
 import com.pokerlanka.mixtube.ui.theme.ThemeCatalog
@@ -140,7 +140,7 @@ internal fun CustomThemesScreen(
         if (themes != null && list.isEmpty()) {
             item("custom_themes.empty") {
                 Box(Modifier.fillMaxWidth().height(EmptyStateHeight)) {
-                    FlowEmptyState(
+                    MixTubeEmptyState(
                         title = stringResource(R.string.settings_custom_theme_empty),
                         subtitle = stringResource(R.string.settings_custom_theme_empty_body),
                         icon = Icons.Outlined.Palette,

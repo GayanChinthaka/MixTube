@@ -31,7 +31,7 @@ data class VideoEngagement(
  *
  * The player, Shorts and the quick-actions sheet all performed the same writes followed by the
  * same [VideoEngagementSignals] calls; this is that sequence, once. It holds no state of its own —
- * every read is a cold flow and every write is a suspend call — so it is unscoped and the caller's
+ * every read is a cold mixtube and every write is a suspend call — so it is unscoped and the caller's
  * own scope owns any collection.
  *
  * Mutators take an `onApplied` callback rather than returning: the local write must be reflected in
@@ -55,7 +55,7 @@ class VideoEngagementUseCase
         fun likeState(videoId: String): Flow<String?> = likedVideosRepository.getLikeState(videoId)
 
         /**
-         * The three concerns as one flow, so a screen showing all of them holds one collector per
+         * The three concerns as one mixtube, so a screen showing all of them holds one collector per
          * concern for as long as it is on the same video rather than re-reading them per action.
          */
         fun engagement(

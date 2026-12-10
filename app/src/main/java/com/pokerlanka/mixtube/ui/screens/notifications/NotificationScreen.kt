@@ -46,16 +46,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.entity.NotificationEntity
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSegmentedGap
-import com.pokerlanka.mixtube.ui.components.shared.flowSegmentShape
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeSegmentShape
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.VideoQuickActionsBottomSheet
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -113,10 +113,10 @@ fun NotificationScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalMixTubeBottomInsets.current))
         },
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = stringResource(R.string.notifications),
                 onBack = onBackClick,
                 actions = {
@@ -138,29 +138,29 @@ fun NotificationScreen(
         }
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
-                modifier = Modifier.widthIn(max = FlowMaxContentWidth).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).fillMaxWidth(),
                 contentPadding =
                     PaddingValues(
                         start = GroupPadding,
                         end = GroupPadding,
-                        bottom = flowBottomContentPadding(ListBottomPadding),
+                        bottom = mixTubeBottomContentPadding(ListBottomPadding),
                     ),
             ) {
                 sections.forEach { section ->
                     item(key = section.bucket, contentType = "header") {
-                        FlowSectionHeader(stringResource(section.bucket.titleRes))
+                        MixTubeSectionHeader(stringResource(section.bucket.titleRes))
                     }
                     itemsIndexed(section.items, key = { _, item -> item.id }, contentType = { _, _ -> "row" }) { index, item ->
                         NotificationRow(
                             notification = item,
                             isNew = section.bucket == NotificationBucket.NEW,
                             time = notificationTime(item.timestamp, today, zone).label(),
-                            shape = flowSegmentShape(index, section.items.size),
+                            shape = mixTubeSegmentShape(index, section.items.size),
                             onClick = { onNotificationClick(item.videoId) },
                             onLongClick = { scope.launch { menu = NotificationMenu(item, viewModel.videoFor(item)) } },
                             onDismiss = { remove(item) },
                             onSave = { save(item) },
-                            modifier = Modifier.animateItem().padding(bottom = FlowSegmentedGap),
+                            modifier = Modifier.animateItem().padding(bottom = MixTubeSegmentedGap),
                         )
                     }
                 }
@@ -196,7 +196,7 @@ private fun EmptyInbox(
     onOpenSettings: () -> Unit,
     modifier: Modifier,
 ) {
-    FlowEmptyState(
+    MixTubeEmptyState(
         title = stringResource(R.string.peace_and_quiet),
         subtitle = stringResource(R.string.notifications_empty_body),
         icon = Icons.Outlined.NotificationsNone,
@@ -216,7 +216,7 @@ private fun ClearAllDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
         title = { Text(stringResource(R.string.notifications_clear_title)) },

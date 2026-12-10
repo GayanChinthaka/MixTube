@@ -37,12 +37,12 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
-import com.pokerlanka.mixtube.ui.components.shared.FlowConfirmDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConfirmDialog
 import com.pokerlanka.mixtube.ui.screens.settings.index.AccountIndex
 
 private val AvatarSize = 40.dp
 
-/** The YouTube account Flow is signed in with: sign in or out, Incognito, import its library, share watch history. */
+/** The YouTube account MixTube is signed in with: sign in or out, Incognito, import its library, share watch history. */
 @Composable
 internal fun AccountSettingsScreen(
     onBack: (() -> Unit)?,
@@ -132,7 +132,7 @@ internal fun AccountSettingsScreen(
     }
 
     if (confirmSignOut) {
-        FlowConfirmDialog(
+        MixTubeConfirmDialog(
             title = stringResource(R.string.youtube_account_sign_out_title),
             text = stringResource(R.string.youtube_account_sign_out_text),
             confirmLabel = stringResource(R.string.youtube_account_sign_out),

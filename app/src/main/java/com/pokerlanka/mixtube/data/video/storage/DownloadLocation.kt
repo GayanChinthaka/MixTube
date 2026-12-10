@@ -57,7 +57,7 @@ fun resolveDownloadDestination(
 }
 
 /**
- * The picked folder Flow can no longer open, as after a reinstall: the saved location comes back
+ * The picked folder MixTube can no longer open, as after a reinstall: the saved location comes back
  * with the settings backup, but Android drops the folder's grant. Null when every picked folder can
  * still be used, or when All files access reaches the folder through its path anyway.
  */
@@ -73,7 +73,7 @@ fun lostDownloadTree(
         }?.treeUri
 
 /**
- * The file-system path behind a storage provider document id such as `primary:Movies/Flow`, or
+ * The file-system path behind a storage provider document id such as `primary:Movies/MixTube`, or
  * null when the id does not name a place on a storage volume.
  */
 fun documentIdToPath(

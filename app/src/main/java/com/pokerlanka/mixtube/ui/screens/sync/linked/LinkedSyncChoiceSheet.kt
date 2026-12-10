@@ -3,8 +3,8 @@ package com.pokerlanka.mixtube.ui.screens.sync.linked
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionRow
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsGroup
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsSheet
@@ -21,7 +21,7 @@ internal fun LinkedSyncChoiceSheet(
     onDismiss: () -> Unit,
 ) {
     QuickActionsSheet(onDismiss = onDismiss, expandFully = true) {
-        FlowSheetHeader(
+        MixTubeSheetHeader(
             title = stringResource(R.string.linked_sync_choice),
             subtitle = stringResource(R.string.linked_sync_choice_body),
             onClose = null,
@@ -33,7 +33,7 @@ internal fun LinkedSyncChoiceSheet(
             rows =
                 COLLECTION_KEYS.map { key ->
                     QuickActionRow(key) { shape ->
-                        FlowSwitchRow(
+                        MixTubeSwitchRow(
                             title = collectionLabel(key),
                             checked = key !in leftOut,
                             onCheckedChange = { on -> onLeftOut(if (on) leftOut - key else leftOut + key) },

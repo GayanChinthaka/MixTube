@@ -33,7 +33,7 @@ internal data class PreviewNetwork(
 )
 
 /**
- * Everything outside Home that decides whether a feed preview may play. Each flow registers its
+ * Everything outside Home that decides whether a feed preview may play. Each mixtube registers its
  * system listener only while it is collected, so nothing listens while Home is gone or the setting
  * is off.
  */
@@ -140,7 +140,7 @@ internal class FeedPreviewConditions
             ) { videoPlaying, videoLoaded -> videoPlaying || videoLoaded }
                 .distinctUntilChanged()
 
-        /** A DLNA renderer, or another device this one drives ("Play on"); the latter has no flow and is read on each change. */
+        /** A DLNA renderer, or another device this one drives ("Play on"); the latter has no mixtube and is read on each change. */
         fun casting(): Flow<Boolean> =
             DlnaCastManager.currentDevice.map { it != null || PlaybackTarget.remote != null }.distinctUntilChanged()
 

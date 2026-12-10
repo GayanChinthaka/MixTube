@@ -46,7 +46,7 @@ private const val TAG = "AppUpdateInstaller"
 
 /**
  * Downloads a release in the background and installs it through a platform installer session.
- * Android still asks the user to confirm, and refuses any APK not signed with Flow's key.
+ * Android still asks the user to confirm, and refuses any APK not signed with MixTube's key.
  */
 @Singleton
 class AppUpdateInstaller
@@ -165,7 +165,7 @@ class AppUpdateInstaller
             }
         }
 
-        /** The confirmation pauses Flow, so a resume alone says nothing about whether the install is done. */
+        /** The confirmation pauses MixTube, so a resume alone says nothing about whether the install is done. */
         fun reconcile() {
             val id = sessionId ?: return
             val exists = packageInstaller.getSessionInfo(id) != null

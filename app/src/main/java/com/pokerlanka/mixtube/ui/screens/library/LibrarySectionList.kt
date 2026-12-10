@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.library.LibraryNavigationRow
 import com.pokerlanka.mixtube.ui.components.library.LibrarySection
-import com.pokerlanka.mixtube.ui.components.shared.FlowMaxContentWidth
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
 
 @Composable
 internal fun LibrarySectionList(
@@ -20,7 +20,7 @@ internal fun LibrarySectionList(
     counts: LibraryCounts?,
     onOpenSection: (LibrarySection) -> Unit,
 ) {
-    Column(modifier = Modifier.widthIn(max = FlowMaxContentWidth).padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.widthIn(max = MixTubeMaxContentWidth).padding(horizontal = 16.dp)) {
         LibrarySectionHeader(stringResource(R.string.library_section_header))
         sections.forEach { section ->
             LibrarySectionRow(section, counts) { onOpenSection(section) }

@@ -116,7 +116,7 @@ class VideoDownloadManager
         /** Files a delete left on disk because another install owns them; the screen asks the system instead. */
         val undeletable: SharedFlow<List<String>> = _undeletable.asSharedFlow()
 
-        // Progress updates emitted by FlowDownloadService
+        // Progress updates emitted by MixTubeDownloadService
         private val _progressUpdates = MutableSharedFlow<DownloadProgressUpdate>(extraBufferCapacity = 64)
         val progressUpdates: SharedFlow<DownloadProgressUpdate> = _progressUpdates.asSharedFlow()
 
@@ -323,7 +323,7 @@ class VideoDownloadManager
          * Based on NewPipe's deletion order:
          *  1. Collect file paths                    (before DB removal)
          *  2. Guard paths against scanner re-insert (ConcurrentHashMap set)
-         *  3. Delete DB entry                       (UI disappears instantly via Room Flow)
+         *  3. Delete DB entry                       (UI disappears instantly via Room MixTube)
          *  4. Delete files in app-scoped ioScope    (immune to ViewModel back-press cancellation)
          *  5. Notify MediaScanner each file is gone (removes stale index on Android 10+)
          */

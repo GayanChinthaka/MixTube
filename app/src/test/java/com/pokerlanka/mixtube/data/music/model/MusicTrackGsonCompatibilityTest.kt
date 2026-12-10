@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -101,7 +101,7 @@ class MusicTrackGsonCompatibilityTest {
     }
 
     @Test
-    fun `every field Flow writes is round tripped so a fresh save reloads intact`() {
+    fun `every field MixTube writes is round tripped so a fresh save reloads intact`() {
         val saved =
             MusicTrack(
                 videoId = "v9",

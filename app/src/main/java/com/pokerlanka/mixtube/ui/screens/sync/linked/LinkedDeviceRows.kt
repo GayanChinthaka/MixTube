@@ -11,9 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync2.service.LinkedDevice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
 import com.pokerlanka.mixtube.ui.components.shared.deviceKindIcon
 import com.pokerlanka.mixtube.ui.screens.sync.SyncRowGroup
 import com.pokerlanka.mixtube.ui.screens.sync.SyncSection
@@ -46,7 +46,7 @@ internal fun LinkedDeviceRows(
         SyncRowGroup(count = devices.size + 1) { index, shape ->
             val device = devices.getOrNull(index)
             if (device != null) {
-                FlowNavRow(
+                MixTubeNavRow(
                     title = device.name,
                     onClick = { open = device.id },
                     supportingText = deviceStatus(device, presence, nearby),
@@ -55,7 +55,7 @@ internal fun LinkedDeviceRows(
                     shape = shape,
                 )
             } else {
-                FlowNavRow(
+                MixTubeNavRow(
                     title = stringResource(R.string.linked_add_device),
                     onClick = { if (onScanNewDevice == null) onAddDevice() else choosingAdd = true },
                     supportingText =
@@ -71,16 +71,16 @@ internal fun LinkedDeviceRows(
         }
     }
     if (choosingAdd && onScanNewDevice != null) {
-        FlowChoiceDialog(
+        MixTubeChoiceDialog(
             title = stringResource(R.string.linked_add_device),
             options =
                 listOf(
-                    FlowChoice(
+                    MixTubeChoice(
                         AddWay.SHOW_CODE,
                         stringResource(R.string.linked_add_show_code),
                         stringResource(R.string.linked_add_show_code_hint),
                     ),
-                    FlowChoice(
+                    MixTubeChoice(
                         AddWay.SCAN_CODE,
                         stringResource(R.string.linked_add_scan_code),
                         stringResource(R.string.linked_add_scan_code_hint),

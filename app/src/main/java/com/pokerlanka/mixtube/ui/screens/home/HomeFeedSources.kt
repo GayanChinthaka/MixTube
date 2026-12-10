@@ -6,10 +6,10 @@ import com.pokerlanka.mixtube.data.local.LikedVideosRepository
 import com.pokerlanka.mixtube.data.local.PlaylistRepository
 import com.pokerlanka.mixtube.data.local.ViewHistory
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedInput
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSelector
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSource
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.NeighbourChannels
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
 import kotlinx.coroutines.async
@@ -52,7 +52,7 @@ class HomeFeedSources
         private val viewHistory: ViewHistory,
         private val likedVideosRepository: LikedVideosRepository,
         private val playlistRepository: PlaylistRepository,
-        private val neuroEngine: FlowNeuroEngine,
+        private val neuroEngine: MixTubeNeuroEngine,
     ) {
         private data class CachedRelated(
             val videos: List<Video>,

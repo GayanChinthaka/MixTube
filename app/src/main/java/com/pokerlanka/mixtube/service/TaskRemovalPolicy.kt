@@ -4,7 +4,7 @@ import androidx.media3.common.Player
 import com.pokerlanka.mixtube.widget.config.WidgetConfigActivity
 
 /**
- * Whether a media service stays up when Flow is swiped away from recents. Media3's own rule keeps it
+ * Whether a media service stays up when MixTube is swiped away from recents. Media3's own rule keeps it
  * only while a session is playing; this also keeps it while a requested song or video is still
  * loading, so a swipe between tracks or during a stall does not end playback. A pause ends it, and so
  * does every swipe for a viewer who turned [keepPlayingAfterSwipe] off (#1468).
@@ -41,5 +41,5 @@ internal fun Player.keepsPlayingOnTaskRemoved(
  */
 private val sideTaskRoots = setOf(WidgetConfigActivity::class.java.name)
 
-/** Whether the removed task, named by its root activity's class, was one of Flow's side tasks rather than the app. */
+/** Whether the removed task, named by its root activity's class, was one of MixTube's side tasks rather than the app. */
 internal fun isSideTaskRemoval(rootClassName: String?): Boolean = rootClassName in sideTaskRoots

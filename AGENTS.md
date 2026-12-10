@@ -1,6 +1,6 @@
 # Working with MixTube as an AI agent
 
-MixTube (`com.pokerlanka.mixtube`) is an Android video app for phones and Android TV, written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, DLNA casting, device-to-device sync (one-time QR sync and Linked devices), and an on-device recommendation engine (FlowNeuroEngine). It follows Material 3 design guidelines closely.
+MixTube (`com.pokerlanka.mixtube`) is an Android video app for phones and Android TV, written in Kotlin with Jetpack Compose, Hilt, and Media3/ExoPlayer. It plays YouTube content via a native InnerTube client with a NewPipe-based fallback extraction path, supports local media playback, offline downloads, DLNA casting, device-to-device sync (one-time QR sync and Linked devices), and an on-device recommendation engine (MixTubeNeuroEngine). It follows Material 3 design guidelines closely.
 
 There is one product flavor, `github`, with the in-app updater; it checks releases of `GayanChinthaka/MixTube`. Always use flavor-prefixed Gradle tasks — e.g. `assembleGithubDebug`, `compileGithubDebugKotlin` — never bare `assembleDebug`/`compileDebugKotlin`. The app ships in English only (`values/strings.xml`); there are no translations.
 
@@ -178,7 +178,7 @@ hard constraints, not suggestions.
    reads once and suspends while paused, and stops below `Lifecycle.State.STARTED`. Never widen
    these, never add a new high-frequency position StateFlow, and never pass
    `showsPreciseProgress = true` from a surface that renders whole seconds.
-6. **Event-driven over polling.** Prefer player callbacks, Flow emissions, and
+6. **Event-driven over polling.** Prefer player callbacks, MixTube emissions, and
    `snapshotFlow`/`collect` chains to timer loops. Any unavoidable polling loop must suspend
    while paused (await a state change, as the position loop does), never busy-wait, and its
    interval must be justified against what actually changes at that rate.
@@ -204,7 +204,7 @@ hard constraints, not suggestions.
     pool. Launch parallel work as one bounded round (`map { async { … } }.awaitAll()`), never as
     an unbounded per-item fan-out, and never queue a second copy of a pipeline that is already
     in flight.
-11. **Flow lifecycle**: `stateIn(WhileSubscribed(5_000))` on UI-facing flows is load-bearing —
+11. **MixTube lifecycle**: `stateIn(WhileSubscribed(5_000))` on UI-facing flows is load-bearing —
     subscription count gates work to actual UI visibility. Never switch to `Eagerly`/`Lazily`
     for convenience, and never add hot collectors that outlive their surface.
 12. **Caches must be honored and invalidated.** Check for an existing cache (music home cache,
@@ -288,7 +288,7 @@ and playback behavior.
     player/media-session owner and do not add startup latency or surface flicker.
 11. DI and SOLID are maintainability/testability tools, not automatic performance improvements.
     Do not claim a performance benefit without measurement. Watch for eager graph creation,
-    expanded singleton lifetimes, retained `Context`/Activity references, duplicate Flow
+    expanded singleton lifetimes, retained `Context`/Activity references, duplicate MixTube
     collectors, and work that has moved onto the main thread.
 12. Add focused unit tests before or with each migration, using constructor-provided fakes/mocks to
     cover success, failure, cancellation, and delegation as applicable. When the Hilt graph or
@@ -297,7 +297,7 @@ and playback behavior.
 13. Minimum validation for a non-player DI migration is `ktlintCheck`,
     `:app:testGithubDebugUnitTest` and `:app:compileGithubDebugKotlin`, followed by
     `:app:assembleGithubDebug`. Exercise the affected UI
-    or background flow on a device/emulator, including configuration change and an error path. A
+    or background mixtube on a device/emulator, including configuration change and an error path. A
     player/startup migration additionally requires the player golden paths above and relevant
     startup/playback measurements. Do not describe a migration as safe, risk-free, or behaviorally
     identical based only on compilation or unit tests; state exactly what was verified and what was
@@ -388,8 +388,8 @@ Split by **responsibility**, never by line count. In order of preference:
 
 ### Naming conventions (already in force — match them)
 
-- `shared/` primitives with no domain meaning take the **`Flow`** prefix: `FlowFilterChip`,
-  `FlowSearchField`, `FlowEmptyState`, `FlowLoadingIndicator`.
+- `shared/` primitives with no domain meaning take the **`MixTube`** prefix: `MixTubeFilterChip`,
+  `MixTubeSearchField`, `MixTubeEmptyState`, `MixTubeLoadingIndicator`.
 - `shared/` components in the media vocabulary take the **`Media`** prefix: `MediaRow`,
   `MediaThumbnail`, `MediaBadges`, `MediaDownloadSheet`.
 - Feature components take the **feature** prefix: `LibraryShelf`, `ChannelCard`, `ChannelBanner`.
@@ -421,8 +421,8 @@ identical before and after, unless the task explicitly asked for a visual change
 The route composable, its state hoisting, its effects and its layout. Not: bespoke cards, bespoke
 rows, bespoke empty/error states, bespoke badges, bespoke formatters, or a second copy of a
 `shared/` component. Before writing any of those, run `graphify query` and read
-`ui/components/shared/` — the app already has `FlowEmptyState`, `FlowErrorState`, `MediaRow`,
-`MediaThumbnail`, `MediaBadges`, `FlowSearchField`, `ShimmerLoading` and `FastScrollbar`.
+`ui/components/shared/` — the app already has `MixTubeEmptyState`, `MixTubeErrorState`, `MediaRow`,
+`MediaThumbnail`, `MediaBadges`, `MixTubeSearchField`, `ShimmerLoading` and `FastScrollbar`.
 
 ### ViewModels
 
@@ -527,7 +527,7 @@ read the same files, so nightly startup matches github release.
 **Regenerate when:**
 
 1. Before tagging a release, if the profile has not been regenerated since the last one.
-2. After changing the cold-start path — `MainActivity.onCreate`, `FlowApp`, app-level DI graph,
+2. After changing the cold-start path — `MainActivity.onCreate`, `MixTubeApp`, app-level DI graph,
    theme resolution, or player/cache initialization.
 3. After changing a journey the generator exercises (app launch, Home feed scroll), or after
    editing `BaselineProfileGenerator` itself.

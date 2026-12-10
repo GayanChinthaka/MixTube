@@ -43,7 +43,7 @@ fun HandlePendingRoute(
         pendingRoute?.let { route ->
             navController.awaitGraph()
             onBeforeNavigate()
-            val tab = flowTabForRoute(route, downloadsTab())
+            val tab = mixTubeTabForRoute(route, downloadsTab())
             when {
                 tab != null -> navController.navigateToTab(tab, startRoute)
                 else -> openExternalPage(navController, route)
@@ -55,7 +55,7 @@ fun HandlePendingRoute(
 
 /**
  * The launcher activity is exported, so any app can hand in a route the graph doesn't have, and
- * navigate() throws for those. Dropping it keeps Flow open on the current page.
+ * navigate() throws for those. Dropping it keeps MixTube open on the current page.
  */
 private fun openExternalPage(
     navController: NavController,

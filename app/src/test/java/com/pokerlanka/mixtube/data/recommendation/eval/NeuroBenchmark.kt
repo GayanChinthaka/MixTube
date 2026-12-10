@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  * Test-source-set only — never shipped in the APK.
@@ -10,7 +10,7 @@ package com.pokerlanka.mixtube.data.recommendation.eval
 import com.pokerlanka.mixtube.data.recommendation.ContentVector
 import com.pokerlanka.mixtube.data.recommendation.FeedEntry
 import com.pokerlanka.mixtube.data.recommendation.FeedImpressionLedger
-import com.pokerlanka.mixtube.data.recommendation.FlowPersona
+import com.pokerlanka.mixtube.data.recommendation.MixTubePersona
 import com.pokerlanka.mixtube.data.recommendation.NeuroDiscovery
 import com.pokerlanka.mixtube.data.recommendation.NeuroScoring
 import com.pokerlanka.mixtube.data.recommendation.NeuroTokenizer
@@ -278,7 +278,7 @@ internal object NeuroBenchmark {
             // 1. Discovery decides what to search for (the real production selector),
             //    with cluster rotation advanced between refreshes as the engine does.
             val discoveryBrain = brain.copy(clusterRotation = clusterRotation)
-            val discoveryQueries = discovery.generateQueries(discoveryBrain, now) { FlowPersona.EXPLORER }.take(8)
+            val discoveryQueries = discovery.generateQueries(discoveryBrain, now) { MixTubePersona.EXPLORER }.take(8)
             val queries =
                 discoveryQueries.map { it.query }.ifEmpty { universe.groups.take(4).map { it.topics[0] } }
             queriesPerRefresh += queries
@@ -410,7 +410,7 @@ internal object NeuroBenchmark {
         repeat(sessions) { round ->
             val discoveryBrain = brain.copy(clusterRotation = clusterRotation)
             // Round index doubles as tree depth — models refresh + successive pages.
-            val sessionResult = discovery.generateQueries(discoveryBrain, now, depth = round) { FlowPersona.EXPLORER }
+            val sessionResult = discovery.generateQueries(discoveryBrain, now, depth = round) { MixTubePersona.EXPLORER }
             val queries = sessionResult.map { it.query }
             val servedClusters = sessionResult.mapNotNull { it.clusterKey }.toSet()
             if (servedClusters.isNotEmpty()) {

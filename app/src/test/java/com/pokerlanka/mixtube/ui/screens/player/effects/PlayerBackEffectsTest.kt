@@ -22,8 +22,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * The sheet's back gesture must never leave its progress flow uncollected: activity-compose then
- * throws "You must collect the progress flow" and takes the app down (#1307).
+ * The sheet's back gesture must never leave its progress mixtube uncollected: activity-compose then
+ * throws "You must collect the progress mixtube" and takes the app down (#1307).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "w411dp-h891dp")

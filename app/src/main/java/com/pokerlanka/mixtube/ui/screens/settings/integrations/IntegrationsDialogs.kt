@@ -41,10 +41,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.SponsorBlockSkipButtonStyle
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowColorPickerDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeColorPickerDialog
 import com.pokerlanka.mixtube.ui.theme.SponsorBlockSegmentPresets
 import com.pokerlanka.mixtube.ui.theme.defaultSponsorBlockColor
 import com.pokerlanka.mixtube.utils.sponsorCategoryLabelRes
@@ -79,11 +79,11 @@ internal fun IntegrationsDialogs(
 ) {
     when (dialog) {
         IntegrationsDialog.SKIP_BUTTON_STYLE -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.sb_skip_style_title),
                 options =
                     SponsorBlockSkipButtonStyle.entries.map {
-                        FlowChoice(it, stringResource(skipButtonStyleLabel(it)), stringResource(skipButtonStyleDetail(it)))
+                        MixTubeChoice(it, stringResource(skipButtonStyleLabel(it)), stringResource(skipButtonStyleDetail(it)))
                     },
                 selected = skipButtonStyle,
                 onSelect = viewModel::setSkipButtonStyle,
@@ -93,7 +93,7 @@ internal fun IntegrationsDialogs(
 
         IntegrationsDialog.USER_ID -> {
             var input by rememberSaveable { mutableStateOf(userId.orEmpty()) }
-            FlowAlertDialog(
+            MixTubeAlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.sb_user_id_dialog_title)) },
                 text = {
@@ -148,7 +148,7 @@ internal fun SegmentColourDialog(
     var pickingCustom by rememberSaveable { mutableStateOf(false) }
     if (pickingCustom) {
         val shown = current?.let(::Color) ?: defaultSponsorBlockColor(category)
-        FlowColorPickerDialog(
+        MixTubeColorPickerDialog(
             title = label,
             initialArgb = shown.toArgb().toLong() and ARGB_MASK,
             allowAlpha = false,
@@ -161,7 +161,7 @@ internal fun SegmentColourDialog(
         return
     }
     val customColour = current?.takeIf { argb -> SponsorBlockSegmentPresets.none { it.toArgb() == argb } }
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.sb_color_picker_title)) },
         text = {

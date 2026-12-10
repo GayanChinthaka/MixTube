@@ -19,8 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -28,7 +28,7 @@ private const val NOTICES_ASSET = "licenses/notices.txt"
 private val ContentMaxHeight = 440.dp
 private val LoadingHeight = 160.dp
 
-/** The licences of the word lists and code Flow ships from other projects. */
+/** The licences of the word lists and code MixTube ships from other projects. */
 @Composable
 internal fun NoticesDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -42,13 +42,13 @@ internal fun NoticesDialog(onDismiss: () -> Unit) {
             }
     }
 
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.about_notices)) },
         text = {
             val loaded = notices
             if (loaded == null) {
-                Box(Modifier.fillMaxWidth().height(LoadingHeight), contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
+                Box(Modifier.fillMaxWidth().height(LoadingHeight), contentAlignment = Alignment.Center) { MixTubeLoadingIndicator() }
             } else {
                 SelectionContainer(Modifier.heightIn(max = ContentMaxHeight).verticalScroll(rememberScrollState())) {
                     Text(text = loaded, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

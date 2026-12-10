@@ -31,7 +31,7 @@ sealed interface UpdateStage {
 }
 
 /**
- * The stage for a download state. A finished download still needs Flow to be allowed to install
+ * The stage for a download state. A finished download still needs MixTube to be allowed to install
  * apps, an install in progress keeps the page locked, and an install the system rejected is
  * offered again as a retry.
  */

@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.PlaylistSwipes
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.library.PlaylistVideoRow
 import com.pokerlanka.mixtube.ui.components.library.libraryListThumbnailWidth
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.animateMediaListItem
 import com.pokerlanka.mixtube.ui.components.shared.reorderHandleDrag
 import com.pokerlanka.mixtube.ui.components.shared.reorderLift
@@ -57,7 +57,7 @@ internal fun PlaylistDetailList(
     onRemove: (Video) -> Unit,
     onMoveToEdge: (video: Video, toTop: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(bottom = flowBottomContentPadding()),
+    contentPadding: PaddingValues = PaddingValues(bottom = mixTubeBottomContentPadding()),
     header: (@Composable () -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -66,7 +66,7 @@ internal fun PlaylistDetailList(
             if (header != null) item(key = "playlist-header", contentType = "header") { header() }
             if (videos.isEmpty() && mode.searchQuery.isNotBlank()) {
                 item(key = "playlist-no-results", contentType = "empty") {
-                    FlowEmptyState(
+                    MixTubeEmptyState(
                         title = stringResource(R.string.playlist_search_no_results, mode.searchQuery.trim()),
                         icon = Icons.Outlined.SearchOff,
                     )
@@ -75,7 +75,7 @@ internal fun PlaylistDetailList(
                 item(key = "playlist-empty", contentType = "empty") {
                     when {
                         mode.isLikes -> {
-                            FlowEmptyState(
+                            MixTubeEmptyState(
                                 title = stringResource(R.string.liked_videos_empty_title),
                                 subtitle = stringResource(R.string.liked_videos_empty_body),
                                 icon = Icons.Outlined.ThumbUp,
@@ -83,7 +83,7 @@ internal fun PlaylistDetailList(
                         }
 
                         mode.isWatchLater -> {
-                            FlowEmptyState(
+                            MixTubeEmptyState(
                                 title = stringResource(R.string.no_videos_saved),
                                 subtitle = stringResource(R.string.no_videos_saved_body),
                                 icon = Icons.Default.WatchLater,
@@ -91,7 +91,7 @@ internal fun PlaylistDetailList(
                         }
 
                         else -> {
-                            FlowEmptyState(
+                            MixTubeEmptyState(
                                 title = stringResource(R.string.playlist_empty_title),
                                 subtitle = stringResource(R.string.playlist_empty_desc),
                                 icon = Icons.AutoMirrored.Filled.PlaylistPlay,
@@ -130,7 +130,7 @@ internal fun PlaylistDetailList(
             }
             if (isLoadingMore) {
                 item(key = "playlist-loading-more", contentType = "loading") {
-                    FlowLoadingIndicator(modifier = Modifier.padding(vertical = 24.dp))
+                    MixTubeLoadingIndicator(modifier = Modifier.padding(vertical = 24.dp))
                 }
             }
         }

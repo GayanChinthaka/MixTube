@@ -29,13 +29,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSegmentedGap
-import com.pokerlanka.mixtube.ui.components.shared.flowSegmentShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeSegmentShape
 
-// The sync flow's building blocks. Every step is a header, a body of the same segmented rows the
-// settings pages use, and a bottom action row, so the flow reads as one screen changing.
+// The sync mixtube's building blocks. Every step is a header, a body of the same segmented rows the
+// settings pages use, and a bottom action row, so the mixtube reads as one screen changing.
 
 /**
  * The heading for a step: an icon in a tonal circle, a title, and one supporting line.
@@ -88,7 +88,7 @@ internal fun SyncSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        FlowSectionHeader(text = title, modifier = Modifier.offset(x = SectionLabelShift))
+        MixTubeSectionHeader(text = title, modifier = Modifier.offset(x = SectionLabelShift))
         content()
     }
 }
@@ -100,12 +100,12 @@ internal fun SyncRowGroup(
     modifier: Modifier = Modifier,
     row: @Composable (index: Int, shape: Shape) -> Unit,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap)) {
-        repeat(count) { index -> row(index, flowSegmentShape(index = index, count = count)) }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MixTubeSegmentedGap)) {
+        repeat(count) { index -> row(index, mixTubeSegmentShape(index = index, count = count)) }
     }
 }
 
-/** One route through the flow: what it does and when to pick it. */
+/** One route through the mixtube: what it does and when to pick it. */
 internal class SyncOption(
     val icon: ImageVector,
     val title: String,
@@ -118,7 +118,7 @@ internal class SyncOption(
 internal fun SyncOptions(options: List<SyncOption>) {
     SyncRowGroup(count = options.size) { index, shape ->
         val option = options[index]
-        FlowNavRow(
+        MixTubeNavRow(
             title = option.title,
             supportingText = option.body,
             leadingIcon = option.icon,
@@ -128,7 +128,7 @@ internal fun SyncOptions(options: List<SyncOption>) {
     }
 }
 
-// The same padding and icon size as the FlowNavRows it sits among.
+// The same padding and icon size as the MixTubeNavRows it sits among.
 private val InfoItemPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
 private val InfoItemIconSize = 22.dp
 
@@ -217,7 +217,7 @@ internal fun SyncCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = flowSegmentShape(index = 0, count = 1),
+        shape = mixTubeSegmentShape(index = 0, count = 1),
         color = containerColor,
     ) {
         Box(Modifier.fillMaxWidth()) { content() }

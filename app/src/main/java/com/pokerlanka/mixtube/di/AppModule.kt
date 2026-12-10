@@ -17,7 +17,7 @@ import com.pokerlanka.mixtube.BuildConfig
 import com.pokerlanka.mixtube.data.images.DrawnSizeImageInterceptor
 import com.pokerlanka.mixtube.data.localmedia.MediaRetrieverDecoderFactory
 import com.pokerlanka.mixtube.data.localmedia.MediaStoreThumbnailFetcher
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.innertube.YouTube
 import com.pokerlanka.mixtube.player.cache.PlayerCacheManager
 import dagger.Module
@@ -44,9 +44,9 @@ object AppModule {
     /** Delegates to the legacy singleton so injected consumers share the one engine the app already runs. */
     @Provides
     @Singleton
-    fun provideFlowNeuroEngine(
+    fun provideMixTubeNeuroEngine(
         @ApplicationContext context: Context,
-    ): FlowNeuroEngine = FlowNeuroEngine.getInstance(context)
+    ): MixTubeNeuroEngine = MixTubeNeuroEngine.getInstance(context)
 
     @Provides
     @Singleton

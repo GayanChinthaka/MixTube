@@ -15,7 +15,7 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.model.SponsorBlockCategories
 import com.pokerlanka.mixtube.data.repository.SponsorBlockRepository
-import com.pokerlanka.mixtube.ui.components.shared.FlowDialogDefaults
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeDialogDefaults
 import com.pokerlanka.mixtube.utils.formatDurationMillis
 import com.pokerlanka.mixtube.utils.parseTimestampMs
 import com.pokerlanka.mixtube.utils.sponsorCategoryLabelRes
@@ -58,12 +58,12 @@ internal fun SbSubmitSegmentDialog(
                     Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = FlowDialogDefaults.ContentPadding,
-                            top = FlowDialogDefaults.ContentPadding,
-                            end = FlowDialogDefaults.ContentPadding,
-                            bottom = FlowDialogDefaults.BottomPadding,
+                            start = MixTubeDialogDefaults.ContentPadding,
+                            top = MixTubeDialogDefaults.ContentPadding,
+                            end = MixTubeDialogDefaults.ContentPadding,
+                            bottom = MixTubeDialogDefaults.BottomPadding,
                         ),
-                verticalArrangement = Arrangement.spacedBy(FlowDialogDefaults.ActionsSpacing),
+                verticalArrangement = Arrangement.spacedBy(MixTubeDialogDefaults.ActionsSpacing),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     // Title

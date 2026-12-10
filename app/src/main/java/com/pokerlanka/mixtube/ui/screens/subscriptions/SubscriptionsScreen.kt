@@ -53,13 +53,13 @@ import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.ui.OnTabReselected
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.layout.floatAboveBottomChrome
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowScrollAwayLayout
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowSearchTopBar
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.layout.topbar.rememberFlowScrollAwayState
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeScrollAwayLayout
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeSearchTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.rememberMixTubeScrollAwayState
 import com.pokerlanka.mixtube.ui.utils.reachUnderStatusBar
 import kotlinx.coroutines.launch
 
@@ -81,9 +81,9 @@ fun SubscriptionsScreen(
     val scope = rememberCoroutineScope()
     val feedGridState = rememberLazyGridState()
     val postsListState = rememberLazyListState()
-    val headerState = rememberFlowScrollAwayState()
+    val headerState = rememberMixTubeScrollAwayState()
     val headerSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    OnTabReselected(FlowTab.Subscriptions.route) { headerState.show(headerSpec) }
+    OnTabReselected(MixTubeTab.Subscriptions.route) { headerState.show(headerSpec) }
     var showPosts by rememberSaveable { mutableStateOf(false) }
 
     var isManagingSubs by rememberSaveable { mutableStateOf(false) }
@@ -116,7 +116,7 @@ fun SubscriptionsScreen(
         modifier = Modifier.reachUnderStatusBar(),
         topBar = {
             if (isManagingSubs) {
-                FlowSearchTopBar(
+                MixTubeSearchTopBar(
                     modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
@@ -163,7 +163,7 @@ fun SubscriptionsScreen(
             }
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))
+            SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalMixTubeBottomInsets.current))
         },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
@@ -203,11 +203,11 @@ fun SubscriptionsScreen(
                         },
                     )
                 } else {
-                    FlowScrollAwayLayout(
+                    MixTubeScrollAwayLayout(
                         state = headerState,
                         hideOnScroll = topBarHideOnScroll,
                         header = {
-                            FlowTopBar(
+                            MixTubeTopBar(
                                 title = stringResource(R.string.top_bar_subscriptions_title),
                                 actions = {
                                     IconButton(onClick = { viewModel.toggleViewMode() }) {

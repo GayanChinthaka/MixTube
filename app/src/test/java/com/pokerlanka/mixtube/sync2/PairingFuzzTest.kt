@@ -75,11 +75,11 @@ class PairingFuzzTest {
 
     @Test
     fun a_member_code_reads_back() {
-        val offer = newOffer(StoreLocation("webdav", "https://dav.example/flow"), "Desk", null)
+        val offer = newOffer(StoreLocation("webdav", "https://dav.example/mixtube"), "Desk", null)
         val code = readCode(offer.qr) as Code.Member
         assertArrayEquals(offer.token, code.token)
         assertArrayEquals(pairingCommit(offer.public), code.commitment)
-        assertEquals("https://dav.example/flow", code.storeUrl)
+        assertEquals("https://dav.example/mixtube", code.storeUrl)
     }
 
     @Test

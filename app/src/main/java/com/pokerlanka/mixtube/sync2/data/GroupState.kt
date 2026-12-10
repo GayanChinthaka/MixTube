@@ -24,7 +24,7 @@ const val WEBDAV_STORE = "webdav:"
 /** The WebDAV folder the group lives in, or null when it lives elsewhere. */
 val GroupRecord.webDavUrl: String? get() = storeUrl.takeIf { it.startsWith(WEBDAV_STORE) }?.removePrefix(WEBDAV_STORE)
 
-/** The Flow server the group lives on, or null for a group on WebDAV or on its devices alone. */
+/** The MixTube server the group lives on, or null for a group on WebDAV or on its devices alone. */
 val GroupRecord.serverUrl: String? get() = storeUrl.takeIf { it != LAN_STORE && webDavUrl == null }
 
 /** The devices a restore keeps, or null when no restore is unfinished. */

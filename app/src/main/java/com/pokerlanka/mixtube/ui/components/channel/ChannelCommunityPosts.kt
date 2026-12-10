@@ -19,9 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.innertube.pages.renderer.CommunityPost
-import com.pokerlanka.mixtube.ui.components.shared.FlowFeedProgress
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.MediaPostCard
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFeedProgress
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.screens.channel.ChannelRequestErrorState
 
 @Composable
@@ -48,7 +48,7 @@ internal fun ChannelCommunityPosts(
         when {
             isLoading && posts.isEmpty() -> {
                 item(key = "posts_loading") {
-                    FlowLoadingIndicator(modifier = Modifier.fillParentMaxSize())
+                    MixTubeLoadingIndicator(modifier = Modifier.fillParentMaxSize())
                 }
             }
 
@@ -103,7 +103,7 @@ internal fun ChannelCommunityPosts(
                     item(key = "posts_load_more") {
                         LaunchedEffect(posts.size) { onLoadMore() }
                         if (isLoadingMore) {
-                            FlowFeedProgress()
+                            MixTubeFeedProgress()
                         } else {
                             Spacer(Modifier.height(16.dp))
                         }

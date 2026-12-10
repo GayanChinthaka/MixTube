@@ -20,10 +20,10 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.ui.components.FeedGridLayout
 import com.pokerlanka.mixtube.ui.components.PlaylistCard
 import com.pokerlanka.mixtube.ui.components.PlaylistCardLayout
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridSkeleton
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
 import com.pokerlanka.mixtube.ui.components.shared.dpadFocusGroup
 import com.pokerlanka.mixtube.ui.screens.home.HomeFeedGrid
 import com.pokerlanka.mixtube.ui.screens.home.HomeUiState
@@ -60,7 +60,7 @@ internal fun HomeChipContent(
 
         is ChipFeed.Videos -> {
             HomeFeedGrid(
-                uiState = HomeUiState(videos = feed.videos, hasMorePages = false, isFlowFeed = true),
+                uiState = HomeUiState(videos = feed.videos, hasMorePages = false, isMixTubeFeed = true),
                 feedLayout = feedLayout,
                 isListView = isListView,
                 gridState = gridState,
@@ -83,7 +83,7 @@ internal fun HomeChipContent(
         }
 
         ChipFeed.Empty -> {
-            FlowEmptyState(
+            MixTubeEmptyState(
                 title = stringResource(R.string.home_chip_empty_title),
                 subtitle = stringResource(R.string.home_chip_empty_body),
                 icon = Icons.Outlined.VideoLibrary,
@@ -92,7 +92,7 @@ internal fun HomeChipContent(
         }
 
         ChipFeed.Failed -> {
-            FlowErrorState(
+            MixTubeErrorState(
                 error = stringResource(R.string.home_chip_failed),
                 onRetry = onRefresh,
                 modifier = belowHeader,
@@ -121,7 +121,7 @@ private fun HomeMixGrid(
                 start = horizontalPadding,
                 end = horizontalPadding,
                 top = MixGridTopPadding + topPadding,
-                bottom = flowBottomContentPadding(),
+                bottom = mixTubeBottomContentPadding(),
             ),
         verticalArrangement = Arrangement.spacedBy(feedLayout.cardSpacing),
     ) {

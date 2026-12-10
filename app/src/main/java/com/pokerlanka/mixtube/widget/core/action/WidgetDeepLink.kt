@@ -17,7 +17,7 @@ import com.pokerlanka.mixtube.widget.config.WidgetConfigActivity
 object WidgetDeepLink {
     const val EXTRA_WIDGET_ROUTE = "widget_route"
 
-    // Navigation routes that already exist in FlowNavigation.
+    // Navigation routes that already exist in MixTubeNavigation.
     const val ROUTE_SEARCH = "search"
     const val ROUTE_DOWNLOADS = "downloads"
     const val ROUTE_HISTORY = "history"
@@ -27,7 +27,7 @@ object WidgetDeepLink {
 
     fun openApp(context: Context): Intent = base(context, "open")
 
-    /** Navigates to an existing FlowNavigation route (search, downloads, history, …). */
+    /** Navigates to an existing MixTubeNavigation route (search, downloads, history, …). */
     fun openRoute(
         context: Context,
         route: String,
@@ -53,7 +53,7 @@ object WidgetDeepLink {
         appWidgetId: Int,
     ): Intent =
         Intent(context, WidgetConfigActivity::class.java).apply {
-            data = Uri.parse("flow://widget/configure/$appWidgetId")
+            data = Uri.parse("mixtube://widget/configure/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -81,7 +81,7 @@ object WidgetDeepLink {
             // Custom action (not ACTION_VIEW): MainActivity.handleIntent must read our
             // extras, not try to parse the uniqueness-only data Uri as a YouTube URL.
             action = "com.pokerlanka.mixtube.widget.OPEN"
-            data = Uri.parse("flow://widget/$path")
+            data = Uri.parse("mixtube://widget/$path")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 }

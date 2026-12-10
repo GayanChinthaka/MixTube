@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * premiere, showing the countdown instead of playback, and the reminder the user can arm on it.
  *
  * The decisions themselves live in [UpcomingPremierePolicy]; this class owns the network probe, the
- * countdown's place in a load, and the reminder work. It writes the same state flow the ViewModel
+ * countdown's place in a load, and the reminder work. It writes the same state mixtube the ViewModel
  * constructs, and asks it whether a load is still current before any countdown replaces the screen.
  *
  * The probe is entered once per resolution, from the one lookup the load resolver calls back into.

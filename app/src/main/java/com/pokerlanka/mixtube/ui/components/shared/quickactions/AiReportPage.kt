@@ -21,7 +21,7 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiReportCheck
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiVerdict
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 
 private val PagePadding = 16.dp
 private val PageSpacing = 12.dp
@@ -49,7 +49,7 @@ internal fun AiReportPage(
         when (val current = check) {
             null -> {
                 Text(stringResource(R.string.ai_report_looking_up), style = MaterialTheme.typography.bodyMedium)
-                FlowLoadingIndicator(modifier = Modifier.fillMaxWidth().height(LoadingHeight))
+                MixTubeLoadingIndicator(modifier = Modifier.fillMaxWidth().height(LoadingHeight))
             }
 
             is AiReportCheck.Ready -> {

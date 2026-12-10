@@ -17,9 +17,9 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsToggleGroupRow
 import com.pokerlanka.mixtube.ui.components.settings.choice
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.PlaybackGesturesIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.PlaybackIndex
@@ -40,7 +40,7 @@ internal fun SettingsListScope.playbackSections(
         switch(PlaybackIndex.keepPlayingAfterSwipe, viewModel.keepPlayingAfterSwipe, viewModel::setKeepPlayingAfterSwipe)
         if (state.backgroundRestricted) {
             row("playback.background_restricted") { shape ->
-                FlowNavRow(
+                MixTubeNavRow(
                     title = stringResource(R.string.playback_background_restricted_title),
                     supportingText = stringResource(R.string.playback_background_restricted_subtitle),
                     leadingIcon = Icons.Outlined.BatteryAlert,
@@ -177,8 +177,11 @@ private fun SettingsListScope.watchPageSection(
             summary = stringResource(R.string.content_settings_related_card_style_subtitle),
             options =
                 listOf(
-                    FlowToggleOption(PlayerRelatedCardStyle.COMPACT, stringResource(R.string.content_settings_related_card_compact)),
-                    FlowToggleOption(PlayerRelatedCardStyle.FULL_WIDTH, stringResource(R.string.content_settings_related_card_full_width)),
+                    MixTubeToggleOption(PlayerRelatedCardStyle.COMPACT, stringResource(R.string.content_settings_related_card_compact)),
+                    MixTubeToggleOption(
+                        PlayerRelatedCardStyle.FULL_WIDTH,
+                        stringResource(R.string.content_settings_related_card_full_width),
+                    ),
                 ),
             selected = selected,
             onSelected = viewModel::setRelatedCardStyle,
@@ -192,10 +195,10 @@ private fun SettingsListScope.watchPageSection(
             summary = stringResource(R.string.content_settings_video_title_lines_subtitle),
             options =
                 listOf(
-                    FlowToggleOption(1, stringResource(R.string.content_settings_title_lines_1)),
-                    FlowToggleOption(2, stringResource(R.string.content_settings_title_lines_2)),
-                    FlowToggleOption(3, stringResource(R.string.content_settings_title_lines_3)),
-                    FlowToggleOption(UNLIMITED_TITLE_LINES, stringResource(R.string.content_settings_title_lines_unlimited)),
+                    MixTubeToggleOption(1, stringResource(R.string.content_settings_title_lines_1)),
+                    MixTubeToggleOption(2, stringResource(R.string.content_settings_title_lines_2)),
+                    MixTubeToggleOption(3, stringResource(R.string.content_settings_title_lines_3)),
+                    MixTubeToggleOption(UNLIMITED_TITLE_LINES, stringResource(R.string.content_settings_title_lines_unlimited)),
                 ),
             selected = selected,
             onSelected = viewModel::setTitleLines,
@@ -220,7 +223,7 @@ private fun SettingsListScope.shortsPlayerSection(
     openDialog: (PlaybackDialog) -> Unit,
 ) = group(key = "playback.shorts", header = R.string.settings_section_shorts_player) {
     row(PlaybackShortsIndex.disableShortsPlayer.key) { shape ->
-        FlowSwitchRow(
+        MixTubeSwitchRow(
             title = stringResource(PlaybackShortsIndex.disableShortsPlayer.title),
             supportingText = stringResource(R.string.content_settings_disable_shorts_player_subtitle),
             checked = state.disableShortsPlayer || !state.shortsContent,

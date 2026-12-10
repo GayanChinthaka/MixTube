@@ -42,12 +42,12 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.model.toMusicTrack
 import com.pokerlanka.mixtube.data.model.toVideo
 import com.pokerlanka.mixtube.data.music.model.MusicTrack
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FastScrollbar
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
 import com.pokerlanka.mixtube.ui.components.shared.MediaRowAction
 import com.pokerlanka.mixtube.ui.components.shared.MediaShortCard
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnailDefaults
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
 import com.pokerlanka.mixtube.ui.components.shared.ShortCardDefaults
 import com.pokerlanka.mixtube.ui.components.shared.animateMediaListItem
 import com.pokerlanka.mixtube.ui.screens.history.HistoryContentFilter
@@ -89,7 +89,7 @@ internal fun HistoryFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items = visibleFilters, key = { it.name }) { filter ->
-            FlowFilterChip(
+            MixTubeFilterChip(
                 label = filter.label(),
                 selected = selectedFilter == filter,
                 onClick = { onFilterSelected(filter) },
@@ -98,7 +98,7 @@ internal fun HistoryFilterRow(
 
         item(key = "sort") {
             Box {
-                FlowFilterChip(
+                MixTubeFilterChip(
                     label = selectedSort.label(),
                     selected = selectedSort != HistorySort.Newest,
                     onClick = { sortExpanded = true },
@@ -122,7 +122,7 @@ internal fun HistoryFilterRow(
 
         item(key = "year") {
             Box {
-                FlowFilterChip(
+                MixTubeFilterChip(
                     label = selectedYear?.toString() ?: stringResource(R.string.history_filter_all_years),
                     selected = selectedYear != null,
                     onClick = { yearExpanded = true },
@@ -180,7 +180,7 @@ internal fun HistoryList(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
+            contentPadding = PaddingValues(bottom = mixTubeBottomContentPadding()),
             verticalArrangement = Arrangement.spacedBy(ItemSpacing),
         ) {
             groupedEntries.forEach { (sectionKey, sectionEntries) ->

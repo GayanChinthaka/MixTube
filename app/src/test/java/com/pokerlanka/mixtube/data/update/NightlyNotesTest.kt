@@ -6,7 +6,7 @@ import org.junit.Test
 class NightlyNotesTest {
     private val body =
         """
-        Built from abc1234 by run 2483. Installs next to the stable app as Flow Nightly.
+        Built from abc1234 by run 2483. Installs next to the stable app as MixTube Nightly.
 
         # Run 2483
 
@@ -35,7 +35,7 @@ class NightlyNotesTest {
         assertThat(filterNightlyNotes(body, installedRun = 2482))
             .isEqualTo(
                 """
-                Built from abc1234 by run 2483. Installs next to the stable app as Flow Nightly.
+                Built from abc1234 by run 2483. Installs next to the stable app as MixTube Nightly.
 
                 ## Fixed
                 - Casting finds TVs on the phone's hotspot (#2121)
@@ -48,7 +48,7 @@ class NightlyNotesTest {
         assertThat(filterNightlyNotes(body, installedRun = 2479))
             .isEqualTo(
                 """
-                Built from abc1234 by run 2483. Installs next to the stable app as Flow Nightly.
+                Built from abc1234 by run 2483. Installs next to the stable app as MixTube Nightly.
 
                 ## New
                 - Music AI filter banner (#865)
@@ -81,7 +81,7 @@ class NightlyNotesTest {
     @Test
     fun `the intro is kept when no newer run has notes`() {
         assertThat(filterNightlyNotes(body, installedRun = 2483))
-            .isEqualTo("Built from abc1234 by run 2483. Installs next to the stable app as Flow Nightly.")
+            .isEqualTo("Built from abc1234 by run 2483. Installs next to the stable app as MixTube Nightly.")
     }
 
     @Test

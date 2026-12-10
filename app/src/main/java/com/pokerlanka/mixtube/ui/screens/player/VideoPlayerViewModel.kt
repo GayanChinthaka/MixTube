@@ -46,7 +46,7 @@ private const val QUEUE_SAVE_DEBOUNCE_MS = 1_000L
  *
  * The state has two writers by responsibility: [PlaybackRequestController] writes what an entry
  * point and the player's own state changes land on, [PlaybackSessionApplier] writes what a resolved
- * load lands on. Both hold the one flow constructed here and gate on the same load token.
+ * load lands on. Both hold the one mixtube constructed here and gate on the same load token.
  */
 @OptIn(FlowPreview::class)
 @HiltViewModel

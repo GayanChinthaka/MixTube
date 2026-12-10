@@ -34,9 +34,9 @@ import com.pokerlanka.mixtube.player.factory.LoadControlFactory
 /** Builds what the Shorts pool runs on: its players, the cached data source and the one media session. */
 @OptIn(UnstableApi::class)
 internal object ShortsPlayerFactory {
-    private const val SESSION_ID = "flow_shorts_session"
+    private const val SESSION_ID = "mixtube_shorts_session"
     private const val TAG = "ShortsPlayerPool"
-    private const val STATS_TAG = "FlowPlaybackStats"
+    private const val STATS_TAG = "MixTubePlaybackStats"
 
     fun cachedDataSourceFactory(
         appContext: Context,

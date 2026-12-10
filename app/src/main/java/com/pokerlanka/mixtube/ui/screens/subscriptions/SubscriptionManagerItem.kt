@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
 import com.pokerlanka.mixtube.ui.components.shared.ChannelGroupBadge
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButton
 import com.pokerlanka.mixtube.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.mixtube.ui.components.shared.toOrganizeTarget
 
@@ -110,7 +110,7 @@ internal fun SubscriptionManagerItem(
 
         Spacer(modifier = Modifier.width(TitleActionSpacing))
 
-        FlowSubscribeButton(
+        MixTubeSubscribeButton(
             isSubscribed = true,
             onSubscribeClick = {},
             isNotificationsEnabled = isNotificationsEnabled,

@@ -21,9 +21,9 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.PlaylistInfo
 import com.pokerlanka.mixtube.ui.components.PlaylistCard
 import com.pokerlanka.mixtube.ui.components.PlaylistCardLayout
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.library.libraryGridLayoutFor
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 
 private val GridCellMinWidth = 160.dp
 private val CompactCellMinWidth = 360.dp
@@ -65,7 +65,7 @@ internal fun PlaylistsGrid(
                     start = sidePadding,
                     top = GridTopPadding,
                     end = sidePadding,
-                    bottom = flowBottomContentPadding(),
+                    bottom = mixTubeBottomContentPadding(),
                 ),
             verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else GridSpacing),
             horizontalArrangement = Arrangement.spacedBy(if (videoCards) videoGrid.spacing else GridSpacing),
@@ -81,7 +81,7 @@ internal fun PlaylistsGrid(
 
 private fun LazyGridScope.emptyPlaylists() {
     item(key = "empty-video-playlists", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
-        FlowEmptyState(
+        MixTubeEmptyState(
             title = stringResource(R.string.no_playlists_found),
             icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
         )

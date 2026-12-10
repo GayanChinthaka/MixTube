@@ -20,9 +20,9 @@ import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.EnhancedPlayerState
 import com.pokerlanka.mixtube.player.SleepTimerManager
 import com.pokerlanka.mixtube.ui.components.shared.CommentSortFilter
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowCommentsBottomSheet
-import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.FlowLiveChatBottomSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeCommentsBottomSheet
+import com.pokerlanka.mixtube.ui.components.videoplayer.sheet.MixTubeLiveChatBottomSheet
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerCommentsUiState
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerScreenState
@@ -74,7 +74,7 @@ internal fun PlayerBottomSheetsContainer(
 
     // Comments Bottom Sheet
     if (screenState.activeSheet == PlayerSheet.Comments() && commentsEnabled && !hostedInSidePanel) {
-        FlowCommentsBottomSheet(
+        MixTubeCommentsBottomSheet(
             comments = visibleComments,
             isLoading = commentsUiState.isLoading,
             selectedFilter = screenState.commentSortFilter,
@@ -104,7 +104,7 @@ internal fun PlayerBottomSheetsContainer(
     }
 
     if (screenState.activeSheet == PlayerSheet.LiveChat() && uiState.isLiveChatAvailable) {
-        FlowLiveChatBottomSheet(
+        MixTubeLiveChatBottomSheet(
             messages = uiState.liveChatMessages,
             isLoading = uiState.isLiveChatLoading,
             expandedHeight = mediaSheetExpandedHeight,
@@ -207,7 +207,7 @@ private fun ShortsSuggestionDialog(
     onPlayAsShort: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.SmartDisplay, null) },
         title = {

@@ -23,6 +23,6 @@ fun MediaBufferingIndicator(
         exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         modifier = modifier,
     ) {
-        FlowLoadingIndicator(modifier = Modifier.size(BufferingIndicatorSize))
+        MixTubeLoadingIndicator(modifier = Modifier.size(BufferingIndicatorSize))
     }
 }

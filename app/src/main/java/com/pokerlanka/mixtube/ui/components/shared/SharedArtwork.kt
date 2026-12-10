@@ -56,7 +56,7 @@ class SharedArtworkImages {
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun FlowSharedTransitions(
+fun MixTubeSharedTransitions(
     enabled: Boolean,
     content: @Composable () -> Unit,
 ) {

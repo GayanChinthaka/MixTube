@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -12,7 +12,7 @@ package com.pokerlanka.mixtube.data.recommendation
  * Chinese surfaces are Hans.
  */
 internal object NeuroFormats {
-    /** Format id to the folded words that announce it, in the languages Flow can vouch for. */
+    /** Format id to the folded words that announce it, in the languages MixTube can vouch for. */
     internal val SURFACES: Map<String, List<String>> =
         mapOf(
             "review" to listOf("review", "reviews", "reseña", "análisis", "análise", "обзор", "inceleme", "评测", "测评", "点评"),

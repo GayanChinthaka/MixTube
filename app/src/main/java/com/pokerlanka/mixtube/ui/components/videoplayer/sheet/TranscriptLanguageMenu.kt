@@ -19,7 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.player.state.SubtitleOption
-import com.pokerlanka.mixtube.ui.components.shared.FlowDropdownFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeDropdownFilterChip
 
 /** Picks which caption track the transcript is read from, without touching the video's subtitles. */
 @Composable
@@ -34,7 +34,7 @@ internal fun TranscriptLanguageMenu(
     val selected = tracks.firstOrNull { it.url == selectedTrackUrl }
 
     Box {
-        FlowDropdownFilterChip(
+        MixTubeDropdownFilterChip(
             label = selected?.label ?: stringResource(R.string.transcript_language),
             selected = selected != null,
             onClick = { expanded = true },

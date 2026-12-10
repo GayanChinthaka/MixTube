@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -14,10 +14,10 @@ import com.pokerlanka.mixtube.ui.utils.isExpandedWidth
 import com.pokerlanka.mixtube.ui.utils.isMediumWidth
 
 /** Widest a single column of rows grows, so it stays readable on a tablet or an unfolded foldable. */
-val FlowMaxContentWidth: Dp = 720.dp
+val MixTubeMaxContentWidth: Dp = 720.dp
 
 @Composable
-fun flowGridColumns(
+fun mixTubeGridColumns(
     compact: Int,
     medium: Int,
     expanded: Int,

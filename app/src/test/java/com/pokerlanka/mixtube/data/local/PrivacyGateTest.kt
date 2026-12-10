@@ -6,38 +6,38 @@ import org.junit.Test
 
 class PrivacyGateTest {
     private fun gate(
-        deepFlow: Boolean,
+        incognitoMode: Boolean,
         historyPaused: Boolean = false,
     ) = PrivacyGate(
-        deepFlowActive = { deepFlow },
+        incognitoModeActive = { incognitoMode },
         watchHistoryPaused = { historyPaused },
     )
 
     @Test
-    fun `searches are saved while Deep Flow is off`() =
+    fun `searches are saved while Incognito is off`() =
         runTest {
-            assertThat(gate(deepFlow = false).allowsSearchHistory()).isTrue()
+            assertThat(gate(incognitoMode = false).allowsSearchHistory()).isTrue()
         }
 
     @Test
-    fun `Deep Flow keeps searches out of history`() =
+    fun `Incognito keeps searches out of history`() =
         runTest {
-            assertThat(gate(deepFlow = true).allowsSearchHistory()).isFalse()
+            assertThat(gate(incognitoMode = true).allowsSearchHistory()).isFalse()
         }
 
     @Test
-    fun `paused watch history does not change what Deep Flow does to searches`() =
+    fun `paused watch history does not change what Incognito does to searches`() =
         runTest {
-            assertThat(gate(deepFlow = false, historyPaused = true).allowsSearchHistory()).isTrue()
-            assertThat(gate(deepFlow = true, historyPaused = true).allowsSearchHistory()).isFalse()
+            assertThat(gate(incognitoMode = false, historyPaused = true).allowsSearchHistory()).isTrue()
+            assertThat(gate(incognitoMode = true, historyPaused = true).allowsSearchHistory()).isFalse()
         }
 
     @Test
     fun `the gate reports both settings as they are`() =
         runTest {
-            val gate = gate(deepFlow = true, historyPaused = true)
+            val gate = gate(incognitoMode = true, historyPaused = true)
 
-            assertThat(gate.isDeepFlowActive()).isTrue()
+            assertThat(gate.isIncognitoModeActive()).isTrue()
             assertThat(gate.isWatchHistoryPaused()).isTrue()
         }
 }

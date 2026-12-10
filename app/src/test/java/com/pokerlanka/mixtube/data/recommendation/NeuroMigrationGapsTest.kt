@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -93,7 +93,7 @@ class NeuroMigrationGapsTest {
                     coEvery { importFromStream(any()) } returns imported
                 }
             val contentStore: NeuroContentStore = mockk(relaxed = true) { every { topicsFor(any()) } returns null }
-            val engine = FlowNeuroEngine(mockk(relaxed = true), storage, contentStore, learningPaused = { false })
+            val engine = MixTubeNeuroEngine(mockk(relaxed = true), storage, contentStore, learningPaused = { false })
 
             assertThat(engine.importBrainFromStream(ByteArrayInputStream(ByteArray(0)))).isTrue()
             engine.onVideoInteraction(

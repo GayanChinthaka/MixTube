@@ -44,9 +44,9 @@ import com.pokerlanka.mixtube.data.local.MediaCacheSizes
 import com.pokerlanka.mixtube.data.repository.MediaCacheType
 import com.pokerlanka.mixtube.data.repository.MediaCacheUsage
 import com.pokerlanka.mixtube.ui.components.settings.SettingsListScope
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
 import com.pokerlanka.mixtube.ui.screens.settings.index.DownloadsIndex
 
 private val UsageSpacing = 8.dp
@@ -120,15 +120,15 @@ internal fun DownloadCacheLimitDialog(
         return
     }
     val customChoice =
-        FlowChoice(
+        MixTubeChoice(
             CUSTOM_CHOICE,
             stringResource(R.string.cache_size_custom),
             custom?.let { cacheSizeText(it) },
         )
-    FlowChoiceDialog(
+    MixTubeChoiceDialog(
         title = title,
         description = stringResource(R.string.cache_size_applies_on_restart),
-        options = presets.map { FlowChoice(it, cacheSizeText(it, artwork)) } + listOfNotNull(customChoice.takeUnless { artwork }),
+        options = presets.map { MixTubeChoice(it, cacheSizeText(it, artwork)) } + listOfNotNull(customChoice.takeUnless { artwork }),
         selected = if (custom != null && !artwork) CUSTOM_CHOICE else selected,
         onSelect = { if (it == CUSTOM_CHOICE) typingCustom = true else viewModel.setLimit(type, it) },
         onDismiss = { if (!typingCustom) onDismiss() },
@@ -253,7 +253,7 @@ private fun CacheRow(
         TextButton(onClick = { viewModel.clear(type) }) { Text(stringResource(R.string.clear)) }
     }
     if (onClick != null) {
-        FlowNavRow(
+        MixTubeNavRow(
             title = stringResource(type.title()),
             supportingText = summary,
             onClick = onClick,

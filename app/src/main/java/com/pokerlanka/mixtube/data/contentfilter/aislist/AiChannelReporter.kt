@@ -94,7 +94,7 @@ class AiChannelReporter
                     Request
                         .Builder()
                         .url(SUBMIT_URL)
-                        .header("User-Agent", "Flow/${BuildConfig.VERSION_NAME}")
+                        .header("User-Agent", "MixTube/${BuildConfig.VERSION_NAME}")
                         .cacheControl(CacheControl.Builder().noStore().build())
                         .post(body.toRequestBody(JSON))
                         .build()

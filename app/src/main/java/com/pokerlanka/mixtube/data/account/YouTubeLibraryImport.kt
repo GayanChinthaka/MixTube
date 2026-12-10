@@ -4,7 +4,7 @@ import com.pokerlanka.mixtube.data.local.ChannelSubscription
 import com.pokerlanka.mixtube.data.local.LikedVideoInfo
 import com.pokerlanka.mixtube.data.local.LikedVideosRepository
 import com.pokerlanka.mixtube.data.local.SubscriptionRepository
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.di.NetworkIoDispatcher
 import com.pokerlanka.mixtube.innertube.NotSignedInException
 import com.pokerlanka.mixtube.innertube.YouTube
@@ -21,8 +21,8 @@ private const val MAX_SUBSCRIPTION_PAGES = 40
 private const val MAX_LIKED_PAGES = 50
 
 /**
- * Brings the signed-in account's subscriptions and liked videos into Flow's own library. It only
- * adds: nothing Flow already holds is changed, and nothing is removed.
+ * Brings the signed-in account's subscriptions and liked videos into MixTube's own library. It only
+ * adds: nothing MixTube already holds is changed, and nothing is removed.
  */
 class YouTubeLibraryImport
     @Inject
@@ -30,10 +30,10 @@ class YouTubeLibraryImport
         private val session: YouTubeAccountSession,
         private val subscriptions: SubscriptionRepository,
         private val likes: LikedVideosRepository,
-        private val neuroEngine: Lazy<FlowNeuroEngine>,
+        private val neuroEngine: Lazy<MixTubeNeuroEngine>,
         @NetworkIoDispatcher private val dispatcher: CoroutineDispatcher,
     ) {
-        /** Subscribes to the account's channels Flow does not follow yet. Returns how many were added. */
+        /** Subscribes to the account's channels MixTube does not follow yet. Returns how many were added. */
         suspend fun importSubscriptions(): Result<Int> =
             withContext(dispatcher) {
                 runCatching {
@@ -62,7 +62,7 @@ class YouTubeLibraryImport
                 }
             }
 
-        /** Likes the account's liked videos in Flow, newest first. Returns how many were new. */
+        /** Likes the account's liked videos in MixTube, newest first. Returns how many were new. */
         suspend fun importLikedVideos(): Result<Int> =
             withContext(dispatcher) {
                 runCatching {

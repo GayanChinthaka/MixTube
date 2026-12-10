@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.glance.GlanceId
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.widget.quickactions.QuickActionsConfig
 import com.pokerlanka.mixtube.widget.quickactions.QuickShortcut
 import kotlinx.coroutines.launch
@@ -48,7 +48,7 @@ internal fun QuickActionsConfigScreen(
             QuickShortcut.entries.forEach { shortcut ->
                 row("quick_actions.${shortcut.key}") { shape ->
                     val checked = shortcut in current
-                    FlowSwitchRow(
+                    MixTubeSwitchRow(
                         title = stringResource(shortcut.label),
                         checked = checked,
                         onCheckedChange = { toggle(shortcut, it) },

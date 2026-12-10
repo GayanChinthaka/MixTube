@@ -32,7 +32,7 @@ class PushPlanTest {
     fun a_brain_goes_again_once_six_hours_passed() {
         val lastSent = all.associateWith { now - 6 * hour }
         val pushed = collectionsToPush(all, unchanged = tracked, lastSent = lastSent, nowMs = now)
-        assertEquals(true, SyncCollection.FLOW_NEURO_BRAIN in pushed)
+        assertEquals(true, SyncCollection.MIXTUBE_NEURO_BRAIN in pushed)
     }
 
     @Test

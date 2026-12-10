@@ -223,7 +223,7 @@ suspend fun replaceRecovery(
     return replacement.words
 }
 
-/** The devices of the group on the Flow server at [storeUrl], for the user to choose from. */
+/** The devices of the group on the MixTube server at [storeUrl], for the user to choose from. */
 suspend fun previewServerRestore(
     storeUrl: String,
     words: String,

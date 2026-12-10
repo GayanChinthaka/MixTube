@@ -29,7 +29,7 @@ sealed interface InstallEvent {
 
     data object Rejected : InstallEvent
 
-    /** Flow came back to the foreground; a busy session that no longer exists never sent its result. */
+    /** MixTube came back to the foreground; a busy session that no longer exists never sent its result. */
     data class Resumed(
         val sessionExists: Boolean,
     ) : InstallEvent

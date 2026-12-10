@@ -49,7 +49,7 @@ class YouTubeAccountStore
                 .distinctUntilChanged()
                 .flowOn(Dispatchers.IO)
 
-        /** Whether Flow files what it plays in the account's YouTube watch history. On by default. */
+        /** Whether MixTube files what it plays in the account's YouTube watch history. On by default. */
         val sendWatchHistory: Flow<Boolean> =
             store.data
                 .map { it[KEY_SEND_WATCH_HISTORY] ?: true }

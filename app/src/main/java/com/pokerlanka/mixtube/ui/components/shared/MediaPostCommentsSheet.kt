@@ -20,7 +20,7 @@ fun MediaPostCommentsSheet(
     var sort by rememberSaveable(post.id) { mutableStateOf(CommentSortFilter.TOP) }
     val sortedComments = remember(state.comments, sort) { sortCommentsByFilter(state.comments, sort) }
 
-    FlowCommentsBottomSheet(
+    MixTubeCommentsBottomSheet(
         comments = sortedComments,
         isLoading = state.isLoading,
         onDismiss = loader::close,

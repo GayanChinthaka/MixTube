@@ -223,7 +223,7 @@ class LanSync
                         if (greeter.takes(connection)) launch { accept(connection, greeter) }
                     }
                 val discovery = LanDiscovery(context)
-                val name = "Flow-" + SyncBytes.toHex(SyncCrypto.randomBytes(2))
+                val name = "MixTube-" + SyncBytes.toHex(SyncCrypto.randomBytes(2))
                 names += name
                 try {
                     val port = server.listenOnLastPort(context)

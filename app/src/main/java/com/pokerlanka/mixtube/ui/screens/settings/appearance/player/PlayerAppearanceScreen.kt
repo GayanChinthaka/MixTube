@@ -30,7 +30,7 @@ import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.slider
 import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.settings.toggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.components.shared.labelRes
 import com.pokerlanka.mixtube.ui.screens.settings.index.PlayerAppearanceIndex
 import kotlin.math.roundToInt
@@ -93,27 +93,27 @@ internal fun PlayerAppearanceScreen(
             DEFAULT_FULLSCREEN_SEEKBAR_PADDING_DP,
             MAX_FULLSCREEN_SEEKBAR_PADDING_DP,
         )
-    val portraitOptions = PortraitSeekbarModes.map { FlowToggleOption(it, stringResource(seekbarModeLabel(it))) }
-    val fullscreenOptions = FullscreenSeekbarModes.map { FlowToggleOption(it, stringResource(seekbarModeLabel(it))) }
+    val portraitOptions = PortraitSeekbarModes.map { MixTubeToggleOption(it, stringResource(seekbarModeLabel(it))) }
+    val fullscreenOptions = FullscreenSeekbarModes.map { MixTubeToggleOption(it, stringResource(seekbarModeLabel(it))) }
     val idleProgressOptions =
         listOf(
-            FlowToggleOption(IdleProgressBar.ON_VIDEO, stringResource(R.string.player_appearance_idle_progress_on_video)),
-            FlowToggleOption(IdleProgressBar.BELOW_VIDEO, stringResource(R.string.player_appearance_idle_progress_below)),
-            FlowToggleOption(IdleProgressBar.OFF, stringResource(R.string.player_appearance_idle_progress_off)),
+            MixTubeToggleOption(IdleProgressBar.ON_VIDEO, stringResource(R.string.player_appearance_idle_progress_on_video)),
+            MixTubeToggleOption(IdleProgressBar.BELOW_VIDEO, stringResource(R.string.player_appearance_idle_progress_below)),
+            MixTubeToggleOption(IdleProgressBar.OFF, stringResource(R.string.player_appearance_idle_progress_off)),
         )
     val scrubOptions =
         listOf(
-            FlowToggleOption(ScrubPreviewStyle.STRIP, stringResource(R.string.player_appearance_scrub_preview_strip)),
-            FlowToggleOption(ScrubPreviewStyle.FRAME, stringResource(R.string.player_appearance_scrub_preview_frame)),
+            MixTubeToggleOption(ScrubPreviewStyle.STRIP, stringResource(R.string.player_appearance_scrub_preview_strip)),
+            MixTubeToggleOption(ScrubPreviewStyle.FRAME, stringResource(R.string.player_appearance_scrub_preview_frame)),
         )
-    val shortsOptions = ShortsPlayerUiMode.entries.map { FlowToggleOption(it, stringResource(shortsUiModeLabel(it))) }
+    val shortsOptions = ShortsPlayerUiMode.entries.map { MixTubeToggleOption(it, stringResource(shortsUiModeLabel(it))) }
     val ambientMotionOptions =
         listOf(
-            FlowToggleOption(false, stringResource(R.string.player_settings_ambient_motion_smooth)),
-            FlowToggleOption(true, stringResource(R.string.player_settings_ambient_motion_responsive)),
+            MixTubeToggleOption(false, stringResource(R.string.player_settings_ambient_motion_smooth)),
+            MixTubeToggleOption(true, stringResource(R.string.player_settings_ambient_motion_responsive)),
         )
-    val sidePanelOptions = FullscreenSidePanelWidth.entries.map { FlowToggleOption(it, stringResource(sidePanelWidthLabel(it))) }
-    val miniPlayerOptions = MiniPlayerSize.entries.map { FlowToggleOption(it, stringResource(miniPlayerSizeLabel(it))) }
+    val sidePanelOptions = FullscreenSidePanelWidth.entries.map { MixTubeToggleOption(it, stringResource(sidePanelWidthLabel(it))) }
+    val miniPlayerOptions = MiniPlayerSize.entries.map { MixTubeToggleOption(it, stringResource(miniPlayerSizeLabel(it))) }
     val portraitSummary = stringResource(R.string.player_fullscreen_seekbar_width_subtitle, portraitPadding)
     val fullscreenSummary = stringResource(R.string.player_fullscreen_seekbar_width_subtitle, fullscreenPadding)
     val gestureLabel = stringResource(gestureOverlayLabel(gestureOverlay))

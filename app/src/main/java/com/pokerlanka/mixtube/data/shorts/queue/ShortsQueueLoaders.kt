@@ -40,7 +40,7 @@ class AlgorithmicFeedLoader(
 /**
  * The user's saved Shorts, in saved order.
  *
- * Reads the flow's current value **once** with [first]. The pre-queue version held an open `collect`,
+ * Reads the mixtube's current value **once** with [first]. The pre-queue version held an open `collect`,
  * so bookmarking or un-bookmarking anything rebuilt the list and reset the pager position mid-watch.
  */
 class SavedShortsLoader(

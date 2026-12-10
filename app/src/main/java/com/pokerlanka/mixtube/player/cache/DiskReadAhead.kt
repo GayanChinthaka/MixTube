@@ -28,7 +28,7 @@ import java.io.IOException
 /**
  * Writes the playing video ahead into the video cache, per [DiskReadAheadPolicy] (#1696).
  *
- * The streams and bitrates come from the player's own media loads, so whatever source Flow built
+ * The streams and bitrates come from the player's own media loads, so whatever source MixTube built
  * (generated DASH, the Auto ladder) is followed without knowing how it was built.
  *
  * Playback always comes first: a pass starts only once the player has filled its own buffer and

@@ -23,7 +23,7 @@ import com.pokerlanka.mixtube.data.paging.SearchResultItem
 import com.pokerlanka.mixtube.data.paging.WatchedVideoLookup
 import com.pokerlanka.mixtube.data.paging.watchedVideoIds
 import com.pokerlanka.mixtube.data.paging.withoutHidden
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.search.SearchSuggestionsRepository
 import com.pokerlanka.mixtube.data.shorts.ShortsContentFilter
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueHandoff
@@ -64,7 +64,7 @@ class SearchViewModel
         private val shortsQueueHandoff: ShortsQueueHandoff,
         private val searchHistory: SearchHistoryRepository,
         private val videoStats: VideoStatsRecorder,
-        private val neuroEngine: FlowNeuroEngine,
+        private val neuroEngine: MixTubeNeuroEngine,
         private val watchHistoryDao: WatchHistoryDao,
         private val preferences: PlayerPreferences,
         private val privacyGate: PrivacyGate,
@@ -141,7 +141,7 @@ class SearchViewModel
             if (normalized != lastSignaledQuery) {
                 lastSignaledQuery = normalized
                 viewModelScope.launch {
-                    runCatching { FlowNeuroEngine.onSearchQuery(context, query) }
+                    runCatching { MixTubeNeuroEngine.onSearchQuery(context, query) }
                     videoStats.onSearch(query.takeIf { searchHistory.isSearchHistoryEnabled() })
                 }
             }

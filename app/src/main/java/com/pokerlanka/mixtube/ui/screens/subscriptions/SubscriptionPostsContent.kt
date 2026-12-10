@@ -29,14 +29,14 @@ import androidx.paging.compose.itemKey
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedPagingFooter
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.FlowPullToRefreshBox
 import com.pokerlanka.mixtube.ui.components.shared.MediaPostCard
 import com.pokerlanka.mixtube.ui.components.shared.MediaPostCommentsSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubePullToRefreshBox
 import com.pokerlanka.mixtube.ui.components.shared.rememberPostShareAction
 
 private val PostsMaxWidth = 760.dp
@@ -68,7 +68,7 @@ internal fun SubscriptionPostsContent(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        FlowPullToRefreshBox(
+        MixTubePullToRefreshBox(
             isRefreshing = userRefreshing,
             onRefresh = {
                 userRefreshing = true
@@ -81,7 +81,7 @@ internal fun SubscriptionPostsContent(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = topPadding, bottom = flowBottomContentPadding()),
+                contentPadding = PaddingValues(top = topPadding, bottom = mixTubeBottomContentPadding()),
             ) {
                 item(key = "posts_header", contentType = "header") { header() }
 
@@ -90,7 +90,7 @@ internal fun SubscriptionPostsContent(
                         val stateModifier = Modifier.fillParentMaxWidth().padding(vertical = StatePadding)
                         when {
                             refreshState is LoadState.Error || appendState is LoadState.Error -> {
-                                FlowErrorState(
+                                MixTubeErrorState(
                                     error = stringResource(R.string.community_posts_load_failed),
                                     onRetry = posts::retry,
                                     modifier = stateModifier,
@@ -98,7 +98,7 @@ internal fun SubscriptionPostsContent(
                             }
 
                             refreshState is LoadState.NotLoading && appendState.endOfPaginationReached -> {
-                                FlowEmptyState(
+                                MixTubeEmptyState(
                                     title = stringResource(R.string.subscription_posts_empty),
                                     icon = Icons.Outlined.ChatBubbleOutline,
                                     modifier = stateModifier,
@@ -106,7 +106,7 @@ internal fun SubscriptionPostsContent(
                             }
 
                             else -> {
-                                Box(stateModifier, contentAlignment = Alignment.Center) { FlowLoadingIndicator() }
+                                Box(stateModifier, contentAlignment = Alignment.Center) { MixTubeLoadingIndicator() }
                             }
                         }
                     }

@@ -52,7 +52,7 @@ private val JSON = "application/json".toMediaType()
 private val BYTES = "application/octet-stream".toMediaType()
 
 /**
- * The Flow sync server as a store (spec/api.md). Requests are signed in with this member's roster
+ * The MixTube sync server as a store (spec/api.md). Requests are signed in with this member's roster
  * key; the server never sees anything but sealed objects.
  */
 class ServerStore private constructor(

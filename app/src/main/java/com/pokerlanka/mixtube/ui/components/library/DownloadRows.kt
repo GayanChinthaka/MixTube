@@ -45,13 +45,13 @@ import com.pokerlanka.mixtube.data.video.DownloadProgressUpdate
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
 import com.pokerlanka.mixtube.ui.components.shared.ArtworkThumbnail
 import com.pokerlanka.mixtube.ui.components.shared.ExplicitBadge
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
 import com.pokerlanka.mixtube.ui.components.shared.MediaRow
 import com.pokerlanka.mixtube.ui.components.shared.MediaRowAction
 import com.pokerlanka.mixtube.ui.components.shared.MediaRowDefaults
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnail
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnailDefaults
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.card.LocalVideoCardPreferences
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.VideoQuickActionsBottomSheet
 import com.pokerlanka.mixtube.utils.formatYouTubeRelativeTime
@@ -297,7 +297,7 @@ internal fun DownloadsEmptyState(
 ) {
     val label = stringResource(kind.labelRes)
     Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        FlowEmptyState(
+        MixTubeEmptyState(
             title = stringResource(R.string.empty_offline_title, label),
             subtitle = stringResource(R.string.empty_offline_body, label),
             icon = kind.icon,

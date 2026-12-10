@@ -187,7 +187,7 @@ class Mp4TagWriterTest {
 
         val embedded = EmbeddedTags.fromEntries(entries)
 
-        assertThat(embedded.flow).isEqualTo(tags)
+        assertThat(embedded.mixtube).isEqualTo(tags)
         assertThat(embedded.title).isEqualTo(tags.title)
         assertThat(embedded.artist).isEqualTo("Rick Astley")
         assertThat(embedded.album).isEqualTo(tags.album)

@@ -15,7 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionRow
 import com.pokerlanka.mixtube.widget.playlist.PlaylistWidgetConfig
 import com.pokerlanka.mixtube.widget.playlist.PlaylistWidgetSource
 import kotlinx.coroutines.launch
@@ -38,7 +38,7 @@ internal fun PlaylistConfigScreen(
         group(key = "playlist.choose", header = R.string.widget_config_playlist) {
             options.forEach { playlist ->
                 row("playlist.${playlist.id}") { shape ->
-                    FlowSelectionRow(
+                    MixTubeSelectionRow(
                         title = playlist.name,
                         selected = playlist.id == current,
                         onClick = {

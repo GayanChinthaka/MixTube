@@ -20,9 +20,9 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.ui.components.FeedGridLayout
 import com.pokerlanka.mixtube.ui.components.home.ContinueWatchingShelf
 import com.pokerlanka.mixtube.ui.components.home.ContinueWatchingShelfDefaults
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowFeedProgress
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.MediaShortsShelf
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFeedProgress
 import com.pokerlanka.mixtube.ui.components.shared.card.MediaVideoCard
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardLayout
 import com.pokerlanka.mixtube.ui.components.shared.dpadFocusGroup
@@ -84,7 +84,7 @@ internal fun HomeFeedGrid(
                 .dpadFocusGroup()
                 .testTag("home_feed"),
         state = gridState,
-        contentPadding = plan.contentPadding(top = FeedTopPadding + topPadding, bottom = flowBottomContentPadding()),
+        contentPadding = plan.contentPadding(top = FeedTopPadding + topPadding, bottom = mixTubeBottomContentPadding()),
         verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
     ) {
         itemsIndexed(
@@ -153,7 +153,7 @@ internal fun HomeFeedGrid(
                 contentType = HomeContentType.LoadingMore,
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                FlowFeedProgress()
+                MixTubeFeedProgress()
             }
         }
 
@@ -173,7 +173,7 @@ internal fun HomeFeedGrid(
                 contentType = HomeContentType.EndFooter,
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                FlowFeedFooter(
+                MixTubeFeedFooter(
                     videoCount = videos.size,
                     onRefresh = onRefresh,
                 )

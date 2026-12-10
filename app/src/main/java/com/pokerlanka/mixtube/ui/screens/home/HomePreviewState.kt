@@ -30,7 +30,7 @@ internal data class HomePreviewState(
 internal object HomePreviewTiming {
     const val DWELL_MS = 1_000L
 
-    /** The reference waits this long on 2G/3G; Flow reads a slow link from its reported bandwidth. */
+    /** The reference waits this long on 2G/3G; MixTube reads a slow link from its reported bandwidth. */
     const val SLOW_DWELL_MS = 5_000L
 
     /** The stream is asked for this long before the dwell ends, so playback can start on time. */

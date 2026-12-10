@@ -29,7 +29,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /**
- * The roster vectors from `Flow-Tube/flow-sync`: a full chain, the state after each entry, the device
+ * The roster vectors from `MixTube-Tube/flow-sync`: a full chain, the state after each entry, the device
  * names it carries, every rejection, and fork resolution.
  */
 class RosterTest {

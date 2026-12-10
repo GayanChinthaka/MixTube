@@ -124,7 +124,7 @@ class HeldObjectsTest {
             store.download(hex(g.b.did), 0, objects = true)
             assertEquals(0, batches(g, store, db))
 
-            server.files["flow/$path"] = genuine
+            server.files["mixtube/$path"] = genuine
             store.download(hex(g.b.did), 0, objects = true)
             assertEquals(1, batches(g, store, db))
         }

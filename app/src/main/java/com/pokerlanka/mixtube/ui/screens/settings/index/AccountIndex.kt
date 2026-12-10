@@ -26,7 +26,7 @@ internal object AccountIndex {
     val signIn =
         entry("sign_in", R.string.youtube_account_sign_in, R.string.youtube_account_sign_in_summary, R.string.youtube_account_section)
     val incognito =
-        entry("incognito", R.string.deep_flow_mode_title, R.string.deep_flow_mode_subtitle, R.string.youtube_account_section)
+        entry("incognito", R.string.incognito_mode_title, R.string.incognito_mode_subtitle, R.string.youtube_account_section)
     val importSubscriptions =
         entry(
             "import_subscriptions",

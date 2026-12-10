@@ -3,7 +3,7 @@ package com.pokerlanka.mixtube.ui.screens.home
 import com.pokerlanka.mixtube.BuildConfig
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.NeuroKeySpec
 import com.pokerlanka.mixtube.data.recommendation.RankTrace
 import com.pokerlanka.mixtube.data.recommendation.snapshot.HomeSnapshot
@@ -40,7 +40,7 @@ class HomeSnapshotRecorder
             sourceOf: (String) -> FeedSource?,
             trace: RankTrace,
         ) {
-            val state = runCatching { FlowNeuroEngine.diagnosticState() }.getOrNull() ?: return
+            val state = runCatching { MixTubeNeuroEngine.diagnosticState() }.getOrNull() ?: return
             val snapshot =
                 HomeSnapshot(
                     appVersion = BuildConfig.VERSION_NAME,

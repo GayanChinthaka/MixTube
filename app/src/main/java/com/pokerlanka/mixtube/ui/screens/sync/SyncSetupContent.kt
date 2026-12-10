@@ -39,7 +39,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.utils.readPlainText
 import kotlinx.coroutines.launch
 
@@ -104,7 +104,7 @@ internal fun SyncSelectContent(
 
     SyncRowGroup(count = COLLECTION_KEYS.size) { index, shape ->
         val key = COLLECTION_KEYS[index]
-        FlowSwitchRow(
+        MixTubeSwitchRow(
             title = collectionLabel(key),
             supportingText = collectionDescription(key),
             checked = key in selected,

@@ -11,11 +11,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-/** #2259: a Shorts page with no player passed a flow that ends after `false`, and the wait threw. */
+/** #2259: a Shorts page with no player passed a mixtube that ends after `false`, and the wait threw. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AmbientWaitTest {
     @Test
-    fun `an ended not-playing flow with no player holds instead of throwing`() =
+    fun `an ended not-playing mixtube with no player holds instead of throwing`() =
         runTest {
             var failure: Throwable? = null
             val wait =

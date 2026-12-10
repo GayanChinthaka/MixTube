@@ -30,7 +30,7 @@ import kotlin.io.path.createTempDirectory
 class DeviceKeysCopyTest {
     private val dir = createTempDirectory("device-keys").toFile()
     private val playerFile = File(dir, "player_preferences.preferences_pb")
-    private val flowFile = File(dir, "flow_preferences.preferences_pb")
+    private val mixTubeFile = File(dir, "flow_preferences.preferences_pb")
     private val deviceFile = File(dir, "device_preferences.preferences_pb")
     private val jobs = mutableListOf<Job>()
 
@@ -53,7 +53,7 @@ class DeviceKeysCopyTest {
             "surface_ready_timeout_ms",
             "unplayable_video_ids",
         )
-    private val flowNames = setOf("last_update_check")
+    private val mixTubeNames = setOf("last_update_check")
 
     @After
     fun cleanUp() =
@@ -76,11 +76,11 @@ class DeviceKeysCopyTest {
 
     private fun copy(
         player: DataStore<Preferences>,
-        flow: DataStore<Preferences>,
+        mixtube: DataStore<Preferences>,
     ) = DeviceKeysCopy(
         listOf(
             DeviceKeysCopy.Source(player, playerNames, playerFile),
-            DeviceKeysCopy.Source(flow, flowNames, flowFile),
+            DeviceKeysCopy.Source(mixtube, mixTubeNames, mixTubeFile),
         ),
     )
 
@@ -88,7 +88,7 @@ class DeviceKeysCopyTest {
     fun `device keys are copied with their types and profile keys stay behind`() =
         runBlocking<Unit> {
             val player = store(playerFile)
-            val flow = store(flowFile)
+            val mixtube = store(mixTubeFile)
             player.edit {
                 it[downloadThreads] = 4
                 it[proxyHost] = "10.0.0.2"
@@ -98,12 +98,12 @@ class DeviceKeysCopyTest {
                 it[hiddenIds] = setOf("a", "b")
                 it[sponsorColor] = "red"
             }
-            flow.edit {
+            mixtube.edit {
                 it[lastUpdateCheck] = "123"
                 it[themeMode] = "DARK"
             }
 
-            val device = store(deviceFile, listOf(copy(player, flow))).data.first()
+            val device = store(deviceFile, listOf(copy(player, mixtube))).data.first()
 
             assertThat(device[downloadThreads]).isEqualTo(4)
             assertThat(device[proxyHost]).isEqualTo("10.0.0.2")
@@ -120,13 +120,13 @@ class DeviceKeysCopyTest {
     fun `the sources keep every value`() =
         runBlocking<Unit> {
             val player = store(playerFile)
-            val flow = store(flowFile)
+            val mixtube = store(mixTubeFile)
             player.edit {
                 it[downloadThreads] = 4
                 it[sponsorColor] = "red"
             }
 
-            store(deviceFile, listOf(copy(player, flow))).data.first()
+            store(deviceFile, listOf(copy(player, mixtube))).data.first()
 
             assertThat(player.data.first().asMap()).containsExactly(downloadThreads, 4, sponsorColor, "red")
         }
@@ -135,14 +135,14 @@ class DeviceKeysCopyTest {
     fun `the copy runs once, so a later change in the old file never comes back`() =
         runBlocking<Unit> {
             val player = store(playerFile)
-            val flow = store(flowFile)
+            val mixtube = store(mixTubeFile)
             player.edit { it[downloadThreads] = 4 }
-            val device = store(deviceFile, listOf(copy(player, flow)))
+            val device = store(deviceFile, listOf(copy(player, mixtube)))
             device.data.first()
             device.edit { it.remove(downloadThreads) }
             player.edit { it[downloadThreads] = 2 }
 
-            val again = copy(player, flow)
+            val again = copy(player, mixtube)
 
             assertThat(again.shouldMigrate(device.data.first())).isFalse()
             assertThat(device.data.first()[downloadThreads]).isNull()
@@ -151,7 +151,7 @@ class DeviceKeysCopyTest {
     @Test
     fun `nothing set copies nothing but still finishes`() =
         runBlocking<Unit> {
-            val device = store(deviceFile, listOf(copy(store(playerFile), store(flowFile)))).data.first()
+            val device = store(deviceFile, listOf(copy(store(playerFile), store(mixTubeFile)))).data.first()
 
             assertThat(device.asMap()).containsExactly(DeviceKeysCopy.COPIED, true)
         }

@@ -24,12 +24,12 @@ import com.pokerlanka.mixtube.innertube.pages.renderer.FeedItem
 import com.pokerlanka.mixtube.ui.components.FeedGridLayout
 import com.pokerlanka.mixtube.ui.components.PlaylistCard
 import com.pokerlanka.mixtube.ui.components.PlaylistCardLayout
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridSkeleton
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridTopPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedPagingFooter
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
 import com.pokerlanka.mixtube.ui.components.shared.card.MediaVideoCard
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardLayout
 import com.pokerlanka.mixtube.ui.components.shared.rememberFeedGridPlan
@@ -57,7 +57,7 @@ internal fun CategoryPagedGrid(
             }
 
             refresh is LoadState.Error -> {
-                FlowErrorState(
+                MixTubeErrorState(
                     error = stringResource(categoryErrorRes(refresh.error)),
                     onRetry = pagingItems::retry,
                     modifier = modifier,
@@ -65,7 +65,7 @@ internal fun CategoryPagedGrid(
             }
 
             refresh.endOfPaginationReached -> {
-                FlowEmptyState(
+                MixTubeEmptyState(
                     title = stringResource(R.string.error_no_videos_for_category),
                     modifier = modifier,
                 )
@@ -88,7 +88,7 @@ internal fun CategoryPagedGrid(
         columns = plan.cells,
         state = gridState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = plan.contentPadding(top = FeedGridTopPadding, bottom = flowBottomContentPadding()),
+        contentPadding = plan.contentPadding(top = FeedGridTopPadding, bottom = mixTubeBottomContentPadding()),
         verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
     ) {
         items(
@@ -159,7 +159,7 @@ internal fun CategoryChartGrid(
         columns = plan.cells,
         state = gridState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = plan.contentPadding(top = FeedGridTopPadding, bottom = flowBottomContentPadding()),
+        contentPadding = plan.contentPadding(top = FeedGridTopPadding, bottom = mixTubeBottomContentPadding()),
         verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
     ) {
         if (title != null) {

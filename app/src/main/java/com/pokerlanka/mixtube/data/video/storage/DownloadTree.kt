@@ -23,7 +23,7 @@ internal data class TreeFile(
     val modifiedAt: Long,
 )
 
-/** Lists picked download folders through their tree grant, which is how Flow reads them without media access. */
+/** Lists picked download folders through their tree grant, which is how MixTube reads them without media access. */
 internal object DownloadTree {
     private const val TAG = "DownloadTree"
     private const val MAX_DOCUMENTS = 20_000

@@ -54,13 +54,13 @@ fun <T> MediaQualitySelectorContent(
                 runCatching { selectedFocusRequester.requestFocus() }
             }
         }
-        FlowRowGroup {
+        MixTubeRowGroup {
             collapsed.forEachIndexed { index, option ->
-                FlowSelectionRow(
+                MixTubeSelectionRow(
                     title = option.label,
                     supportingText = option.supportingText,
                     selected = option.selected,
-                    shape = flowRowGroupShape(index, collapsed.size),
+                    shape = mixTubeRowGroupShape(index, collapsed.size),
                     onClick = { onOptionSelected(option.item) },
                     modifier = if (option.selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
                 )
@@ -86,12 +86,12 @@ fun <T> MediaQualitySelectorContent(
             runCatching { selectedFocusRequester.requestFocus() }
         }
     }
-    FlowRowGroup {
+    MixTubeRowGroup {
         if (auto != null) {
-            FlowSelectionRow(
+            MixTubeSelectionRow(
                 title = auto.label,
                 selected = auto.selected,
-                shape = flowRowGroupShape(0, rowCount),
+                shape = mixTubeRowGroupShape(0, rowCount),
                 onClick = { onOptionSelected(auto.item) },
                 modifier = if (auto.selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
             )
@@ -101,18 +101,18 @@ fun <T> MediaQualitySelectorContent(
             val codecOptions = group.filter { it.codecKey.isNotBlank() || it.codecLabel.isNotBlank() }
             if (codecOptions.isEmpty()) {
                 val option = group.first()
-                FlowSelectionRow(
+                MixTubeSelectionRow(
                     title = option.label,
                     supportingText = option.supportingText,
                     selected = option.selected,
-                    shape = flowRowGroupShape(rowIndex, rowCount),
+                    shape = mixTubeRowGroupShape(rowIndex, rowCount),
                     onClick = { onOptionSelected(option.item) },
                 )
             } else {
                 MediaQualitySelectorCodecRow(
                     qualityLabel = group.first().resolutionLabel(),
                     codecOptions = codecOptions,
-                    shape = flowRowGroupShape(rowIndex, rowCount),
+                    shape = mixTubeRowGroupShape(rowIndex, rowCount),
                     onOptionSelected = onOptionSelected,
                 )
             }
@@ -198,7 +198,7 @@ private fun <T> MediaQualitySelectorCodecRow(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             codecOptions.forEach { option ->
-                FlowFilterChip(
+                MixTubeFilterChip(
                     label = option.codecLabel.ifBlank { option.label },
                     selected = option.selected,
                     onClick = { onOptionSelected(option.item) },

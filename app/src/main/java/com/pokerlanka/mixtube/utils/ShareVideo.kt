@@ -22,7 +22,7 @@ fun youtubeWatchUrl(
 }
 
 /**
- * Opens the video in the YouTube app. A bare link comes back to Flow wherever Flow is the YouTube
+ * Opens the video in the YouTube app. A bare link comes back to MixTube wherever MixTube is the YouTube
  * link handler (#1420); without the app, the chooser offers every other app that can open it.
  */
 fun openInYouTube(

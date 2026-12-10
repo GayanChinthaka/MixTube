@@ -1,6 +1,6 @@
 package com.pokerlanka.mixtube.platform
 
-/** User-selected interface mode for the shared Flow APK. */
+/** User-selected interface mode for the shared MixTube APK. */
 enum class AppUiMode {
     AUTOMATIC,
     MOBILE,

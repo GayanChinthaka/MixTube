@@ -7,8 +7,8 @@ import com.pokerlanka.mixtube.data.local.CachedHomeVideo
 import com.pokerlanka.mixtube.data.local.HomeFeedCacheRepository
 import com.pokerlanka.mixtube.data.local.ViewHistory
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
 import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
 import com.pokerlanka.mixtube.data.stats.ViewEvent
@@ -306,7 +306,7 @@ internal class WatchSessionTracker(
         lastReportedVideoId = video.id
 
         // Engine-scope dispatch: survives ViewModel teardown.
-        FlowNeuroEngine.onVideoInteractionAsync(
+        MixTubeNeuroEngine.onVideoInteractionAsync(
             context,
             video,
             signal.type,

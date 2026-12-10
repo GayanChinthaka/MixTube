@@ -13,10 +13,10 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.notice
 import com.pokerlanka.mixtube.ui.screens.settings.index.WidgetsIndex
-import com.pokerlanka.mixtube.widget.core.FlowWidgets
+import com.pokerlanka.mixtube.widget.core.MixTubeWidgets
 import kotlinx.coroutines.launch
 
-/** Every Flow widget, each one tap from the launcher's own add-widget dialog. */
+/** Every MixTube widget, each one tap from the launcher's own add-widget dialog. */
 @Composable
 internal fun WidgetsSettingsScreen(
     onBack: (() -> Unit)?,
@@ -36,7 +36,7 @@ internal fun WidgetsSettingsScreen(
     ) {
         if (!canPin) notice("widgets.unsupported", text = { unsupported })
         group(key = "widgets.add", header = R.string.settings_widgets_add_header, footer = R.string.settings_widgets_footer) {
-            FlowWidgets.catalog.forEach { widget ->
+            MixTubeWidgets.catalog.forEach { widget ->
                 nav(
                     WidgetsIndex.entryFor(widget),
                     onClick = {

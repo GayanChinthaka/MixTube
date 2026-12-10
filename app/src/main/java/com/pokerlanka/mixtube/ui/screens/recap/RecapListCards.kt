@@ -23,9 +23,9 @@ import com.pokerlanka.mixtube.data.stats.RankedKind
 import com.pokerlanka.mixtube.data.stats.VideoRecap
 import com.pokerlanka.mixtube.data.stats.ViewFormat
 import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigator
-import com.pokerlanka.mixtube.ui.components.shared.FlowSegmentedGap
-import com.pokerlanka.mixtube.ui.components.shared.flowArtistShape
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSegmentedGap
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeArtistShape
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 import com.pokerlanka.mixtube.ui.components.stats.StatBigNumber
 import com.pokerlanka.mixtube.ui.components.stats.StatCard
 import com.pokerlanka.mixtube.ui.components.stats.StatLegendItem
@@ -63,7 +63,7 @@ private fun RankedRows(
     value: @Composable (RankedItem) -> String,
 ) {
     val navigator = LocalMediaNavigator.current
-    Column(verticalArrangement = Arrangement.spacedBy(FlowSegmentedGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MixTubeSegmentedGap)) {
         items.forEachIndexed { index, item ->
             val link = item.link()
             StatRankRow(
@@ -71,9 +71,9 @@ private fun RankedRows(
                 title = item.name.ifBlank { stringResource(R.string.recap_unnamed_item) },
                 value = value(item),
                 detail = item.detail,
-                shape = flowRowGroupShape(index, items.size),
+                shape = mixTubeRowGroupShape(index, items.size),
                 imageUrl = item.imageUrl,
-                imageShape = if (portraits) flowArtistShape() else MaterialTheme.shapes.medium,
+                imageShape = if (portraits) mixTubeArtistShape() else MaterialTheme.shapes.medium,
                 onClick = link?.let { { navigator.openLink(it) } },
             )
         }

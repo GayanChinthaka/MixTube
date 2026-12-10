@@ -1,13 +1,13 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  *
- * Flow is free software: you can redistribute it and/or modify
+ * MixTube is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3 of the License.
  *
- * This recommendation algorithm (FlowNeuroEngine) is the intellectual property
+ * This recommendation algorithm (MixTubeNeuroEngine) is the intellectual property
  * of the Flow project. Any use of this code in other projects must
  * explicitly credit "Flow Android Client" and link back to the original repository.
  */
@@ -104,7 +104,7 @@ data class UserBrain(
     /**
      * Hard suppression: video IDs that must NOT appear in ranked results.
      * Maps videoId → timestamp when suppression was applied. Entries never expire;
-     * only the oldest are dropped past FlowNeuroEngine.MAX_SUPPRESSED_VIDEOS.
+     * only the oldest are dropped past MixTubeNeuroEngine.MAX_SUPPRESSED_VIDEOS.
      */
     val suppressedVideoIds: Map<String, Long> = emptyMap(),
     /**
@@ -174,7 +174,7 @@ enum class InteractionType {
 
 // ── Persona ──
 
-enum class FlowPersona(
+enum class MixTubePersona(
     @StringRes val titleRes: Int,
     @StringRes val descriptionRes: Int,
     val icon: String,

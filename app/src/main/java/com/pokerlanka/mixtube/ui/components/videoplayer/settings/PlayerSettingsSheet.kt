@@ -24,10 +24,10 @@ import com.pokerlanka.mixtube.player.EnhancedPlayerState
 import com.pokerlanka.mixtube.player.QualityOption
 import com.pokerlanka.mixtube.ui.components.equalizer.EqQuickPanel
 import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigator
-import com.pokerlanka.mixtube.ui.components.shared.FlowBottomSheet
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeBottomSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
 import com.pokerlanka.mixtube.ui.components.shared.defaultSheetExpandedHeight
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowBottomSheetState
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubeBottomSheetState
 import com.pokerlanka.mixtube.ui.components.videoplayer.subtitle.SubtitleCustomizer
 import com.pokerlanka.mixtube.ui.components.videoplayer.subtitle.SubtitleStyle
 
@@ -77,7 +77,7 @@ fun SettingsMenuDialog(
     isTvMode: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val sheetState = rememberFlowBottomSheetState()
+    val sheetState = rememberMixTubeBottomSheetState()
     var currentPage by remember { mutableStateOf(initialPage) }
     var subtitleStyleReturnPage by remember { mutableStateOf(PlayerSettingsPage.Main) }
     val currentTitle =
@@ -110,7 +110,7 @@ fun SettingsMenuDialog(
         currentPage = initialPage
     }
 
-    FlowBottomSheet(
+    MixTubeBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
         state = sheetState,
@@ -123,7 +123,7 @@ fun SettingsMenuDialog(
         onBack = backPage?.let { page -> { currentPage = page } },
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
-            FlowSheetHeader(
+            MixTubeSheetHeader(
                 inSidePane = !enableVerticalDismiss,
                 title = currentTitle,
                 onClose = { sheetState.dismiss() },

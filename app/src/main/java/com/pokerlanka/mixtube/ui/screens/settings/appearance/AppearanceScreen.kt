@@ -38,9 +38,9 @@ import com.pokerlanka.mixtube.ui.components.settings.choice
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.settings.toggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.screens.settings.index.AppearanceIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.NewSettingsPolicy
@@ -49,7 +49,7 @@ import com.pokerlanka.mixtube.ui.theme.ThemeCatalog
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 
-/** Everything about how Flow looks: theme, icon, layout, and the sub-pages for finer control. */
+/** Everything about how MixTube looks: theme, icon, layout, and the sub-pages for finer control. */
 @Composable
 internal fun AppearanceScreen(
     onBack: (() -> Unit)?,
@@ -94,8 +94,8 @@ internal fun AppearanceScreen(
     val interfaceSummary = stringResource(interfaceModeLabel(interfaceMode))
     val viewModeOptions =
         listOf(
-            FlowToggleOption(HomeViewMode.GRID, stringResource(R.string.content_settings_layout_grid), Icons.Outlined.GridView),
-            FlowToggleOption(
+            MixTubeToggleOption(HomeViewMode.GRID, stringResource(R.string.content_settings_layout_grid), Icons.Outlined.GridView),
+            MixTubeToggleOption(
                 HomeViewMode.LIST,
                 stringResource(R.string.content_settings_layout_list),
                 Icons.AutoMirrored.Outlined.ViewList,
@@ -103,15 +103,15 @@ internal fun AppearanceScreen(
         )
     val columnOptions =
         HomeFeedColumns.entries.map { columns ->
-            FlowToggleOption(
+            MixTubeToggleOption(
                 columns,
                 columns.fixedCount?.toString() ?: stringResource(R.string.content_settings_home_columns_auto),
             )
         }
     val cardStyleOptions =
         listOf(
-            FlowToggleOption(VideoCardStyle.ROUNDED, stringResource(R.string.settings_video_card_style_rounded)),
-            FlowToggleOption(VideoCardStyle.FULL_WIDTH, stringResource(R.string.settings_video_card_style_full_width)),
+            MixTubeToggleOption(VideoCardStyle.ROUNDED, stringResource(R.string.settings_video_card_style_rounded)),
+            MixTubeToggleOption(VideoCardStyle.FULL_WIDTH, stringResource(R.string.settings_video_card_style_full_width)),
         )
 
     SettingsPage(
@@ -209,9 +209,9 @@ internal fun AppearanceScreen(
 
     if (showNewSettingsDialog) {
         val days by viewModel.newSettingsDays.collectAsStateWithLifecycle()
-        FlowChoiceDialog(
+        MixTubeChoiceDialog(
             title = stringResource(R.string.settings_highlight_new_days_title),
-            options = NewSettingsPolicy.DAY_OPTIONS.map { FlowChoice(it, newSettingsDaysLabel(it)) },
+            options = NewSettingsPolicy.DAY_OPTIONS.map { MixTubeChoice(it, newSettingsDaysLabel(it)) },
             selected = days,
             onSelect = viewModel::setNewSettingsDays,
             onDismiss = { showNewSettingsDialog = false },
@@ -219,11 +219,11 @@ internal fun AppearanceScreen(
     }
 
     if (showInterfaceDialog) {
-        FlowChoiceDialog(
+        MixTubeChoiceDialog(
             title = stringResource(R.string.interface_mode_title),
             options =
                 AppUiMode.entries.map { mode ->
-                    FlowChoice(mode, stringResource(interfaceModeLabel(mode)), stringResource(interfaceModeSummary(mode)))
+                    MixTubeChoice(mode, stringResource(interfaceModeLabel(mode)), stringResource(interfaceModeSummary(mode)))
                 },
             selected = interfaceMode,
             onSelect = viewModel::setInterfaceMode,

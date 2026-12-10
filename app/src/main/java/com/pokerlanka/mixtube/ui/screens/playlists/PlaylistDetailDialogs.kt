@@ -21,8 +21,8 @@ import com.pokerlanka.mixtube.data.model.PlaylistInfo
 import com.pokerlanka.mixtube.ui.components.shared.CollectionEditDialog
 import com.pokerlanka.mixtube.ui.components.shared.CollectionTarget
 import com.pokerlanka.mixtube.ui.components.shared.DeleteCollectionDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
 import com.pokerlanka.mixtube.ui.components.shared.MergeIntoCollectionSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
 
 /** The dialog or sheet the playlist page has open, if any. */
 internal sealed interface PlaylistDialog {
@@ -111,7 +111,7 @@ internal fun PlaylistDetailDialogs(
 
         is PlaylistDialog.RemoveSelected -> {
             val count = dialog.ids.size
-            FlowAlertDialog(
+            MixTubeAlertDialog(
                 onDismissRequest = onDismiss,
                 icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                 title = { Text(pluralStringResource(R.plurals.remove_selected_videos_title, count, count)) },

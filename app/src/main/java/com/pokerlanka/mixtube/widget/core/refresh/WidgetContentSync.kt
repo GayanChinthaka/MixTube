@@ -41,7 +41,7 @@ private val Context.widgetContentStore by safePreferencesDataStore(name = "widge
  * Re-renders a content widget when what it draws has changed, and only while one is placed.
  *
  * The last signature each kind was rendered with is persisted, for the same reason the theme's is
- * ([com.pokerlanka.mixtube.widget.core.FlowWidgets]): a process start must not re-render every placed
+ * ([com.pokerlanka.mixtube.widget.core.MixTubeWidgets]): a process start must not re-render every placed
  * widget for nothing, since each render holds a Glance session that taxes the app's frames.
  */
 @Singleton

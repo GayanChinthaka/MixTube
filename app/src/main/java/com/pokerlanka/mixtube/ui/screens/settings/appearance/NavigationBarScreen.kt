@@ -26,15 +26,15 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.NavBarLabels
 import com.pokerlanka.mixtube.data.local.NavBarScroll
 import com.pokerlanka.mixtube.data.local.NavBarStyle
-import com.pokerlanka.mixtube.ui.components.layout.navigation.resolveDefaultFlowTab
-import com.pokerlanka.mixtube.ui.components.layout.navigation.visibleFlowTabs
+import com.pokerlanka.mixtube.ui.components.layout.navigation.resolveDefaultMixTubeTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.visibleMixTubeTabs
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.settings.toggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.screens.settings.index.NavigationBarIndex
 
-/** Which tabs the navigation bar shows, in what order, and which one Flow opens on. */
+/** Which tabs the navigation bar shows, in what order, and which one MixTube opens on. */
 @Composable
 internal fun NavigationBarScreen(
     onBack: (() -> Unit)?,
@@ -56,25 +56,25 @@ internal fun NavigationBarScreen(
     val defaultIndex by viewModel.defaultNavTabIndex.collectAsStateWithLifecycle()
 
     val effectiveVisibility = visibility.copy(shorts = visibility.shorts && shortsContent)
-    val visibleTabs = visibleFlowTabs(order, effectiveVisibility)
-    val defaultTab = resolveDefaultFlowTab(defaultIndex, order, effectiveVisibility)
+    val visibleTabs = visibleMixTubeTabs(order, effectiveVisibility)
+    val defaultTab = resolveDefaultMixTubeTab(defaultIndex, order, effectiveVisibility)
     val shortsHiddenSummary = stringResource(R.string.settings_shorts_tab_disabled_summary)
     val styleOptions =
         listOf(
-            FlowToggleOption(NavBarStyle.STANDARD, stringResource(R.string.settings_nav_style_standard)),
-            FlowToggleOption(NavBarStyle.FLOATING, stringResource(R.string.settings_nav_style_floating)),
+            MixTubeToggleOption(NavBarStyle.STANDARD, stringResource(R.string.settings_nav_style_standard)),
+            MixTubeToggleOption(NavBarStyle.FLOATING, stringResource(R.string.settings_nav_style_floating)),
         )
     val labelOptions =
         listOf(
-            FlowToggleOption(NavBarLabels.ALWAYS, stringResource(R.string.settings_nav_labels_always)),
-            FlowToggleOption(NavBarLabels.SELECTED, stringResource(R.string.settings_nav_labels_selected)),
-            FlowToggleOption(NavBarLabels.NEVER, stringResource(R.string.settings_nav_labels_never)),
+            MixTubeToggleOption(NavBarLabels.ALWAYS, stringResource(R.string.settings_nav_labels_always)),
+            MixTubeToggleOption(NavBarLabels.SELECTED, stringResource(R.string.settings_nav_labels_selected)),
+            MixTubeToggleOption(NavBarLabels.NEVER, stringResource(R.string.settings_nav_labels_never)),
         )
 
     val scrollOptions =
         listOf(
-            FlowToggleOption(NavBarScroll.HIDE, stringResource(R.string.settings_nav_scroll_hide)),
-            FlowToggleOption(NavBarScroll.SHRINK, stringResource(R.string.settings_nav_scroll_shrink)),
+            MixTubeToggleOption(NavBarScroll.HIDE, stringResource(R.string.settings_nav_scroll_hide)),
+            MixTubeToggleOption(NavBarScroll.SHRINK, stringResource(R.string.settings_nav_scroll_shrink)),
         )
 
     SettingsPage(

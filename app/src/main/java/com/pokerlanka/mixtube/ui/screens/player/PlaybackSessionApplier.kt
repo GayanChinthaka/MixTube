@@ -7,8 +7,8 @@ import com.pokerlanka.mixtube.data.local.ViewHistory
 import com.pokerlanka.mixtube.data.localmedia.LocalSubtitles
 import com.pokerlanka.mixtube.data.model.SponsorBlockSegment
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.SponsorBlockRepository
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
 import com.pokerlanka.mixtube.data.video.OfflineSubtitleStore
@@ -197,7 +197,7 @@ internal class PlaybackSessionApplier(
     private fun recordWatchClick(video: Video) {
         scope.launch(ioDispatcher) {
             try {
-                FlowNeuroEngine.onVideoInteraction(context, video, InteractionType.CLICK)
+                MixTubeNeuroEngine.onVideoInteraction(context, video, InteractionType.CLICK)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to record interaction", e)
             }

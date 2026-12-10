@@ -72,7 +72,7 @@ class CommentUiTest {
     ) {
         rule.setContent {
             MaterialTheme {
-                FlowCommentItem(
+                MixTubeCommentItem(
                     comment = comment,
                     onSeekMs = onSeekMs,
                     onLoadReplies = {},

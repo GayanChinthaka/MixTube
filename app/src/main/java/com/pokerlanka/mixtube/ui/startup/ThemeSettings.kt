@@ -10,8 +10,8 @@ import com.pokerlanka.mixtube.ui.components.shared.LocalClassicLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.LocalMarqueeEnabled
 import com.pokerlanka.mixtube.ui.components.shared.LocalSkeletonGradientEnabled
 import com.pokerlanka.mixtube.ui.theme.CustomTheme
-import com.pokerlanka.mixtube.ui.theme.FlowFontFamily
-import com.pokerlanka.mixtube.ui.theme.FlowTheme
+import com.pokerlanka.mixtube.ui.theme.MixTubeFontFamily
+import com.pokerlanka.mixtube.ui.theme.MixTubeTheme
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +26,7 @@ data class ThemeSettings(
     val systemLightThemeMode: ThemeMode = ThemeMode.DARK,
     val systemDarkThemeMode: ThemeMode = ThemeMode.DARK,
     val systemDarkThemeVariant: ThemeVariant = ThemeVariant.DARK,
-    val fontFamily: FontFamily = FlowFontFamily,
+    val fontFamily: FontFamily = MixTubeFontFamily,
     val skeletonGradient: Boolean = false,
     val marqueeEnabled: Boolean = true,
     val classicLoadingIndicator: Boolean = false,
@@ -42,10 +42,10 @@ fun LocalDataManager.themeSettings(fonts: AppFontPreferences): Flow<ThemeSetting
         .combine(classicLoadingIndicator) { settings, classic -> settings.copy(classicLoadingIndicator = classic) }
 
 @Composable
-fun FlowTheme(
+fun MixTubeTheme(
     settings: ThemeSettings,
     content: @Composable () -> Unit,
-) = FlowTheme(
+) = MixTubeTheme(
     themeMode = settings.themeMode,
     themeVariant = settings.themeVariant,
     customTheme = settings.customTheme,

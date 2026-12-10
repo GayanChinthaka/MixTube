@@ -1,76 +1,76 @@
 {
- "responseContext": {},
- "actions": [
-  {
-   "clickTrackingParams": "x",
-   "openPopupAction": {
-    "popup": {
-     "multiPageMenuRenderer": {
-      "header": {
-       "activeAccountHeaderRenderer": {
-        "accountName": {
-         "simpleText": "Flow Tester"
-        },
-        "accountPhoto": {
-         "thumbnails": [
-          {
-           "url": "https://yt3.ggpht.com/avatar=s88-c-k-c0x00ffffff-no-rj",
-           "width": 88,
-           "height": 88
-          },
-          {
-           "url": "https://yt3.ggpht.com/avatar=s176-c-k-c0x00ffffff-no-rj",
-           "width": 176,
-           "height": 176
-          }
-         ]
-        },
-        "settingsEndpoint": {
-         "applicationSettingsEndpoint": {}
-        },
-        "manageAccountTitle": {
-         "runs": [
-          {
-           "text": "View your channel"
-          }
-         ]
-        },
-        "channelHandle": {
-         "runs": [
-          {
-           "text": "@flowtester"
-          }
-         ]
-        },
-        "email": {
-         "simpleText": "flow.tester@example.com"
-        }
-       }
-      },
-      "sections": [
-       {
-        "multiPageMenuSectionRenderer": {
-         "items": [
-          {
-           "compactLinkRenderer": {
-            "title": {
-             "runs": [
-              {
-               "text": "Sign out"
-              }
-             ]
+    "responseContext": {},
+    "actions": [
+        {
+            "clickTrackingParams": "x",
+            "openPopupAction": {
+                "popup": {
+                    "multiPageMenuRenderer": {
+                        "header": {
+                            "activeAccountHeaderRenderer": {
+                                "accountName": {
+                                    "simpleText": "MixTube Tester"
+                                },
+                                "accountPhoto": {
+                                    "thumbnails": [
+                                        {
+                                            "url": "https://yt3.ggpht.com/avatar=s88-c-k-c0x00ffffff-no-rj",
+                                            "width": 88,
+                                            "height": 88
+                                        },
+                                        {
+                                            "url": "https://yt3.ggpht.com/avatar=s176-c-k-c0x00ffffff-no-rj",
+                                            "width": 176,
+                                            "height": 176
+                                        }
+                                    ]
+                                },
+                                "settingsEndpoint": {
+                                    "applicationSettingsEndpoint": {}
+                                },
+                                "manageAccountTitle": {
+                                    "runs": [
+                                        {
+                                            "text": "View your channel"
+                                        }
+                                    ]
+                                },
+                                "channelHandle": {
+                                    "runs": [
+                                        {
+                                            "text": "@flowtester"
+                                        }
+                                    ]
+                                },
+                                "email": {
+                                    "simpleText": "mixtube.tester@example.com"
+                                }
+                            }
+                        },
+                        "sections": [
+                            {
+                                "multiPageMenuSectionRenderer": {
+                                    "items": [
+                                        {
+                                            "compactLinkRenderer": {
+                                                "title": {
+                                                    "runs": [
+                                                        {
+                                                            "text": "Sign out"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "style": "MULTI_PAGE_MENU_STYLE_TYPE_ACCOUNT"
+                    }
+                },
+                "popupType": "DROPDOWN"
             }
-           }
-          }
-         ]
         }
-       }
-      ],
-      "style": "MULTI_PAGE_MENU_STYLE_TYPE_ACCOUNT"
-     }
-    },
-    "popupType": "DROPDOWN"
-   }
-  }
- ]
+    ]
 }

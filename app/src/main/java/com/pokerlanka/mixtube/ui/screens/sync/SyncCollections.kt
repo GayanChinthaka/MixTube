@@ -23,7 +23,7 @@ internal val COLLECTION_KEYS =
         SyncCollection.SUBSCRIBED_CHANNELS,
         SyncCollection.SUBSCRIPTIONS,
         SyncCollection.SETTINGS,
-        SyncCollection.FLOW_NEURO_BRAIN,
+        SyncCollection.MIXTUBE_NEURO_BRAIN,
     )
 
 @Composable
@@ -35,7 +35,7 @@ internal fun collectionLabel(key: String): String =
         SyncCollection.SUBSCRIBED_CHANNELS -> stringResource(R.string.sync_collection_subscriptions)
         SyncCollection.SUBSCRIPTIONS -> stringResource(R.string.sync_collection_subscription_groups)
         SyncCollection.SETTINGS -> stringResource(R.string.sync_collection_settings)
-        SyncCollection.FLOW_NEURO_BRAIN -> stringResource(R.string.sync_collection_recommendation_profile)
+        SyncCollection.MIXTUBE_NEURO_BRAIN -> stringResource(R.string.sync_collection_recommendation_profile)
         else -> key
     }
 
@@ -49,7 +49,7 @@ internal fun collectionDescription(key: String): String? =
         SyncCollection.SUBSCRIBED_CHANNELS -> stringResource(R.string.sync_collection_subscriptions_body)
         SyncCollection.SUBSCRIPTIONS -> stringResource(R.string.sync_collection_subscription_groups_body)
         SyncCollection.SETTINGS -> stringResource(R.string.sync_collection_settings_body)
-        SyncCollection.FLOW_NEURO_BRAIN -> stringResource(R.string.sync_collection_recommendation_profile_body)
+        SyncCollection.MIXTUBE_NEURO_BRAIN -> stringResource(R.string.sync_collection_recommendation_profile_body)
         else -> null
     }
 

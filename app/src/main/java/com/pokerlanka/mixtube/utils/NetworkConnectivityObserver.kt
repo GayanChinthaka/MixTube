@@ -112,7 +112,7 @@ class NetworkConnectivityObserver(
     }
 
     /**
-     * Get network connectivity as a Flow for reactive observation.
+     * Get network connectivity as a MixTube for reactive observation.
      */
     fun observeConnectivity(): Flow<Boolean> =
         callbackFlow {

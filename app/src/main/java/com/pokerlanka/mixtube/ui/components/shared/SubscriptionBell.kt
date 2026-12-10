@@ -37,10 +37,10 @@ private const val BELL_SUBSCRIPTION_TIMEOUT_MS = 5_000L
 
 /** Why a bell that is on cannot deliver anything. */
 internal enum class BellAlertBlock {
-    /** The system blocks Flow's notifications, or the Android 13 permission was never granted. */
+    /** The system blocks MixTube's notifications, or the Android 13 permission was never granted. */
     System,
 
-    /** Flow's own Notifications or New videos switch is off. */
+    /** MixTube's own Notifications or New videos switch is off. */
     App,
 }
 

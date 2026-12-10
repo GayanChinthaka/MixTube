@@ -23,7 +23,7 @@ import com.pokerlanka.mixtube.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.mixtube.data.local.AppFontPreferences
 import com.pokerlanka.mixtube.data.local.LocalDataManager
 import com.pokerlanka.mixtube.data.local.WatchProgressStore
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.DeArrowRepository
 import com.pokerlanka.mixtube.data.repository.OriginalTitleRepository
 import com.pokerlanka.mixtube.data.translation.TextTranslator
@@ -42,12 +42,12 @@ import com.pokerlanka.mixtube.ui.IncomingLinks
 import com.pokerlanka.mixtube.ui.components.shared.HardwareKeyboardState
 import com.pokerlanka.mixtube.ui.components.shared.LocalHardwareKeyboard
 import com.pokerlanka.mixtube.ui.components.shared.LocalTextTranslator
-import com.pokerlanka.mixtube.ui.startup.FlowRoot
+import com.pokerlanka.mixtube.ui.startup.MixTubeRoot
 import com.pokerlanka.mixtube.ui.startup.SplashController
 import com.pokerlanka.mixtube.ui.startup.ThemeSettings
 import com.pokerlanka.mixtube.ui.startup.themeSettings
 import com.pokerlanka.mixtube.utils.AppLanguageManager
-import com.pokerlanka.mixtube.utils.FlowCrashHandler
+import com.pokerlanka.mixtube.utils.MixTubeCrashHandler
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun videoLifecycleLog(message: String) {
-        Log.w("FlowVideoLifecycle", "$message | ${lifecyclePlaybackSnapshot()}")
+        Log.w("MixTubeVideoLifecycle", "$message | ${lifecyclePlaybackSnapshot()}")
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -177,13 +177,13 @@ class MainActivity : ComponentActivity() {
 
         // Initialize Neuro Engine (Recommendation System)
         lifecycleScope.launch(Dispatchers.IO) {
-            FlowNeuroEngine.initialize(applicationContext)
+            MixTubeNeuroEngine.initialize(applicationContext)
         }
 
         val dataManager = LocalDataManager(applicationContext)
 
         lifecycleScope.launch {
-            com.pokerlanka.mixtube.widget.core.FlowWidgets
+            com.pokerlanka.mixtube.widget.core.MixTubeWidgets
                 .observeThemeChanges(applicationContext)
         }
         lifecycleScope.launch(Dispatchers.Default) { widgetContentSync.get().startIfPlaced() }
@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(LocalHardwareKeyboard provides hardwareKeyboard, LocalTextTranslator provides textTranslator) {
-                FlowRoot(
+                MixTubeRoot(
                     storedTheme = storedTheme,
                     links = links,
                     splashController = splashController,
@@ -328,7 +328,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        FlowCrashHandler.recordPhase("activity", "onResume pip=$isInPictureInPictureMode")
+        MixTubeCrashHandler.recordPhase("activity", "onResume pip=$isInPictureInPictureMode")
         videoLifecycleLog("onResume")
         // GlobalPlayerState outlives this Activity, so an instance destroyed straight out of PiP
         // without an onPictureInPictureModeChanged(false) would leave the flag latched true for
@@ -383,7 +383,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        FlowCrashHandler.recordPhase(
+        MixTubeCrashHandler.recordPhase(
             "activity",
             "onStop pip=$isInPictureInPictureMode " +
                 "backgroundPlay=${lifecyclePlaybackPreferences.settings.backgroundPlayEnabled} " +
@@ -421,7 +421,7 @@ class MainActivity : ComponentActivity() {
         if (cachedAppUiRoot == AppUiRoot.TV) return
         val explicitBackgroundPlaybackActive =
             GlobalPlayerState.isExplicitBackgroundPlaybackActive.value
-        FlowCrashHandler.recordPhase(
+        MixTubeCrashHandler.recordPhase(
             "activity",
             "onUserLeaveHint autoPip=${lifecyclePlaybackPreferences.settings.autoPipEnabled} " +
                 "explicitBackground=$explicitBackgroundPlaybackActive",
@@ -470,7 +470,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        FlowCrashHandler.recordPhase("memory", "MainActivity.onTrimMemory level=$level")
+        MixTubeCrashHandler.recordPhase("memory", "MainActivity.onTrimMemory level=$level")
         videoPlayerManager.get().handleMemoryPressure(
             trimLevel = level,
             videoVisible = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || isInPictureInPictureMode,
@@ -509,7 +509,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handOffVideoPlaybackToBackground() {
-        FlowCrashHandler.recordPhase("background-handoff", "handOffVideoPlaybackToBackground")
+        MixTubeCrashHandler.recordPhase("background-handoff", "handOffVideoPlaybackToBackground")
         videoLifecycleLog("handOffVideoPlaybackToBackground")
         val playerManager =
             com.pokerlanka.mixtube.player.EnhancedPlayerManager
@@ -531,7 +531,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleBackgroundPlaybackOnStop() {
-        FlowCrashHandler.recordPhase("background-handoff", "handleBackgroundPlaybackOnStop")
+        MixTubeCrashHandler.recordPhase("background-handoff", "handleBackgroundPlaybackOnStop")
         videoLifecycleLog("handleBackgroundPlaybackOnStop")
         val playerManager =
             com.pokerlanka.mixtube.player.EnhancedPlayerManager

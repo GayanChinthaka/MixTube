@@ -35,7 +35,7 @@ internal fun LinkedDevicesSection(
     LaunchedEffect(state.linked, state.lastSync?.atMs) { if (state.linked) viewModel.refreshDevices() }
     // Devices asking to join with the admin token show up while this screen is open.
     LaunchedEffect(state.linked, state.storeUrl) {
-        // Only a Flow server takes join requests.
+        // Only a MixTube server takes join requests.
         while (state.storeUrl?.let { it != LAN_STORE && !it.startsWith(WEBDAV_STORE) } == true) {
             viewModel.refreshRequests()
             delay(REQUEST_POLL_MS)

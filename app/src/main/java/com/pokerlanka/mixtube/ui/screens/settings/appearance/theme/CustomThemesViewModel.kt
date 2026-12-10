@@ -7,7 +7,7 @@ import com.pokerlanka.mixtube.data.local.CustomThemeCodec
 import com.pokerlanka.mixtube.data.local.LocalDataManager
 import com.pokerlanka.mixtube.ui.screens.settings.SettingsViewModel
 import com.pokerlanka.mixtube.ui.theme.CustomTheme
-import com.pokerlanka.mixtube.ui.theme.FlowPalettes
+import com.pokerlanka.mixtube.ui.theme.MixTubePalettes
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -72,7 +72,7 @@ class CustomThemesViewModel
                 _message.value = CustomThemeMessage.LimitReached
                 return null
             }
-            val theme = CustomTheme.from(newId(), name, FlowPalettes.forMode(base))
+            val theme = CustomTheme.from(newId(), name, MixTubePalettes.forMode(base))
             write { dataManager.saveCustomTheme(theme) }
             return theme.id
         }

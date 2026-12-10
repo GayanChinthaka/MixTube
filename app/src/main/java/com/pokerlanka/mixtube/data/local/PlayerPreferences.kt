@@ -378,8 +378,8 @@ class PlayerPreferences(
         // Newest-first, newline-delimited so the list can be trimmed to a bounded size.
         val HIDE_UNPLAYABLE_SUBSCRIPTIONS = booleanPreferencesKey("hide_unplayable_subscriptions")
 
-        // Deep Flow (Incognito / No-Engine) mode
-        val DEEP_FLOW_ACTIVE = booleanPreferencesKey("deep_flow_active")
+        // Incognito (Incognito / No-Engine) mode
+        val INCOGNITO_MODE_ACTIVE = booleanPreferencesKey("deep_flow_active")
 
         // Home subscription feed rotation cursor
         val HOME_SUBS_ROTATION_CURSOR = intPreferencesKey("home_subs_rotation_cursor")
@@ -912,7 +912,7 @@ class PlayerPreferences(
         }
     }
 
-    // Flow for reading the stored SB User ID (may be null)
+    // MixTube for reading the stored SB User ID (may be null)
     val sbUserId: Flow<String?> =
         context.playerPreferencesDataStore.data
             .map { prefs -> prefs[Keys.SB_USER_ID]?.takeIf { it.isNotBlank() } }
@@ -1846,7 +1846,7 @@ class PlayerPreferences(
         }
     }
 
-    /** Whether swiping Flow away from recent apps leaves a playing video or song going (#1468). */
+    /** Whether swiping MixTube away from recent apps leaves a playing video or song going (#1468). */
     val keepPlayingAfterSwipe: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
@@ -2170,7 +2170,7 @@ class PlayerPreferences(
         }
     }
 
-    /** The custom list source as entered, URL then public key; both null means Flow's own mirror. */
+    /** The custom list source as entered, URL then public key; both null means MixTube's own mirror. */
     val aiListSource: Flow<Pair<String?, String?>> =
         context.devicePreferencesDataStore.data
             .map { preferences -> preferences[DeviceKeys.AI_LIST_SOURCE_URL] to preferences[DeviceKeys.AI_LIST_SOURCE_KEY] }
@@ -3290,7 +3290,7 @@ class PlayerPreferences(
         }
     }
 
-    /** What a video link shared to Flow from another app does; links tapped elsewhere always play. */
+    /** What a video link shared to MixTube from another app does; links tapped elsewhere always play. */
     val sharedLinkAction: Flow<SharedLinkAction> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
@@ -4169,24 +4169,24 @@ class PlayerPreferences(
         }
     }
 
-    // DEEP FLOW (INCOGNITO / NO-ENGINE) MODE
+    // INCOGNITO ( / NO-ENGINE) MODE
 
-    val deepFlowActive: Flow<Boolean> =
+    val incognitoModeActive: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.DEEP_FLOW_ACTIVE] ?: false }
+            .map { preferences -> preferences[Keys.INCOGNITO_MODE_ACTIVE] ?: false }
 
-    suspend fun setDeepFlowActive(enabled: Boolean) {
+    suspend fun setIncognitoModeActive(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.DEEP_FLOW_ACTIVE] = enabled
+            preferences[Keys.INCOGNITO_MODE_ACTIVE] = enabled
         }
     }
 
     /** Whether a watch may be written to history: paused history and Incognito both stop it. */
-    suspend fun isWatchHistorySavingBlocked(): Boolean = watchHistoryPaused.first() || isDeepFlowCurrentlyActive()
+    suspend fun isWatchHistorySavingBlocked(): Boolean = watchHistoryPaused.first() || isIncognitoModeCurrentlyActive()
 
     /** This device's own Incognito switch, or Incognito asked for by a linked device that drives this one. */
-    suspend fun isDeepFlowCurrentlyActive(): Boolean =
-        RemoteIncognito.isActive || (context.playerPreferencesDataStore.data.first()[Keys.DEEP_FLOW_ACTIVE] ?: false)
+    suspend fun isIncognitoModeCurrentlyActive(): Boolean =
+        RemoteIncognito.isActive || (context.playerPreferencesDataStore.data.first()[Keys.INCOGNITO_MODE_ACTIVE] ?: false)
 
     suspend fun getExportData(): SettingsBackup {
         val device =

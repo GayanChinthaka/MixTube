@@ -29,9 +29,9 @@ import com.pokerlanka.mixtube.notification.BackgroundWorkPolicy
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
 import com.pokerlanka.mixtube.ui.screens.settings.index.NotificationsIndex
 
 private val IntervalOptions =
@@ -46,7 +46,7 @@ private val IntervalOptions =
         1440 to R.string.notif_interval_24h,
     )
 
-/** The background feed check, which kinds of alert Flow may post, and the system channel settings. */
+/** The background feed check, which kinds of alert MixTube may post, and the system channel settings. */
 @Composable
 internal fun NotificationSettingsScreen(
     onBack: (() -> Unit)?,
@@ -93,7 +93,7 @@ internal fun NotificationSettingsScreen(
             )
             if (enabled && !backgroundAllowed) {
                 row("notifications.restricted") { shape ->
-                    FlowNavRow(
+                    MixTubeNavRow(
                         title = restrictedTitle,
                         supportingText = restrictedBody,
                         leadingIcon = Icons.Outlined.BatteryAlert,
@@ -173,10 +173,10 @@ internal fun NotificationSettingsScreen(
     }
 
     if (showIntervalDialog) {
-        FlowChoiceDialog(
+        MixTubeChoiceDialog(
             title = stringResource(R.string.notif_check_interval_dialog_title),
             description = stringResource(R.string.notif_check_interval_dialog_body),
-            options = IntervalOptions.map { (minutes, label) -> FlowChoice(minutes, stringResource(label)) },
+            options = IntervalOptions.map { (minutes, label) -> MixTubeChoice(minutes, stringResource(label)) },
             selected = interval,
             onSelect = viewModel::setInterval,
             onDismiss = { showIntervalDialog = false },

@@ -38,8 +38,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.ui.TabScrollEventBus
-import com.pokerlanka.mixtube.ui.components.layout.FlowBottomInsets
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.MixTubeBottomInsets
 import com.pokerlanka.mixtube.ui.components.shared.MediaMiniBarDefaults
 import com.pokerlanka.mixtube.ui.screens.home.HomeViewModel
 import com.pokerlanka.mixtube.ui.screens.playon.LocalPlayOn
@@ -87,7 +87,7 @@ fun TvShell(
     // Phone pages pad their ends by these insets; the TV shell has no bar or mini player under them.
     val bottomInsets =
         remember(dimens) {
-            FlowBottomInsets(
+            MixTubeBottomInsets(
                 systemInset = mutableStateOf(0.dp),
                 barHeight = mutableStateOf(0.dp),
                 barShown = mutableStateOf(false),
@@ -194,7 +194,7 @@ fun TvShell(
                     .focusRestorer()
                     .focusGroup(),
         ) {
-            CompositionLocalProvider(LocalFlowBottomInsets provides bottomInsets) {
+            CompositionLocalProvider(LocalMixTubeBottomInsets provides bottomInsets) {
                 TvNavHost(
                     navController = navController,
                     startRoute = navigation.startTab.route,

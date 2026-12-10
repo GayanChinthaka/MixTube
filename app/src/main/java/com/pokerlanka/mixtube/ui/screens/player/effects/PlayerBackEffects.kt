@@ -78,8 +78,8 @@ internal fun PlayerBackEffects(
             playerSheetState.collapse()
         } catch (e: CancellationException) {
             playerSheetState.expand()
-            // Returning normally from here, before the flow was collected, makes activity-compose
-            // throw "You must collect the progress flow" (#1307).
+            // Returning normally from here, before the mixtube was collected, makes activity-compose
+            // throw "You must collect the progress mixtube" (#1307).
             throw e
         } finally {
             backScrubInFlight = false

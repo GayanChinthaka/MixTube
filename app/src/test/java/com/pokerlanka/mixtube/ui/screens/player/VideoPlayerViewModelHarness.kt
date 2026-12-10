@@ -15,7 +15,7 @@ import com.pokerlanka.mixtube.data.local.ViewHistory
 import com.pokerlanka.mixtube.data.local.entity.WatchHistoryEntity
 import com.pokerlanka.mixtube.data.localmedia.LocalSubtitles
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.LiveChatRepository
 import com.pokerlanka.mixtube.data.repository.SponsorBlockRepository
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
@@ -48,7 +48,7 @@ import kotlinx.coroutines.test.TestDispatcher
 
 /**
  * Characterisation harness for [VideoPlayerViewModel]: every constructor dependency is a relaxed
- * mock, every static object the ViewModel reaches is a mockk object spy, and every flow the init
+ * mock, every static object the ViewModel reaches is a mockk object spy, and every mixtube the init
  * block collects is backed by a real [MutableStateFlow]/[MutableSharedFlow] so tests can drive it.
  *
  * The defaults describe a healthy, online, empty device: no downloads, no restored session, no
@@ -134,9 +134,9 @@ internal class VideoPlayerViewModelHarness(
         mockkObject(PlayerDiagnostics)
         every { PlayerDiagnostics.logWarning(any(), any()) } just Runs
 
-        mockkObject(FlowNeuroEngine.Companion)
-        coEvery { FlowNeuroEngine.onVideoInteraction(any<Context>(), any(), any(), any()) } just Runs
-        every { FlowNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
+        mockkObject(MixTubeNeuroEngine.Companion)
+        coEvery { MixTubeNeuroEngine.onVideoInteraction(any<Context>(), any(), any(), any()) } just Runs
+        every { MixTubeNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) } just Runs
 
         every { context.applicationContext } returns context
         every { context.getString(any()) } answers { "res:${firstArg<Int>()}" }

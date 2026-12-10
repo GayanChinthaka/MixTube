@@ -19,7 +19,7 @@ sealed class Code(
     val lan: List<LanEndpoint>,
 ) {
     /**
-     * A member's code, which a new device answers: where its group lives (a Flow server or WebDAV
+     * A member's code, which a new device answers: where its group lives (a MixTube server or WebDAV
      * folder, null for a LAN group), and LAN addresses to try first.
      */
     class Member(
@@ -43,7 +43,7 @@ sealed class Code(
     internal val commitment: ByteArray get() = key(qr.c)
 }
 
-/** Reads a FLOW-SYNC/2 code; FLOW-SYNC/1 codes and stores other than a Flow server or WebDAV are refused. */
+/** Reads a FLOW-SYNC/2 code; FLOW-SYNC/1 codes and stores other than a MixTube server or WebDAV are refused. */
 fun readCode(text: String): Code {
     val qr =
         try {

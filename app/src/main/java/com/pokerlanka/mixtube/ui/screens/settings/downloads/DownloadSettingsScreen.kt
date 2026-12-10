@@ -64,9 +64,9 @@ import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.slider
 import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.settings.toggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.DownloadsIndex
 import com.pokerlanka.mixtube.ui.screens.settings.quality.MusicQualities
@@ -156,8 +156,8 @@ internal fun DownloadSettingsScreen(
         stringResource(if (access.allFiles) R.string.files_access_granted_subtitle else R.string.files_access_denied_subtitle)
     val menuStyles =
         listOf(
-            FlowToggleOption(DownloadDialogStyle.FULL, stringResource(R.string.download_menu_style_classic)),
-            FlowToggleOption(DownloadDialogStyle.COMPACT, stringResource(R.string.download_menu_style_compact)),
+            MixTubeToggleOption(DownloadDialogStyle.FULL, stringResource(R.string.download_menu_style_classic)),
+            MixTubeToggleOption(DownloadDialogStyle.COMPACT, stringResource(R.string.download_menu_style_compact)),
         )
 
     SettingsPage(
@@ -285,9 +285,9 @@ internal fun DownloadSettingsScreen(
 
     when (picker) {
         DownloadPicker.QUALITY -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.settings_quick_download_quality),
-                options = VideoQualities.drop(1).map { FlowChoice(it, stringResource(videoQualityLabel(it))) },
+                options = VideoQualities.drop(1).map { MixTubeChoice(it, stringResource(videoQualityLabel(it))) },
                 selected = quickQuality,
                 onSelect = viewModel::setQuickQuality,
                 onDismiss = { picker = null },
@@ -295,11 +295,11 @@ internal fun DownloadSettingsScreen(
         }
 
         DownloadPicker.CODEC -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.default_download_codec_label),
                 options =
                     VideoCodec.entries.map { codecOption ->
-                        FlowChoice(
+                        MixTubeChoice(
                             codecOption,
                             codecLabel(codecOption),
                             if (codecOption == VideoCodec.AUTO) stringResource(R.string.default_download_codec_auto_subtitle) else null,
@@ -312,11 +312,11 @@ internal fun DownloadSettingsScreen(
         }
 
         DownloadPicker.MUSIC_QUALITY -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.settings_music_download_quality),
                 options =
                     MusicQualities.filter { it != MusicAudioQuality.AUTO }.map {
-                        FlowChoice(
+                        MixTubeChoice(
                             it,
                             stringResource(musicQualityLabel(it)),
                         )
@@ -328,9 +328,9 @@ internal fun DownloadSettingsScreen(
         }
 
         DownloadPicker.AUTO_DOWNLOAD -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.settings_auto_download_opened_title),
-                options = AutoDownloadMode.entries.map { FlowChoice(it, stringResource(autoDownloadLabel(it))) },
+                options = AutoDownloadMode.entries.map { MixTubeChoice(it, stringResource(autoDownloadLabel(it))) },
                 selected = autoDownloadOpened,
                 onSelect = viewModel::setAutoDownloadOpened,
                 onDismiss = { picker = null },

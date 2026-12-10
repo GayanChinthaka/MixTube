@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 
-/** Runtime device categories relevant to Flow's interface selection. */
+/** Runtime device categories relevant to MixTube's interface selection. */
 enum class DeviceFormFactor {
     MOBILE,
     TV,

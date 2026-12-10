@@ -75,7 +75,7 @@ class DownloadRetagger
         ): Outcome {
             val file = File(row.items.single().filePath)
             if (!file.isFile) return Outcome.SKIPPED
-            if (tagReader.read(Uri.fromFile(file))?.flow != null) return Outcome.ALREADY_TAGGED
+            if (tagReader.read(Uri.fromFile(file))?.mixtube != null) return Outcome.ALREADY_TAGGED
             val legacy = LegacyDownloadRequest.from(row)
             val request =
                 enricher.enrich(

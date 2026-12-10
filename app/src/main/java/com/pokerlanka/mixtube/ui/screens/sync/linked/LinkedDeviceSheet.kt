@@ -29,11 +29,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync2.service.LinkedDevice
-import com.pokerlanka.mixtube.ui.components.shared.FlowConnectedToggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConnectedToggleGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionRow
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsGroup
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsSheet
@@ -66,7 +66,7 @@ internal fun LinkedDeviceSheet(
     when (mode) {
         SheetMode.SHEET -> {
             QuickActionsSheet(onDismiss = onDismiss) { sheet ->
-                FlowSheetHeader(
+                MixTubeSheetHeader(
                     title = device.name,
                     subtitle = status,
                     leadingIcon = icon,
@@ -79,7 +79,7 @@ internal fun LinkedDeviceSheet(
                     rows =
                         listOf(
                             QuickActionRow("name") { shape ->
-                                FlowNavRow(
+                                MixTubeNavRow(
                                     title = stringResource(R.string.linked_device_name),
                                     onClick = { sheet.hideThen { mode = SheetMode.RENAME } },
                                     supportingText = device.name,
@@ -90,13 +90,13 @@ internal fun LinkedDeviceSheet(
                         ),
                 )
                 if (!device.thisDevice) {
-                    FlowSectionHeader(stringResource(R.string.linked_consent_title))
-                    FlowConnectedToggleGroup(
+                    MixTubeSectionHeader(stringResource(R.string.linked_consent_title))
+                    MixTubeConnectedToggleGroup(
                         options =
                             listOf(
-                                FlowToggleOption(null, stringResource(R.string.linked_consent_ask)),
-                                FlowToggleOption(true, stringResource(R.string.linked_consent_allowed)),
-                                FlowToggleOption(false, stringResource(R.string.linked_consent_declined)),
+                                MixTubeToggleOption(null, stringResource(R.string.linked_consent_ask)),
+                                MixTubeToggleOption(true, stringResource(R.string.linked_consent_allowed)),
+                                MixTubeToggleOption(false, stringResource(R.string.linked_consent_declined)),
                             ),
                         selected = consent,
                         onSelected = onConsent,
@@ -108,7 +108,7 @@ internal fun LinkedDeviceSheet(
                         rows =
                             listOf(
                                 QuickActionRow("remove") { shape ->
-                                    FlowNavRow(
+                                    MixTubeNavRow(
                                         title = stringResource(R.string.linked_remove_from_group),
                                         onClick = { sheet.hideThen { mode = SheetMode.REMOVE } },
                                         leadingIcon = Icons.Outlined.Delete,

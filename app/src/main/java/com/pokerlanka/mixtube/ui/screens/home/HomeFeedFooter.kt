@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 
 @Composable
-internal fun FlowFeedFooter(
+internal fun MixTubeFeedFooter(
     videoCount: Int,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,

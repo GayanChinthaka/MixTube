@@ -28,8 +28,8 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsTarget
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.settings.toggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 import com.pokerlanka.mixtube.ui.screens.settings.appearance.themeVariantLabel
 import com.pokerlanka.mixtube.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.ThemeIndex
@@ -45,7 +45,7 @@ private val PaletteDialogSpacing = 8.dp
 private enum class SystemSlot { LIGHT, DARK }
 
 /**
- * The theme picker. With Follow system on, Flow switches between a light-mode and a dark-mode
+ * The theme picker. With Follow system on, MixTube switches between a light-mode and a dark-mode
  * theme with the device; with it off, one theme is shown in the chosen style. Custom themes sit
  * beside the built-in palettes and are managed on their own page.
  */
@@ -62,7 +62,7 @@ internal fun ThemeScreen(
     var slotDialog by rememberSaveable { mutableStateOf<SystemSlot?>(null) }
 
     val styleOptions =
-        ThemeVariant.entries.map { FlowToggleOption(it, stringResource(themeVariantLabel(it))) }
+        ThemeVariant.entries.map { MixTubeToggleOption(it, stringResource(themeVariantLabel(it))) }
     val darkStyleOptions = styleOptions.filter { it.value != ThemeVariant.LIGHT }
     val activeCustomName = settings.customThemes.firstOrNull { it.id == settings.activeCustomId }?.name
     val lightSlotName = themeName(settings.systemLightMode, activeCustomName)
@@ -197,7 +197,7 @@ private fun ThemePaletteDialog(
     items: List<ThemeCardItem>,
     onDismiss: () -> Unit,
 ) {
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

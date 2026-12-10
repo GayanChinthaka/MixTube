@@ -20,7 +20,7 @@ import com.pokerlanka.mixtube.innertube.pages.renderer.CommunityPost
 import com.pokerlanka.mixtube.ui.components.FeedGridLayout
 import com.pokerlanka.mixtube.ui.components.PlaylistCard
 import com.pokerlanka.mixtube.ui.components.PlaylistCardLayout
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridTopPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedPagingFooter
 import com.pokerlanka.mixtube.ui.components.shared.MediaShortCard
@@ -69,7 +69,7 @@ fun SearchResults(
         columns = plan.cells,
         state = gridState,
         modifier = modifier.fillMaxSize().dismissKeyboardOnPress(actions.dismissKeyboard),
-        contentPadding = plan.contentPadding(top = FeedGridTopPadding, bottom = flowBottomContentPadding()),
+        contentPadding = plan.contentPadding(top = FeedGridTopPadding, bottom = mixTubeBottomContentPadding()),
         verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
     ) {
         items(
@@ -159,7 +159,7 @@ fun SearchShortsGrid(
                 start = sidePadding,
                 end = sidePadding,
                 top = FeedGridTopPadding,
-                bottom = flowBottomContentPadding(),
+                bottom = mixTubeBottomContentPadding(),
             ),
         horizontalArrangement = Arrangement.spacedBy(ShortCardDefaults.Spacing),
         verticalArrangement = Arrangement.spacedBy(ShortCardDefaults.Spacing),

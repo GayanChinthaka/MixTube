@@ -36,7 +36,7 @@ This is a personal fork of [Flow](https://github.com/Flow-Tube/Flow) by A-EDev, 
 - Device sync: copy your data to another device once with a QR code, or keep devices linked
 - "Play on": send what you are watching to another of your devices
 
-### Recommendations (FlowNeuro)
+### Recommendations (MixTubeNeuro)
 - Runs entirely on the device: no account, no server, no telemetry
 - Learns from what you watch, skip, like, dislike and search for
 - Keeps the feed from collapsing into the same few topics
@@ -81,9 +81,9 @@ Get the APK from the [latest release](https://github.com/GayanChinthaka/MixTube/
 
 | Your device | APK |
 | :--- | :--- |
-| Most phones and TV boxes (64-bit, `arm64-v8a`) | `flow-arm64-v8a.apk` |
-| Older 32-bit devices (`armeabi-v7a`) | `flow-armeabi-v7a.apk` |
-| Any device (universal, larger download) | `flow.apk` |
+| Most phones and TV boxes (64-bit, `arm64-v8a`) | `mixtube-arm64-v8a.apk` |
+| Older 32-bit devices (`armeabi-v7a`) | `mixtube-armeabi-v7a.apk` |
+| Any device (universal, larger download) | `mixtube.apk` |
 
 `checksums.txt` in each release lists the SHA-256 of every APK. Requires Android 8.0 or newer.
 
@@ -125,7 +125,7 @@ The APKs are written to `app/build/outputs/apk/github/release/`.
 ## Acknowledgments
 
 - **[Flow](https://github.com/Flow-Tube/Flow)** by A-EDev, the project this fork is based on.
-- **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor)** and **[NewPipe](https://github.com/TeamNewPipe/NewPipe)**, where Flow's data extraction began.
+- **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor)** and **[NewPipe](https://github.com/TeamNewPipe/NewPipe)**, where MixTube's data extraction began.
 - **[PipePipe](https://codeberg.org/NullPointerException/PipePipe)** and its [developer docs](https://priveetee.github.io/Docs-PipePipe/), for the SABR and InnerTube playback reference.
 - **[LibreTube](https://github.com/LibreTube/LibreTube)**, for SponsorBlock and DeArrow handling.
 - **[Media3 / ExoPlayer](https://github.com/androidx/media)**, **[Jetpack Compose](https://developer.android.com/jetpack/compose)** and **[Material Design 3](https://m3.material.io/)**.
@@ -134,6 +134,6 @@ The APKs are written to `app/build/outputs/apk/github/release/`.
 
 ## License
 
-Flow is free software under the **GNU General Public License v3** ([License](License)).
+MixTube is free software under the **GNU General Public License v3** ([License](License)).
 
 Copyright © 2025-2026 A-EDev. Changes in this fork are distributed under the same license.

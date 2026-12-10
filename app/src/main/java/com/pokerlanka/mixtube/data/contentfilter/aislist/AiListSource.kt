@@ -4,8 +4,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Base64
 
 /**
- * Where the list comes from. The default is Flow's own mirror. A custom [baseUrl] with no
- * [publicKey] must serve files Flow's key signed (a plain mirror); a self-hosted pipeline signs with
+ * Where the list comes from. The default is MixTube's own mirror. A custom [baseUrl] with no
+ * [publicKey] must serve files MixTube's key signed (a plain mirror); a self-hosted pipeline signs with
  * its own key, which the viewer enters, and then only that key is trusted for it.
  */
 class AiListSource private constructor(

@@ -33,7 +33,7 @@ fun CommentSortChips(
         horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
     ) {
         CommentSortFilter.entries.filter { showTimed || it != CommentSortFilter.TIMED }.forEach { filter ->
-            FlowFilterChip(
+            MixTubeFilterChip(
                 label = stringResource(filter.labelRes),
                 selected = selected == filter,
                 onClick = {

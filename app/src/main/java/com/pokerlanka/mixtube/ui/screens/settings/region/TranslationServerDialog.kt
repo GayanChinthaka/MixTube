@@ -19,14 +19,14 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.translation.TranslationServerType
 import com.pokerlanka.mixtube.data.translation.TranslationSettings
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowConnectedToggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConnectedToggleGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 
 private val FieldSpacing = 8.dp
 
 /**
- * The viewer's own LibreTranslate or Lingva server (#892). There is no preset one. An address Flow
+ * The viewer's own LibreTranslate or Lingva server (#892). There is no preset one. An address MixTube
  * won't send text to keeps the dialog open with the reason, and nothing is saved.
  */
 @Composable
@@ -39,20 +39,20 @@ internal fun TranslationServerDialog(
     var url by rememberSaveable { mutableStateOf(initial.serverUrl.orEmpty()) }
     var apiKey by rememberSaveable { mutableStateOf(initial.apiKey.orEmpty()) }
     var invalid by rememberSaveable { mutableStateOf(false) }
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.translation_server_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
                 Text(stringResource(R.string.translation_server_dialog_body), style = MaterialTheme.typography.bodyMedium)
-                FlowConnectedToggleGroup(
+                MixTubeConnectedToggleGroup(
                     options =
                         listOf(
-                            FlowToggleOption(
+                            MixTubeToggleOption(
                                 TranslationServerType.LIBRETRANSLATE,
                                 stringResource(R.string.translation_server_libretranslate),
                             ),
-                            FlowToggleOption(TranslationServerType.LINGVA, stringResource(R.string.translation_server_lingva)),
+                            MixTubeToggleOption(TranslationServerType.LINGVA, stringResource(R.string.translation_server_lingva)),
                         ),
                     selected = type,
                     onSelected = { type = it },

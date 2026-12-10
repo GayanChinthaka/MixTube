@@ -25,9 +25,9 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.choice
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
 import com.pokerlanka.mixtube.ui.screens.settings.index.HistoryIndex
 
 private enum class HistoryDialog { MAX_SIZE, RETENTION, CLEAR }
@@ -42,7 +42,7 @@ private val RetentionPeriods =
         365 to R.string.period_one_year,
     )
 
-/** Whether Flow keeps your watch history, what it remembers about your searches, and for how long. */
+/** Whether MixTube keeps your watch history, what it remembers about your searches, and for how long. */
 @Composable
 internal fun HistorySettingsScreen(
     onBack: (() -> Unit)?,
@@ -116,10 +116,10 @@ internal fun HistorySettingsScreen(
 
     when (dialog) {
         HistoryDialog.MAX_SIZE -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.max_history_size_title),
                 description = stringResource(R.string.choose_history_size),
-                options = HistorySizes.map { FlowChoice(it, pluralStringResource(R.plurals.searches_count_template, it, it)) },
+                options = HistorySizes.map { MixTubeChoice(it, pluralStringResource(R.plurals.searches_count_template, it, it)) },
                 selected = maxSize,
                 onSelect = viewModel::setMaxSize,
                 onDismiss = { dialog = null },
@@ -127,10 +127,10 @@ internal fun HistorySettingsScreen(
         }
 
         HistoryDialog.RETENTION -> {
-            FlowChoiceDialog(
+            MixTubeChoiceDialog(
                 title = stringResource(R.string.retention_period_title),
                 description = stringResource(R.string.delete_searches_older_than),
-                options = RetentionPeriods.map { (days, label) -> FlowChoice(days, stringResource(label)) },
+                options = RetentionPeriods.map { (days, label) -> MixTubeChoice(days, stringResource(label)) },
                 selected = retentionDays,
                 onSelect = viewModel::setRetentionDays,
                 onDismiss = { dialog = null },
@@ -138,7 +138,7 @@ internal fun HistorySettingsScreen(
         }
 
         HistoryDialog.CLEAR -> {
-            FlowAlertDialog(
+            MixTubeAlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(stringResource(R.string.clear_history_dialog_title)) },
                 text = { Text(stringResource(R.string.clear_history_dialog_text)) },

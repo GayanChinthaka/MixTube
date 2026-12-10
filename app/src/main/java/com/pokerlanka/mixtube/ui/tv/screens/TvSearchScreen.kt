@@ -36,7 +36,7 @@ import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.data.model.Playlist
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.ui.components.search.SearchSuggestionsPanel
-import com.pokerlanka.mixtube.ui.components.shared.FlowSearchField
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSearchField
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import com.pokerlanka.mixtube.ui.screens.search.SearchResultsBody
 import com.pokerlanka.mixtube.ui.screens.search.SearchViewModel
@@ -99,7 +99,7 @@ fun TvSearchScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FlowSearchField(
+                MixTubeSearchField(
                     state = text,
                     placeholder = stringResource(R.string.search_videos_channels_placeholder),
                     onSearch = { submit() },

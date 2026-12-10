@@ -109,7 +109,7 @@ class SearchHistoryRepository
             }
         }
 
-        // Get search history as Flow
+        // Get search history as MixTube
         fun getSearchHistoryFlow(scope: SearchHistoryScope = SearchHistoryScope.VIDEO): Flow<List<SearchHistoryItem>> =
             context.searchDataStore.data.map { preferences ->
                 if (preferences[SEARCH_HISTORY_ENABLED_KEY] != false) {

@@ -4,8 +4,8 @@ import com.pokerlanka.mixtube.data.engagement.VideoEngagementUseCase
 import com.pokerlanka.mixtube.data.local.PlaylistRepository
 import com.pokerlanka.mixtube.data.model.ShortVideo
 import com.pokerlanka.mixtube.data.model.toVideo
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.utils.PerformanceDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +92,7 @@ internal class ShortsEngagementState(
             } else {
                 playlistRepository.addToSavedShorts(video)
                 runCatching {
-                    FlowNeuroEngine.onVideoInteraction(video.copy(isShort = true), InteractionType.SAVED)
+                    MixTubeNeuroEngine.onVideoInteraction(video.copy(isShort = true), InteractionType.SAVED)
                 }
             }
         }

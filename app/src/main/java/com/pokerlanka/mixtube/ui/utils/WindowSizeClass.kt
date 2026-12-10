@@ -19,7 +19,7 @@ import androidx.window.core.layout.computeWindowSizeClass
  * The size the app's root is laid out at, which is the window the app draws in: split-screen and
  * freeform windows are measured by what they can show rather than by the display they sit on.
  *
- * Read it through [flowWindowDpSize], not [androidx.compose.ui.platform.LocalWindowInfo]. That one is refreshed once
+ * Read it through [mixTubeWindowDpSize], not [androidx.compose.ui.platform.LocalWindowInfo]. That one is refreshed once
  * per configuration change, and a refresh taken before the system has finished resizing the window
  * keeps the old orientation's size until the next change (#1867). Layout always runs at the
  * window's real size, so this cannot go stale.
@@ -31,7 +31,7 @@ val LocalWindowDpSize = staticCompositionLocalOf { DpSize.Unspecified }
  * component test or a preview.
  */
 @Composable
-fun flowWindowDpSize(): DpSize {
+fun mixTubeWindowDpSize(): DpSize {
     val measured = LocalWindowDpSize.current
     if (measured.isSpecified) return measured
     return with(LocalDensity.current) {

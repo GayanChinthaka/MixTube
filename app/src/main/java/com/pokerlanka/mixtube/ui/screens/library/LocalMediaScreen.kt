@@ -46,20 +46,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.localmedia.LocalMediaItem
 import com.pokerlanka.mixtube.data.localmedia.toVideo
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.library.LibraryKindHeader
 import com.pokerlanka.mixtube.ui.components.library.LibrarySelection
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionAction
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionToolbar
-import com.pokerlanka.mixtube.ui.components.shared.FlowSidePanes
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionAction
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionToolbar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSidePanes
 import com.pokerlanka.mixtube.ui.components.shared.dismissKeyboardOnPress
-import com.pokerlanka.mixtube.ui.components.shared.flowGridColumns
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeGridColumns
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionUndo
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowPaneState
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubePaneState
 import com.pokerlanka.mixtube.ui.components.shared.shareMediaFiles
 
 private val FolderPaneWidth = 360.dp
@@ -179,7 +179,7 @@ fun LocalMediaScreen(
         if (selectionMode) exitSelection() else viewModel.openFolder(null)
     }
 
-    val panes = rememberFlowPaneState()
+    val panes = rememberMixTubePaneState()
     val twoPaneFolders = state.selection.view == LocalView.FOLDERS && panes.showsSidePane
     val searching =
         state.selection.filters.query
@@ -192,7 +192,7 @@ fun LocalMediaScreen(
             openFolder == null -> state.folders.firstOrNull()?.let { viewModel.openFolder(it.id) }
         }
     }
-    val wideWindow = flowGridColumns(compact = 1, medium = 2, expanded = 2) > 1
+    val wideWindow = mixTubeGridColumns(compact = 1, medium = 2, expanded = 2) > 1
     val asGrid = isVideos && (state.settings.videosAsGrid ?: wideWindow)
     val selection =
         LibrarySelection(selectionMode, selectedIds) { id ->
@@ -279,11 +279,11 @@ fun LocalMediaScreen(
                         }
 
                         state.isLoading -> {
-                            FlowLoadingIndicator()
+                            MixTubeLoadingIndicator()
                         }
 
                         state.failed -> {
-                            FlowErrorState(error = stringResource(R.string.local_load_failed), onRetry = viewModel::refresh)
+                            MixTubeErrorState(error = stringResource(R.string.local_load_failed), onRetry = viewModel::refresh)
                         }
 
                         else -> {
@@ -308,7 +308,7 @@ fun LocalMediaScreen(
                                 )
                             }
                             if (twoPaneFolders) {
-                                FlowSidePanes(
+                                MixTubeSidePanes(
                                     panes = panes,
                                     sidePaneWidth = FolderPaneWidth,
                                     sidePane = { LocalFolderList(state, isVideos, onOpenFolder = viewModel::openFolder) },
@@ -321,19 +321,19 @@ fun LocalMediaScreen(
                     }
                 }
             }
-            FlowSelectionToolbar(
+            MixTubeSelectionToolbar(
                 visible = selectionMode && selectedIds.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size),
                 actions =
                     listOf(
-                        FlowSelectionAction(Icons.Outlined.QueuePlayNext, stringResource(R.string.add_to_queue)) {
+                        MixTubeSelectionAction(Icons.Outlined.QueuePlayNext, stringResource(R.string.add_to_queue)) {
                             state.items.filter { it.mediaId in selectedIds }.forEach(fileActions.onAddToQueue)
                             exitSelection()
                         },
-                        FlowSelectionAction(Icons.Outlined.Share, stringResource(R.string.share)) {
+                        MixTubeSelectionAction(Icons.Outlined.Share, stringResource(R.string.share)) {
                             shareFiles(state.items.filter { it.mediaId in selectedIds })
                         },
-                        FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) {
+                        MixTubeSelectionAction(Icons.Outlined.Delete, stringResource(R.string.action_delete)) {
                             deleteFiles(state.items.filter { it.mediaId in selectedIds })
                         },
                     ),
@@ -358,7 +358,7 @@ private fun LocalMediaTopBar(
     onToggleGrid: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    FlowTopBar(
+    MixTubeTopBar(
         title = title,
         onBack = onBack,
         actions = {
@@ -366,7 +366,7 @@ private fun LocalMediaTopBar(
                 IconButton(
                     onClick = onSelectAll,
                 ) { Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all)) }
-                return@FlowTopBar
+                return@MixTubeTopBar
             }
             if (showGridToggle) {
                 IconButton(onClick = onToggleGrid) {

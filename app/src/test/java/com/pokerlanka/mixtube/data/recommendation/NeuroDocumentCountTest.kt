@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -16,7 +16,7 @@ import org.junit.Test
 class NeuroDocumentCountTest {
     private val video = Video("q1", "Quantum gravity explained simply", "Physics Lab", "ch-physics", "", 900, 1L, uploadDate = "")
 
-    private suspend fun FlowNeuroEngine.openWatchAndLike() {
+    private suspend fun MixTubeNeuroEngine.openWatchAndLike() {
         onVideoInteraction(video, InteractionType.CLICK)
         onVideoInteraction(video, InteractionType.WATCHED, 0.9f)
         onVideoInteraction(video, InteractionType.LIKED)

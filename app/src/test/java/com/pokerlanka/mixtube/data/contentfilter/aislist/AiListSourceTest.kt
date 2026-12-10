@@ -37,14 +37,14 @@ class AiListSourceTest {
     }
 
     @Test
-    fun `nothing set, or an invalid setting, means Flow's own mirror`() {
+    fun `nothing set, or an invalid setting, means MixTube's own mirror`() {
         assertThat(AiListSource.from(null, null).isDefault).isTrue()
         assertThat(AiListSource.from("http://insecure.example/", null).isDefault).isTrue()
         assertThat(AiListSource.from("https://lists.example.org/", "broken").isDefault).isTrue()
     }
 
     @Test
-    fun `a mirror without a key trusts Flow's key, one with a key trusts only that key`() {
+    fun `a mirror without a key trusts MixTube's key, one with a key trusts only that key`() {
         val mirror = AiListSource.from("https://mirror.example/", null)
         val ownKey = AiListSource.from("https://mirror.example/", Base64.getEncoder().encodeToString(ByteArray(32) { 1 }))
 

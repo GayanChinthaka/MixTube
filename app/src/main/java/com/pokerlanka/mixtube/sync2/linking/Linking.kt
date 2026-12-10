@@ -272,7 +272,7 @@ class Welcomed internal constructor(
     /** Closes the LAN connection or server the welcome came through. */
     private val close: suspend () -> Unit,
 ) {
-    /** Where the group lives: a Flow server or WebDAV folder, or null for a LAN group, whose roster came with the welcome. */
+    /** Where the group lives: a MixTube server or WebDAV folder, or null for a LAN group, whose roster came with the welcome. */
     val storeUrl: String? get() = welcome.store.u
     val group: String get() = welcome.group
 

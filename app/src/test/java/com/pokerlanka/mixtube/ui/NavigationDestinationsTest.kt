@@ -1,8 +1,8 @@
 package com.pokerlanka.mixtube.ui
 
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.components.layout.navigation.NavigationVisibility
-import com.pokerlanka.mixtube.ui.components.layout.navigation.visibleFlowTabs
+import com.pokerlanka.mixtube.ui.components.layout.navigation.visibleMixTubeTabs
 import com.pokerlanka.mixtube.ui.screens.update.UPDATE_ROUTE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,68 +13,68 @@ import org.junit.Test
 class NavigationDestinationsTest {
     @Test
     fun tabRootsMapToTheirTab() {
-        FlowTab.entries.filter { it != FlowTab.Shorts }.forEach { tab ->
-            assertEquals(tab, flowTabForDestination(tab.route, shortsSourceArg = null))
+        MixTubeTab.entries.filter { it != MixTubeTab.Shorts }.forEach { tab ->
+            assertEquals(tab, mixTubeTabForDestination(tab.route, shortsSourceArg = null))
         }
     }
 
     @Test
     fun onlyTheShortsFeedIsTheShortsTab() {
-        assertEquals(FlowTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = null))
-        assertEquals(FlowTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed"))
-        assertNull(flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed:dQw4w9WgXcQ"))
-        assertNull(flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "saved:"))
+        assertEquals(MixTubeTab.Shorts, mixTubeTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = null))
+        assertEquals(MixTubeTab.Shorts, mixTubeTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed"))
+        assertNull(mixTubeTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed:dQw4w9WgXcQ"))
+        assertNull(mixTubeTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "saved:"))
     }
 
     @Test
     fun aVideoOpenedFromShortsPlaysOverTheFirstOtherTab() {
-        assertEquals(FlowTab.Explore, exitTab(listOf(FlowTab.Shorts, FlowTab.Explore, FlowTab.Library), FlowTab.Shorts))
-        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Home, FlowTab.Shorts), FlowTab.Shorts))
-        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Shorts), FlowTab.Shorts))
-        assertEquals(FlowTab.Home, exitTab(emptyList(), FlowTab.Shorts))
+        assertEquals(MixTubeTab.Explore, exitTab(listOf(MixTubeTab.Shorts, MixTubeTab.Explore, MixTubeTab.Library), MixTubeTab.Shorts))
+        assertEquals(MixTubeTab.Home, exitTab(listOf(MixTubeTab.Home, MixTubeTab.Shorts), MixTubeTab.Shorts))
+        assertEquals(MixTubeTab.Home, exitTab(listOf(MixTubeTab.Shorts), MixTubeTab.Shorts))
+        assertEquals(MixTubeTab.Home, exitTab(emptyList(), MixTubeTab.Shorts))
     }
 
     @Test
     fun backFromSearchAsTheOpeningTabLandsOnAVisibleTab() {
         val homeHidden =
-            visibleFlowTabs(listOf(5, 0, 3, 4), NavigationVisibility(home = false, shorts = false, search = true))
-        assertEquals(FlowTab.Search, homeHidden.first())
-        assertEquals(FlowTab.Subscriptions, exitTab(homeHidden, FlowTab.Search))
+            visibleMixTubeTabs(listOf(5, 0, 3, 4), NavigationVisibility(home = false, shorts = false, search = true))
+        assertEquals(MixTubeTab.Search, homeHidden.first())
+        assertEquals(MixTubeTab.Subscriptions, exitTab(homeHidden, MixTubeTab.Search))
     }
 
     @Test
     fun detailScreensAreNotTabRoots() {
         listOf("settings", "settings/content", "playlists", "playlist/{playlistId}", null).forEach { route ->
-            assertNull(flowTabForDestination(route, shortsSourceArg = null))
+            assertNull(mixTubeTabForDestination(route, shortsSourceArg = null))
         }
     }
 
     @Test
     fun routesFromOutsideTheGraphResolveToTheirTab() {
-        assertEquals(FlowTab.Search, flowTabForRoute("search", downloadsTab = false))
+        assertEquals(MixTubeTab.Search, mixTubeTabForRoute("search", downloadsTab = false))
         listOf("downloads", "history", "music", "musicPlayer/abc", "settings").forEach { route ->
-            assertNull(flowTabForRoute(route, downloadsTab = false))
+            assertNull(mixTubeTabForRoute(route, downloadsTab = false))
         }
     }
 
     @Test
     fun theDownloadsPageOpensAsTheTabOnlyWhenTheBarHasIt() {
-        assertEquals(FlowTab.Downloads, flowTabForRoute("downloads", downloadsTab = true))
-        assertNull(flowTabForRoute("downloads", downloadsTab = false))
-        assertNull(flowTabForDestination("downloads", shortsSourceArg = null))
+        assertEquals(MixTubeTab.Downloads, mixTubeTabForRoute("downloads", downloadsTab = true))
+        assertNull(mixTubeTabForRoute("downloads", downloadsTab = false))
+        assertNull(mixTubeTabForDestination("downloads", shortsSourceArg = null))
     }
 
     @Test
     fun searchIsTheOnlyTabWithoutTheBar() {
-        FlowTab.entries.forEach { tab -> assertEquals(tab != FlowTab.Search, tab.showsNavigationBar()) }
-        assertFalse((null as FlowTab?).showsNavigationBar())
-        assertTrue(FlowTab.Home.showsNavigationBar())
+        MixTubeTab.entries.forEach { tab -> assertEquals(tab != MixTubeTab.Search, tab.showsNavigationBar()) }
+        assertFalse((null as MixTubeTab?).showsNavigationBar())
+        assertTrue(MixTubeTab.Home.showsNavigationBar())
     }
 
     @Test
     fun theSwitchPutsTheBarOnSearchOnly() {
-        FlowTab.entries.forEach { tab -> assertTrue(tab.showsNavigationBar(onSearch = true)) }
-        assertFalse((null as FlowTab?).showsNavigationBar(onSearch = true))
+        MixTubeTab.entries.forEach { tab -> assertTrue(tab.showsNavigationBar(onSearch = true)) }
+        assertFalse((null as MixTubeTab?).showsNavigationBar(onSearch = true))
     }
 
     @Test
@@ -119,10 +119,10 @@ class NavigationDestinationsTest {
 
     @Test
     fun aTabTappedOnSearchOpenedAsAPageLeavesSearchFirst() {
-        FlowTab.entries.filter { it != FlowTab.Search }.forEach { tapped ->
+        MixTubeTab.entries.filter { it != MixTubeTab.Search }.forEach { tapped ->
             assertEquals(
                 TabTap.LEAVE_SEARCH,
-                tabTapAction(tapped, FlowTab.Search, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+                tabTapAction(tapped, MixTubeTab.Search, selectedTab = MixTubeTab.Home, searchIsTab = false, startTab = MixTubeTab.Home),
             )
         }
     }
@@ -131,11 +131,23 @@ class NavigationDestinationsTest {
     fun withASearchTabInTheBarOtherTabsSwitchAndKeepItsResults() {
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(FlowTab.Explore, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Explore,
+                MixTubeTab.Search,
+                selectedTab = MixTubeTab.Search,
+                searchIsTab = true,
+                startTab = MixTubeTab.Home,
+            ),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(FlowTab.Search, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Search,
+                MixTubeTab.Search,
+                selectedTab = MixTubeTab.Search,
+                searchIsTab = true,
+                startTab = MixTubeTab.Home,
+            ),
         )
     }
 
@@ -143,15 +155,33 @@ class NavigationDestinationsTest {
     fun theStartTabLeavesTheSearchTabLikeBack() {
         assertEquals(
             TabTap.LEAVE_SEARCH,
-            tabTapAction(FlowTab.Home, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Home,
+                MixTubeTab.Search,
+                selectedTab = MixTubeTab.Search,
+                searchIsTab = true,
+                startTab = MixTubeTab.Home,
+            ),
         )
         assertEquals(
             TabTap.LEAVE_SEARCH,
-            tabTapAction(FlowTab.Explore, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Explore),
+            tabTapAction(
+                MixTubeTab.Explore,
+                MixTubeTab.Search,
+                selectedTab = MixTubeTab.Search,
+                searchIsTab = true,
+                startTab = MixTubeTab.Explore,
+            ),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(FlowTab.Search, FlowTab.Search, selectedTab = FlowTab.Search, searchIsTab = true, startTab = FlowTab.Search),
+            tabTapAction(
+                MixTubeTab.Search,
+                MixTubeTab.Search,
+                selectedTab = MixTubeTab.Search,
+                searchIsTab = true,
+                startTab = MixTubeTab.Search,
+            ),
         )
     }
 
@@ -159,11 +189,17 @@ class NavigationDestinationsTest {
     fun theTabAlreadyOnItsFirstScreenScrollsToTheTop() {
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(FlowTab.Home, FlowTab.Home, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+            tabTapAction(MixTubeTab.Home, MixTubeTab.Home, selectedTab = MixTubeTab.Home, searchIsTab = false, startTab = MixTubeTab.Home),
         )
         assertEquals(
             TabTap.SCROLL_TO_TOP,
-            tabTapAction(FlowTab.Explore, FlowTab.Explore, selectedTab = FlowTab.Explore, searchIsTab = true, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Explore,
+                MixTubeTab.Explore,
+                selectedTab = MixTubeTab.Explore,
+                searchIsTab = true,
+                startTab = MixTubeTab.Home,
+            ),
         )
     }
 
@@ -171,11 +207,23 @@ class NavigationDestinationsTest {
     fun theHighlightedTabOnAPageInsideItGoesBackToItsFirstScreen() {
         assertEquals(
             TabTap.POP_TO_ROOT,
-            tabTapAction(FlowTab.Home, currentTab = null, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Home,
+                currentTab = null,
+                selectedTab = MixTubeTab.Home,
+                searchIsTab = false,
+                startTab = MixTubeTab.Home,
+            ),
         )
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(FlowTab.Explore, currentTab = null, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Explore,
+                currentTab = null,
+                selectedTab = MixTubeTab.Home,
+                searchIsTab = false,
+                startTab = MixTubeTab.Home,
+            ),
         )
     }
 
@@ -183,7 +231,13 @@ class NavigationDestinationsTest {
     fun anotherTabSwitches() {
         assertEquals(
             TabTap.SWITCH,
-            tabTapAction(FlowTab.Explore, FlowTab.Home, selectedTab = FlowTab.Home, searchIsTab = false, startTab = FlowTab.Home),
+            tabTapAction(
+                MixTubeTab.Explore,
+                MixTubeTab.Home,
+                selectedTab = MixTubeTab.Home,
+                searchIsTab = false,
+                startTab = MixTubeTab.Home,
+            ),
         )
     }
 
@@ -202,16 +256,16 @@ class NavigationDestinationsTest {
 
     @Test
     fun tabRootsAndSearchKeepTheirOwnRules() {
-        assertTrue(navigationBarShown(FlowTab.Home, "home", onSearch = false, onInnerPages = false))
-        assertFalse(navigationBarShown(FlowTab.Search, "search", onSearch = false, onInnerPages = true))
-        assertTrue(navigationBarShown(FlowTab.Search, "search", onSearch = true, onInnerPages = false))
+        assertTrue(navigationBarShown(MixTubeTab.Home, "home", onSearch = false, onInnerPages = false))
+        assertFalse(navigationBarShown(MixTubeTab.Search, "search", onSearch = false, onInnerPages = true))
+        assertTrue(navigationBarShown(MixTubeTab.Search, "search", onSearch = true, onInnerPages = false))
     }
 
     @Test
     fun everySearchPageIsTheSearchTab() {
         assertEquals(
-            FlowTab.Search,
-            flowTabForDestination(com.pokerlanka.mixtube.ui.screens.search.SEARCH_ROUTE_PATTERN, shortsSourceArg = null),
+            MixTubeTab.Search,
+            mixTubeTabForDestination(com.pokerlanka.mixtube.ui.screens.search.SEARCH_ROUTE_PATTERN, shortsSourceArg = null),
         )
     }
 }

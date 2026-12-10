@@ -153,7 +153,7 @@ internal fun scrubInfoFor(
 ): ScrubInfo = scrubInfoAt(positionMs, stateWithChapters(chapters).chapters, emptyList(), null)
 
 /**
- * FlowChaptersBottomSheet's private `chapterStartMs`, reached by reflection because the sheet keeps
+ * MixTubeChaptersBottomSheet's private `chapterStartMs`, reached by reflection because the sheet keeps
  * it private and the safety net may not change production code.
  */
 internal fun chapterStartMs(
@@ -162,7 +162,7 @@ internal fun chapterStartMs(
 ): Long? {
     val method =
         Class
-            .forName("com.pokerlanka.mixtube.ui.components.videoplayer.sheet.FlowChaptersBottomSheetKt")
+            .forName("com.pokerlanka.mixtube.ui.components.videoplayer.sheet.MixTubeChaptersBottomSheetKt")
             .getDeclaredMethod("chapterStartMs", List::class.java, Int::class.javaPrimitiveType)
     method.isAccessible = true
     return method.invoke(null, stateWithChapters(chapters).chapters, index) as Long?

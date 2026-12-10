@@ -19,7 +19,7 @@ data class ThemeCatalogEntry(
 object ThemeCatalog {
     /**
      * Every built-in palette in the picker, in display order: Flow Desktop's catalogue with Material You
-     * after Flow Default, then the palettes only Android has so far. System Default and custom themes
+     * after MixTube Default, then the palettes only Android has so far. System Default and custom themes
      * are not palettes and are offered separately.
      */
     val palettes: List<ThemeCatalogEntry> =

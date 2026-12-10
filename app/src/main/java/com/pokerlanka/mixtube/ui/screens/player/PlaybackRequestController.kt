@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * What plays on the player screen: the [VideoPlayerViewModel] entry points that start, replace,
  * retry or clear a video, and the reaction to the player moving to a video the screen did not ask for.
  *
- * Owned by the ViewModel and built from its own scope, state flow and controllers; it holds no
+ * Owned by the ViewModel and built from its own scope, state mixtube and controllers; it holds no
  * state beyond the last video it cleared the unplayable mark for.
  */
 internal class PlaybackRequestController(

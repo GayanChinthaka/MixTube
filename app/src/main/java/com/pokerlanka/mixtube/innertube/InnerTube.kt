@@ -1,7 +1,7 @@
 package com.pokerlanka.mixtube.innertube
 
 import android.util.Log
-import com.pokerlanka.mixtube.FlowApplication
+import com.pokerlanka.mixtube.MixTubeApplication
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.innertube.models.Context
 import com.pokerlanka.mixtube.innertube.models.MediaInfo
@@ -14,7 +14,7 @@ import com.pokerlanka.mixtube.innertube.models.response.NextResponse
 import com.pokerlanka.mixtube.innertube.models.response.PlayerResponse
 import com.pokerlanka.mixtube.innertube.utils.parseCookieString
 import com.pokerlanka.mixtube.innertube.utils.sha1
-import com.pokerlanka.mixtube.network.FlowRequestLog
+import com.pokerlanka.mixtube.network.MixTubeRequestLog
 import com.pokerlanka.mixtube.network.SharedConnectionPool
 import io.ktor.client.*
 import io.ktor.client.call.body
@@ -156,7 +156,7 @@ class InnerTube {
             // PERFORMANCE OPTIMIZED: Enhanced network configuration
             engine {
                 config {
-                    FlowRequestLog.install(this)
+                    MixTubeRequestLog.install(this)
                     connectionPool(SharedConnectionPool.pool)
 
                     // Faster timeout configurations - fail fast, retry smart
@@ -835,7 +835,7 @@ class InnerTube {
      * accepts the Timed filter without a login; Android answers it with HTTP 400 and the web has no
      * Timed order at all. The web section's token works here as it is. The comments and their times
      * are all in the entity mutations; asking for those alone takes about 0.7 s and 18 KB, against
-     * 15 s and 600 KB for the server-drawn rows Flow doesn't read.
+     * 15 s and 600 KB for the server-drawn rows MixTube doesn't read.
      */
     suspend fun timedComments(continuation: String) =
         withRetry {
@@ -1227,7 +1227,7 @@ class InnerTube {
                         it?.videoPrimaryInfoRenderer != null
                     }?.videoPrimaryInfoRenderer
 
-            val rytdEnabled = PlayerPreferences(FlowApplication.appContext).rytdEnabled.first()
+            val rytdEnabled = PlayerPreferences(MixTubeApplication.appContext).rytdEnabled.first()
             val returnYouTubeDislikeResponse =
                 if (rytdEnabled) {
                     returnYouTubeDislike(videoId).body<ReturnYouTubeDislikeResponse>()

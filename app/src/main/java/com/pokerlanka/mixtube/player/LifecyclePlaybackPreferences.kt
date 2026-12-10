@@ -13,7 +13,7 @@ import javax.inject.Singleton
 /**
  * The playback preferences read synchronously: by the activity lifecycle callbacks, by opening a
  * video, which has to know whether to start before any stream is handed to the player, and by the
- * media services when Flow is swiped away, which can happen after the activity is gone.
+ * media services when MixTube is swiped away, which can happen after the activity is gone.
  */
 data class LifecyclePlaybackSettings(
     val autoPipEnabled: Boolean = false,

@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.ui.components.shared.FlowReorderButtons
 import com.pokerlanka.mixtube.ui.components.shared.LocalDpadNavigation
 import com.pokerlanka.mixtube.ui.components.shared.MediaThumbnail
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeReorderButtons
 import com.pokerlanka.mixtube.ui.components.shared.ReorderHandle
 import com.pokerlanka.mixtube.ui.components.shared.card.LocalVideoCardPreferences
 import com.pokerlanka.mixtube.ui.components.shared.onMenuKey
@@ -198,7 +198,7 @@ private fun QueueRowContent(
             }
 
             if (LocalDpadNavigation.current) {
-                FlowReorderButtons(onMoveUp = onMoveUp, onMoveDown = onMoveDown)
+                MixTubeReorderButtons(onMoveUp = onMoveUp, onMoveDown = onMoveDown)
             } else {
                 val reorderLabel = stringResource(R.string.reorder_queue_item)
                 Box(

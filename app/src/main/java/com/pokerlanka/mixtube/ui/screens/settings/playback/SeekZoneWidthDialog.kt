@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.DoubleTapSeekZone
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
 
 private const val DIAGRAM_ASPECT_RATIO = 16f / 9f
 
@@ -78,7 +78,7 @@ internal fun SeekZoneWidthDialog(
     onSelect: (DoubleTapSeekZone) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.player_settings_seek_zone_width)) },
         text = {

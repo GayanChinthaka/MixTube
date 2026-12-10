@@ -21,7 +21,7 @@ fun splashTone(background: Color): SplashTone =
 @StyleRes
 fun splashThemeFor(tone: SplashTone): Int =
     when (tone) {
-        SplashTone.LIGHT -> R.style.Theme_Flow_Starting_Light
-        SplashTone.DARK -> R.style.Theme_Flow_Starting_Dark
-        SplashTone.BLACK -> R.style.Theme_Flow_Starting_Black
+        SplashTone.LIGHT -> R.style.Theme_MixTube_Starting_Light
+        SplashTone.DARK -> R.style.Theme_MixTube_Starting_Dark
+        SplashTone.BLACK -> R.style.Theme_MixTube_Starting_Black
     }

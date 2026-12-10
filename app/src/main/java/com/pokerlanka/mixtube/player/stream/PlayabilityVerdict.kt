@@ -177,7 +177,7 @@ internal object PlayabilityVerdict {
 
     /**
      * A bot wall explains the failure: every client that answered was walled, or some were and the rest
-     * only asked for a sign-in without naming why. Flow has no sign-in, so the wall is the likelier cause
+     * only asked for a sign-in without naming why. MixTube has no sign-in, so the wall is the likelier cause
      * there, and calling it an account requirement hid the session reset and the video itself (#2188).
      * A named refusal (age, privacy, removal, country, membership) is never a wall.
      */

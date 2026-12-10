@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  * Test-source-set only — never shipped in the APK.
@@ -9,11 +9,11 @@ package com.pokerlanka.mixtube.data.recommendation.eval
 
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.ContentVector
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedInput
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSelector
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSource
 import com.pokerlanka.mixtube.data.recommendation.IdfSnapshot
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.NeuroClusters
 import com.pokerlanka.mixtube.data.recommendation.NeuroContentStore
 import com.pokerlanka.mixtube.data.recommendation.NeuroMaintenance
@@ -84,7 +84,7 @@ internal object Issue907Scenarios {
 
     private fun family(family: Family) = NeuroLearningBenchmark.pool().filter { NeuroLearningBenchmark.familyOf(it.id) == family }
 
-    private suspend fun FlowNeuroEngine.watchAll(videos: List<Video>) = with(NeuroLearningBenchmark) { videos.forEach { watch(it) } }
+    private suspend fun MixTubeNeuroEngine.watchAll(videos: List<Video>) = with(NeuroLearningBenchmark) { videos.forEach { watch(it) } }
 
     private fun rankOnce(
         brain: UserBrain,
@@ -646,7 +646,7 @@ internal object Issue907Scenarios {
                     coEvery { save(any()) } answers { saves++ }
                 }
             val contentStore: NeuroContentStore = mockk(relaxed = true)
-            val engine = FlowNeuroEngine(mockk(relaxed = true), storage, contentStore, learningPaused = { false })
+            val engine = MixTubeNeuroEngine(mockk(relaxed = true), storage, contentStore, learningPaused = { false })
             engine.initialize()
             val held = engine.getBrainSnapshot()
             engine.shutdown()

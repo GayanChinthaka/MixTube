@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -49,8 +49,8 @@ class NeighbourChannelsRepository
             now: Long = System.currentTimeMillis(),
         ): List<NeighbourChannel> {
             val dropped = store.entries().filterValues { it.dropped }.keys
-            val names = FlowNeuroEngine.coWatchChannelNames() + subscribed
-            return FlowNeuroEngine
+            val names = MixTubeNeuroEngine.coWatchChannelNames() + subscribed
+            return MixTubeNeuroEngine
                 .neighbourChannels(subscribed.keys)
                 .filter { it.channelId !in dropped }
                 .map { neighbour ->

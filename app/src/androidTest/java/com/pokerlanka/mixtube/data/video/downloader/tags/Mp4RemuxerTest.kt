@@ -74,7 +74,7 @@ class Mp4RemuxerTest {
         assertEquals(listOf(MimeTypes.VIDEO_H264, MimeTypes.AUDIO_AAC), trackMimes(out))
         assertPlatformTags(out)
         val embedded = runBlocking { DownloadTagReader(context).read(Uri.fromFile(out)) }
-        assertEquals(tags, embedded?.flow)
+        assertEquals(tags, embedded?.mixtube)
         assertNotNull(embedded?.cover)
     }
 

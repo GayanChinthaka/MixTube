@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025 Flow
+# SPDX-FileCopyrightText: 2025 MixTube
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Based on NewPipe's ProGuard configuration
 

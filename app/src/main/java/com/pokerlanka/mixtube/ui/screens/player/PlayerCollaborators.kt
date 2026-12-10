@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
  * holds them for the ViewModel that owns their lifetime.
  *
  * Construction only: nothing here reads, fetches, collects or prepares anything. The scope, the
- * state flow and the player manager are the ViewModel's own — this class creates no second one of
+ * state mixtube and the player manager are the ViewModel's own — this class creates no second one of
  * anything, and every collaborator it builds is built exactly once.
  */
 internal class PlayerCollaborators(

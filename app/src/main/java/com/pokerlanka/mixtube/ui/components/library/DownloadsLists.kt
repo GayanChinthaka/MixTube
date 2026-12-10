@@ -35,10 +35,10 @@ import com.pokerlanka.mixtube.data.local.entity.DownloadWithItems
 import com.pokerlanka.mixtube.data.music.DownloadedTrack
 import com.pokerlanka.mixtube.data.video.DownloadProgressUpdate
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowPullToRefreshBox
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubePullToRefreshBox
 import com.pokerlanka.mixtube.ui.components.shared.animateMediaGridItem
 
 private val GridSpacing = 12.dp
@@ -54,7 +54,7 @@ private fun listPadding(side: Dp) =
         start = side,
         end = side,
         top = 4.dp,
-        bottom = flowBottomContentPadding(),
+        bottom = mixTubeBottomContentPadding(),
     )
 
 /** Which items are selected and how a tap changes that; tapping plays when [active] is false. */
@@ -98,7 +98,7 @@ internal fun VideosDownloadsList(
     onHomeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FlowPullToRefreshBox(
+    MixTubePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = rememberPullToRefreshState(),
@@ -106,7 +106,7 @@ internal fun VideosDownloadsList(
     ) {
         if (totalCount == 0 && incomplete.isEmpty()) {
             DownloadsEmptyState(kind = MediaKind.Videos, onHomeClick = onHomeClick)
-            return@FlowPullToRefreshBox
+            return@MixTubePullToRefreshBox
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val grid = remember(maxWidth) { libraryGridLayoutFor(maxWidth) }
@@ -177,7 +177,7 @@ internal fun MusicDownloadsList(
     onHomeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FlowPullToRefreshBox(
+    MixTubePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = rememberPullToRefreshState(),
@@ -185,7 +185,7 @@ internal fun MusicDownloadsList(
     ) {
         if (totalCount == 0 && incomplete.isEmpty()) {
             DownloadsEmptyState(kind = MediaKind.Music, onHomeClick = onHomeClick)
-            return@FlowPullToRefreshBox
+            return@MixTubePullToRefreshBox
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
@@ -287,7 +287,7 @@ private fun DownloadsSectionHeader(
 
 @Composable
 private fun NoResults(query: String) {
-    FlowEmptyState(
+    MixTubeEmptyState(
         title = stringResource(R.string.downloads_no_results, query.trim()),
         icon = Icons.Outlined.SearchOff,
         modifier = Modifier.padding(top = 48.dp),

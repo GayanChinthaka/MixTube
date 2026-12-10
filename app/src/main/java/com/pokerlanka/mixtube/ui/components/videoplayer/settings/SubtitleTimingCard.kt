@@ -21,8 +21,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 import java.text.DecimalFormat
 import kotlin.math.abs
 
@@ -38,9 +38,9 @@ internal fun SubtitleTimingCard(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    FlowRowGroup(modifier = modifier) {
+    MixTubeRowGroup(modifier = modifier) {
         Surface(
-            shape = flowRowGroupShape(0, 1),
+            shape = mixTubeRowGroupShape(0, 1),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
         ) {

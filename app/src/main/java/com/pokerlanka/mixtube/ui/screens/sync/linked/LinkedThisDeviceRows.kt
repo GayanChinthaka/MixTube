@@ -10,8 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.ui.screens.sync.COLLECTION_KEYS
 import com.pokerlanka.mixtube.ui.screens.sync.SyncRowGroup
 import com.pokerlanka.mixtube.ui.screens.sync.SyncSection
@@ -30,7 +30,7 @@ internal fun LinkedThisDeviceRows(
     SyncSection(stringResource(R.string.linked_this_device)) {
         SyncRowGroup(count = 2) { index, shape ->
             if (index == 0) {
-                FlowSwitchRow(
+                MixTubeSwitchRow(
                     title = stringResource(R.string.linked_auto_sync),
                     checked = autoSync,
                     onCheckedChange = onAutoSync,
@@ -40,7 +40,7 @@ internal fun LinkedThisDeviceRows(
                     shape = shape,
                 )
             } else {
-                FlowNavRow(
+                MixTubeNavRow(
                     title = stringResource(R.string.linked_sync_choice),
                     onClick = { choosing = true },
                     supportingText = choiceSummary(leftOut),

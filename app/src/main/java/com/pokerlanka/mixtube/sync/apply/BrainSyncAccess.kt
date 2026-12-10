@@ -1,7 +1,7 @@
 package com.pokerlanka.mixtube.sync.apply
 
 import android.content.Context
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.NeuroKeySpec
 import com.pokerlanka.mixtube.sync.canonical.BrainCounters
 import com.pokerlanka.mixtube.sync.canonical.CanonicalBrain
@@ -34,9 +34,9 @@ class BrainSyncAccess
         @ApplicationContext private val context: Context,
         private val brainCrdtStore: BrainCrdtStore,
     ) {
-        private val neuroEngine: FlowNeuroEngine by lazy { FlowNeuroEngine.getInstance(context) }
+        private val neuroEngine: MixTubeNeuroEngine by lazy { MixTubeNeuroEngine.getInstance(context) }
 
-        // --- FlowNeuro ---
+        // --- MixTubeNeuro ---
 
         /** This device's snapshot, carrying the shared CRDT state, then one vector snapshot per peer. */
         suspend fun exportBrain(
@@ -125,13 +125,13 @@ class BrainSyncAccess
                     exported = neuroEngine.exportBrainToStream(bos)
                     bos.toByteArray()
                 }
-            if (!exported) throw IllegalStateException("could not read the local FlowNeuro brain")
+            if (!exported) throw IllegalStateException("could not read the local MixTubeNeuro brain")
             return bytes
         }
 
         private fun parseLocalBrain(bytes: ByteArray): BrainMapper.SBrain =
             runCatching { BrainMapper.parse(bytes) }
-                .getOrElse { throw IllegalStateException("the local FlowNeuro brain could not be parsed", it) }
+                .getOrElse { throw IllegalStateException("the local MixTubeNeuro brain could not be parsed", it) }
 
         /**
          * Fold everything that changed locally since the last sync into the sidecar: counter growth

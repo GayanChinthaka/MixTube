@@ -34,9 +34,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync.SyncState
 import com.pokerlanka.mixtube.sync.protocol.SyncRole
-import com.pokerlanka.mixtube.ui.components.layout.LocalFlowBottomInsets
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowGlobalActionsMode
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.LocalMixTubeBottomInsets
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeGlobalActionsMode
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.shared.dpadFocusOnEnter
 import com.pokerlanka.mixtube.ui.screens.sync.linked.LinkedDevicesSection
 
@@ -123,7 +123,7 @@ fun SyncScreen(
         step = Step.CHOOSER
     }
 
-    // Back steps through the flow rather than abandoning it: from any live session it cancels back
+    // Back steps through the mixtube rather than abandoning it: from any live session it cancels back
     // to the chooser, and only the chooser itself leaves the screen.
     fun goBack() {
         when (state) {
@@ -162,10 +162,10 @@ fun SyncScreen(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = state.title(step),
                 onBack = if (atStart && onBack == null) null else ::goBack,
-                globalActions = FlowGlobalActionsMode.None,
+                globalActions = MixTubeGlobalActionsMode.None,
             )
         },
     ) { padding ->
@@ -177,7 +177,7 @@ fun SyncScreen(
                     .imePadding()
                     .verticalScroll(scrollState)
                     .padding(horizontal = 16.dp, vertical = 16.dp)
-                    .padding(bottom = LocalFlowBottomInsets.current.contentBottom),
+                    .padding(bottom = LocalMixTubeBottomInsets.current.contentBottom),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Keyed on which step is showing, not on the state itself: `Transferring` changes on
@@ -189,7 +189,7 @@ fun SyncScreen(
                 contentAlignment = Alignment.TopCenter,
             ) { _ ->
                 Column(
-                    // Capped so the flow stays a readable column on tablets and unfolded devices
+                    // Capped so the mixtube stays a readable column on tablets and unfolded devices
                     // instead of stretching every card the full width of the display.
                     modifier =
                         Modifier

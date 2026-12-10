@@ -31,9 +31,9 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.SearchHistoryItem
 import com.pokerlanka.mixtube.data.local.SearchType
 import com.pokerlanka.mixtube.innertube.pages.search.SearchSuggestion
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.shared.FlowConfirmDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowSuggestionRow
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConfirmDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSuggestionRow
 
 /**
  * What the search screen shows before a query is submitted: the user's own history first, then
@@ -54,7 +54,7 @@ fun SearchSuggestionsPanel(
     var showAllHistory by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
+        contentPadding = PaddingValues(bottom = mixTubeBottomContentPadding()),
     ) {
         searchHistoryItems(
             query = query,
@@ -67,7 +67,7 @@ fun SearchSuggestionsPanel(
         )
 
         items(suggestions, key = { "suggestion:${it.text}" }) { suggestion ->
-            FlowSuggestionRow(
+            MixTubeSuggestionRow(
                 text = suggestion.text,
                 leadingIcon = Icons.Rounded.Search,
                 onClick = { onSubmit(suggestion.text) },
@@ -99,7 +99,7 @@ fun LazyListScope.searchHistoryItems(
     val shown = history.shownHistory(showAll)
     item(key = "history:header") { SearchHistoryHeader(onClearHistory) }
     items(shown, key = { "history:${it.id}" }) { item ->
-        FlowSuggestionRow(
+        MixTubeSuggestionRow(
             text = item.query,
             leadingIcon = if (item.type == SearchType.VOICE) Icons.Rounded.Mic else Icons.Rounded.History,
             onClick = { onSelect(item) },
@@ -140,7 +140,7 @@ private fun SearchHistoryHeader(onClearHistory: () -> Unit) {
         }
     }
     if (confirming) {
-        FlowConfirmDialog(
+        MixTubeConfirmDialog(
             title = stringResource(R.string.clear_history_dialog_title),
             text = stringResource(R.string.clear_history_dialog_text),
             confirmLabel = stringResource(R.string.clear),

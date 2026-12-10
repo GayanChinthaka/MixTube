@@ -55,7 +55,7 @@ private enum class Setup {
 }
 
 /**
- * Linking a device that isn't in a group yet: create one on a Flow server, in a WebDAV folder or on
+ * Linking a device that isn't in a group yet: create one on a MixTube server, in a WebDAV folder or on
  * this network alone, join one with a member's code, or restore one with the recovery words.
  * [hostOnly] devices have no camera, so they join by pasting or by showing a code.
  */
@@ -316,7 +316,7 @@ private fun ServerHasGroup(
     }
 }
 
-/** Where a group lives: a Flow server, a WebDAV folder, or, when [onNetwork] is given, this network alone. */
+/** Where a group lives: a MixTube server, a WebDAV folder, or, when [onNetwork] is given, this network alone. */
 @Composable
 private fun StoreChoice(
     title: String,

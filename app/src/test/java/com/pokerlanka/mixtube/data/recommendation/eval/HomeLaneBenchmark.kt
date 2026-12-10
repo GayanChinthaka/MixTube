@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  * Test-source-set only — never shipped in the APK.
@@ -9,10 +9,10 @@ package com.pokerlanka.mixtube.data.recommendation.eval
 
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.FeedExclusions
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedInput
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSelector
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSource
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.NeuroScoring
 import com.pokerlanka.mixtube.data.recommendation.UserBrain
 import com.pokerlanka.mixtube.data.recommendation.eval.NeuroLearningBenchmark.Family
@@ -138,7 +138,7 @@ internal object HomeLaneBenchmark {
         return (guitar + comedy).sortedByDescending { it.timestamp }
     }
 
-    private suspend fun FlowNeuroEngine.watchHistory() =
+    private suspend fun MixTubeNeuroEngine.watchHistory() =
         with(NeuroLearningBenchmark) {
             for (i in 0 until 38) watch(comedy(i), 0.45f)
             watch(guitar(0), 1f)

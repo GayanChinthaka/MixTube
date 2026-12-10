@@ -20,7 +20,7 @@ import com.pokerlanka.mixtube.player.stream.CaptionTrackResolver
 import com.pokerlanka.mixtube.ui.components.videoplayer.subtitle.SubtitleStyle
 
 /**
- * One snapshot of every [PlayerPreferences] flow the video player overlay reads, plus the store
+ * One snapshot of every [PlayerPreferences] mixtube the video player overlay reads, plus the store
  * itself for the handful of writes the overlay performs. A fresh instance per composition keeps
  * the identity semantics of the individual `by collectAsState()` locals it replaced.
  */

@@ -30,8 +30,8 @@ import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigato
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarStack
 import com.pokerlanka.mixtube.ui.components.shared.ChannelOrganizeTarget
 import com.pokerlanka.mixtube.ui.components.shared.CollaboratorsBottomSheet
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButton
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButtonSize
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButton
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButtonSize
 import com.pokerlanka.mixtube.ui.components.shared.card.rememberCollaboratorChannelDisplayName
 import com.pokerlanka.mixtube.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.mixtube.ui.components.shared.rememberDateDisplaySettings
@@ -250,8 +250,8 @@ internal fun VideoInfoSection(
 
             if (!isDeviceFile && collaborators.size > 1) {
                 // One button cannot name which channel it follows, so it opens the list that can (#1160).
-                FlowSubscribeButton(
-                    size = FlowSubscribeButtonSize.Compact,
+                MixTubeSubscribeButton(
+                    size = MixTubeSubscribeButtonSize.Compact,
                     isSubscribed = collaborators.any { it.channelId in subscribedCollaboratorIds },
                     onSubscribeClick = { showCollaborators = true },
                     onSubscribedClick = { showCollaborators = true },
@@ -269,8 +269,8 @@ internal fun VideoInfoSection(
                             },
                         isSubscribed = isSubscribed,
                     )
-                FlowSubscribeButton(
-                    size = FlowSubscribeButtonSize.Compact,
+                MixTubeSubscribeButton(
+                    size = MixTubeSubscribeButtonSize.Compact,
                     isSubscribed = isSubscribed,
                     isNotificationsEnabled = isNotificationsEnabled,
                     onSubscribeClick = onSubscribeClick,
@@ -312,7 +312,7 @@ internal fun VideoInfoSection(
     }
 }
 
-/** The hashtags or the place above the title; a hashtag searches for itself, as Flow has no hashtag page. */
+/** The hashtags or the place above the title; a hashtag searches for itself, as MixTube has no hashtag page. */
 @Composable
 private fun VideoSuperTitle(line: RichText) {
     val navigator = LocalMediaNavigator.current

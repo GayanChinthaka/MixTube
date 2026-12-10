@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.ui.components.FeedGridLayout
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardLayout
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardSkeleton
 
@@ -44,7 +44,7 @@ fun FeedGridSkeleton(
         LazyVerticalGrid(
             columns = plan.cells,
             modifier = modifier.fillMaxSize(),
-            contentPadding = plan.contentPadding(top = topPadding, bottom = flowBottomContentPadding()),
+            contentPadding = plan.contentPadding(top = topPadding, bottom = mixTubeBottomContentPadding()),
             verticalArrangement = Arrangement.spacedBy(plan.rowSpacing),
             userScrollEnabled = false,
         ) {

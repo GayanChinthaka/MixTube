@@ -36,7 +36,7 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.paging.SearchResultItem
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.ui.OnTabReselected
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.components.search.SearchFilterDialog
 import com.pokerlanka.mixtube.ui.components.search.SearchSuggestionsPanel
 import com.pokerlanka.mixtube.ui.components.search.SearchTopBar
@@ -71,7 +71,7 @@ fun SearchScreen(
     val quickActions: QuickActionsViewModel = sharedQuickActionsViewModel()
     val pagingItems = viewModel.searchResults.collectAsLazyPagingItems()
     val gridState = rememberLazyGridState()
-    OnTabReselected(FlowTab.Search.route) { gridState.animateScrollToItem(0) }
+    OnTabReselected(MixTubeTab.Search.route) { gridState.animateScrollToItem(0) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
 
     val submitWith = rememberSearchSubmitter(viewModel, state, quickActions, onNewSearch)

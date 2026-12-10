@@ -12,7 +12,7 @@ import com.pokerlanka.mixtube.ui.theme.ThemeCatalog
 import com.pokerlanka.mixtube.ui.theme.ThemeCatalogEntry
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
-import com.pokerlanka.mixtube.ui.theme.resolveFlowColorScheme
+import com.pokerlanka.mixtube.ui.theme.resolveMixTubeColorScheme
 import com.pokerlanka.mixtube.ui.theme.toColorScheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -90,7 +90,7 @@ class ThemeViewModel
             mode: ThemeMode,
             variant: ThemeVariant,
         ): ThemeSwatch =
-            resolveFlowColorScheme(
+            resolveMixTubeColorScheme(
                 context = context,
                 isSystemDark = variant != ThemeVariant.LIGHT,
                 themeMode = mode,

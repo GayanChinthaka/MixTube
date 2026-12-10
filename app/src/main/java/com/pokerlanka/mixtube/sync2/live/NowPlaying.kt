@@ -70,7 +70,7 @@ class NowPlaying
                 }
                 while (true) {
                     delay(REPEAT_MS)
-                    // The state flow tells without touching the player, which only the main thread may.
+                    // The state mixtube tells without touching the player, which only the main thread may.
                     val playing = isActivelyPlaying(GlobalPlayerState.playerState.value)
                     if (playing && PlaybackTarget.followed.value == null) {
                         publish(force = true)

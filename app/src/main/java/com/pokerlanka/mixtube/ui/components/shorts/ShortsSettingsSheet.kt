@@ -37,21 +37,21 @@ import com.pokerlanka.mixtube.data.model.ShortVideo
 import com.pokerlanka.mixtube.data.shorts.ShortVideoQuality
 import com.pokerlanka.mixtube.player.shorts.ShortsPlayerPool
 import com.pokerlanka.mixtube.player.stream.VideoCodecUtils
-import com.pokerlanka.mixtube.ui.components.shared.FlowBottomSheet
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSpinner
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
 import com.pokerlanka.mixtube.ui.components.shared.MediaAudioTrackRow
 import com.pokerlanka.mixtube.ui.components.shared.MediaPlaybackSpeedPicker
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeBottomSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSpinner
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.ui.components.shared.audioTrackBitrateLabel
 import com.pokerlanka.mixtube.ui.components.shared.audioTrackFallbackLabel
 import com.pokerlanka.mixtube.ui.components.shared.defaultSheetExpandedHeight
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 import com.pokerlanka.mixtube.ui.components.shared.playbackSpeedLabel
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowBottomSheetState
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubeBottomSheetState
 import com.pokerlanka.mixtube.ui.components.videoplayer.settings.PlayerSettingsQualityPage
 import com.pokerlanka.mixtube.ui.screens.shorts.ShortsViewModel
 import kotlinx.coroutines.launch
@@ -84,7 +84,7 @@ internal fun ShortsSettingsSheet(
     onSheetProgressChange: (Float) -> Unit = {},
     bottomContentPadding: Dp = 0.dp,
 ) {
-    val sheetState = rememberFlowBottomSheetState()
+    val sheetState = rememberMixTubeBottomSheetState()
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val pageIndex = state.targetIndex
@@ -134,7 +134,7 @@ internal fun ShortsSettingsSheet(
         withStreams { state.availableAudioTracks = viewModel.availableAudioTracks(short.id) }
     }
 
-    FlowBottomSheet(
+    MixTubeBottomSheet(
         onDismiss = onDismiss,
         state = sheetState,
         expandedHeight = expandedHeight ?: defaultSheetExpandedHeight(),
@@ -144,7 +144,7 @@ internal fun ShortsSettingsSheet(
         onBack = backPage?.let { page -> { state.page = page } },
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
-            FlowSheetHeader(
+            MixTubeSheetHeader(
                 title = title,
                 onClose = { sheetState.dismiss() },
                 modifier = dragModifier,
@@ -243,73 +243,73 @@ private fun ShortsSettingsMainPage(
     onAudio: () -> Unit,
     onAmbientModeToggle: (Boolean) -> Unit,
 ) {
-    FlowSectionHeader(stringResource(R.string.shorts_settings_this_short))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.shorts_settings_this_short))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Rounded.ThumbUp,
             title = stringResource(R.string.action_want_more),
-            shape = flowRowGroupShape(0, THIS_SHORT_ROWS),
+            shape = mixTubeRowGroupShape(0, THIS_SHORT_ROWS),
             onClick = onWantMore,
         )
-        FlowNavRow(
+        MixTubeNavRow(
             leadingIcon = Icons.Rounded.NotInterested,
             title = stringResource(R.string.action_not_interested),
-            shape = flowRowGroupShape(1, THIS_SHORT_ROWS),
+            shape = mixTubeRowGroupShape(1, THIS_SHORT_ROWS),
             onClick = onNotInterested,
         )
-        FlowNavRow(
+        MixTubeNavRow(
             leadingIcon = Icons.Rounded.Block,
             title = stringResource(R.string.dont_show_channel),
             supportingText = stringResource(R.string.dont_show_channel_desc),
-            shape = flowRowGroupShape(2, THIS_SHORT_ROWS),
+            shape = mixTubeRowGroupShape(2, THIS_SHORT_ROWS),
             onClick = onBlockChannel,
         )
-        FlowNavRow(
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Download,
             title = stringResource(R.string.download_video),
-            shape = flowRowGroupShape(3, THIS_SHORT_ROWS),
+            shape = mixTubeRowGroupShape(3, THIS_SHORT_ROWS),
             onClick = onDownload,
         )
     }
 
-    FlowSectionHeader(stringResource(R.string.video))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.video))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.HighQuality,
             title = stringResource(R.string.shorts_quality),
-            shape = flowRowGroupShape(0, 1),
+            shape = mixTubeRowGroupShape(0, 1),
             onClick = onQuality,
         )
     }
 
-    FlowSectionHeader(stringResource(R.string.playback_header))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.playback_header))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Speed,
             title = stringResource(R.string.shorts_playback_speed),
             trailingText = playbackSpeedLabel(settings.playbackSpeed),
-            shape = flowRowGroupShape(0, 1),
+            shape = mixTubeRowGroupShape(0, 1),
             onClick = onSpeed,
         )
     }
 
-    FlowSectionHeader(stringResource(R.string.audio_settings_title))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.audio_settings_title))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.AudioFile,
             title = stringResource(R.string.shorts_audio_track),
-            shape = flowRowGroupShape(0, 1),
+            shape = mixTubeRowGroupShape(0, 1),
             onClick = onAudio,
         )
     }
 
-    FlowSectionHeader(stringResource(R.string.player_settings_display))
-    FlowRowGroup {
-        FlowSwitchRow(
+    MixTubeSectionHeader(stringResource(R.string.player_settings_display))
+    MixTubeRowGroup {
+        MixTubeSwitchRow(
             leadingIcon = ImageVector.vectorResource(R.drawable.ic_ambient_mode),
             title = stringResource(R.string.player_settings_ambient_mode),
             checked = settings.ambientModeEnabled,
-            shape = flowRowGroupShape(0, 1),
+            shape = mixTubeRowGroupShape(0, 1),
             onCheckedChange = onAmbientModeToggle,
         )
     }
@@ -356,13 +356,13 @@ private fun ShortsAudioPage(
         )
         return
     }
-    FlowRowGroup {
+    MixTubeRowGroup {
         tracks.forEachIndexed { index, track ->
             MediaAudioTrackRow(
                 label = track.label.ifBlank { audioTrackFallbackLabel(index) },
                 supportingText = audioTrackBitrateLabel(track.bitrate),
                 selected = index == state.selectedAudioIndex,
-                shape = flowRowGroupShape(index, tracks.size),
+                shape = mixTubeRowGroupShape(index, tracks.size),
                 onClick = { onTrackSelected(index) },
             )
         }
@@ -379,7 +379,7 @@ private fun SheetLoading() {
                 .padding(LoadingPadding),
         contentAlignment = Alignment.Center,
     ) {
-        FlowSpinner()
+        MixTubeSpinner()
     }
 }
 

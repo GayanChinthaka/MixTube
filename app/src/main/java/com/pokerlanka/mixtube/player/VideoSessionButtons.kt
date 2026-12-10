@@ -137,7 +137,7 @@ internal class VideoSessionButtons(
     }
 
     private companion object {
-        val REPEAT = SessionCommand("flow.video.REPEAT", Bundle.EMPTY)
-        val SHUFFLE = SessionCommand("flow.video.SHUFFLE", Bundle.EMPTY)
+        val REPEAT = SessionCommand("mixtube.video.REPEAT", Bundle.EMPTY)
+        val SHUFFLE = SessionCommand("mixtube.video.SHUFFLE", Bundle.EMPTY)
     }
 }

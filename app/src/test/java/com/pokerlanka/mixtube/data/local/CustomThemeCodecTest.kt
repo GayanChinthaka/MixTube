@@ -4,15 +4,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.mixtube.ui.theme.CustomTheme
-import com.pokerlanka.mixtube.ui.theme.FlowPalettes
+import com.pokerlanka.mixtube.ui.theme.MixTubePalettes
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
 import org.junit.Test
 
 class CustomThemeCodecTest {
-    private val theme = CustomTheme.from("custom-test", "Ocean", FlowPalettes.forMode(ThemeMode.TIDE))
+    private val theme = CustomTheme.from("custom-test", "Ocean", MixTubePalettes.forMode(ThemeMode.TIDE))
 
-    /** A theme as Flow Desktop's `createCustomTheme` stores it: Flow Default cloned, derived steps as `color-mix`. */
+    /** A theme as Flow Desktop's `createCustomTheme` stores it: MixTube Default cloned, derived steps as `color-mix`. */
     private val desktopTheme =
         """
         {
@@ -160,7 +160,7 @@ class CustomThemeCodecTest {
         assertThat(migrated.light.primary).isEqualTo(Color(0xFF00FF00))
         assertThat(migrated.dark.primary).isEqualTo(Color(0xFF0000FF))
         assertThat(migrated.dark.outline).isEqualTo(Color(0xFF444444))
-        assertThat(migrated.amoled).isEqualTo(FlowPalettes.default.colorsFor(ThemeVariant.AMOLED))
+        assertThat(migrated.amoled).isEqualTo(MixTubePalettes.default.colorsFor(ThemeVariant.AMOLED))
         assertThat(CustomThemeCodec.decode(CustomThemeCodec.encodeOne(migrated))).hasSize(1)
     }
 

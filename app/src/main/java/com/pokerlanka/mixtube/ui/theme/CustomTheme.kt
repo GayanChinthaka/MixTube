@@ -10,7 +10,7 @@ enum class ThemeVariant {
 }
 
 /**
- * A user's own theme: a name and all thirteen roles for each style, the same shape as Flow
+ * A user's own theme: a name and all thirteen roles for each style, the same shape as MixTube
  * Desktop's `CustomThemeDefinition`, so it can be exported from one app and imported in the other.
  */
 @Immutable
@@ -48,7 +48,7 @@ data class CustomTheme(
         fun from(
             id: String,
             name: String,
-            base: PalettePair = FlowPalettes.default,
+            base: PalettePair = MixTubePalettes.default,
         ): CustomTheme =
             CustomTheme(
                 id = id,

@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync2.live.MoveFailure
 import com.pokerlanka.mixtube.ui.components.PlayingWaveform
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowSpinner
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSpinner
 import com.pokerlanka.mixtube.ui.components.shared.deviceKindIcon
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionRow
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsGroup
@@ -76,7 +76,7 @@ internal fun DeviceList(
                 listOfNotNull(
                     if (rows.foldOffline) {
                         QuickActionRow("offline") { shape ->
-                            FlowNavRow(
+                            MixTubeNavRow(
                                 title = stringResource(R.string.play_on_not_available),
                                 onClick = { showOffline = !showOffline },
                                 supportingText = if (showOffline) null else rows.offline.joinToString { it.name },
@@ -107,7 +107,7 @@ private fun DeviceRow(
 ) {
     val active = device.did == state.active
     val moving = device.did == state.movingTo
-    FlowNavRow(
+    MixTubeNavRow(
         title = deviceName(device),
         onClick = { if (!state.moving) onPick(device) },
         supportingContent = {
@@ -162,7 +162,7 @@ private fun DeviceTile(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MovingIndicator() {
-    FlowSpinner(modifier = Modifier.size(TrailingSize))
+    MixTubeSpinner(modifier = Modifier.size(TrailingSize))
 }
 
 /**

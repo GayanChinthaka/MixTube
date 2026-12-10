@@ -11,7 +11,7 @@ import com.pokerlanka.mixtube.data.local.SearchFilter
 import com.pokerlanka.mixtube.data.local.SearchHistoryRepository
 import com.pokerlanka.mixtube.data.local.SortType
 import com.pokerlanka.mixtube.data.local.UploadDate
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.search.SearchSuggestionsRepository
 import com.pokerlanka.mixtube.data.shorts.ShortsContentFilter
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueHandoff
@@ -42,10 +42,10 @@ class SearchViewModelTest {
     private val context: Context = mockk(relaxed = true)
     private val history: SearchHistoryRepository = mockk(relaxed = true)
 
-    private var deepFlow = false
+    private var incognitoMode = false
     private val privacyGate =
         PrivacyGate(
-            deepFlowActive = { deepFlow },
+            incognitoModeActive = { incognitoMode },
             watchHistoryPaused = { false },
         )
 
@@ -70,8 +70,8 @@ class SearchViewModelTest {
         Dispatchers.setMain(testDispatcher)
         // A real engine built on the mocked context reads DataStore on its own scope and fails there,
         // which surfaces as an uncaught exception in whichever runTest comes next.
-        mockkObject(FlowNeuroEngine.Companion)
-        coEvery { FlowNeuroEngine.onSearchQuery(any(), any()) } just runs
+        mockkObject(MixTubeNeuroEngine.Companion)
+        coEvery { MixTubeNeuroEngine.onSearchQuery(any(), any()) } just runs
     }
 
     @After
@@ -100,9 +100,9 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `Deep Flow keeps a submitted search and its filter changes out of history`() =
+    fun `Incognito keeps a submitted search and its filter changes out of history`() =
         runTest(testDispatcher) {
-            deepFlow = true
+            incognitoMode = true
             val viewModel = viewModel()
             viewModel.submit("world news", SearchFilter.DEFAULT)
             viewModel.updateFilters(SearchFilter(uploadDate = UploadDate.TODAY))

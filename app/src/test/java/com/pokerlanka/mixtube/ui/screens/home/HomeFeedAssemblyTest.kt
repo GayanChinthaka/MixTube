@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -14,7 +14,7 @@ import com.pokerlanka.mixtube.data.recommendation.GraphSeedSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-/** Coverage for the feed assembly pipeline that used to be inline in `loadFlowFeed`. */
+/** Coverage for the feed assembly pipeline that used to be inline in `loadMixTubeFeed`. */
 class HomeFeedAssemblyTest {
     private val now = 1_000_000_000L
     private val hour = 60L * 60L * 1000L

@@ -45,16 +45,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pokerlanka.mixtube.ui.components.shared.FlowModalSheetDefaults
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetPresenter
-import com.pokerlanka.mixtube.ui.components.shared.LocalFlowSheetPresenter
+import com.pokerlanka.mixtube.ui.components.shared.LocalMixTubeSheetPresenter
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeModalSheetDefaults
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetPresenter
 import com.pokerlanka.mixtube.ui.components.shared.connectedButtonShapes
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
 import com.pokerlanka.mixtube.ui.components.shared.ignoreHeldOk
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowSheetState
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubeSheetState
 import kotlinx.coroutines.launch
 
 /** The values every quick actions sheet shares. */
@@ -96,7 +96,7 @@ class QuickActionsSheetController internal constructor(
  * the screen and expands as it is dragged or scrolled up, or opens in full with [expandFully], for a
  * sheet whose last row is what it is for. Every way out animates the sheet away.
  * [page] names the page on show, so switching pages keeps one sheet and resets its scroll; on a page
- * ([onBack] set) back returns to the menu instead of closing it. A [LocalFlowSheetPresenter] shows
+ * ([onBack] set) back returns to the menu instead of closing it. A [LocalMixTubeSheetPresenter] shows
  * the same content its own way instead.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,12 +108,12 @@ fun QuickActionsSheet(
     expandFully: Boolean = false,
     content: @Composable ColumnScope.(QuickActionsSheetController) -> Unit,
 ) {
-    val presenter = LocalFlowSheetPresenter.current
+    val presenter = LocalMixTubeSheetPresenter.current
     if (presenter != null) {
         PresentedQuickActionsSheet(presenter, onDismiss, page, onBack, content)
         return
     }
-    val sheetState = rememberFlowSheetState(skipPartiallyExpanded = expandFully)
+    val sheetState = rememberMixTubeSheetState(skipPartiallyExpanded = expandFully)
     val scope = rememberCoroutineScope()
     val latestOnDismiss by rememberUpdatedState(onDismiss)
     val controller =
@@ -134,8 +134,8 @@ fun QuickActionsSheet(
         onDismissRequest = dismissRequest,
         sheetState = sheetState,
         properties = properties,
-        modifier = FlowModalSheetDefaults.modifier,
-        contentWindowInsets = FlowModalSheetDefaults.contentWindowInsets,
+        modifier = MixTubeModalSheetDefaults.modifier,
+        contentWindowInsets = MixTubeModalSheetDefaults.contentWindowInsets,
     ) {
         BackHandler(enabled = onBack != null) { onBack?.invoke() }
         Column(
@@ -153,7 +153,7 @@ fun QuickActionsSheet(
 /** A presenter has no hide animation of its own to wait for, so every way out closes at once. */
 @Composable
 private fun PresentedQuickActionsSheet(
-    presenter: FlowSheetPresenter,
+    presenter: MixTubeSheetPresenter,
     onDismiss: () -> Unit,
     page: Any?,
     onBack: (() -> Unit)?,
@@ -225,7 +225,7 @@ fun QuickActionsPageHeader(
     onBack: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
-    FlowSheetHeader(
+    MixTubeSheetHeader(
         title = title,
         onClose = onClose,
         onBack = onBack,
@@ -329,10 +329,10 @@ fun QuickActionsGroup(
     rows: List<QuickActionRow>,
 ) {
     if (rows.isEmpty()) return
-    if (title != null) FlowSectionHeader(text = title)
-    FlowRowGroup {
+    if (title != null) MixTubeSectionHeader(text = title)
+    MixTubeRowGroup {
         rows.forEachIndexed { index, row ->
-            key(row.key) { row.content(flowRowGroupShape(index = index, count = rows.size)) }
+            key(row.key) { row.content(mixTubeRowGroupShape(index = index, count = rows.size)) }
         }
     }
 }

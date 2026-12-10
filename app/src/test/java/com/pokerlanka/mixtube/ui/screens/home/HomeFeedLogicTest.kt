@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -9,9 +9,9 @@ package com.pokerlanka.mixtube.ui.screens.home
 import com.google.common.truth.Truth.assertThat
 import com.pokerlanka.mixtube.data.local.VideoHistoryEntry
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowPersona
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedInput
 import com.pokerlanka.mixtube.data.recommendation.GraphSeedSource
+import com.pokerlanka.mixtube.data.recommendation.MixTubePersona
 import com.pokerlanka.mixtube.data.recommendation.UserBrain
 import org.junit.Test
 
@@ -99,7 +99,7 @@ class HomeFeedLogicTest {
         val deepDiver =
             feedTasteProfile(
                 UserBrain(totalInteractions = 200),
-                FlowPersona.DEEP_DIVER,
+                MixTubePersona.DEEP_DIVER,
             )
         assertThat(feedFitPenalty(essay, deepDiver)).isEqualTo(0.0)
     }

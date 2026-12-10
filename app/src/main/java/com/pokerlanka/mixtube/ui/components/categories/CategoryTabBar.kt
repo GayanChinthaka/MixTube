@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.innertube.pages.explore.ExploreDestination
-import com.pokerlanka.mixtube.ui.components.shared.FlowDropdownFilterChip
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeDropdownFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
 import com.pokerlanka.mixtube.ui.screens.categories.CATEGORY_TABS
 import com.pokerlanka.mixtube.ui.screens.categories.CategorySubTab
 
@@ -39,7 +39,7 @@ internal fun CategoryTabBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items(CATEGORY_TABS, key = { it.destination.name }) { tab ->
-            FlowFilterChip(
+            MixTubeFilterChip(
                 label = stringResource(tab.labelRes),
                 selected = selected == tab.destination,
                 onClick = { onSelect(tab.destination) },
@@ -67,7 +67,7 @@ internal fun CategorySubTabMenu(
     val current = subTabs.firstOrNull { it.title == selected } ?: subTabs.first()
 
     Box(modifier = modifier.padding(horizontal = RowHorizontalPadding)) {
-        FlowDropdownFilterChip(
+        MixTubeDropdownFilterChip(
             label = current.title,
             selected = current.title != subTabs.first().title,
             onClick = { expanded = true },

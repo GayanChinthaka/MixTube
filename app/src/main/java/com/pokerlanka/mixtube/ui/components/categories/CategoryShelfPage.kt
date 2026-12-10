@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.data.local.HomeFeedColumns
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.innertube.pages.renderer.FeedShelf
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
 import com.pokerlanka.mixtube.ui.components.shared.FeedShelfActions
 import com.pokerlanka.mixtube.ui.components.shared.FeedShelfSections
 
@@ -46,7 +46,7 @@ internal fun CategoryShelfPage(
         isLoading = isLoading,
         listState = listState,
         columnPreference = columnPreference,
-        contentPadding = PaddingValues(bottom = flowBottomContentPadding()),
+        contentPadding = PaddingValues(bottom = mixTubeBottomContentPadding()),
         topInset = 0.dp,
         actions = actions,
         showChannelInfo = true,

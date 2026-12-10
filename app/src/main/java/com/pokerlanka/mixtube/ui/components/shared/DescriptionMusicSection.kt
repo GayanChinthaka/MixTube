@@ -26,7 +26,7 @@ import com.pokerlanka.mixtube.utils.RichTextLinkActions
 import com.pokerlanka.mixtube.utils.clickAction
 
 /**
- * The songs the video credits. A card opens only when it names a destination Flow has; most song
+ * The songs the video credits. A card opens only when it names a destination MixTube has; most song
  * cards carry none, only a credits dialog, so most stay plain.
  */
 @Composable

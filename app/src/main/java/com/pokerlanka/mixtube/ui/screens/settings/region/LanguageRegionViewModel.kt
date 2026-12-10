@@ -67,7 +67,7 @@ class LanguageRegionViewModel
 
         fun setTranslateWithServer(useServer: Boolean) = write { preferences.setTranslationUseServer(useServer) }
 
-        /** Saves the server and switches Translate to it; an address Flow won't send text to is refused. */
+        /** Saves the server and switches Translate to it; an address MixTube won't send text to is refused. */
         fun saveTranslationServer(
             type: TranslationServerType,
             url: String,

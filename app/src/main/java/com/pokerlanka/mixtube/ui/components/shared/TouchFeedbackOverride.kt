@@ -13,7 +13,7 @@ import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 
 /**
- * Plays Flow's haptics while the system's touch feedback is switched off, which otherwise mutes every
+ * Plays MixTube's haptics while the system's touch feedback is switched off, which otherwise mutes every
  * `performHapticFeedback` call (#1915). AndroidX has no API for this.
  *
  * Android 12 and older still honour the ignore-setting flag. From 13 apps lost that flag, but the switch only

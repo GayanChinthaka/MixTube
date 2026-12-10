@@ -155,7 +155,7 @@ object SyncSerialization {
             SyncCollection.SETTINGS to CanonicalSetting.serializer(),
             SyncCollection.SUBSCRIBED_CHANNELS to CanonicalSubscribedChannel.serializer(),
             SyncCollection.SUBSCRIPTIONS to CanonicalSubscriptionGroup.serializer(),
-            SyncCollection.FLOW_NEURO_BRAIN to CanonicalBrain.serializer(),
+            SyncCollection.MIXTUBE_NEURO_BRAIN to CanonicalBrain.serializer(),
         )
 
     /** Decodes each record of a known [collection] as the merges will, throwing on one they can't read. */

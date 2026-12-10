@@ -19,9 +19,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.FlowAlertDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowConnectedToggleGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowToggleOption
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeConnectedToggleGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeToggleOption
 
 private val FieldSpacing = 12.dp
 
@@ -39,7 +39,7 @@ internal fun DownloadCacheCustomSizeDialog(
     val megabytes = CacheSizeInput.parse(text, unit)
     val invalid = text.isNotBlank() && megabytes == null
 
-    FlowAlertDialog(
+    MixTubeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -59,8 +59,8 @@ internal fun DownloadCacheCustomSizeDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                FlowConnectedToggleGroup(
-                    options = CacheSizeUnit.entries.map { FlowToggleOption(it, stringResource(it.label())) },
+                MixTubeConnectedToggleGroup(
+                    options = CacheSizeUnit.entries.map { MixTubeToggleOption(it, stringResource(it.label())) },
                     selected = unit,
                     onSelected = { unit = it },
                 )

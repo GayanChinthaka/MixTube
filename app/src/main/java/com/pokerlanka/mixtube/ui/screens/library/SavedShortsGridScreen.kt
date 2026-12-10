@@ -22,11 +22,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.ui.components.layout.flowBottomContentPadding
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.rememberFeedGridLayout
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.MediaShortCard
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.ShortCardDefaults
 
 private val GridPadding = 16.dp
@@ -44,7 +44,7 @@ fun SavedShortsGridScreen(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = stringResource(R.string.library_saved_shorts_label),
                 onBack = onBackClick,
             )
@@ -52,7 +52,7 @@ fun SavedShortsGridScreen(
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         if (savedShorts.isEmpty()) {
-            FlowEmptyState(
+            MixTubeEmptyState(
                 modifier = Modifier.padding(padding),
                 title = stringResource(R.string.empty_saved_shorts),
                 icon = Icons.Default.PlayArrow,
@@ -67,7 +67,7 @@ fun SavedShortsGridScreen(
                             start = sidePadding,
                             top = GridPadding,
                             end = sidePadding,
-                            bottom = flowBottomContentPadding(GridPadding),
+                            bottom = mixTubeBottomContentPadding(GridPadding),
                         ),
                     horizontalArrangement = Arrangement.spacedBy(ShortCardDefaults.Spacing),
                     verticalArrangement = Arrangement.spacedBy(ShortCardDefaults.Spacing),

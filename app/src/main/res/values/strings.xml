@@ -519,10 +519,10 @@
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <!-- Incognito Mode -->
-    <string name="deep_flow_mode_title">Incognito Mode</string>
-    <string name="deep_flow_mode_subtitle">Pause learning and search history</string>
-    <string name="deep_flow_enabled_message">Incognito enabled</string>
-    <string name="deep_flow_disabled_message">Incognito disabled</string>
+    <string name="incognito_mode_title">Incognito Mode</string>
+    <string name="incognito_mode_subtitle">Pause learning and search history</string>
+    <string name="incognito_mode_enabled_message">Incognito enabled</string>
+    <string name="incognito_mode_disabled_message">Incognito disabled</string>
     <string name="settings_header_about">About</string>
     <string name="settings_header_notifications">Notifications</string>
     <string name="settings_item_notifications_subtitle">Control which notifications MixTube can send</string>
@@ -564,7 +564,7 @@
     <string name="settings_item_app_language">App Language</string>
     <string name="settings_item_app_language_subtitle">Use your device language or choose one manually</string>
     <string name="settings_item_buffer_subtitle">Configure video buffering behavior</string>
-    <string name="settings_item_about_flow">About MixTube</string>
+    <string name="settings_item_about_mixtube">About MixTube</string>
     <string name="settings_region_dialog_title">Select Region</string>
     <string name="settings_language_dialog_title">Select App Language</string>
     <string name="settings_language_system_default">System default</string>
@@ -1408,7 +1408,7 @@
     <string name="category_creative">Creative</string>
     <string name="category_science_nature">Science &amp; Nature</string>
     <string name="category_news_current_events">News &amp; Current Events</string>
-    <!-- Flow Personality Screen -->
+    <!-- MixTube Personality Screen -->
     <string name="persona_initiate_title">The Initiate</string>
     <string name="persona_initiate_description">Just getting started. Your profile is still forming.</string>
     <string name="persona_audiophile_title">The Audiophile</string>
@@ -1604,7 +1604,7 @@
     <string name="download_menu_style_compact">Compact</string>
     <string name="download_ask_every_time_title">Ask every time</string>
     <string name="download_ask_every_time_summary">When off, Download uses your download quality</string>
-    <string name="share_download_with_flow">Download with MixTube</string>
+    <string name="share_download_with_mixtube">Download with MixTube</string>
     <string name="share_download_not_a_video">Only videos can be downloaded from a shared link</string>
     <string name="downloads_storage_card_title">Storage summary</string>
     <string name="downloads_storage_card_summary">Show the space used and free at the top of Downloads</string>
@@ -1701,7 +1701,7 @@
     <string name="check_for_updates">Check for Updates</string>
     <string name="check_for_updates_subtitle">Tap to check for the latest version</string>
     <string name="checking_for_updates">Checking for updates…</string>
-    <string name="flow_is_up_to_date">MixTube is up to date!</string>
+    <string name="mixtube_is_up_to_date">MixTube is up to date!</string>
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection.</string>
     <!-- Device Sync (FLOW-SYNC/1) -->
     <string name="sync_devices_title">Sync devices</string>
@@ -1995,7 +1995,7 @@
     <string name="sync_error_peer_also_receive">The other device is also set to Receive. Set it to Send, then try again.</string>
     <string name="sync_error_qr_expired">This code has expired. Ask the other device to create a fresh one. If codes keep expiring right away, check that the date and time are correct on both devices.</string>
     <string name="sync_error_qr_wrong_version">Incompatible app version on the other device.</string>
-    <string name="sync_error_qr_not_flow">That doesn\'t look like valid MixTube connection data.</string>
+    <string name="sync_error_qr_not_mixtube">That doesn\'t look like valid MixTube connection data.</string>
     <string name="sync_error_qr_bad_address">The connection data is missing a valid network address.</string>
     <string name="sync_error_qr_not_local">This code points outside your local network, so MixTube won\'t connect to it. Only use codes shown by your own devices.</string>
     <string name="sync_error_no_peer">No device connected before the code expired. Check that both devices are on the same Wi-Fi, then try again.</string>
@@ -2179,7 +2179,7 @@
     <string name="history_delete_shorts_title">Delete Shorts?</string>
     <string name="history_delete_shorts_body">This removes all Shorts from your watch history. Other videos are kept.</string>
     <!-- Music recognition (Shazam) -->
-    <string name="search_in_flow">Search in MixTube</string>
+    <string name="search_in_mixtube">Search in MixTube</string>
     <string name="close_popup_player">Close popup player</string>
     <string name="more_videos">More videos</string>
     <string name="close_more_videos">Close more videos</string>
@@ -2851,7 +2851,7 @@
     </plurals>
     <string name="settings_custom_theme_in_use">In use</string>
     <string name="settings_custom_theme_export_failed">The theme could not be saved</string>
-    <!-- Flow Recap -->
+    <!-- MixTube Recap -->
     <string name="recap_title">MixTube Recap</string>
     <string name="recap_summary">What you watched and listened to, month by month</string>
     <string name="recap_period_month">Month</string>

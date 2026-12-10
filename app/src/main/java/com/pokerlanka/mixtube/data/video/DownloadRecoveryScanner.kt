@@ -31,7 +31,7 @@ import javax.inject.Singleton
 /**
  * Finds video and audio files in the download folders, and the playlist and album folders inside
  * them, that the database does not know about (after a reinstall or a database wipe, for example)
- * and records them as completed downloads, so they show in Downloads and play offline. A file Flow
+ * and records them as completed downloads, so they show in Downloads and play offline. A file MixTube
  * tagged comes back under its real video id, and a finished download whose file had gone missing
  * is pointed at it. Files already recorded are skipped, so it is safe to run repeatedly.
  */
@@ -55,7 +55,7 @@ class DownloadRecoveryScanner
         private var scannedWith: Reach? = null
 
         /**
-         * Whether a scan could find something the last one couldn't: none has run yet, or Flow may now
+         * Whether a scan could find something the last one couldn't: none has run yet, or MixTube may now
          * read more shared storage, as after the viewer grants media access or picks a folder again.
          */
         fun needsScan(): Boolean = scannedWith != reach()
@@ -164,7 +164,7 @@ class DownloadRecoveryScanner
             }
 
         /**
-         * The picked folders read through their grant, which needs no media access: a reinstalled Flow
+         * The picked folders read through their grant, which needs no media access: a reinstalled MixTube
          * owns none of the files an earlier install saved, so the media index hides them from it.
          */
         private suspend fun scanPickedFolders(exportedPaths: Set<String>): Int {
@@ -216,7 +216,7 @@ class DownloadRecoveryScanner
         ): Boolean {
             if (!isNewFile(filePath, exportedPaths)) return false
             val embedded = tagReader.read(uriOf(filePath))
-            val tags = embedded?.flow
+            val tags = embedded?.mixtube
             val sourceUrl = embedded?.comment
             val videoId = RecoveredDownload.idFor(filePath, tags, sourceUrl)
             if (RecoveredDownload.knownIdFor(tags, sourceUrl) != null && !mayRecordUnder(videoId)) return false

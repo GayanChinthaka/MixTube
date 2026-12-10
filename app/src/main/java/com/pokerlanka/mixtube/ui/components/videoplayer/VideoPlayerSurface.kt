@@ -56,7 +56,7 @@ import com.pokerlanka.mixtube.player.PipBounds
 import com.pokerlanka.mixtube.player.stream.StoryboardLevel
 import com.pokerlanka.mixtube.player.toDisplayAspectRatioOrNull
 import com.pokerlanka.mixtube.ui.components.shared.clipToCornerRadius
-import com.pokerlanka.mixtube.ui.components.shared.flowPlayerViewLayout
+import com.pokerlanka.mixtube.ui.components.shared.mixTubePlayerViewLayout
 import com.pokerlanka.mixtube.ui.components.videoplayer.ambient.AmbientFrameCaptureEffect
 import com.pokerlanka.mixtube.ui.components.videoplayer.ambient.AmbientFrameHolder
 import com.pokerlanka.mixtube.ui.components.videoplayer.ambient.VideoAmbientBackground
@@ -108,7 +108,7 @@ fun VideoPlayerSurface(
     val playerView =
         remember(spherical, tvInterface) {
             Log.d("EnhancedVideoPlayer", "Creating shared PlayerView (sdk=${Build.VERSION.SDK_INT} spherical=$spherical)")
-            (LayoutInflater.from(context).inflate(flowPlayerViewLayout(spherical, tvInterface), null) as PlayerView).apply {
+            (LayoutInflater.from(context).inflate(mixTubePlayerViewLayout(spherical, tvInterface), null) as PlayerView).apply {
                 layoutParams =
                     FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,

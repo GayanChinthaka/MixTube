@@ -42,7 +42,7 @@ import com.pokerlanka.mixtube.widget.core.component.WidgetRowThumb
 import com.pokerlanka.mixtube.widget.core.image.WidgetImageSpec
 import com.pokerlanka.mixtube.widget.core.image.preloadWidgetImages
 import com.pokerlanka.mixtube.widget.core.image.rememberWidgetImages
-import com.pokerlanka.mixtube.widget.core.theme.FlowGlanceTheme
+import com.pokerlanka.mixtube.widget.core.theme.MixTubeGlanceTheme
 import com.pokerlanka.mixtube.widget.core.theme.WidgetDimens
 import com.pokerlanka.mixtube.widget.core.theme.bakedCornerRadiusPx
 import com.pokerlanka.mixtube.widget.core.theme.dpToPx
@@ -66,7 +66,7 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
     ) {
         val entries = withContext(Dispatchers.IO) { widgetEntryPoint(context).recentlyPlayedSource().entries() }
         val colors = widgetColorsFlow(context).first()
-        provideContent { FlowGlanceTheme(colors) { ContinueWatchingContent(entries.map { it.toItem(context, emptyMap()) }) } }
+        provideContent { MixTubeGlanceTheme(colors) { ContinueWatchingContent(entries.map { it.toItem(context, emptyMap()) }) } }
     }
 
     override suspend fun provideGlance(
@@ -83,7 +83,7 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
         provideContent {
             val colors by colorsFlow.collectAsState(initialColors)
             val images by rememberWidgetImages(context, specs, preloaded)
-            FlowGlanceTheme(colors) {
+            MixTubeGlanceTheme(colors) {
                 ContinueWatchingContent(entries.map { it.toItem(context, images) })
             }
         }

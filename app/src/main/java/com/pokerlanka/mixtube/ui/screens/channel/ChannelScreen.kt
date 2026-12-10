@@ -33,11 +33,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.innertube.pages.channel.ChannelTabKind
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.shared.ChannelOrganizeTarget
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.MediaPostCommentsSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.rememberChannelOrganizeActions
 import com.pokerlanka.mixtube.ui.components.shared.rememberPostShareAction
 import com.pokerlanka.mixtube.ui.youtubeChannelUrl
@@ -103,7 +103,7 @@ fun ChannelScreen(
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
         ) {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = showCollapsedChannelTitle && collapsedChannelTitle.isNotBlank(),
@@ -154,11 +154,11 @@ fun ChannelScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
                     uiState.isLoading -> {
-                        FlowLoadingIndicator()
+                        MixTubeLoadingIndicator()
                     }
 
                     uiState.error != null -> {
-                        FlowErrorState(
+                        MixTubeErrorState(
                             error = uiState.error ?: stringResource(R.string.failed_to_load_channel),
                             onRetry = { viewModel.loadChannel(channelUrl) },
                             modifier = Modifier.align(Alignment.Center),

@@ -37,8 +37,8 @@ import com.pokerlanka.mixtube.ui.components.search.SearchResultActions
 import com.pokerlanka.mixtube.ui.components.search.SearchResults
 import com.pokerlanka.mixtube.ui.components.search.SearchShortsGrid
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridSkeleton
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
 import com.pokerlanka.mixtube.ui.components.shared.SubscriptionBellViewModel
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsViewModel
 import com.pokerlanka.mixtube.ui.components.shared.sharedSubscriptionBellViewModel
@@ -147,14 +147,14 @@ internal fun ColumnScope.SearchResultsBody(
             }
 
             refreshState is LoadState.Error && pagingItems.itemCount == 0 -> {
-                FlowErrorState(
+                MixTubeErrorState(
                     error = refreshState.error.localizedMessage ?: stringResource(R.string.search_failed),
                     onRetry = pagingItems::retry,
                 )
             }
 
             pagingItems.itemCount == 0 -> {
-                FlowEmptyState(
+                MixTubeEmptyState(
                     title = stringResource(filters.emptyResultsRes()),
                     icon = Icons.Rounded.Search,
                 )

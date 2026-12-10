@@ -26,11 +26,11 @@ import androidx.compose.ui.res.vectorResource
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.player.EnhancedPlayerState
 import com.pokerlanka.mixtube.ui.components.equalizer.equalizerSummary
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowSectionHeader
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSectionHeader
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 import com.pokerlanka.mixtube.ui.components.shared.playbackSpeedLabel
 
 private const val VIDEO_ROWS = 1
@@ -78,9 +78,9 @@ internal fun PlayerSettingsMainPage(
             effectiveQuality = playerState.effectiveQuality,
             options = playerState.availableQualities,
         )
-    FlowSectionHeader(stringResource(R.string.video))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.video))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.HighQuality,
             title = stringResource(R.string.quality),
             trailingText =
@@ -89,52 +89,52 @@ internal fun PlayerSettingsMainPage(
                     playerState.currentQuality == 0 -> stringResource(R.string.quality_auto_with_resolution, qualityResolution)
                     else -> qualityResolution
                 },
-            shape = flowRowGroupShape(0, VIDEO_ROWS),
+            shape = mixTubeRowGroupShape(0, VIDEO_ROWS),
             onClick = { onNavigateToPage(PlayerSettingsPage.Quality) },
         )
     }
 
-    FlowSectionHeader(stringResource(R.string.playback_header))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.playback_header))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Speed,
             title = stringResource(R.string.playback_speed),
             trailingText = playbackSpeedLabel(playerState.playbackSpeed),
-            shape = flowRowGroupShape(0, playbackRows),
+            shape = mixTubeRowGroupShape(0, playbackRows),
             onClick = { onNavigateToPage(PlayerSettingsPage.Speed) },
         )
-        FlowSwitchRow(
+        MixTubeSwitchRow(
             leadingIcon = Icons.Rounded.Repeat,
             title = stringResource(R.string.loop_video),
             checked = playerState.isLooping,
-            shape = flowRowGroupShape(1, playbackRows),
+            shape = mixTubeRowGroupShape(1, playbackRows),
             onCheckedChange = onLoopToggle,
         )
-        FlowSwitchRow(
+        MixTubeSwitchRow(
             leadingIcon = Icons.Filled.SkipNext,
             title = stringResource(R.string.autoplay_next),
             checked = autoplayEnabled,
             enabled = !playerState.isLooping,
-            shape = flowRowGroupShape(2, playbackRows),
+            shape = mixTubeRowGroupShape(2, playbackRows),
             onCheckedChange = onAutoplayToggle,
         )
         if (sponsorBlockSegmentCount > 0) {
-            FlowSwitchRow(
+            MixTubeSwitchRow(
                 leadingIcon = ImageVector.vectorResource(R.drawable.ic_block),
                 title = stringResource(R.string.player_settings_sponsorblock_video),
                 supportingText =
                     pluralStringResource(R.plurals.sb_video_segments, sponsorBlockSegmentCount, sponsorBlockSegmentCount),
                 checked = !sponsorBlockOffForVideo,
-                shape = flowRowGroupShape(3, playbackRows),
+                shape = mixTubeRowGroupShape(3, playbackRows),
                 onCheckedChange = { on -> onSponsorBlockToggle(!on) },
             )
         }
     }
 
     if (!isTvMode) {
-        FlowSectionHeader(stringResource(R.string.audio_settings_title))
-        FlowRowGroup {
-            FlowNavRow(
+        MixTubeSectionHeader(stringResource(R.string.audio_settings_title))
+        MixTubeRowGroup {
+            MixTubeNavRow(
                 leadingIcon = Icons.Filled.AudioFile,
                 title = stringResource(R.string.audio_track),
                 trailingText =
@@ -142,76 +142,76 @@ internal fun PlayerSettingsMainPage(
                         playerState.availableAudioTracks.getOrNull(playerState.currentAudioTrack),
                         playerState.currentAudioTrack,
                     ),
-                shape = flowRowGroupShape(0, AUDIO_ROWS),
+                shape = mixTubeRowGroupShape(0, AUDIO_ROWS),
                 onClick = { onNavigateToPage(PlayerSettingsPage.Audio) },
             )
         }
     }
 
-    FlowSectionHeader(stringResource(R.string.captions))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.captions))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Subtitles,
             title = stringResource(R.string.filter_subtitles),
             trailingText =
                 if (subtitlesEnabled) stringResource(R.string.on) else stringResource(R.string.off),
-            shape = flowRowGroupShape(0, CAPTION_ROWS),
+            shape = mixTubeRowGroupShape(0, CAPTION_ROWS),
             onClick = { onNavigateToPage(PlayerSettingsPage.Subtitles) },
         )
-        FlowNavRow(
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Tune,
             title = stringResource(R.string.subtitle_style),
-            shape = flowRowGroupShape(1, CAPTION_ROWS),
+            shape = mixTubeRowGroupShape(1, CAPTION_ROWS),
             onClick = onShowSubtitleStyle,
         )
     }
 
     val overlayRows = if (isTvMode) 1 else OVERLAY_ROWS
-    FlowSectionHeader(stringResource(R.string.player_settings_overlay_controls))
-    FlowRowGroup {
+    MixTubeSectionHeader(stringResource(R.string.player_settings_overlay_controls))
+    MixTubeRowGroup {
         if (!isTvMode) {
-            FlowNavRow(
+            MixTubeNavRow(
                 leadingIcon = Icons.Filled.Cast,
                 title = stringResource(R.string.cast_to_tv),
-                shape = flowRowGroupShape(0, overlayRows),
+                shape = mixTubeRowGroupShape(0, overlayRows),
                 onClick = onCastClick,
             )
-            FlowNavRow(
+            MixTubeNavRow(
                 leadingIcon = Icons.Filled.PictureInPicture,
                 title = stringResource(R.string.pip_mode),
-                shape = flowRowGroupShape(1, overlayRows),
+                shape = mixTubeRowGroupShape(1, overlayRows),
                 onClick = onPipClick,
             )
         }
-        FlowNavRow(
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Bedtime,
             title = stringResource(R.string.sleep_timer),
-            shape = flowRowGroupShape(overlayRows - 1, overlayRows),
+            shape = mixTubeRowGroupShape(overlayRows - 1, overlayRows),
             onClick = onSleepTimerClick,
         )
     }
 
-    FlowSectionHeader(stringResource(R.string.audio_effects))
-    FlowRowGroup {
-        FlowNavRow(
+    MixTubeSectionHeader(stringResource(R.string.audio_effects))
+    MixTubeRowGroup {
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.Equalizer,
             title = stringResource(R.string.equalizer),
             trailingText = equalizerSummary(),
-            shape = flowRowGroupShape(0, EFFECT_ROWS),
+            shape = mixTubeRowGroupShape(0, EFFECT_ROWS),
             onClick = { onNavigateToPage(PlayerSettingsPage.Equalizer) },
         )
-        FlowSwitchRow(
+        MixTubeSwitchRow(
             leadingIcon = Icons.Rounded.GraphicEq,
             title = stringResource(R.string.player_settings_skip_silence),
             checked = playerState.isSkipSilenceEnabled,
-            shape = flowRowGroupShape(1, EFFECT_ROWS),
+            shape = mixTubeRowGroupShape(1, EFFECT_ROWS),
             onCheckedChange = onSkipSilenceToggle,
         )
-        FlowSwitchRow(
+        MixTubeSwitchRow(
             leadingIcon = Icons.AutoMirrored.Rounded.VolumeUp,
             title = stringResource(R.string.player_settings_normalize_volume),
             checked = playerState.isVolumeNormalizationEnabled,
-            shape = flowRowGroupShape(2, EFFECT_ROWS),
+            shape = mixTubeRowGroupShape(2, EFFECT_ROWS),
             onCheckedChange = onVolumeNormalizationToggle,
         )
     }
@@ -219,59 +219,59 @@ internal fun PlayerSettingsMainPage(
     val glowRows = if (ambientGlowEnabled != null) 1 else 0
     val sphericalRows = listOfNotNull(sphericalViewEnabled, sphericalMotionEnabled, sphericalDragSpeed).size
     val displayRows = DISPLAY_ROWS + glowRows + sphericalRows
-    FlowSectionHeader(stringResource(R.string.player_settings_display))
-    FlowRowGroup {
-        FlowSwitchRow(
+    MixTubeSectionHeader(stringResource(R.string.player_settings_display))
+    MixTubeRowGroup {
+        MixTubeSwitchRow(
             leadingIcon = ImageVector.vectorResource(R.drawable.ic_ambient_mode),
             title = stringResource(R.string.player_settings_ambient_mode),
             supportingText = stringResource(R.string.player_settings_ambient_mode_subtitle).takeIf { ambientGlowEnabled != null },
             checked = ambientModeEnabled,
-            shape = flowRowGroupShape(0, displayRows),
+            shape = mixTubeRowGroupShape(0, displayRows),
             onCheckedChange = onAmbientModeToggle,
         )
         if (ambientGlowEnabled != null) {
-            FlowSwitchRow(
+            MixTubeSwitchRow(
                 leadingIcon = Icons.Filled.WbTwilight,
                 title = stringResource(R.string.player_settings_ambient_glow),
                 supportingText = stringResource(R.string.player_settings_ambient_glow_subtitle),
                 checked = ambientGlowEnabled,
-                shape = flowRowGroupShape(1, displayRows),
+                shape = mixTubeRowGroupShape(1, displayRows),
                 onCheckedChange = onAmbientGlowToggle,
             )
         }
         if (sphericalViewEnabled != null) {
-            FlowSwitchRow(
+            MixTubeSwitchRow(
                 leadingIcon = Icons.AutoMirrored.Filled._360,
                 title = stringResource(R.string.player_settings_spherical_view),
                 supportingText = stringResource(R.string.player_settings_spherical_view_summary),
                 checked = sphericalViewEnabled,
-                shape = flowRowGroupShape(1 + glowRows, displayRows),
+                shape = mixTubeRowGroupShape(1 + glowRows, displayRows),
                 onCheckedChange = onSphericalViewToggle,
             )
         }
         if (sphericalMotionEnabled != null) {
-            FlowSwitchRow(
+            MixTubeSwitchRow(
                 leadingIcon = Icons.Filled.ScreenRotation,
                 title = stringResource(R.string.player_settings_spherical_motion),
                 supportingText = stringResource(R.string.player_settings_spherical_motion_summary),
                 checked = sphericalMotionEnabled,
-                shape = flowRowGroupShape(glowRows + 2, displayRows),
+                shape = mixTubeRowGroupShape(glowRows + 2, displayRows),
                 onCheckedChange = onSphericalMotionToggle,
             )
         }
         if (sphericalDragSpeed != null) {
-            FlowNavRow(
+            MixTubeNavRow(
                 leadingIcon = Icons.Filled.Speed,
                 title = stringResource(R.string.player_settings_spherical_drag_speed),
                 trailingText = playbackSpeedLabel(sphericalDragSpeed),
-                shape = flowRowGroupShape(glowRows + sphericalRows, displayRows),
+                shape = mixTubeRowGroupShape(glowRows + sphericalRows, displayRows),
                 onClick = { onNavigateToPage(PlayerSettingsPage.SphericalDragSpeed) },
             )
         }
-        FlowNavRow(
+        MixTubeNavRow(
             leadingIcon = Icons.Filled.QueryStats,
             title = stringResource(R.string.stats_for_nerds),
-            shape = flowRowGroupShape(displayRows - 1, displayRows),
+            shape = mixTubeRowGroupShape(displayRows - 1, displayRows),
             onClick = onStatsForNerds,
         )
     }

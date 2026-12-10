@@ -813,7 +813,7 @@ class RestoreChoiceTest {
             session.wrote(2)
             session.writeSnapshot(export, LINK)
             storeFirst.upload(id(first), 0)
-            dav.files.remove("flow/${StorePaths.log(id(first), 1)}")
+            dav.files.remove("mixtube/${StorePaths.log(id(first), 1)}")
             val blob = dav.files.keys.first { it.endsWith(".b") }
             dav.files[blob] = ByteArray(MAX_OBJECT_SIZE + 1)
             val device = newMember()
@@ -837,8 +837,8 @@ class RestoreChoiceTest {
             storeFirst.download(id(first), 0, objects = false)
             val paths = Session.open(dbFirst, storeFirst, first).wrote(3)
             storeFirst.upload(id(first), 0)
-            val firstObject = checkNotNull(dav.files["flow/${paths[0]}"])
-            dav.files["flow/${paths[1]}"] = ByteArray(MAX_OBJECT_SIZE + 1)
+            val firstObject = checkNotNull(dav.files["mixtube/${paths[0]}"])
+            dav.files["mixtube/${paths[1]}"] = ByteArray(MAX_OBJECT_SIZE + 1)
             val device = newMember()
             val db = emptyDb()
             restoreWebDavGroup(db, dav.store(), words, device, RESTORED, keep = emptySet())
@@ -921,14 +921,14 @@ class RestoreChoiceTest {
             assertEquals(LinkedError.RESTORE_UNFINISHED, sync.syncNow().error)
             assertTrue(roster.rosterView().none { it.op == Op.REMOVE })
             assertEquals(emptySet<String>(), db.groups().group()?.keptDevices)
-            assertTrue(dav.files.keys.none { it.startsWith("flow/dev/${id(device)}/") })
+            assertTrue(dav.files.keys.none { it.startsWith("mixtube/dev/${id(device)}/") })
 
             assertNull(sync.syncNow().error)
 
             val removal = roster.rosterView().maxBy { it.seq }
             assertEquals(Op.REMOVE, removal.op)
             assertEquals(3L, removal.cut?.getValue(id(first))?.seq)
-            assertEquals(SyncBytes.toHex(sha256(checkNotNull(dav.files["flow/${paths[2]}"]))), removal.cut?.getValue(id(first))?.hash)
+            assertEquals(SyncBytes.toHex(sha256(checkNotNull(dav.files["mixtube/${paths[2]}"]))), removal.cut?.getValue(id(first))?.hash)
         }
 
     @Test

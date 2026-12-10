@@ -1,16 +1,16 @@
 package com.pokerlanka.mixtube.ui.screens.crash
 
 import com.google.common.truth.Truth.assertThat
-import com.pokerlanka.mixtube.utils.FlowCrashReportFormatter
-import com.pokerlanka.mixtube.utils.FlowCrashReportSnapshot
+import com.pokerlanka.mixtube.utils.MixTubeCrashReportFormatter
+import com.pokerlanka.mixtube.utils.MixTubeCrashReportSnapshot
 import org.junit.Test
 import java.net.URLDecoder
 import java.time.LocalDateTime
 
 class CrashSummaryTest {
     private val report =
-        FlowCrashReportFormatter.build(
-            FlowCrashReportSnapshot(
+        MixTubeCrashReportFormatter.build(
+            MixTubeCrashReportSnapshot(
                 timestampMs = 0,
                 threadName = "main",
                 threadId = 2,
@@ -29,7 +29,7 @@ class CrashSummaryTest {
         )
 
     @Test
-    fun `the summary points at the first frame in Flow's own code`() {
+    fun `the summary points at the first frame in MixTube's own code`() {
         val summary = parseCrashSummary(report)
 
         assertThat(summary.exception).isEqualTo("IllegalArgumentException")
@@ -82,8 +82,8 @@ class CrashSummaryTest {
     @Test
     fun `a wrapped cause names the title, as with a saved state too large to send (1338)`() {
         val wrapped =
-            FlowCrashReportFormatter.build(
-                FlowCrashReportSnapshot(
+            MixTubeCrashReportFormatter.build(
+                MixTubeCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "main",
                     threadId = 2,
@@ -111,8 +111,8 @@ class CrashSummaryTest {
     @Test
     fun `a crash Android wraps twice is named and logged by its innermost cause (1871)`() {
         val wrapped =
-            FlowCrashReportFormatter.build(
-                FlowCrashReportSnapshot(
+            MixTubeCrashReportFormatter.build(
+                MixTubeCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "main",
                     threadId = 2,
@@ -154,8 +154,8 @@ class CrashSummaryTest {
     fun `a long outer trace never pushes the cause out of the logs field`() {
         val outer = (1..40).joinToString("\n") { "\tat some.Outer.frame$it(Outer.kt:$it)" }
         val report =
-            FlowCrashReportFormatter.build(
-                FlowCrashReportSnapshot(
+            MixTubeCrashReportFormatter.build(
+                MixTubeCrashReportSnapshot(
                     timestampMs = 0,
                     threadName = "main",
                     threadId = 2,
@@ -176,8 +176,8 @@ class CrashSummaryTest {
     }
 
     private fun releaseCrash(stackTrace: String) =
-        FlowCrashReportFormatter.build(
-            FlowCrashReportSnapshot(
+        MixTubeCrashReportFormatter.build(
+            MixTubeCrashReportSnapshot(
                 timestampMs = 0,
                 threadName = "main",
                 threadId = 2,
@@ -191,7 +191,7 @@ class CrashSummaryTest {
         )
 
     @Test
-    fun `a release crash outside Flow is titled by its method, not the shared throw helper (2049)`() {
+    fun `a release crash outside MixTube is titled by its method, not the shared throw helper (2049)`() {
         val summary =
             parseCrashSummary(
                 releaseCrash(
@@ -216,7 +216,7 @@ class CrashSummaryTest {
     }
 
     @Test
-    fun `the logs keep Flow's first frame even when it comes after the first few (2055)`() {
+    fun `the logs keep MixTube's first frame even when it comes after the first few (2055)`() {
         val framework = (1..10).joinToString("\n") { "\tat androidx.datastore.core.Frame$it.run(r8-map-id-1bc4:$it)" }
         val summary =
             parseCrashSummary(

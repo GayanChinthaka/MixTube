@@ -40,9 +40,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.innertube.utils.parseCookieString
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowGlobalActionsMode
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeGlobalActionsMode
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -116,7 +116,7 @@ private fun parseConfig(result: String?): Pair<String?, String?> =
     }.getOrDefault(null to null)
 
 /**
- * Signs Flow in to YouTube through Google's own pages in a WebView. When they land on youtube.com
+ * Signs MixTube in to YouTube through Google's own pages in a WebView. When they land on youtube.com
  * signed in, the session is confirmed with YouTube and saved, and the screen closes; nothing is
  * restarted, the new account applies at once.
  */
@@ -176,10 +176,10 @@ fun YouTubeSignInScreen(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = stringResource(R.string.youtube_sign_in_title),
                 onBack = ::leave,
-                globalActions = FlowGlobalActionsMode.None,
+                globalActions = MixTubeGlobalActionsMode.None,
                 actions = {
                     IconButton(onClick = ::offerAccountPicker) {
                         Icon(Icons.Outlined.PersonSearch, contentDescription = stringResource(R.string.youtube_sign_in_choose_account))
@@ -232,7 +232,7 @@ fun YouTubeSignInScreen(
                 },
             )
             if (state == SignInState.CHECKING) {
-                FlowLoadingIndicator()
+                MixTubeLoadingIndicator()
             }
         }
     }

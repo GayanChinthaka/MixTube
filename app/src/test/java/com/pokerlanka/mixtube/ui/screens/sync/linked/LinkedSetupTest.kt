@@ -115,12 +115,12 @@ class LinkedSetupTest {
         rule.onNodeWithText(text(R.string.linked_where_webdav)).performClick()
         val create = rule.onNodeWithText(text(R.string.linked_create))
         create.assertIsNotEnabled()
-        rule.onNodeWithText(text(R.string.linked_webdav_url)).performTextInput(" https://cloud.example.org/dav/flow/ ")
+        rule.onNodeWithText(text(R.string.linked_webdav_url)).performTextInput(" https://cloud.example.org/dav/mixtube/ ")
         rule.onNodeWithText(text(R.string.linked_webdav_user)).performTextInput("me")
         create.assertIsNotEnabled()
         rule.onNodeWithText(text(R.string.linked_webdav_password)).performTextInput("secret")
         create.assertIsEnabled().performClick()
-        assertEquals(listOf(listOf("https://cloud.example.org/dav/flow/", "me", "secret")), created)
+        assertEquals(listOf(listOf("https://cloud.example.org/dav/mixtube/", "me", "secret")), created)
     }
 
     @Test
@@ -190,7 +190,7 @@ class LinkedSetupTest {
         restoration.setContent { Content() }
         rule.onNodeWithText(text(R.string.linked_restore_title)).performClick()
         rule.onNodeWithText(text(R.string.linked_where_webdav)).performClick()
-        rule.onNodeWithText(text(R.string.linked_webdav_url)).performTextInput("https://cloud.example.org/dav/flow/")
+        rule.onNodeWithText(text(R.string.linked_webdav_url)).performTextInput("https://cloud.example.org/dav/mixtube/")
         rule.onNodeWithText(text(R.string.linked_webdav_user)).performTextInput("me")
         rule.onNodeWithText(text(R.string.linked_webdav_password)).performTextInput("secret")
         rule.onNodeWithText(text(R.string.linked_recovery_words_field)).performTextInput("typed words")
@@ -198,7 +198,7 @@ class LinkedSetupTest {
 
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithText("https://cloud.example.org/dav/flow/").assertExists()
+        rule.onNodeWithText("https://cloud.example.org/dav/mixtube/").assertExists()
         rule.onNodeWithText("typed words").assertDoesNotExist()
         rule.onNodeWithText(text(R.string.linked_webdav_password)).performTextInput("secret")
         rule.onNodeWithText(text(R.string.linked_restore)).assertIsNotEnabled()

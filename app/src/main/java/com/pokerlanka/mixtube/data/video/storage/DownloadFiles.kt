@@ -65,7 +65,7 @@ object DownloadFiles {
         return context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isWritePermission }
     }
 
-    /** The picked folders Flow may still write to. */
+    /** The picked folders MixTube may still write to. */
     fun grantedTrees(context: Context): Set<String> =
         context.contentResolver.persistedUriPermissions
             .filter { it.isWritePermission }

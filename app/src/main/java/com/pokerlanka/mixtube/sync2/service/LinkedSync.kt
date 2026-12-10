@@ -105,13 +105,13 @@ class LinkedSync
         /** Each device a sync the user asked for applied changes from. */
         val received: SharedFlow<Received> = arrivals.asSharedFlow()
 
-        /** The group's Flow server, or null for a group that lives on its devices alone. */
+        /** The group's MixTube server, or null for a group that lives on its devices alone. */
         fun server(
             record: GroupRecord,
             device: MemberSecrets,
         ): ServerStore? = record.serverUrl?.let { ServerStore.connect(it, device, record.instance, record.groupId) }
 
-        /** The group's shared store: its Flow server or WebDAV folder, or null for a group on its devices alone. */
+        /** The group's shared store: its MixTube server or WebDAV folder, or null for a group on its devices alone. */
         suspend fun remote(
             record: GroupRecord,
             device: MemberSecrets,
@@ -127,7 +127,7 @@ class LinkedSync
             return WebDavStore.connect(url, login.user, login.password, login.conditional)
         }
 
-        /** When the group's store last heard from each device: its Flow server, or its WebDAV folder; null for a group with neither. */
+        /** When the group's store last heard from each device: its MixTube server, or its WebDAV folder; null for a group with neither. */
         suspend fun seen(
             record: GroupRecord,
             device: MemberSecrets,

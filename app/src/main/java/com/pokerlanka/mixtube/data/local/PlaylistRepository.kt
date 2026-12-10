@@ -221,7 +221,7 @@ class PlaylistRepository
 
         /**
          * Adds an imported playlist as the viewer's own, in the given order. Videos already in the
-         * library keep their stored metadata; the file only fills in ones Flow has never seen. Several
+         * library keep their stored metadata; the file only fills in ones MixTube has never seen. Several
          * imported at once each take a different [createdAt], which is also the playlist's id.
          */
         suspend fun importPlaylist(

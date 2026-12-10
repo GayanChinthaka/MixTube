@@ -31,7 +31,7 @@ import com.pokerlanka.mixtube.data.local.UploadDate
 import com.pokerlanka.mixtube.data.local.WatchState
 import com.pokerlanka.mixtube.data.model.Channel
 import com.pokerlanka.mixtube.ui.components.shared.FeedPagingFooter
-import com.pokerlanka.mixtube.ui.components.shared.FlowSuggestionRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSuggestionRow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -253,7 +253,7 @@ class SearchComponentsTest {
         var submitted = false
         var filled = false
         show {
-            FlowSuggestionRow(
+            MixTubeSuggestionRow(
                 text = "sam sulek bulking",
                 leadingIcon = Icons.Rounded.History,
                 onClick = { submitted = true },

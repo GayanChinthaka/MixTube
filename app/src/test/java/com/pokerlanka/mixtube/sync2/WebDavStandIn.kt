@@ -66,7 +66,7 @@ class WebDavStandIn(
             }
         }
 
-    val url = server.url + "dav/flow/"
+    val url = server.url + "dav/mixtube/"
 
     fun store(
         password: String = PASSWORD,
@@ -74,7 +74,7 @@ class WebDavStandIn(
     ) = WebDavStore.connect(url, USER, password, conditional)
 
     /** What a file or folder under the store's folder holds. */
-    fun file(path: String) = files["flow/$path"]
+    fun file(path: String) = files["mixtube/$path"]
 
     private fun parent(path: String) = path.trimEnd('/').substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
 
@@ -142,7 +142,7 @@ class WebDavStandIn(
     override fun close() = server.close()
 
     companion object {
-        const val USER = "flow"
+        const val USER = "mixtube"
         const val PASSWORD = "secret"
     }
 }

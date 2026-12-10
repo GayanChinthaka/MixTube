@@ -9,11 +9,11 @@ import org.junit.Test
 class ReleaseNotesTest {
     private val body =
         """
-        # Flow v2.3.0
+        # MixTube v2.3.0
 
         **Release date:** 2026-09-28
 
-        Enjoying Flow? Consider supporting it on [Patreon](https://patreon.com/A_EDev) to keep it free.
+        Enjoying MixTube? Consider supporting it on [Patreon](https://patreon.com/A_EDev) to keep it free.
 
         ## New features
 
@@ -34,7 +34,7 @@ class ReleaseNotesTest {
         assertThat(notes.intro).hasSize(1)
         assertThat(notes.intro.single().spans)
             .containsExactly(
-                Plain("Enjoying Flow? Consider supporting it on "),
+                Plain("Enjoying MixTube? Consider supporting it on "),
                 Link("Patreon", "https://patreon.com/A_EDev"),
                 Plain(" to keep it free."),
             ).inOrder()

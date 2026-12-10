@@ -25,7 +25,7 @@ class LocalLyrics(
 /**
  * A device song's own lyrics: a `.lrc` beside it, else the lyrics embedded in the file. Nothing
  * here touches the network. MediaStore indexes `.lrc` as a subtitle file, so the same media
- * permission that lists the song lets Flow read the file next to it.
+ * permission that lists the song lets MixTube read the file next to it.
  */
 @Singleton
 class LocalLyricsReader

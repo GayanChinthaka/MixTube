@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 Flow | A-EDev
+ * Copyright (C) 2025-2026 MixTube | A-EDev
  *
  * This file is part of MixTube (https://github.com/GayanChinthaka/MixTube).
  */
@@ -19,8 +19,8 @@ import java.io.File
  * Runs [BrainDiagnostic] against a real exported brain when one is present.
  *
  * Usage: export the engine profile on the device (Settings → Export Data →
- * engine profile, or Flow Personality → export), copy the JSON to
- * `diagnostics/brain.json` at the repo root (or pass -Dflow.brainPath=...),
+ * engine profile, or MixTube Personality → export), copy the JSON to
+ * `diagnostics/brain.json` at the repo root (or pass -Dmixtube.brainPath=...),
  * then run this test. Reports land in app/build/reports/neuro-benchmark/
  * as brain-diagnostic.txt and brain-diagnostic.json.
  *
@@ -28,7 +28,7 @@ import java.io.File
  */
 class BrainDiagnosticTest {
     private fun locateBrainFile(): File? {
-        System.getProperty("flow.brainPath")?.let { override ->
+        System.getProperty("mixtube.brainPath")?.let { override ->
             val f = File(override)
             if (f.isFile) return f
         }

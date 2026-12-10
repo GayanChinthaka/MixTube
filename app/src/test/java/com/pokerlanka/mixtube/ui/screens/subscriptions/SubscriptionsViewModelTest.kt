@@ -11,7 +11,7 @@ import com.pokerlanka.mixtube.data.local.dao.SubscriptionGroupDao
 import com.pokerlanka.mixtube.data.local.entity.SubscriptionGroupEntity
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.FeedExclusions
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionFeedRefreshProgress
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionFeedRepository
 import com.pokerlanka.mixtube.data.subscriptions.SubscriptionRefreshPlan
@@ -51,7 +51,7 @@ class SubscriptionsViewModelTest {
     private val database: AppDatabase = mockk(relaxed = true)
     private val playerPreferences: PlayerPreferences = mockk(relaxed = true)
     private val subscriptionGroupDao: SubscriptionGroupDao = mockk(relaxed = true)
-    private val neuroEngine: FlowNeuroEngine = mockk(relaxed = true)
+    private val neuroEngine: MixTubeNeuroEngine = mockk(relaxed = true)
 
     private lateinit var viewModel: SubscriptionsViewModel
     private val viewModelStore = ViewModelStore()

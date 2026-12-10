@@ -23,8 +23,8 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.HomeFeedColumns
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.ui.components.rememberFeedGridLayout
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.card.MediaVideoCard
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardLayout
 import com.pokerlanka.mixtube.ui.components.shared.rememberFeedGridPlan
@@ -48,7 +48,7 @@ internal fun ChannelSearchResults(
                         .fillMaxSize()
                         .padding(top = topInset),
                 contentAlignment = Alignment.Center,
-            ) { FlowLoadingIndicator() }
+            ) { MixTubeLoadingIndicator() }
         }
 
         uiState.searchErrorLog != null -> {
@@ -75,7 +75,7 @@ internal fun ChannelSearchResults(
                         .padding(top = topInset),
                 contentAlignment = Alignment.Center,
             ) {
-                FlowEmptyState(title = stringResource(R.string.channel_search_no_results, uiState.searchQuery))
+                MixTubeEmptyState(title = stringResource(R.string.channel_search_no_results, uiState.searchQuery))
             }
         }
 

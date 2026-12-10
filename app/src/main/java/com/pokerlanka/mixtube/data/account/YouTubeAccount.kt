@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.pokerlanka.mixtube.innertube.InnerTubeAccount
 
 /**
- * The one YouTube account Flow is signed in with: the youtube.com session it signs requests with,
+ * The one YouTube account MixTube is signed in with: the youtube.com session it signs requests with,
  * and who the account menu said it is.
  */
 @Immutable

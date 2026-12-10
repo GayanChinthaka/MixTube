@@ -12,8 +12,8 @@ import com.pokerlanka.mixtube.data.local.LocalDataManager
 import com.pokerlanka.mixtube.ui.theme.CustomTheme
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
-import com.pokerlanka.mixtube.ui.theme.resolveFlowColorScheme
-import com.pokerlanka.mixtube.ui.theme.resolveFlowThemeSlot
+import com.pokerlanka.mixtube.ui.theme.resolveMixTubeColorScheme
+import com.pokerlanka.mixtube.ui.theme.resolveMixTubeThemeSlot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,7 +50,7 @@ data class WidgetThemeSignature(
         }
 
     private fun slot(isSystemDark: Boolean) =
-        resolveFlowThemeSlot(isSystemDark, themeMode, themeVariant, systemLightThemeMode, systemDarkThemeMode, systemDarkThemeVariant)
+        resolveMixTubeThemeSlot(isSystemDark, themeMode, themeVariant, systemLightThemeMode, systemDarkThemeMode, systemDarkThemeVariant)
 
     internal val usesDynamicColor: Boolean
         get() =
@@ -94,7 +94,7 @@ fun widgetThemeSignatureFlow(context: Context): Flow<WidgetThemeSignature> {
 
 /**
  * The app's active color scheme as Glance color providers, resolved through the same
- * [resolveFlowColorScheme] the in-app theme uses — widgets always match the app.
+ * [resolveMixTubeColorScheme] the in-app theme uses — widgets always match the app.
  */
 fun widgetColorsFlow(context: Context): Flow<ColorProviders> {
     val appContext = context.applicationContext
@@ -102,7 +102,7 @@ fun widgetColorsFlow(context: Context): Flow<ColorProviders> {
         if (signature.followsSystemPalette) return@map DynamicThemeColorProviders
         androidx.glance.material3.ColorProviders(
             light =
-                resolveFlowColorScheme(
+                resolveMixTubeColorScheme(
                     context = appContext,
                     isSystemDark = false,
                     themeMode = signature.themeMode,
@@ -113,7 +113,7 @@ fun widgetColorsFlow(context: Context): Flow<ColorProviders> {
                     systemDarkThemeVariant = signature.systemDarkThemeVariant,
                 ),
             dark =
-                resolveFlowColorScheme(
+                resolveMixTubeColorScheme(
                     context = appContext,
                     isSystemDark = true,
                     themeMode = signature.themeMode,

@@ -8,9 +8,9 @@ import org.junit.Test
 class SplashThemesTest {
     @Test
     fun `every tone has a valid starting splash theme`() {
-        assertThat(splashThemeFor(SplashTone.LIGHT)).isEqualTo(R.style.Theme_Flow_Starting_Light)
-        assertThat(splashThemeFor(SplashTone.DARK)).isEqualTo(R.style.Theme_Flow_Starting_Dark)
-        assertThat(splashThemeFor(SplashTone.BLACK)).isEqualTo(R.style.Theme_Flow_Starting_Black)
+        assertThat(splashThemeFor(SplashTone.LIGHT)).isEqualTo(R.style.Theme_MixTube_Starting_Light)
+        assertThat(splashThemeFor(SplashTone.DARK)).isEqualTo(R.style.Theme_MixTube_Starting_Dark)
+        assertThat(splashThemeFor(SplashTone.BLACK)).isEqualTo(R.style.Theme_MixTube_Starting_Black)
     }
 
     @Test

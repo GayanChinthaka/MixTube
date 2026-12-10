@@ -40,11 +40,11 @@ import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.player.GlobalPlayerState
 import com.pokerlanka.mixtube.player.shorts.ShortsPlayerPool
 import com.pokerlanka.mixtube.ui.components.shared.CommentSortFilter
-import com.pokerlanka.mixtube.ui.components.shared.FlowCommentsBottomSheet
-import com.pokerlanka.mixtube.ui.components.shared.FlowDescriptionBottomSheet
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.MediaSheetSlot
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeCommentsBottomSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeDescriptionBottomSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.applyVideoCommentFilters
 import com.pokerlanka.mixtube.ui.components.shared.defaultSheetExpandedHeight
 import com.pokerlanka.mixtube.ui.components.shared.rememberVideoShareAction
@@ -159,11 +159,11 @@ fun ShortsScreen(
 
         when {
             uiState.isLoading && uiState.shorts.isEmpty() -> {
-                FlowLoadingIndicator()
+                MixTubeLoadingIndicator()
             }
 
             uiState.error != null && uiState.shorts.isEmpty() -> {
-                FlowErrorState(
+                MixTubeErrorState(
                     error = uiState.error ?: stringResource(R.string.error_short_load),
                     onRetry = { viewModel.retry(source) },
                     modifier = Modifier.align(Alignment.Center),
@@ -248,7 +248,7 @@ fun ShortsScreen(
 
         if (showCommentsSheet) {
             DisposableEffect(Unit) { onDispose { sheetInsets.release() } }
-            FlowCommentsBottomSheet(
+            MixTubeCommentsBottomSheet(
                 comments = visibleComments,
                 isLoading = isLoadingComments,
                 selectedFilter = commentSortFilter,
@@ -291,7 +291,7 @@ fun ShortsScreen(
             DisposableEffect(Unit) { onDispose { sheetInsets.release() } }
             val safeIndex = uiState.currentIndex.coerceIn(0, uiState.shorts.size - 1)
             val short = uiState.shorts[safeIndex]
-            FlowDescriptionBottomSheet(
+            MixTubeDescriptionBottomSheet(
                 video = short.toVideo(),
                 descriptionPage = descriptionPages[short.id],
                 expandedHeight = sheetExpandedHeight,

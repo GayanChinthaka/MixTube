@@ -22,10 +22,10 @@ interface MediaNavigator {
     /** Opens a settings page, such as where downloads are saved; a host with no settings ignores it. */
     fun openSettings(target: SettingsTarget) = Unit
 
-    /** Opens what [link] points at. False when Flow has no page for it, so the caller can say so. */
+    /** Opens what [link] points at. False when MixTube has no page for it, so the caller can say so. */
     fun openLink(link: YouTubeLink): Boolean
 
-    /** Searches for [query], which is how a hashtag opens: Flow has no hashtag page of its own. */
+    /** Searches for [query], which is how a hashtag opens: MixTube has no hashtag page of its own. */
     fun openSearch(query: String) = Unit
 }
 

@@ -40,9 +40,9 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiVerdict
 import com.pokerlanka.mixtube.innertube.pages.channel.ChannelHeader
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
-import com.pokerlanka.mixtube.ui.components.shared.FlowNoticeBanner
-import com.pokerlanka.mixtube.ui.components.shared.FlowSubscribeButton
 import com.pokerlanka.mixtube.ui.components.shared.FullSizeImageDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNoticeBanner
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSubscribeButton
 import com.pokerlanka.mixtube.ui.theme.extendedColors
 import com.pokerlanka.mixtube.utils.ThumbnailUrlResolver
 import com.pokerlanka.mixtube.utils.copyPlainText
@@ -102,7 +102,7 @@ internal fun ChannelHeaderSection(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            FlowSubscribeButton(
+            MixTubeSubscribeButton(
                 isSubscribed = isSubscribed,
                 isNotificationsEnabled = isNotificationsEnabled,
                 onSubscribeClick = onSubscribeClick,
@@ -139,7 +139,7 @@ internal fun ChannelHeaderSection(
             }
 
             if (aiVerdict != AiVerdict.NONE) {
-                FlowNoticeBanner(
+                MixTubeNoticeBanner(
                     icon = ImageVector.vectorResource(R.drawable.ic_ai_content),
                     message =
                         stringResource(

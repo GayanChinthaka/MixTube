@@ -18,7 +18,7 @@ import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.GlobalPlayerState
 import com.pokerlanka.mixtube.player.PopupPlayerWindow
 import com.pokerlanka.mixtube.player.error.PlayerDiagnostics
-import com.pokerlanka.mixtube.utils.FlowCrashHandler
+import com.pokerlanka.mixtube.utils.MixTubeCrashHandler
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -81,17 +81,17 @@ class VideoPlayerService : MediaSessionService() {
         setMediaNotificationProvider(notificationProvider)
         recordForegroundStartFailures("video-service")
 
-        FlowCrashHandler.recordPhase("video-service", "onCreate")
+        MixTubeCrashHandler.recordPhase("video-service", "onCreate")
         serviceLog("onCreate")
 
         try {
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Flow:VideoPlayerWakeLock")
+            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MixTube:VideoPlayerWakeLock")
             wakeLock?.setReferenceCounted(false)
 
             val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             @Suppress("DEPRECATION")
-            wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "Flow:VideoPlayerWifiLock")
+            wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "MixTube:VideoPlayerWifiLock")
             wifiLock?.setReferenceCounted(false)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to create locks", e)
@@ -124,7 +124,7 @@ class VideoPlayerService : MediaSessionService() {
         startId: Int,
     ): Int {
         val startResult = super.onStartCommand(intent, flags, startId)
-        FlowCrashHandler.recordPhase("video-service", "onStartCommand action=${intent?.action}")
+        MixTubeCrashHandler.recordPhase("video-service", "onStartCommand action=${intent?.action}")
         serviceLog("onStartCommand action=${intent?.action}")
 
         when (intent?.action) {

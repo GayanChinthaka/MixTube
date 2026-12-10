@@ -23,7 +23,7 @@ import com.pokerlanka.mixtube.widget.core.image.WidgetImageLoader
 import com.pokerlanka.mixtube.widget.core.image.WidgetImageSpec
 import com.pokerlanka.mixtube.widget.core.image.preloadWidgetImages
 import com.pokerlanka.mixtube.widget.core.image.rememberWidgetImages
-import com.pokerlanka.mixtube.widget.core.theme.FlowGlanceTheme
+import com.pokerlanka.mixtube.widget.core.theme.MixTubeGlanceTheme
 import com.pokerlanka.mixtube.widget.core.theme.bakedCornerRadiusPx
 import com.pokerlanka.mixtube.widget.core.theme.dpToPx
 import com.pokerlanka.mixtube.widget.core.theme.widgetColorsFlow
@@ -73,7 +73,7 @@ class PlaylistWidget : GlanceAppWidget() {
             val specs = remember(content) { rowImageSpecs(context, content?.items.orEmpty(), drawsList, cornerPx) }
             val images by rememberWidgetImages(context, specs, initialImages)
             val colors by colorsFlow.collectAsState(initialColors)
-            FlowGlanceTheme(colors) {
+            MixTubeGlanceTheme(colors) {
                 PlaylistContent(content, cover, images, choose, refreshing)
             }
         }
@@ -95,7 +95,7 @@ class PlaylistWidget : GlanceAppWidget() {
                 source.content(id).first()
             }
         val colors = widgetColorsFlow(context).first()
-        provideContent { FlowGlanceTheme(colors) { PlaylistContent(sample, cover = null, images = emptyMap(), choose = null) } }
+        provideContent { MixTubeGlanceTheme(colors) { PlaylistContent(sample, cover = null, images = emptyMap(), choose = null) } }
     }
 
     private fun rowImageSpecs(

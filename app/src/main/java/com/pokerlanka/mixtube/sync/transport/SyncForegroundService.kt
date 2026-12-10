@@ -54,7 +54,7 @@ class SyncForegroundService : Service() {
 
     companion object {
         /** The low-importance Device sync channel, which linked sync shares. */
-        const val CHANNEL_ID = "flow_device_sync"
+        const val CHANNEL_ID = "mixtube_device_sync"
         private const val NOTIF_ID = 4096
 
         private val gate = SyncForegroundGate()

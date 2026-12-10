@@ -41,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.player.SleepTimerManager
-import com.pokerlanka.mixtube.ui.components.shared.FlowBottomSheet
-import com.pokerlanka.mixtube.ui.components.shared.FlowSheetHeader
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowBottomSheetState
-import com.pokerlanka.mixtube.ui.utils.flowWindowDpSize
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeBottomSheet
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubeBottomSheetState
+import com.pokerlanka.mixtube.ui.utils.mixTubeWindowDpSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -182,7 +182,7 @@ fun MediaSleepTimerSheet(
     }
 
     if (asBottomSheet) {
-        FlowSleepTimerBottomSheet(
+        MixTubeSleepTimerBottomSheet(
             onDismiss = onDismiss,
             expandedHeight = expandedHeight,
             collapsedHeight = collapsedHeight,
@@ -235,7 +235,7 @@ private fun ColumnScope.SleepTimerColumn(
 }
 
 @Composable
-private fun FlowSleepTimerBottomSheet(
+private fun MixTubeSleepTimerBottomSheet(
     onDismiss: () -> Unit,
     expandedHeight: Dp?,
     collapsedHeight: Dp,
@@ -245,8 +245,8 @@ private fun FlowSleepTimerBottomSheet(
     body: @Composable (Modifier) -> Unit,
     actions: @Composable (Modifier) -> Unit,
 ) {
-    val sheetState = rememberFlowBottomSheetState()
-    FlowBottomSheet(
+    val sheetState = rememberMixTubeBottomSheetState()
+    MixTubeBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
         state = sheetState,
@@ -259,7 +259,7 @@ private fun FlowSleepTimerBottomSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
-            FlowSheetHeader(
+            MixTubeSheetHeader(
                 inSidePane = !enableVerticalDismiss,
                 title = stringResource(R.string.sleep_timer),
                 onClose = { sheetState.dismiss() },
@@ -276,7 +276,7 @@ private fun FlowSleepTimerBottomSheet(
 }
 
 @Composable
-private fun wrappedSheetMaxHeight(): Dp = flowWindowDpSize().height * WRAPPED_SHEET_MAX_HEIGHT_FRACTION
+private fun wrappedSheetMaxHeight(): Dp = mixTubeWindowDpSize().height * WRAPPED_SHEET_MAX_HEIGHT_FRACTION
 
 /** The same header without the drag handle, for the fullscreen side panel that hosts this sheet. */
 @Composable

@@ -32,11 +32,11 @@ import com.pokerlanka.mixtube.data.audio.eq.BuiltInEqPresets
 import com.pokerlanka.mixtube.data.audio.eq.EqLimits
 import com.pokerlanka.mixtube.data.audio.eq.EqState
 import com.pokerlanka.mixtube.data.audio.eq.isEdited
-import com.pokerlanka.mixtube.ui.components.shared.FlowFilterChip
-import com.pokerlanka.mixtube.ui.components.shared.FlowNavRow
-import com.pokerlanka.mixtube.ui.components.shared.FlowRowGroup
-import com.pokerlanka.mixtube.ui.components.shared.FlowSwitchRow
-import com.pokerlanka.mixtube.ui.components.shared.flowRowGroupShape
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeFilterChip
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeRowGroup
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
+import com.pokerlanka.mixtube.ui.components.shared.mixTubeRowGroupShape
 import com.pokerlanka.mixtube.ui.screens.equalizer.EqualizerViewModel
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.roundToInt
@@ -58,16 +58,16 @@ internal fun EqQuickPanel(
     viewModel: EqualizerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    FlowRowGroup(modifier = modifier) {
-        FlowSwitchRow(
+    MixTubeRowGroup(modifier = modifier) {
+        MixTubeSwitchRow(
             title = stringResource(R.string.equalizer),
             supportingText = presetSummary(state),
             checked = state.enabled,
             onCheckedChange = viewModel::setEnabled,
             leadingIcon = Icons.Rounded.GraphicEq,
-            shape = flowRowGroupShape(0, ROWS),
+            shape = mixTubeRowGroupShape(0, ROWS),
         )
-        PanelRow(shape = flowRowGroupShape(1, ROWS), onClick = onEdit) {
+        PanelRow(shape = mixTubeRowGroupShape(1, ROWS), onClick = onEdit) {
             EqResponseGraph(
                 bands = state.active.curve.bands,
                 bassBoost = state.bassBoost,
@@ -76,20 +76,20 @@ internal fun EqQuickPanel(
                 modifier = Modifier.fillMaxWidth().height(PreviewHeight).padding(PreviewPadding),
             )
         }
-        PanelRow(shape = flowRowGroupShape(2, ROWS)) {
+        PanelRow(shape = mixTubeRowGroupShape(2, ROWS)) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(state.userPresets, key = { it.id }) { preset ->
-                    FlowFilterChip(
+                    MixTubeFilterChip(
                         label = preset.name,
                         selected = state.active.presetId == preset.id,
                         onClick = { viewModel.selectPreset(preset.id) },
                     )
                 }
                 items(BuiltInEqPresets.all, key = { it.id }) { preset ->
-                    FlowFilterChip(
+                    MixTubeFilterChip(
                         label = stringResource(preset.nameRes),
                         selected = state.active.presetId == preset.id,
                         onClick = { viewModel.selectPreset(preset.id) },
@@ -97,7 +97,7 @@ internal fun EqQuickPanel(
                 }
             }
         }
-        PanelRow(shape = flowRowGroupShape(3, ROWS)) {
+        PanelRow(shape = mixTubeRowGroupShape(3, ROWS)) {
             EqBassBoostSlider(
                 value = state.bassBoost,
                 onValueChange = viewModel::setBassBoost,
@@ -105,11 +105,11 @@ internal fun EqQuickPanel(
                 modifier = Modifier.padding(RowPadding),
             )
         }
-        FlowNavRow(
+        MixTubeNavRow(
             title = stringResource(R.string.eq_edit),
             onClick = onEdit,
             leadingIcon = Icons.Rounded.Tune,
-            shape = flowRowGroupShape(4, ROWS),
+            shape = mixTubeRowGroupShape(4, ROWS),
         )
     }
 }
@@ -151,8 +151,8 @@ val LocalEqualizerState = staticCompositionLocalOf<StateFlow<EqState>?> { null }
 /** For a row that links to the equalizer: the playing preset, Off, or nothing when no state is provided. */
 @Composable
 internal fun equalizerSummary(): String? {
-    val flow = LocalEqualizerState.current ?: return null
-    val state by flow.collectAsStateWithLifecycle()
+    val mixtube = LocalEqualizerState.current ?: return null
+    val state by mixtube.collectAsStateWithLifecycle()
     return if (state.enabled) activePresetName(state) else stringResource(R.string.off)
 }
 
@@ -167,7 +167,7 @@ internal fun presetSummary(state: EqState): String {
     }
 }
 
-/** A free-form row inside a [FlowRowGroup], on the same container and shape as the kit's rows. */
+/** A free-form row inside a [MixTubeRowGroup], on the same container and shape as the kit's rows. */
 @Composable
 internal fun PanelRow(
     shape: Shape,

@@ -15,7 +15,7 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.music.DownloadedTrack
 import com.pokerlanka.mixtube.data.music.model.toVideo
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.screens.channel.ChannelScreen
 import com.pokerlanka.mixtube.ui.screens.history.HistoryScreen
 import com.pokerlanka.mixtube.ui.screens.home.HomeViewModel
@@ -62,16 +62,16 @@ fun TvNavHost(
         startDestination = startRoute,
         modifier = modifier,
     ) {
-        composable(FlowTab.Home.route) {
+        composable(MixTubeTab.Home.route) {
             TvHomeScreen(
                 viewModel = homeViewModel,
                 onVideoClick = onPlayVideo,
                 onPlayPlaylist = { videos, title -> onPlayPlaylist(videos, 0, title, false) },
-                onOpenLibrary = { onSelectRoot(FlowTab.Library.route) },
+                onOpenLibrary = { onSelectRoot(MixTubeTab.Library.route) },
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable(FlowTab.Subscriptions.route) {
+        composable(MixTubeTab.Subscriptions.route) {
             TvSubscriptionsScreen(
                 viewModel = subscriptionsViewModel,
                 onVideoClick = onPlayVideo,
@@ -79,7 +79,7 @@ fun TvNavHost(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable(FlowTab.Search.route) {
+        composable(MixTubeTab.Search.route) {
             TvSearchScreen(
                 viewModel = searchViewModel,
                 onVideoClick = onPlayVideo,
@@ -88,7 +88,7 @@ fun TvNavHost(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable(FlowTab.Library.route) {
+        composable(MixTubeTab.Library.route) {
             TvLibraryScreen(
                 onVideoClick = onPlayVideo,
                 onMusicClick = { track, queue, title ->

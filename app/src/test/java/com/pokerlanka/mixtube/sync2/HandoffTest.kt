@@ -128,7 +128,7 @@ class HandoffTest {
     @After
     fun endIncognito() {
         RemoteIncognito.end()
-        runBlocking { PlayerPreferences(context).setDeepFlowActive(false) }
+        runBlocking { PlayerPreferences(context).setIncognitoModeActive(false) }
     }
 
     @Test
@@ -139,12 +139,12 @@ class HandoffTest {
             b.consent.remember(a.did, true)
             connect(a, b)
 
-            PlayerPreferences(context).setDeepFlowActive(true)
+            PlayerPreferences(context).setIncognitoModeActive(true)
             assertTrue(a.handoff.control(b.did, "pause"))
             coVerify { b.local.command(LiveMessage.Cmd(b.did, "pause", incognito = true)) }
             assertTrue("B records nothing while A drives it in Incognito", RemoteIncognito.isActive)
 
-            PlayerPreferences(context).setDeepFlowActive(false)
+            PlayerPreferences(context).setIncognitoModeActive(false)
             assertTrue(a.handoff.control(b.did, "play"))
             assertFalse("the next command without Incognito ends it on B", RemoteIncognito.isActive)
         }

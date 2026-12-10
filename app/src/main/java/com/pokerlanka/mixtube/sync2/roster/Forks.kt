@@ -214,7 +214,7 @@ fun resolveForks(
 }
 
 /**
- * What to do with a store's [view], given the chain this device has [applied]. [linear] is a Flow
+ * What to do with a store's [view], given the chain this device has [applied]. [linear] is a MixTube
  * server, which has no honest way to change an entry it already answered with.
  */
 fun settleRoster(

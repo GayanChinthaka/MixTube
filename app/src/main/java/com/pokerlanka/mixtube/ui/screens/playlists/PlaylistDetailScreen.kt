@@ -43,13 +43,13 @@ import com.pokerlanka.mixtube.ui.components.library.PlaylistHeaderPane
 import com.pokerlanka.mixtube.ui.components.library.PlaylistSearchBar
 import com.pokerlanka.mixtube.ui.components.library.PlaylistSortChip
 import com.pokerlanka.mixtube.ui.components.library.PlaylistSortOrder
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionAction
-import com.pokerlanka.mixtube.ui.components.shared.FlowSelectionToolbar
-import com.pokerlanka.mixtube.ui.components.shared.FlowSidePanes
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionAction
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSelectionToolbar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSidePanes
 import com.pokerlanka.mixtube.ui.components.shared.quickactions.sharedQuickActionsViewModel
-import com.pokerlanka.mixtube.ui.components.shared.rememberFlowPaneState
+import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubePaneState
 import com.pokerlanka.mixtube.ui.components.shared.rememberShareLinksWithoutText
 import com.pokerlanka.mixtube.utils.filterBySearch
 import com.pokerlanka.mixtube.utils.holdsPendingOrder
@@ -93,7 +93,7 @@ fun PlaylistDetailScreen(
         }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
-    val panes = rememberFlowPaneState()
+    val panes = rememberMixTubePaneState()
     val twoPane = panes.showsSidePane
 
     val isUserCreated = uiState.isLocalPlaylist && !uiState.isSaved
@@ -233,11 +233,11 @@ fun PlaylistDetailScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 uiState.isLoading -> {
-                    FlowLoadingIndicator()
+                    MixTubeLoadingIndicator()
                 }
 
                 uiState.errorMessage != null -> {
-                    FlowErrorState(error = uiState.errorMessage.orEmpty(), onRetry = viewModel::retry)
+                    MixTubeErrorState(error = uiState.errorMessage.orEmpty(), onRetry = viewModel::retry)
                 }
 
                 else -> {
@@ -280,7 +280,7 @@ fun PlaylistDetailScreen(
                             header = header,
                         )
                     }
-                    FlowSidePanes(
+                    MixTubeSidePanes(
                         panes = panes,
                         sidePaneWidth = HeaderPaneWidth,
                         sidePane = {
@@ -301,16 +301,16 @@ fun PlaylistDetailScreen(
                     )
                 }
             }
-            FlowSelectionToolbar(
+            MixTubeSelectionToolbar(
                 visible = selectionMode && selectedIds.isNotEmpty(),
                 summary = pluralStringResource(R.plurals.selected_count_template, selectedIds.size, selectedIds.size),
                 actions =
                     listOfNotNull(
-                        FlowSelectionAction(Icons.Outlined.Download, stringResource(R.string.download)) {
+                        MixTubeSelectionAction(Icons.Outlined.Download, stringResource(R.string.download)) {
                             leftOut?.let(viewModel::downloadAllExcept) ?: viewModel.downloadVideos(selectedIds)
                             exitSelection()
                         },
-                        FlowSelectionAction(Icons.Outlined.Delete, stringResource(R.string.remove)) {
+                        MixTubeSelectionAction(Icons.Outlined.Delete, stringResource(R.string.remove)) {
                             dialog = PlaylistDialog.RemoveSelected(selectedIds)
                         }.takeIf { canModify },
                     ),

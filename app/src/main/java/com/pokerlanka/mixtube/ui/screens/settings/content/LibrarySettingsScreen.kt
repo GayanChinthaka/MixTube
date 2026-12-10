@@ -15,8 +15,8 @@ import com.pokerlanka.mixtube.ui.components.library.labelRes
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.choice
 import com.pokerlanka.mixtube.ui.components.settings.switch
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
 import com.pokerlanka.mixtube.ui.screens.settings.index.LibrarySectionsIndex
 
 /**
@@ -74,10 +74,10 @@ internal fun LibrarySettingsScreen(
 
     swipePicker?.let { side ->
         val left = side == SwipeSide.LEFT
-        FlowChoiceDialog(
+        MixTubeChoiceDialog(
             title = stringResource(if (left) R.string.playlist_swipe_left else R.string.playlist_swipe_right),
             description = stringResource(R.string.playlist_swipe_subtitle),
-            options = PlaylistSwipeAction.entries.map { FlowChoice(it, stringResource(it.labelRes)) },
+            options = PlaylistSwipeAction.entries.map { MixTubeChoice(it, stringResource(it.labelRes)) },
             selected = if (left) swipes.left else swipes.right,
             onSelect = { action -> if (left) viewModel.setPlaylistSwipeLeft(action) else viewModel.setPlaylistSwipeRight(action) },
             onDismiss = { swipePicker = null },

@@ -32,9 +32,9 @@ import com.pokerlanka.mixtube.ui.components.PlaylistCard
 import com.pokerlanka.mixtube.ui.components.PlaylistCardLayout
 import com.pokerlanka.mixtube.ui.components.rememberFeedGridLayout
 import com.pokerlanka.mixtube.ui.components.shared.FeedPagingFooter
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
-import com.pokerlanka.mixtube.ui.components.shared.FlowLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.MediaShortCard
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
 import com.pokerlanka.mixtube.ui.components.shared.ShortCardDefaults
 import com.pokerlanka.mixtube.ui.components.shared.card.MediaVideoCard
 import com.pokerlanka.mixtube.ui.components.shared.card.VideoCardLayout
@@ -64,7 +64,7 @@ internal fun ChannelTabItems(
     onChannelClick: (String) -> Unit,
 ) {
     if (pagingItems == null || pagingItems.loadState.refresh is LoadState.Loading) {
-        FlowLoadingIndicator(modifier = Modifier.padding(top = topInset))
+        MixTubeLoadingIndicator(modifier = Modifier.padding(top = topInset))
         return
     }
 
@@ -75,7 +75,7 @@ internal fun ChannelTabItems(
                     .fillMaxSize()
                     .padding(top = topInset),
             contentAlignment = Alignment.Center,
-        ) { FlowEmptyState(title = stringResource(kind.emptyLabel())) }
+        ) { MixTubeEmptyState(title = stringResource(kind.emptyLabel())) }
         return
     }
 

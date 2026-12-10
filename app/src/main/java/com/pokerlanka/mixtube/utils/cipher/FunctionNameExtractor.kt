@@ -10,7 +10,7 @@ import java.security.MessageDigest
  * Falls back to hardcoded configs for known player.js hashes when regex fails.
  */
 object FunctionNameExtractor {
-    private const val TAG = "Flow_CipherFnExtract"
+    private const val TAG = "MixTube_CipherFnExtract"
 
     // ==================== DATA CLASSES ====================
 
@@ -163,7 +163,7 @@ object FunctionNameExtractor {
      *
      * When it does, no pattern can name the signature function, because there is no longer a
      * signature function to name: measured on `ecb23058`, the transform is inlined inside a
-     * control-flow-flattened dispatch (`mL=function(L,G,f,C)`) whose every index is an XOR of its
+     * control-mixtube-flattened dispatch (`mL=function(L,G,f,C)`) whose every index is an XOR of its
      * arguments. Worth reporting rather than retrying — it is the difference between "the patterns
      * are out of date" and "this player cannot be read this way".
      */

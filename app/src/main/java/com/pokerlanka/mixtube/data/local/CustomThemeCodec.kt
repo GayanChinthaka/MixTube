@@ -3,7 +3,7 @@ package com.pokerlanka.mixtube.data.local
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.pokerlanka.mixtube.ui.theme.CustomTheme
-import com.pokerlanka.mixtube.ui.theme.FlowPalettes
+import com.pokerlanka.mixtube.ui.theme.MixTubePalettes
 import com.pokerlanka.mixtube.ui.theme.PaletteColors
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
 import com.pokerlanka.mixtube.ui.theme.mixColors
@@ -175,7 +175,7 @@ private const val TENTHS_PER_UNIT = 1000f
 private const val TENTHS_PER_PERCENT = 10
 
 /**
- * `#rrggbb`, or for a translucent colour `color-mix(in srgb, #rrggbb N%, transparent)`, which Flow
+ * `#rrggbb`, or for a translucent colour `color-mix(in srgb, #rrggbb N%, transparent)`, which MixTube
  * Desktop accepts and CSS draws at N % opacity. N keeps one decimal so every alpha step survives
  * a round trip, and never reaches 0 so a fully transparent colour keeps its hue.
  */
@@ -199,7 +199,7 @@ internal fun Color.toThemeColor(): String {
 /**
  * The single custom palette older versions kept per style, keyed by Material role name, turned into
  * a named theme. The thirteen roles both apps share carry over; the divider colour older versions
- * called OUTLINE_VARIANT is what desktop calls outline. Anything missing falls back to Flow Default.
+ * called OUTLINE_VARIANT is what desktop calls outline. Anything missing falls back to MixTube Default.
  */
 internal fun legacyCustomTheme(
     stored: Map<ThemeVariant, Map<String, Long>>,
@@ -207,7 +207,7 @@ internal fun legacyCustomTheme(
     name: String,
 ): CustomTheme {
     fun palette(variant: ThemeVariant): PaletteColors {
-        val fallback = FlowPalettes.default.colorsFor(variant)
+        val fallback = MixTubePalettes.default.colorsFor(variant)
         val roles = stored[variant].orEmpty()
 
         fun role(

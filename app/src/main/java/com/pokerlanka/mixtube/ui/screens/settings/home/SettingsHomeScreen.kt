@@ -25,9 +25,9 @@ import com.pokerlanka.mixtube.ui.components.settings.SettingEntry
 import com.pokerlanka.mixtube.ui.components.settings.SettingsDestination
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.SettingsTarget
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowSearchField
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeSearchField
 import com.pokerlanka.mixtube.ui.screens.settings.index.DestinationIndex
 import com.pokerlanka.mixtube.ui.screens.settings.index.HomeIndex
 
@@ -92,7 +92,7 @@ private fun UpdateCheckFeedback(
     snackbarHostState: SnackbarHostState,
     onConsumed: () -> Unit,
 ) {
-    val upToDate = stringResource(R.string.flow_is_up_to_date)
+    val upToDate = stringResource(R.string.mixtube_is_up_to_date)
     val failed = stringResource(R.string.update_check_failed)
     LaunchedEffect(state) {
         val message =

@@ -16,7 +16,7 @@ import com.pokerlanka.mixtube.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.mixtube.data.local.entity.SubscriptionGroupEntity
 import com.pokerlanka.mixtube.data.local.entity.VideoEntity
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.innertube.YouTube
 import com.pokerlanka.mixtube.player.audio.AudioEffectsEntryPoint
 import com.pokerlanka.mixtube.utils.ThumbnailUrlResolver
@@ -119,7 +119,7 @@ class BackupRepository(
     private val database = AppDatabase.get(context)
 
     private suspend fun getContentPreferencesBackup(): ContentPreferencesBackup {
-        val engine = FlowNeuroEngine.getInstance(context)
+        val engine = MixTubeNeuroEngine.getInstance(context)
         engine.initialize()
         val brain = engine.getBrainSnapshot()
         return ContentPreferencesBackup(
@@ -148,7 +148,7 @@ class BackupRepository(
     }
 
     private suspend fun exportBrainBytes(): ByteArray {
-        val engine = FlowNeuroEngine.getInstance(context)
+        val engine = MixTubeNeuroEngine.getInstance(context)
         engine.initialize()
         return ByteArrayOutputStream()
             .also { bos ->
@@ -263,13 +263,13 @@ class BackupRepository(
                 }
 
                 brainBytes?.let { bytes ->
-                    FlowNeuroEngine.importBrainFromStream(context, bytes.inputStream())
+                    MixTubeNeuroEngine.importBrainFromStream(context, bytes.inputStream())
                 }
 
                 recapBytes?.let { bytes -> onRecap?.invoke(bytes) }
 
                 contentPreferences?.let { preferences ->
-                    FlowNeuroEngine.restoreContentPreferences(
+                    MixTubeNeuroEngine.restoreContentPreferences(
                         context = context,
                         preferredTopics = preferences.preferredTopics,
                         blockedTopics = preferences.blockedTopics,
@@ -298,7 +298,7 @@ class BackupRepository(
             val channelNames = subs.map { it.channelName }.filter { it.isNotEmpty() }
             if (channelNames.isNotEmpty()) {
                 try {
-                    FlowNeuroEngine.bootstrapFromSubscriptions(context, channelNames)
+                    MixTubeNeuroEngine.bootstrapFromSubscriptions(context, channelNames)
                 } catch (_: Exception) {
                 }
             }
@@ -315,7 +315,7 @@ class BackupRepository(
         }
         if (restoreContentPreferences) {
             backupData.contentPreferences?.let { preferences ->
-                FlowNeuroEngine.restoreContentPreferences(
+                MixTubeNeuroEngine.restoreContentPreferences(
                     context = context,
                     preferredTopics = preferences.preferredTopics,
                     blockedTopics = preferences.blockedTopics,

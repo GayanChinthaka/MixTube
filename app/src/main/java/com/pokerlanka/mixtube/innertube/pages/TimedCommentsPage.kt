@@ -10,7 +10,7 @@ private const val WELCOME_SYNC_ID = "timed_comments_welcome_sync_id"
 /**
  * YouTube's Timed list, in playback order, each comment carrying the time YouTube shows it at. The
  * order and the times come from the list's sync entity; the comments are ordinary comment entities,
- * found by their id. The rows themselves are server-drawn elements Flow doesn't read.
+ * found by their id. The rows themselves are server-drawn elements MixTube doesn't read.
  */
 internal fun JsonElement.toTimedComments(ownVideoId: String?): List<Comment> {
     val mutations = commentMutations()

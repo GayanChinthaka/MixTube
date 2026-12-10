@@ -2,7 +2,7 @@ package com.pokerlanka.mixtube.di
 
 import com.pokerlanka.mixtube.data.localmedia.LocalMediaIds
 import com.pokerlanka.mixtube.data.localmedia.LocalSubtitles
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.video.OfflineSubtitleStore
 import com.pokerlanka.mixtube.data.video.VideoDownloadManager
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
@@ -41,7 +41,7 @@ object PlayerManagerModule {
     @Provides
     fun provideEnhancedPlayerManager(
         videoDownloadManager: VideoDownloadManager,
-        neuroEngine: Lazy<FlowNeuroEngine>,
+        neuroEngine: Lazy<MixTubeNeuroEngine>,
         localSubtitles: Lazy<LocalSubtitles>,
         offlineSubtitleStore: Lazy<OfflineSubtitleStore>,
         watchedSuggestions: Lazy<WatchedSuggestions>,

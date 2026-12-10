@@ -36,7 +36,7 @@ import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.ui.TabScrollEventBus
 import com.pokerlanka.mixtube.ui.components.FeedGridLayout
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridSkeleton
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
 import com.pokerlanka.mixtube.ui.screens.home.chips.HomeChipContent
 import com.pokerlanka.mixtube.ui.screens.home.chips.HomeChipsState
 import kotlinx.coroutines.delay
@@ -98,7 +98,7 @@ internal fun HomeFeedEffects(
             }
         }
     // Pairing the index with the scroll state matters: a user parked on the last item keeps the
-    // same index, so an index-only flow can never re-arm a prefetch that came back empty. Each
+    // same index, so an index-only mixtube can never re-arm a prefetch that came back empty. Each
     // further scroll attempt toggles isScrollInProgress and gives the feed another chance.
     LaunchedEffect(gridState, videoIndexById) {
         snapshotFlow {
@@ -207,7 +207,7 @@ internal fun HomeFeedBody(
         }
 
         uiState.error != null && uiState.videos.isEmpty() -> {
-            FlowErrorState(
+            MixTubeErrorState(
                 error = uiState.error ?: stringResource(R.string.error_occurred),
                 onRetry = { viewModel.retry() },
                 modifier = belowHeader,

@@ -39,13 +39,13 @@ import com.pokerlanka.mixtube.ui.components.categories.CategoryPagedGrid
 import com.pokerlanka.mixtube.ui.components.categories.CategoryShelfPage
 import com.pokerlanka.mixtube.ui.components.categories.CategorySubTabMenu
 import com.pokerlanka.mixtube.ui.components.categories.CategoryTabBar
-import com.pokerlanka.mixtube.ui.components.layout.navigation.FlowTab
-import com.pokerlanka.mixtube.ui.components.layout.topbar.FlowTopBar
+import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
+import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.rememberFeedGridLayout
 import com.pokerlanka.mixtube.ui.components.shared.FeedGridSkeleton
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoice
-import com.pokerlanka.mixtube.ui.components.shared.FlowChoiceDialog
-import com.pokerlanka.mixtube.ui.components.shared.FlowErrorState
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeErrorState
 import com.pokerlanka.mixtube.utils.RegionCatalog
 
 /**
@@ -71,7 +71,7 @@ fun CategoriesScreen(
 
     val shelfState = rememberLazyGridState()
     val gridState = rememberLazyGridState()
-    OnTabReselected(FlowTab.Explore.route) {
+    OnTabReselected(MixTubeTab.Explore.route) {
         val isGridSection =
             uiState.sectionKind == ExploreSectionKind.CHART || uiState.sectionKind == ExploreSectionKind.GRID
         if (uiState.openShelfTitle == null && isGridSection) gridState.animateScrollToItem(0) else shelfState.animateScrollToItem(0)
@@ -81,7 +81,7 @@ fun CategoriesScreen(
 
     Scaffold(
         topBar = {
-            FlowTopBar(
+            MixTubeTopBar(
                 title = uiState.openShelfTitle ?: stringResource(R.string.categories_title),
                 onBack = uiState.openShelfTitle?.let { { viewModel.closeShelf() } },
                 actions = {
@@ -132,7 +132,7 @@ fun CategoriesScreen(
                     }
 
                     uiState.error != null -> {
-                        FlowErrorState(error = uiState.error!!, onRetry = viewModel::refresh)
+                        MixTubeErrorState(error = uiState.error!!, onRetry = viewModel::refresh)
                     }
 
                     uiState.sectionKind == ExploreSectionKind.CHART -> {
@@ -175,8 +175,8 @@ fun CategoriesScreen(
     }
 
     if (showRegionDialog) {
-        val regionOptions = remember { RegionCatalog.sorted().map { (code, name) -> FlowChoice(code, name) } }
-        FlowChoiceDialog(
+        val regionOptions = remember { RegionCatalog.sorted().map { (code, name) -> MixTubeChoice(code, name) } }
+        MixTubeChoiceDialog(
             title = stringResource(R.string.settings_region_dialog_title),
             options = regionOptions,
             selected = trendingRegion,

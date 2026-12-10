@@ -5,7 +5,7 @@ import android.util.Log
 import com.pokerlanka.mixtube.data.local.PrivacyGate
 import com.pokerlanka.mixtube.data.local.dao.WatchHistoryDao
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +24,7 @@ import javax.inject.Singleton
 /**
  * The one place viewing activity enters the recap ledger. Every call is fire-and-forget on the
  * recorder's own scope, so a player or ViewModel tearing down never loses its last session.
- * Nothing is recorded during Deep Flow, matching the music ledger, and views wait out paused watch
+ * Nothing is recorded during Incognito, matching the music ledger, and views wait out paused watch
  * history too; see [RecapEntry]. Local files are never recorded.
  */
 @Singleton
@@ -60,7 +60,7 @@ class VideoStatsRecorder
         ) = record(RecapEntry.VIEW) {
             val topics =
                 if (event.counted && video != null) {
-                    runCatching { FlowNeuroEngine.topTopicsFor(video, VideoStatsParams.TOPICS_PER_VIEW) }.getOrDefault(emptyList())
+                    runCatching { MixTubeNeuroEngine.topTopicsFor(video, VideoStatsParams.TOPICS_PER_VIEW) }.getOrDefault(emptyList())
                 } else {
                     emptyList()
                 }
@@ -181,10 +181,10 @@ class VideoStatsRecorder
 
 /** Which privacy settings stop an entry from reaching the recap ledger. */
 internal enum class RecapEntry {
-    /** A watched video, with its title and channel: Deep Flow and paused watch history stop it. */
+    /** A watched video, with its title and channel: Incognito and paused watch history stop it. */
     VIEW,
 
-    /** Searches, actions, dislikes and skipped segments: Deep Flow stops them. */
+    /** Searches, actions, dislikes and skipped segments: Incognito stops them. */
     ACTIVITY,
 
     /** Removing something already stored: always allowed. */
@@ -192,15 +192,15 @@ internal enum class RecapEntry {
     ;
 
     fun allows(
-        deepFlowActive: Boolean,
+        incognitoModeActive: Boolean,
         watchHistoryPaused: Boolean,
     ): Boolean =
         when (this) {
-            VIEW -> !deepFlowActive && !watchHistoryPaused
-            ACTIVITY -> !deepFlowActive
+            VIEW -> !incognitoModeActive && !watchHistoryPaused
+            ACTIVITY -> !incognitoModeActive
             FORGET -> true
         }
 
     suspend fun allowed(gate: PrivacyGate): Boolean =
-        this == FORGET || allows(gate.isDeepFlowActive(), this == VIEW && gate.isWatchHistoryPaused())
+        this == FORGET || allows(gate.isIncognitoModeActive(), this == VIEW && gate.isWatchHistoryPaused())
 }

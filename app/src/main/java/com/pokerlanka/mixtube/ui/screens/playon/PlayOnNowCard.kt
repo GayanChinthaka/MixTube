@@ -36,9 +36,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync2.live.LiveMessage
-import com.pokerlanka.mixtube.ui.components.shared.FlowEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.MediaPlaybackControls
 import com.pokerlanka.mixtube.ui.components.shared.MediaSeekBar
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.deviceKindIcon
 import com.pokerlanka.mixtube.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -247,7 +247,7 @@ internal fun PlayOnNothingCard(modifier: Modifier = Modifier) {
         shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier,
     ) {
-        FlowEmptyState(
+        MixTubeEmptyState(
             title = stringResource(R.string.play_on_nothing),
             subtitle = stringResource(R.string.play_on_nothing_hint),
             icon = Icons.Outlined.SpeakerGroup,

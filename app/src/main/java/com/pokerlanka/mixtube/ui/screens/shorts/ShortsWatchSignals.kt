@@ -4,8 +4,8 @@ import android.util.Log
 import com.pokerlanka.mixtube.data.model.ShortVideo
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.model.toVideo
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.shorts.ShortWatchClassifier
 import com.pokerlanka.mixtube.data.shorts.ShortsWatchHistory
 import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
@@ -57,9 +57,9 @@ internal class ShortsWatchSignals(
             )
             signal ?: return@launch
             runCatching {
-                FlowNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
-                FlowNeuroEngine.recordSeenShorts(listOf(video.id))
-            }.onFailure { e -> Log.w(TAG, "Failed to record abandoned short in FlowNeuro", e) }
+                MixTubeNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
+                MixTubeNeuroEngine.recordSeenShorts(listOf(video.id))
+            }.onFailure { e -> Log.w(TAG, "Failed to record abandoned short in MixTubeNeuro", e) }
         }
     }
 
@@ -75,9 +75,9 @@ internal class ShortsWatchSignals(
             watchHistory.save(short, signal.position, signal.safeDuration)
 
             runCatching {
-                FlowNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
-                FlowNeuroEngine.recordSeenShorts(listOf(video.id))
-            }.onFailure { e -> Log.w(TAG, "Failed to record watched short in FlowNeuro", e) }
+                MixTubeNeuroEngine.onVideoInteraction(video.copy(isShort = true), signal.interaction, percentWatched = signal.percent)
+                MixTubeNeuroEngine.recordSeenShorts(listOf(video.id))
+            }.onFailure { e -> Log.w(TAG, "Failed to record watched short in MixTubeNeuro", e) }
         }
     }
 

@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.FlowNeuroEngine
+import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
 import com.pokerlanka.mixtube.player.GlobalPlayerState
 import com.pokerlanka.mixtube.ui.screens.player.state.VideoPlayerUiState
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Lands what [PlayerSecondaryMetadataLoader] fetched after first frame on the screen state, and
- * arms the loads a countdown needs. Part of [PlaybackSessionApplier]: same state flow, same load
+ * arms the loads a countdown needs. Part of [PlaybackSessionApplier]: same state mixtube, same load
  * token gate, same collaborator instances.
  */
 internal class SecondaryMetadataApplier(
@@ -189,7 +189,7 @@ internal class SecondaryMetadataApplier(
     ) {
         scope.launch(ioDispatcher) {
             try {
-                FlowNeuroEngine.noteRelated(context, videoId, videos)
+                MixTubeNeuroEngine.noteRelated(context, videoId, videos)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to note related videos", e)
             }

@@ -21,7 +21,7 @@ import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.screens.settings.index.IntegrationsIndex
 
 /**
- * The outside services Flow can talk to: SponsorBlock, DeArrow, the AiSList channel list, Return
+ * The outside services MixTube can talk to: SponsorBlock, DeArrow, the AiSList channel list, Return
  * YouTube Dislike. Each service's first row
  * is its own switch, and the rows that depend on it wait for it.
  */
