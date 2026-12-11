@@ -40,7 +40,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 
 private const val TAG = "CastController"
-private const val START_TIMEOUT_MS = 15_000L
+private const val START_TIMEOUT_MS = 45_000L
 private const val HLS_TYPE = "application/vnd.apple.mpegurl"
 
 /** A Google Cast device on this network, as the device picker lists it. */
@@ -254,7 +254,11 @@ class CastController
                     }
                 val client = session.remoteMediaClient ?: return
                 Log.i(TAG, "Casting ${attempt.mode}")
-                if (client.loadAndWait(mediaInfo(url, attempt, request), request.positionMs) && client.awaitPlaying()) return
+                val started =
+                    withTimeoutOrNull(START_TIMEOUT_MS) {
+                        client.loadAndWait(mediaInfo(url, attempt, request), request.positionMs) && client.awaitStarted()
+                    } ?: false
+                if (started) return
                 Log.w(TAG, "${attempt.mode} did not play, trying the next mode")
                 failedModes.getOrPut(deviceKey) { ConcurrentHashMap.newKeySet() } += attempt.mode
             }
@@ -334,32 +338,31 @@ class CastController
                 }
             }
 
-        /** Whether the receiver starts playing, rather than stopping with an error, before the timeout. */
-        private suspend fun RemoteMediaClient.awaitPlaying(): Boolean =
-            withTimeoutOrNull(START_TIMEOUT_MS) {
-                suspendCancellableCoroutine { continuation ->
-                    val callback =
-                        object : RemoteMediaClient.Callback() {
-                            override fun onStatusUpdated() {
-                                val status = mediaStatus ?: return
-                                val outcome =
-                                    when {
-                                        status.playerState == MediaStatus.PLAYER_STATE_PLAYING -> true
+        /** Whether the receiver gets the media going (playing, or paused after a resume seek) rather than failing. */
+        private suspend fun RemoteMediaClient.awaitStarted(): Boolean =
+            suspendCancellableCoroutine { continuation ->
+                val callback =
+                    object : RemoteMediaClient.Callback() {
+                        override fun onStatusUpdated() {
+                            val status = mediaStatus ?: return
+                            val outcome =
+                                when {
+                                    status.playerState == MediaStatus.PLAYER_STATE_PLAYING ||
+                                        status.playerState == MediaStatus.PLAYER_STATE_PAUSED -> true
 
-                                        status.playerState == MediaStatus.PLAYER_STATE_IDLE &&
-                                            status.idleReason == MediaStatus.IDLE_REASON_ERROR -> false
+                                    status.playerState == MediaStatus.PLAYER_STATE_IDLE &&
+                                        status.idleReason == MediaStatus.IDLE_REASON_ERROR -> false
 
-                                        else -> return
-                                    }
-                                unregisterCallback(this)
-                                if (continuation.isActive) continuation.resume(outcome)
-                            }
+                                    else -> return
+                                }
+                            unregisterCallback(this)
+                            if (continuation.isActive) continuation.resume(outcome)
                         }
-                    registerCallback(callback)
-                    continuation.invokeOnCancellation { unregisterCallback(callback) }
-                    callback.onStatusUpdated()
-                }
-            } ?: false
+                    }
+                registerCallback(callback)
+                continuation.invokeOnCancellation { unregisterCallback(callback) }
+                callback.onStatusUpdated()
+            }
 
         private fun refreshDevices() {
             val routeSelector = selector ?: return
