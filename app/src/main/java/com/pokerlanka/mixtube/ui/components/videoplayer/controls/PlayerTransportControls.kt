@@ -21,7 +21,6 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -45,11 +44,11 @@ import com.pokerlanka.mixtube.ui.theme.PlayerScrimContentDisabled
 
 private enum class TransportIcon { Buffering, Replay, Pause, Play }
 
-private val PlayPauseButtonSize = 62.dp
-private val PlayPauseIconSize = 54.dp
-private val BufferingIndicatorSlot = 48.dp
+private val PlayPauseButtonSize = 64.dp
+private val PlayPauseIconSize = 40.dp
+private val BufferingIndicatorSlot = 44.dp
 private val SkipButtonSize = 48.dp
-private val SkipIconSize = 36.dp
+private val SkipIconSize = 28.dp
 
 /** Breathing room kept at each end, so the outer button never touches the player edge. */
 private val TransportEdgeInset = 8.dp
@@ -210,13 +209,21 @@ private fun SkipButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
-    IconButton(
+    // The same scrim as play/pause, so the three read as one row and stay legible over bright video.
+    FilledIconButton(
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
             onClick()
         },
         enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
+        colors =
+            IconButtonDefaults.filledIconButtonColors(
+                containerColor = PlayerScrimAffordance,
+                contentColor = PlayerScrimContent,
+                disabledContainerColor = PlayerScrimAffordance,
+                disabledContentColor = PlayerScrimContentDisabled,
+            ),
         modifier =
             Modifier
                 .size(SkipButtonSize)
@@ -226,7 +233,6 @@ private fun SkipButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (enabled) PlayerScrimContent else PlayerScrimContentDisabled,
             modifier = Modifier.size(SkipIconSize),
         )
     }

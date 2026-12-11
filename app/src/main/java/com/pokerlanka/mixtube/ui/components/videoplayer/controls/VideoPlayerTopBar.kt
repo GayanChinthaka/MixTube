@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ClosedCaption
@@ -277,7 +278,7 @@ internal fun VideoPlayerTopBar(
                         onCheckedChange = { actions.onSleepTimerClick() },
                         buttonSize = actionButtonSize,
                         iconSize = actionIconSize,
-                        icon = Icons.Rounded.Bedtime,
+                        icon = if (isSleepTimerActive) Icons.Rounded.Bedtime else Icons.Outlined.Bedtime,
                         contentDescription = stringResource(R.string.sleep_timer),
                     )
                 }
