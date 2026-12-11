@@ -2,12 +2,14 @@ package com.pokerlanka.mixtube.ui.components.shared
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -71,6 +74,32 @@ fun Modifier.focusLift(
             scaleX = scale.value
             scaleY = scale.value
         }
+}
+
+/** A container and the content drawn on it, as a D-pad focus highlight resolves them. */
+@Immutable
+data class DpadFocusColors(
+    val container: Color,
+    val content: Color,
+)
+
+/**
+ * The colours of an item that inverts while it holds D-pad focus, as TV buttons do: the focused one
+ * takes the inverse surface, so it reads from across a room on any video or background. [container]
+ * and [content] are its colours at rest, and stay as they are unless [LocalDpadNavigation] is on.
+ */
+@Composable
+fun dpadFocusColors(
+    focused: Boolean,
+    container: Color,
+    content: Color,
+): DpadFocusColors {
+    if (!LocalDpadNavigation.current) return DpadFocusColors(container, content)
+    val colors = MaterialTheme.colorScheme
+    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val animatedContainer by animateColorAsState(if (focused) colors.inverseSurface else container, effects, label = "dpadFocusContainer")
+    val animatedContent by animateColorAsState(if (focused) colors.inverseOnSurface else content, effects, label = "dpadFocusContent")
+    return DpadFocusColors(animatedContainer, animatedContent)
 }
 
 /**

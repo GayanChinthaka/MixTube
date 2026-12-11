@@ -1,6 +1,5 @@
 package com.pokerlanka.mixtube.ui.tv.player
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -29,15 +27,10 @@ import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalToggleButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -50,7 +43,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,9 +52,7 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.innertube.models.response.VideoChapter
 import com.pokerlanka.mixtube.ui.components.shared.ChannelAvatarImage
 import com.pokerlanka.mixtube.ui.components.shared.FocusLiftDefaults
-import com.pokerlanka.mixtube.ui.components.shared.MediaPlaybackControls
 import com.pokerlanka.mixtube.ui.components.shared.MediaSeekBar
-import com.pokerlanka.mixtube.ui.components.shared.connectedButtonShapes
 import com.pokerlanka.mixtube.ui.components.shared.focusLift
 import com.pokerlanka.mixtube.ui.components.shared.videoMetadataLine
 import com.pokerlanka.mixtube.ui.components.videoplayer.controls.PlayerControlActions
@@ -78,10 +68,7 @@ import com.pokerlanka.mixtube.utils.formatDuration
 private val AvatarSize = 28.dp
 private val ChannelNameMaxWidth = 240.dp
 private val ChannelButtonPadding = PaddingValues(start = 6.dp, end = 16.dp)
-private val UtilityButtonWidth = 64.dp
-private val UtilityButtonHeight = 56.dp
-private val UtilityIconSize = 24.dp
-private val TransportWidth = 320.dp
+private val UtilitySpacing = 12.dp
 private val ScrimLeadIn = 120.dp
 private val UpNextLeadIn = 48.dp
 private val SeekLeadIn = 64.dp
@@ -98,8 +85,8 @@ internal class TvPlayerUtilityActions(
 
 /**
  * TV's player controls, built from the phone player's parts: its edge scrim behind everything, the
- * title block, the current chapter and the phone's seek bar, then the music player's M3E transport and
- * a connected group of tonal buttons for the panels.
+ * title block, the current chapter and the phone's seek bar, then the transport and
+ * round icon buttons for the panels that light up white under focus.
  */
 @Composable
 internal fun BoxScope.TvPlayerControls(
@@ -219,16 +206,15 @@ internal fun BoxScope.TvPlayerControls(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        MediaPlaybackControls(
+                        TvPlayerTransport(
                             isPlaying = isPlaying,
                             isBuffering = isBuffering,
-                            onPreviousClick = playActions.onPrevious,
-                            onPlayPauseToggle = playActions.onPlayPause,
-                            onNextClick = playActions.onNext,
+                            onPrevious = playActions.onPrevious,
+                            onPlayPause = playActions.onPlayPause,
+                            onNext = playActions.onNext,
                             playPauseFocusRequester = playPauseFocusRequester,
-                            modifier = Modifier.width(TransportWidth),
                         )
                         Spacer(Modifier.weight(1f))
                         TvPlayerUtilities(
@@ -308,9 +294,12 @@ private fun TvPlayerChannelButton(
     focusRequester: FocusRequester,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    FilledTonalButton(
+    val focused by interactionSource.collectIsFocusedAsState()
+    val (container, content) = tvPlayerButtonColors(focused, checked = true)
+    Button(
         onClick = onClick,
         interactionSource = interactionSource,
+        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
         contentPadding = ChannelButtonPadding,
         modifier =
             Modifier
@@ -358,8 +347,7 @@ private fun TvPlayerTimes(
     }
 }
 
-/** The panels as one connected group of tonal M3E toggle buttons; captions stay checked while they show. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The panels as a row of round icon buttons; captions keep a soft disc while they show. */
 @Composable
 private fun TvPlayerUtilities(
     isLive: Boolean,
@@ -367,64 +355,25 @@ private fun TvPlayerUtilities(
     subtitlesOn: Boolean,
     actions: TvPlayerUtilityActions,
 ) {
-    val utilities =
-        buildList {
-            if (subtitlesAvailable) {
-                add(
-                    TvPlayerUtility(Icons.Outlined.ClosedCaption, R.string.filter_subtitles, actions.onCaptions, subtitlesOn),
-                )
-            }
-            add(TvPlayerUtility(Icons.AutoMirrored.Outlined.PlaylistAdd, R.string.save, actions.onSave))
-            if (isLive) {
-                add(TvPlayerUtility(Icons.Outlined.Forum, R.string.live_chat, actions.onLiveChat))
-            } else {
-                add(TvPlayerUtility(Icons.AutoMirrored.Outlined.Comment, R.string.comments, actions.onComments))
-            }
-            add(TvPlayerUtility(Icons.Outlined.Info, R.string.description, actions.onInfo))
-            add(TvPlayerUtility(Icons.Outlined.Settings, R.string.player_settings, actions.onSettings))
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(UtilitySpacing),
+        modifier = Modifier.padding(top = TvPlayerButtonInset),
+    ) {
+        if (subtitlesAvailable) {
+            TvPlayerIconButton(
+                icon = Icons.Outlined.ClosedCaption,
+                label = stringResource(R.string.filter_subtitles),
+                onClick = actions.onCaptions,
+                checked = subtitlesOn,
+            )
         }
-    Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
-        utilities.forEachIndexed { index, utility ->
-            TvPlayerUtilityButton(utility = utility, shapes = connectedButtonShapes(index, utilities.size))
+        TvPlayerIconButton(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.save), actions.onSave)
+        if (isLive) {
+            TvPlayerIconButton(Icons.Outlined.Forum, stringResource(R.string.live_chat), actions.onLiveChat)
+        } else {
+            TvPlayerIconButton(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.comments), actions.onComments)
         }
-    }
-}
-
-private class TvPlayerUtility(
-    val icon: ImageVector,
-    @param:StringRes val labelRes: Int,
-    val onClick: () -> Unit,
-    val checked: Boolean = false,
-)
-
-/** One button of the group; the focused one names itself beneath, so each stays a single icon. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun TvPlayerUtilityButton(
-    utility: TvPlayerUtility,
-    shapes: ToggleButtonShapes,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val label = stringResource(utility.labelRes)
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        ToggleButton(
-            checked = utility.checked,
-            onCheckedChange = { utility.onClick() },
-            shapes = shapes,
-            colors = FilledTonalToggleButtonDefaults.colors(),
-            contentPadding = PaddingValues(0.dp),
-            interactionSource = interactionSource,
-            modifier = Modifier.size(width = UtilityButtonWidth, height = UtilityButtonHeight),
-        ) {
-            Icon(imageVector = utility.icon, contentDescription = label, modifier = Modifier.size(UtilityIconSize))
-        }
-        Text(
-            text = if (focused) label else "",
-            style = MaterialTheme.typography.labelMedium,
-            color = PlayerScrimContent,
-            maxLines = 1,
-            modifier = Modifier.padding(top = 4.dp),
-        )
+        TvPlayerIconButton(Icons.Outlined.Info, stringResource(R.string.description), actions.onInfo)
+        TvPlayerIconButton(Icons.Outlined.Settings, stringResource(R.string.player_settings), actions.onSettings)
     }
 }

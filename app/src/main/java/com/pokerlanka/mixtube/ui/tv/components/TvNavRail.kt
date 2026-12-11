@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,11 +33,13 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -55,6 +60,9 @@ import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
 import com.pokerlanka.mixtube.ui.components.layout.navigation.icon
+import com.pokerlanka.mixtube.ui.components.shared.FocusLiftDefaults
+import com.pokerlanka.mixtube.ui.components.shared.dpadFocusColors
+import com.pokerlanka.mixtube.ui.components.shared.focusLift
 import com.pokerlanka.mixtube.ui.tv.navigation.TV_SETTINGS_ROUTE
 
 /**
@@ -169,7 +177,7 @@ private fun TvRailItem(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.selectedTextColor else colors.unselectedTextColor,
+            color = railColor(if (selected) colors.selectedTextColor else colors.unselectedTextColor),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -191,7 +199,7 @@ private fun TvRailPlayingOnItem(
         expanded = expanded,
         onClick = onClick,
     ) {
-        Icon(Icons.Outlined.Devices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Outlined.Devices, contentDescription = null, tint = railColor(MaterialTheme.colorScheme.primary))
     }
 }
 
@@ -218,14 +226,14 @@ private fun TvRailSessionItem(
             Text(
                 text = heading,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = railColor(MaterialTheme.colorScheme.primary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = railColor(MaterialTheme.colorScheme.onSurfaceVariant),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -244,34 +252,55 @@ private fun TvRailItemLayout(
 ) {
     val colors = WideNavigationRailItemDefaults.colors()
     val motion = MaterialTheme.motionScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val focusColors =
+        dpadFocusColors(
+            focused = focused,
+            container = if (selected) colors.selectedIndicatorColor else Color.Transparent,
+            content = if (selected) colors.selectedIconColor else colors.unselectedIconColor,
+        )
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        modifier =
+            modifier
+                .padding(horizontal = 20.dp, vertical = 4.dp)
+                .focusLift(interactionSource, FocusLiftDefaults.CARD_SCALE),
         shape = CircleShape,
-        color = if (selected) colors.selectedIndicatorColor else Color.Transparent,
-        contentColor = if (selected) colors.selectedIconColor else colors.unselectedIconColor,
+        color = focusColors.container,
+        contentColor = focusColors.content,
+        interactionSource = interactionSource,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            icon()
-            AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn(motion.defaultEffectsSpec()) + expandHorizontally(motion.defaultSpatialSpec()),
-                exit = fadeOut(motion.fastEffectsSpec()) + shrinkHorizontally(motion.fastSpatialSpec()),
+        CompositionLocalProvider(LocalRailItemFocused provides focused) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .widthIn(max = RailLabelMaxWidth)
-                            .padding(start = 12.dp, end = 8.dp),
-                ) { label() }
+                icon()
+                AnimatedVisibility(
+                    visible = expanded,
+                    enter = fadeIn(motion.defaultEffectsSpec()) + expandHorizontally(motion.defaultSpatialSpec()),
+                    exit = fadeOut(motion.fastEffectsSpec()) + shrinkHorizontally(motion.fastSpatialSpec()),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .widthIn(max = RailLabelMaxWidth)
+                                .padding(start = 12.dp, end = 8.dp),
+                    ) { label() }
+                }
             }
         }
     }
 }
+
+/** Whether the rail item being drawn holds focus, so its text and accents switch to the inverted content colour. */
+private val LocalRailItemFocused = staticCompositionLocalOf { false }
+
+/** [rest] at rest; the focused item's inverted content colour while it holds focus. */
+@Composable
+private fun railColor(rest: Color): Color = if (LocalRailItemFocused.current) LocalContentColor.current else rest
 
 /** The bars sit in the same box as the other items' icons, so the labels line up. */
 private val NowPlayingIconSize = 24.dp

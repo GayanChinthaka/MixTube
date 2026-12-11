@@ -1,6 +1,7 @@
 package com.pokerlanka.mixtube.ui.tv.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -9,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.ui.components.shared.FocusLiftDefaults
+import com.pokerlanka.mixtube.ui.components.shared.dpadFocusColors
 import com.pokerlanka.mixtube.ui.components.shared.focusLift
 
 /** Color set for [TvIconButton]; defaults come from the active theme. */
@@ -55,6 +58,18 @@ fun TvIconButton(
             activeContent = MaterialTheme.colorScheme.onPrimary,
         )
 
+    val focused by interactionSource.collectIsFocusedAsState()
+    val focusColors =
+        dpadFocusColors(
+            focused = focused,
+            container = if (active) resolved.activeContainer else resolved.container,
+            content =
+                when {
+                    !enabled -> resolved.content.copy(alpha = 0.38f)
+                    active -> resolved.activeContent
+                    else -> resolved.content
+                },
+        )
     Surface(
         onClick = onClick,
         enabled = enabled,
@@ -63,13 +78,8 @@ fun TvIconButton(
                 .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .focusLift(interactionSource, FocusLiftDefaults.SMALL_SCALE),
         shape = CircleShape,
-        color = if (active) resolved.activeContainer else resolved.container,
-        contentColor =
-            when {
-                !enabled -> resolved.content.copy(alpha = 0.38f)
-                active -> resolved.activeContent
-                else -> resolved.content
-            },
+        color = focusColors.container,
+        contentColor = focusColors.content,
         interactionSource = interactionSource,
     ) {
         Box(

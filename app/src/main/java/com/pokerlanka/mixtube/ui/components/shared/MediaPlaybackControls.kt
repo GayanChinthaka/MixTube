@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -321,6 +322,8 @@ private fun RowScope.ElasticControlButton(
     val currentLongPressStart by rememberUpdatedState(onLongPressStart)
     val currentLongPressEnd by rememberUpdatedState(onLongPressEnd)
     val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val colors = dpadFocusColors(focused, containerColor, contentColor)
     // The gesture below is touch only; these give the button a focus stop, a key press and a click
     // action, so a remote's OK, a keyboard's Enter and TalkBack reach it too.
     Box(
@@ -328,8 +331,9 @@ private fun RowScope.ElasticControlButton(
             modifier
                 .weight(weight)
                 .fillMaxHeight()
+                .focusLift(interactionSource, FocusLiftDefaults.SMALL_SCALE)
                 .clip(shape)
-                .background(containerColor)
+                .background(colors.container)
                 .indication(interactionSource, ripple(focusRingShape = shape, enablePressIndication = false))
                 .semantics {
                     role = Role.Button
@@ -391,14 +395,14 @@ private fun RowScope.ElasticControlButton(
         if (isBuffering) {
             CircularProgressIndicator(
                 modifier = Modifier.size(28.dp),
-                color = contentColor,
+                color = colors.content,
                 strokeWidth = 3.dp,
             )
         } else {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = contentColor,
+                tint = colors.content,
                 modifier = Modifier.size(iconSize),
             )
         }
