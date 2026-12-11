@@ -7,6 +7,9 @@
     <color name="mixtube_secondary">#03DAC6</color>
     <color name="mixtube_red">#FF0000</color>
 
+    <!-- The popup player's close button, the same 40% black scrim as the player's own buttons (PlayerScrimAffordance). -->
+    <color name="popup_player_button_scrim">#66000000</color>
+
     <color name="splash_background">#FFFFFF</color>
     <color name="splash_background_light">#FFFFFF</color>
     <color name="splash_background_dark">#0F0F0F</color>

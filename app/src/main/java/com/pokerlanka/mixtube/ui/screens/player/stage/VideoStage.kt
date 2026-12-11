@@ -20,6 +20,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -320,7 +321,8 @@ internal fun VideoStage(
                     contentDescription = null,
                     modifier =
                         Modifier.fillMaxSize().graphicsLayer {
-                            shape = RoundedCornerShape(playerSheetState.morphCornerRadiusPx())
+                            shape =
+                                if (localIsInPipMode) RectangleShape else RoundedCornerShape(playerSheetState.morphCornerRadiusPx())
                             clip = true
                         },
                     contentScale = ContentScale.Crop,

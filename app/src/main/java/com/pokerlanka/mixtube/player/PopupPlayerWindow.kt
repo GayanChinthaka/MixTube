@@ -1,15 +1,18 @@
 package com.pokerlanka.mixtube.player
 
 import android.content.Context
+import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import androidx.annotation.RequiresApi
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -33,8 +36,8 @@ internal class PopupPlayerWindow(
 
         val density = context.resources.displayMetrics.density
         val screenWidth = context.resources.displayMetrics.widthPixels
-        val width = (screenWidth * 0.72f).toInt().coerceIn((240 * density).toInt(), (420 * density).toInt())
-        val height = width * 9 / 16
+        val screenHeight = context.resources.displayMetrics.heightPixels
+        val (width, height) = popupSize(screenWidth, screenHeight, density, PictureInPictureHelper.currentVideoAspectRatio)
         val params =
             WindowManager
                 .LayoutParams(
@@ -55,7 +58,18 @@ internal class PopupPlayerWindow(
                     y = (72 * density).toInt()
                 }
 
-        val root = FrameLayout(context)
+        val cornerRadius = CORNER_RADIUS_DP * density
+        val root =
+            FrameLayout(context).apply {
+                outlineProvider =
+                    object : ViewOutlineProvider() {
+                        override fun getOutline(
+                            view: View,
+                            outline: Outline,
+                        ) = outline.setRoundRect(0, 0, view.width, view.height, cornerRadius)
+                    }
+                clipToOutline = true
+            }
         val video =
             PlayerView(context).apply {
                 this.player = player
@@ -74,8 +88,11 @@ internal class PopupPlayerWindow(
 
         val closeButton =
             ImageButton(context).apply {
-                setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+                setImageResource(R.drawable.ic_popup_close)
                 background = null
+                val inset = (CLOSE_INSET_DP * density).toInt()
+                setPadding(inset, inset, inset, inset)
+                scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = context.getString(R.string.close_popup_player)
                 setOnClickListener { onClose() }
             }
@@ -141,8 +158,9 @@ internal class PopupPlayerWindow(
                 }
 
                 MotionEvent.ACTION_MOVE -> {
-                    params.x = startX + (event.rawX - touchX).toInt()
-                    params.y = startY + (event.rawY - touchY).toInt()
+                    val metrics = context.resources.displayMetrics
+                    params.x = (startX + (event.rawX - touchX).toInt()).coerceIn(0, (metrics.widthPixels - params.width).coerceAtLeast(0))
+                    params.y = (startY + (event.rawY - touchY).toInt()).coerceIn(0, (metrics.heightPixels - params.height).coerceAtLeast(0))
                     container?.let { runCatching { windowManager.updateViewLayout(it, params) } }
                     true
                 }
@@ -153,4 +171,40 @@ internal class PopupPlayerWindow(
             }
         }
     }
+}
+
+/** Matches the player sheet's large corner, so the popup reads as the same video. */
+private const val CORNER_RADIUS_DP = 16f
+
+/** Keeps the close button's round scrim clear of the popup's rounded corner. */
+private const val CLOSE_INSET_DP = 8f
+
+private const val POPUP_WIDTH_FRACTION = 0.72f
+private const val POPUP_MIN_WIDTH_DP = 240
+private const val POPUP_MAX_WIDTH_DP = 420
+private const val POPUP_MAX_HEIGHT_FRACTION = 0.5f
+
+/**
+ * The popup's size for a video of [aspectRatio] (width / height): about three quarters of the
+ * screen wide, but never taller than half the screen, so a portrait video stays a small window.
+ */
+internal fun popupSize(
+    screenWidth: Int,
+    screenHeight: Int,
+    density: Float,
+    aspectRatio: Float,
+): Pair<Int, Int> {
+    val ratio = sanitizePipAspectRatio(aspectRatio)
+    var width =
+        (screenWidth * POPUP_WIDTH_FRACTION).toInt().coerceIn(
+            (POPUP_MIN_WIDTH_DP * density).toInt(),
+            (POPUP_MAX_WIDTH_DP * density).toInt(),
+        )
+    var height = (width / ratio).toInt()
+    val maxHeight = (screenHeight * POPUP_MAX_HEIGHT_FRACTION).toInt()
+    if (height > maxHeight) {
+        height = maxHeight
+        width = (height * ratio).toInt()
+    }
+    return width to height
 }

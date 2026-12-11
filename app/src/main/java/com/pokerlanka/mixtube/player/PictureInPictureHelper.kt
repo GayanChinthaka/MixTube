@@ -328,6 +328,13 @@ object PictureInPictureHelper {
             builder.setAutoEnterEnabled(autoEnterEnabled)
             builder.setSeamlessResizeEnabled(false)
         }
+        // The PiP menu names what plays. Shorts pass their queue and play a clip the player does not hold.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && navigation == null) {
+            GlobalPlayerState.currentVideo.value?.let { video ->
+                builder.setTitle(video.title)
+                builder.setSubtitle(video.channelName)
+            }
+        }
         isAutoEnterArmed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && autoEnterEnabled
 
         return builder.build()
