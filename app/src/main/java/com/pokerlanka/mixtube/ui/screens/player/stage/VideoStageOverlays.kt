@@ -106,6 +106,13 @@ internal fun BoxScope.VideoStageOverlays(session: VideoPlayerStageSession) {
             )
         }
     }
+    // The controls name the device through the Cast button, and the label would sit under their play button.
+    session.castPlayback?.takeUnless { screenState.showControls }?.let { cast ->
+        CastingLabel(
+            deviceName = cast.deviceName,
+            modifier = Modifier.align(Alignment.Center),
+        )
+    }
     playerUiState.paidPromotion?.let { label ->
         var elapsed by remember(video.id) { mutableStateOf(false) }
         val visible = !elapsed && !screenState.showControls

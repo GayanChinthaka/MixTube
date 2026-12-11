@@ -49,23 +49,27 @@ internal object CastSources {
     /**
      * Every [CastAttempt] the streams allow, in the order to try them. [currentPlayerUrl], what the
      * player is playing now, stands in for a muxed stream; a download (local://) cannot be sent.
-     * Empty when nothing can be cast.
+     * [maxHeight], when above 0, is the quality picked: no taller video is sent unless nothing is
+     * that short. Empty when nothing can be cast.
      */
     fun plan(
         videoOnlyStreams: List<VideoStream>,
         audioStreams: List<AudioStream>,
         muxedStreams: List<VideoStream>,
         currentPlayerUrl: String?,
+        maxHeight: Int = 0,
     ): List<CastAttempt> {
-        val h264 = bestVariant(videoOnlyStreams, "h264")
+        val h264 = bestVariant(videoOnlyStreams, "h264", maxHeight)
         // H.264 stops at 1080p, so AV1 is only worth trying when it goes higher.
-        val av1 = bestVariant(videoOnlyStreams, "av1")?.takeIf { it.height > (h264?.height ?: 0) }
+        val av1 =
+            bestVariant(videoOnlyStreams, "av1", maxHeight)
+                ?.takeIf { it.height > (h264?.height ?: 0) && (maxHeight <= 0 || it.height <= maxHeight) }
         val audio = bestAudio(audioStreams)
         val muxedUrl =
             (
                 muxedStreams
                     .filter { it.height > 0 }
-                    .maxByOrNull { VideoCodecUtils.qualityHeightFromStream(it) }
+                    .tallestWithin(maxHeight)
                     ?.let { it.content ?: it.url } ?: currentPlayerUrl
             )?.takeIf { it.isNotEmpty() && !it.startsWith("local://") }
 
@@ -90,15 +94,16 @@ internal object CastSources {
         )
     }
 
-    /** The tallest video of [codecKey]. A playlist carries one variant: devices fail ones that mix codecs. */
+    /** The tallest video of [codecKey] within [maxHeight]. A playlist carries one variant: devices fail ones that mix codecs. */
     private fun bestVariant(
         streams: List<VideoStream>,
         codecKey: String,
+        maxHeight: Int,
     ): CastStreamVariant? =
         streams
             .filter { it.height > 0 && !(it.content ?: it.url).isNullOrEmpty() }
             .filter { VideoCodecUtils.codecKeyFromStream(it) == codecKey }
-            .maxByOrNull { VideoCodecUtils.qualityHeightFromStream(it) }
+            .tallestWithin(maxHeight)
             ?.let { stream ->
                 CastStreamVariant(
                     url = stream.content ?: stream.url.orEmpty(),
@@ -110,6 +115,13 @@ internal object CastSources {
                     segmentRanges = stream.castSegmentRanges(),
                 )
             }
+
+    /** The tallest stream no taller than [maxHeight] (any, at 0), or the shortest when every one is taller. */
+    private fun List<VideoStream>.tallestWithin(maxHeight: Int): VideoStream? {
+        val within = filter { maxHeight <= 0 || VideoCodecUtils.qualityHeightFromStream(it) <= maxHeight }
+        return within.maxByOrNull { VideoCodecUtils.qualityHeightFromStream(it) }
+            ?: minByOrNull { VideoCodecUtils.qualityHeightFromStream(it) }
+    }
 
     /** The highest-bitrate MP4 audio; WebM audio cannot share an fMP4 HLS playlist. */
     private fun bestAudio(streams: List<AudioStream>): CastAudio? {

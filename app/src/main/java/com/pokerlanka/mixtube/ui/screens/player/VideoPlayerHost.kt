@@ -232,13 +232,26 @@ fun VideoPlayerHost(
         isInPipMode = localIsInPipMode,
     )
 
-    PositionTrackingEffect(
-        isPlaying = playerState.playWhenReady,
-        screenState = screenState,
-        showsPreciseProgress =
-            !isMinimized && !localIsInPipMode &&
-                (screenState.showControls || !screenState.isFullscreen),
-    )
+    val castViewModel: CastViewModel = hiltViewModel(activity)
+    val castPlayback by castViewModel.playback.collectAsStateWithLifecycle()
+    val showsPreciseProgress =
+        !isMinimized && !localIsInPipMode &&
+            (screenState.showControls || !screenState.isFullscreen)
+    val castPlaybackNow = castPlayback
+    if (castPlaybackNow != null) {
+        CastPositionEffect(
+            playback = castPlaybackNow,
+            screenState = screenState,
+            showsProgress = showsPreciseProgress,
+            positionMs = castViewModel::positionMs,
+        )
+    } else {
+        PositionTrackingEffect(
+            isPlaying = playerState.playWhenReady,
+            screenState = screenState,
+            showsPreciseProgress = showsPreciseProgress,
+        )
+    }
 
     PlaybackRefocusEffect(
         screenState = screenState,
@@ -307,7 +320,6 @@ fun VideoPlayerHost(
             56.dp
         }
 
-    val castViewModel: CastViewModel = hiltViewModel(activity)
     val stageSession =
         VideoPlayerStageSession(
             video = video,
@@ -326,6 +338,7 @@ fun VideoPlayerHost(
             isFullscreenShown = fullscreenShown,
             ambient = rememberPlayerAmbient(prefs, fullscreenShown, expandedSurfacesMounted, localIsInPipMode, playerLayoutMode),
             castViewModel = castViewModel,
+            castPlayback = castPlayback,
         )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

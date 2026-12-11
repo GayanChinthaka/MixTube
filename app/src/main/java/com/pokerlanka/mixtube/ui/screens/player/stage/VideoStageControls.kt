@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
@@ -44,12 +43,11 @@ internal fun VideoStageControls(
     onSbSubmitClick: () -> Unit,
     onCastClick: () -> Unit,
 ) {
-    val castingTo by session.castViewModel.castingTo.collectAsStateWithLifecycle()
     val video = session.video
     val context = session.context
     val activity = session.activity
     val screenState = session.screenState
-    val playerState = session.playerState
+    val playerState = session.playerState.shownWhileCasting(session.castPlayback)
     val playerUiState = session.uiState
     val playerViewModel = session.viewModel
     val playerSheetState = session.sheetState
@@ -130,7 +128,7 @@ internal fun VideoStageControls(
             sbSubmitEnabled = prefs.sbSubmitEnabled,
             isSponsorBlockAvailable = prefs.sponsorBlockEnabled && sponsorSegments.any { it.endTime > it.startTime },
             isSponsorBlockOffForVideo = sponsorBlockOffForVideo,
-            isCasting = castingTo != null,
+            isCasting = session.castPlayback != null,
             isLive = isLive,
             isLiveChatAvailable = playerUiState.isLiveChatAvailable,
             isCommentsAvailable = isCommentsAvailable,

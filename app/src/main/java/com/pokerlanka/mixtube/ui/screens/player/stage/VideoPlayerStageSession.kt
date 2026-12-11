@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Stable
 import com.pokerlanka.mixtube.data.model.Video
+import com.pokerlanka.mixtube.player.cast.CastPlayback
 import com.pokerlanka.mixtube.player.state.EnhancedPlayerState
 import com.pokerlanka.mixtube.ui.components.videoplayer.PlayerDraggableState
 import com.pokerlanka.mixtube.ui.screens.player.CastViewModel
@@ -40,4 +41,6 @@ internal class VideoPlayerStageSession(
     val isFullscreenShown: Boolean,
     val ambient: PlayerAmbient,
     val castViewModel: CastViewModel,
+    /** What plays on the Cast device while the video is cast, or null. */
+    val castPlayback: CastPlayback?,
 )

@@ -244,6 +244,10 @@ class EnhancedPlayerManager private constructor() {
     @Volatile
     var watchedSuggestionsSource: WatchedSuggestionsSource? = null
 
+    /** Set while the video plays on a Cast device: play, pause and seek go there instead. */
+    @Volatile
+    var castTransport: CastTransport? = null
+
     // Coroutine scope
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val buildScope = PlayerBuildScope(scope)
@@ -1912,6 +1916,9 @@ class EnhancedPlayerManager private constructor() {
         }
     }
 
+    /** The Cast device finished the video, so the queue or autoplay moves on as it would have here. */
+    fun onCastPlaybackEnded() = maybeStartAutoplayCountdownOrAdvance()
+
     private fun hasNextForSession(): Boolean = hasNext() || (autoplayEnabled && autoplayCandidates.isNotEmpty())
 
     internal fun skipToNextFromSession(): Boolean {
@@ -2522,6 +2529,7 @@ class EnhancedPlayerManager private constructor() {
     // ===== Playback Controls =====
 
     fun play() {
+        castTransport?.let { return it.play() }
         startPausedVideoId = null
         if (audioOnlyMode.needsVideoRestore) {
             restoreVideoOutput()
@@ -2572,7 +2580,10 @@ class EnhancedPlayerManager private constructor() {
         return loaded
     }
 
-    fun pause() = player?.pause()
+    fun pause() {
+        castTransport?.let { return it.pause() }
+        player?.pause()
+    }
 
     /**
      * Nudges the playhead one frame.
@@ -2605,6 +2616,7 @@ class EnhancedPlayerManager private constructor() {
         position: Long,
         exact: Boolean = false,
     ) {
+        castTransport?.let { return it.seekTo(position) }
         val p = player ?: return
         val isLive = currentIsLiveStream || p.isCurrentMediaItemLive
         if (!isLive && !scrubPreviewing && skipSegmentAt(position)) return
@@ -2754,6 +2766,10 @@ class EnhancedPlayerManager private constructor() {
     fun replay() {
         // The countdown keeps running behind a replay otherwise and switches video mid-way through it.
         if (autoplayCountdownController.stop()) releaseAdvanceWakeLock()
+        castTransport?.let {
+            it.seekTo(0L)
+            return it.play()
+        }
         player?.let { exoPlayer ->
             if (exoPlayer.currentMediaItem != null) {
                 exoPlayer.seekToDefaultPosition(exoPlayer.currentMediaItemIndex)
@@ -2819,15 +2835,17 @@ class EnhancedPlayerManager private constructor() {
             surfaceFrame = surfaceManager?.getSurfaceHolder()?.surfaceFrame,
         )
 
-    fun getCastVideoStreams(): List<VideoStream> = availableVideoStreams
+    // A file plays without fresh streams, so the lists may still be the previous video's.
+    fun getCastVideoStreams(): List<VideoStream> = if (currentLocalFilePath != null) emptyList() else availableVideoStreams
 
-    fun getCastAudioStreams(): List<AudioStream> = StreamProcessor.streamsOfTrack(castAudioStreams, currentAudioStream)
+    fun getCastAudioStreams(): List<AudioStream> =
+        if (currentLocalFilePath != null) emptyList() else StreamProcessor.streamsOfTrack(castAudioStreams, currentAudioStream)
 
-    fun getCurrentPosition(): Long = player?.currentPosition ?: 0L
+    fun getCurrentPosition(): Long = castTransport?.positionMs ?: player?.currentPosition ?: 0L
 
     fun getDuration(): Long = player?.duration ?: 0L
 
-    fun isPlaying(): Boolean = player?.isPlaying ?: false
+    fun isPlaying(): Boolean = castTransport?.playing ?: player?.isPlaying ?: false
 
     fun isPreparedForPlayback(videoId: String): Boolean {
         val p = player ?: return false
@@ -2952,16 +2970,19 @@ class EnhancedPlayerManager private constructor() {
 
     // ===== Quality & Audio Management =====
 
-    fun switchQualityByHeight(height: Int) =
-        if (currentIsLiveStream) {
+    fun switchQualityByHeight(height: Int): Boolean? {
+        castTransport?.setMaxHeight(height)
+        return if (currentIsLiveStream) {
             switchLiveQuality(height)
         } else {
             qualityManager?.switchQualityByHeight(height, qualitySwitchPositionMs())
         }
+    }
 
     fun switchQuality(height: Int) = switchQualityByHeight(height)
 
     fun switchQuality(option: QualityOption): Boolean? {
+        castTransport?.setMaxHeight(option.height)
         if (option.streamKey?.startsWith(SABR_QUALITY_KEY_PREFIX) == true) {
             return switchSabrQuality(option)
         }
@@ -3108,7 +3129,10 @@ class EnhancedPlayerManager private constructor() {
 
     // ===== Audio Features =====
 
-    fun setPlaybackSpeed(speed: Float) = audioFeaturesManager?.setPlaybackSpeed(player, speed)
+    fun setPlaybackSpeed(speed: Float) {
+        castTransport?.setSpeed(speed)
+        audioFeaturesManager?.setPlaybackSpeed(player, speed)
+    }
 
     fun toggleSkipSilence(isEnabled: Boolean) = audioFeaturesManager?.toggleSkipSilence(isEnabled, appContext)
 

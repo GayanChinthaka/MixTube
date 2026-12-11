@@ -90,7 +90,7 @@ internal fun Modifier.playerTapGestures(
             val manager = EnhancedPlayerManager.getInstance()
             val player = manager.getPlayer()
             val isLive = manager.playerState.value.isLive || player?.isCurrentMediaItemLive == true
-            val playerPosition = player?.currentPosition ?: currentPositionProvider()
+            val playerPosition = if (player != null) manager.getCurrentPosition() else currentPositionProvider()
             val step = currentDoubleTapSeekMs
             val now = SystemClock.uptimeMillis()
 
@@ -136,7 +136,7 @@ internal fun Modifier.playerTapGestures(
             val player = manager.getPlayer() ?: return
             when {
                 player.playbackState == Player.STATE_ENDED -> manager.replay()
-                player.isPlaying -> manager.pause()
+                manager.isPlaying() -> manager.pause()
                 else -> manager.play()
             }
         }

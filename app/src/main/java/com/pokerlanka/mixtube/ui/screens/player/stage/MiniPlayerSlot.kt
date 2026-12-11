@@ -31,7 +31,7 @@ internal fun MiniPlayerSlot(
     onClose: () -> Unit,
 ) {
     val screenState = session.screenState
-    val playerState = session.playerState
+    val playerState = session.playerState.shownWhileCasting(session.castPlayback)
     val playerUiState = session.uiState
     val playerViewModel = session.viewModel
     val playerSheetState = session.sheetState

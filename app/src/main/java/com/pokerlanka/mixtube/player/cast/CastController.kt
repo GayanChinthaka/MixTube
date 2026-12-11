@@ -13,6 +13,7 @@ import com.google.android.gms.cast.HlsVideoSegmentFormat
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
 import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.MediaSeekOptions
 import com.google.android.gms.cast.MediaStatus
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
@@ -27,13 +28,17 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,6 +47,7 @@ import kotlin.coroutines.resume
 private const val TAG = "CastController"
 private const val START_TIMEOUT_MS = 45_000L
 private const val HLS_TYPE = "application/vnd.apple.mpegurl"
+private const val VIDEO_ID_KEY = "videoId"
 
 /** A Google Cast device on this network, as the device picker lists it. */
 @Immutable
@@ -54,11 +60,13 @@ data class CastTarget(
 /** A video to send to a Cast device, and where the phone was in it. */
 @Immutable
 internal data class CastRequest(
+    val videoId: String,
     val title: String,
     val thumbnailUrl: String?,
     val durationSeconds: Long,
     val positionMs: Long,
     val attempts: List<CastAttempt>,
+    val playbackRate: Float = 1f,
 )
 
 /**
@@ -91,6 +99,25 @@ class CastController
 
         /** The name of the device a Cast session is open with, or null. */
         val castingTo: StateFlow<String?> = _castingTo.asStateFlow()
+
+        private val _playback = MutableStateFlow<CastPlayback?>(null)
+
+        /** What the device plays while a Cast session is open, or null. */
+        val playback: StateFlow<CastPlayback?> = _playback.asStateFlow()
+
+        private val _finished = MutableSharedFlow<String>(extraBufferCapacity = 1)
+
+        /** Videos the device played to their end. */
+        val finished: SharedFlow<String> = _finished.asSharedFlow()
+
+        private var statusClient: RemoteMediaClient? = null
+        private var finishedVideoId: String? = null
+        private var endedAt: Pair<String, Long>? = null
+
+        private val statusCallback =
+            object : RemoteMediaClient.Callback() {
+                override fun onStatusUpdated() = refreshPlayback()
+            }
 
         private var castContext: CastContext? = null
         private var contextRequested = false
@@ -150,7 +177,11 @@ class CastController
 
                 override fun onSessionStarting(session: CastSession) = Unit
 
-                override fun onSessionEnding(session: CastSession) = Unit
+                override fun onSessionEnding(session: CastSession) {
+                    val videoId = _playback.value?.videoId ?: return
+                    val client = session.remoteMediaClient ?: return
+                    endedAt = videoId to client.approximateStreamPosition
+                }
 
                 override fun onSessionResuming(
                     session: CastSession,
@@ -206,6 +237,41 @@ class CastController
             return true
         }
 
+        fun play() {
+            statusClient?.play()
+        }
+
+        fun pause() {
+            statusClient?.pause()
+        }
+
+        fun setPlaybackRate(rate: Float) {
+            statusClient?.setPlaybackRate(CastStatus.supportedRate(rate))
+        }
+
+        fun seekTo(positionMs: Long) {
+            statusClient?.seek(MediaSeekOptions.Builder().setPosition(positionMs).build())
+        }
+
+        /** Where the device is in its video now, estimated between its status reports. */
+        fun positionMs(): Long = statusClient?.approximateStreamPosition ?: 0L
+
+        /** Whether the device played [videoId] to its end and has not been sent anything since. */
+        fun hasFinished(videoId: String): Boolean = finishedVideoId == videoId
+
+        /** The video the last session played and where it was when it ended, once. */
+        fun takeEndedAt(): Pair<String, Long>? = endedAt.also { endedAt = null }
+
+        /** Plays [request] on the device a session is open with; false when none is, or the video can't be cast. */
+        internal fun castToSession(request: CastRequest): Boolean {
+            val session = castContext?.sessionManager?.currentCastSession?.takeIf { it.isConnected } ?: return false
+            if (request.attempts.isEmpty()) return false
+            pending = request
+            proxy.start()
+            onSessionReady(session)
+            return true
+        }
+
         /** Stops the video on the TV and closes the Cast session. */
         fun stop() {
             castJob?.cancel()
@@ -214,18 +280,69 @@ class CastController
         }
 
         private fun onSessionReady(session: CastSession) {
-            _castingTo.value = session.castDevice?.friendlyName
-            val request = pending ?: return
-            pending = null
-            castJob?.cancel()
-            castJob = appScope.launch(Dispatchers.Main) { play(session, request) }
+            val deviceName = session.castDevice?.friendlyName
+            follow(session, deviceName.orEmpty())
+            pending?.let { request ->
+                pending = null
+                finishedVideoId = null
+                _playback.value = _playback.value?.copy(videoId = request.videoId, playing = false, buffering = true, durationMs = 0L)
+                castJob?.cancel()
+                castJob = appScope.launch(Dispatchers.Main) { play(session, request) }
+            }
+            // Last, so whoever follows the session sees the video it is about to play.
+            _castingTo.value = deviceName
         }
 
         private fun onSessionGone() {
             castJob?.cancel()
             pending = null
+            statusClient?.unregisterCallback(statusCallback)
+            statusClient = null
+            _playback.value = null
             _castingTo.value = null
             proxy.stop()
+        }
+
+        /** Mirrors [session]'s receiver into [playback]; a resumed session names its video from the media's custom data. */
+        private fun follow(
+            session: CastSession,
+            deviceName: String,
+        ) {
+            val client = session.remoteMediaClient ?: return
+            if (statusClient !== client) {
+                statusClient?.unregisterCallback(statusCallback)
+                statusClient = client
+                client.registerCallback(statusCallback)
+            }
+            _playback.value =
+                (_playback.value ?: CastPlayback(deviceName = deviceName))
+                    .copy(deviceName = deviceName)
+                    .let {
+                        it.copy(
+                            videoId =
+                                it.videoId ?: client.mediaInfo
+                                    ?.customData
+                                    ?.optString(VIDEO_ID_KEY)
+                                    ?.ifEmpty { null },
+                        )
+                    }
+            refreshPlayback()
+        }
+
+        private fun refreshPlayback() {
+            val client = statusClient ?: return
+            val playback = _playback.value ?: return
+            val status = client.mediaStatus ?: return
+            val videoId = playback.videoId
+            // A status still about the last video must not finish the one just sent.
+            val statusVideoId = client.mediaInfo?.customData?.optString(VIDEO_ID_KEY)
+            if (videoId != null && videoId == statusVideoId && videoId != finishedVideoId &&
+                CastStatus.finished(status.playerState, status.idleReason)
+            ) {
+                finishedVideoId = videoId
+                _finished.tryEmit(videoId)
+            }
+            _playback.value = CastStatus.applied(playback, status.playerState, client.streamDuration)
         }
 
         /** Tries each [CastAttempt] in turn, skipping the modes this device already failed. */
@@ -256,7 +373,8 @@ class CastController
                 Log.i(TAG, "Casting ${attempt.mode}")
                 val started =
                     withTimeoutOrNull(START_TIMEOUT_MS) {
-                        client.loadAndWait(mediaInfo(url, attempt, request), request.positionMs) && client.awaitStarted()
+                        client.loadAndWait(mediaInfo(url, attempt, request), request.positionMs, request.playbackRate) &&
+                            client.awaitStarted()
                     } ?: false
                 if (started) return
                 Log.w(TAG, "${attempt.mode} did not play, trying the next mode")
@@ -304,7 +422,8 @@ class CastController
                 .Builder(url)
                 .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
                 .setMetadata(metadata)
-                .setStreamDuration(request.durationSeconds * 1000)
+                .setCustomData(JSONObject().put(VIDEO_ID_KEY, request.videoId))
+                .apply { if (request.durationSeconds > 0L) setStreamDuration(request.durationSeconds * 1000) }
                 .apply {
                     when (attempt) {
                         is CastAttempt.Muxed -> {
@@ -323,6 +442,7 @@ class CastController
         private suspend fun RemoteMediaClient.loadAndWait(
             info: MediaInfo,
             positionMs: Long,
+            rate: Float,
         ): Boolean =
             suspendCancellableCoroutine { continuation ->
                 val request =
@@ -331,6 +451,7 @@ class CastController
                         .setMediaInfo(info)
                         .setAutoplay(true)
                         .setCurrentTime(positionMs)
+                        .setPlaybackRate(CastStatus.supportedRate(rate))
                         .build()
                 load(request).setResultCallback { result ->
                     if (!result.status.isSuccess) Log.w(TAG, "Load refused: ${result.status.statusCode}")

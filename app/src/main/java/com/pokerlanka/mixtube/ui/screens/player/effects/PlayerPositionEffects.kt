@@ -9,6 +9,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import com.pokerlanka.mixtube.player.EnhancedPlayerManager
+import com.pokerlanka.mixtube.player.cast.CastPlayback
 import com.pokerlanka.mixtube.ui.screens.player.state.PlayerScreenState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -220,6 +221,36 @@ internal fun PositionTrackingEffect(
             } finally {
                 seekJob.cancel()
             }
+        }
+    }
+}
+
+/**
+ * Polls the Cast device's position into [screenState] while the video plays there, in place of
+ * [PositionTrackingEffect], whose paused phone player would hold the playhead still. The Cast
+ * framework estimates the position between status reports, so a read costs nothing on the network.
+ * It reads every second while the device plays or a seek bar shows, once otherwise, and stops
+ * below STARTED.
+ */
+@Composable
+internal fun CastPositionEffect(
+    playback: CastPlayback,
+    screenState: PlayerScreenState,
+    showsProgress: Boolean,
+    positionMs: () -> Long,
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val durationMs by rememberUpdatedState(playback.durationMs)
+    LaunchedEffect(playback.playing, playback.videoId, showsProgress, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            do {
+                val position = positionMs().coerceAtLeast(0L)
+                screenState.currentPosition = position
+                screenState.bufferedPosition = position
+                if (durationMs > 0L) screenState.duration = durationMs
+                if (!playback.playing && !showsProgress) break
+                delay(IDLE_POSITION_TRACKING_INTERVAL_MS)
+            } while (true)
         }
     }
 }

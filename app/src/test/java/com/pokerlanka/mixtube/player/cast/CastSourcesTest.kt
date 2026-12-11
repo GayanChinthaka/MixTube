@@ -80,4 +80,38 @@ class CastSourcesTest {
 
         assertThat(plan).isEmpty()
     }
+
+    @Test
+    fun `a picked quality caps every variant, AV1 included`() {
+        val plan =
+            CastSources.plan(
+                videoOnlyStreams =
+                    listOf(
+                        RecoveryStreams.h264(720, itag = 136),
+                        RecoveryStreams.h264(1080, itag = 137),
+                        RecoveryStreams.av1(2160, itag = 401),
+                    ),
+                audioStreams = listOf(RecoveryStreams.aac()),
+                muxedStreams = emptyList(),
+                currentPlayerUrl = null,
+                maxHeight = 720,
+            )
+
+        val heights = plan.filterIsInstance<CastAttempt.Hls>().map { attempt -> attempt.mode to attempt.variants.single().height }
+        assertThat(heights).containsExactly(CastMode.SEGMENTED to 720, CastMode.WHOLE_FILE to 720).inOrder()
+    }
+
+    @Test
+    fun `a quality shorter than every stream sends the shortest`() {
+        val plan =
+            CastSources.plan(
+                videoOnlyStreams = listOf(RecoveryStreams.h264(720, itag = 136), RecoveryStreams.h264(1080, itag = 137)),
+                audioStreams = listOf(RecoveryStreams.aac()),
+                muxedStreams = emptyList(),
+                currentPlayerUrl = null,
+                maxHeight = 144,
+            )
+
+        assertThat((plan.first() as CastAttempt.Hls).variants.single().height).isEqualTo(720)
+    }
 }
