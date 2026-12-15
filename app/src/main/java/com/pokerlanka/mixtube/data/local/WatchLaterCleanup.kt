@@ -1,7 +1,9 @@
 package com.pokerlanka.mixtube.data.local
 
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.mixtube.data.model.Video
+import dagger.Lazy
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,6 +20,7 @@ class WatchLaterCleanup
         private val playlists: PlaylistRepository,
         private val preferences: PlayerPreferences,
         private val viewHistory: ViewHistory,
+        private val syncManager: Lazy<YouTubeAccountSyncManager>,
     ) {
         suspend fun onProgress(
             videoId: String,
@@ -26,13 +29,19 @@ class WatchLaterCleanup
         ) {
             if (!preferences.removeWatchedFromWatchLater.first()) return
             if (!preferences.watchedThreshold.first().isWatched(positionMs, durationMs)) return
-            if (playlists.isInWatchLater(videoId)) playlists.removeFromWatchLater(videoId)
+            if (playlists.isInWatchLater(videoId)) {
+                playlists.removeFromWatchLater(videoId)
+                syncManager.get().onWatchLaterChanged(videoId, added = false)
+            }
         }
 
         /** The viewer marked [videoId] as watched, or it played to its end. */
         suspend fun onFinished(videoId: String) {
             if (!preferences.removeWatchedFromWatchLater.first()) return
-            if (playlists.isInWatchLater(videoId)) playlists.removeFromWatchLater(videoId)
+            if (playlists.isInWatchLater(videoId)) {
+                playlists.removeFromWatchLater(videoId)
+                syncManager.get().onWatchLaterChanged(videoId, added = false)
+            }
         }
 
         /** Removes the watched ones among [videos] and returns what Undo needs to put them back. */
@@ -46,7 +55,10 @@ class WatchLaterCleanup
                     preferences.countImportedAsWatched.first(),
                 )
             if (watched.isEmpty()) return emptyList()
-            return playlists.takeVideosFromPlaylist(PlaylistRepository.WATCH_LATER_ID, watched)
+            return playlists.takeVideosFromPlaylist(PlaylistRepository.WATCH_LATER_ID, watched).also { taken ->
+                val manager = syncManager.get()
+                taken.forEach { manager.onWatchLaterChanged(it.videoId, added = false) }
+            }
         }
     }
 

@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.R
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.community.PostCommentsLoader
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiVerdict
@@ -52,6 +53,7 @@ class ChannelViewModel
         private val playerPreferences: PlayerPreferences,
         private val aiList: AiListRepository,
         hiddenContent: HiddenContentStore,
+        private val syncManager: YouTubeAccountSyncManager,
     ) : ViewModel() {
         /** Which channels the user follows, so a featured-channel row can show its real state. */
         val subscribedChannelIds: StateFlow<Set<String>> =
@@ -91,6 +93,7 @@ class ChannelViewModel
                 } else {
                     subscriptionRepository.unsubscribe(channel.id)
                 }
+                syncManager.onSubscriptionChanged(channel.id, subscribed)
             }
         }
 
@@ -272,6 +275,7 @@ class ChannelViewModel
                 if (state.isSubscribed) {
                     // Unsubscribe
                     subscriptionRepository.unsubscribe(channelId)
+                    syncManager.onSubscriptionChanged(channelId, subscribed = false)
                 } else {
                     // Subscribe
                     val subscription =
@@ -282,6 +286,7 @@ class ChannelViewModel
                             subscribedAt = System.currentTimeMillis(),
                         )
                     subscriptionRepository.subscribe(subscription)
+                    syncManager.onSubscriptionChanged(channelId, subscribed = true)
                 }
             }
         }
@@ -291,6 +296,7 @@ class ChannelViewModel
                 val state = _uiState.value
                 val channelId = state.channelId ?: return@launch
                 subscriptionRepository.unsubscribe(channelId)
+                syncManager.onSubscriptionChanged(channelId, subscribed = false)
             }
         }
 

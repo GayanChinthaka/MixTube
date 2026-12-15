@@ -3,9 +3,11 @@ package com.pokerlanka.mixtube.innertube.pages
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.innertube.pages.renderer.FeedItem
 import com.pokerlanka.mixtube.innertube.pages.renderer.FeedItemOwner
+import com.pokerlanka.mixtube.innertube.pages.renderer.browseHandle
 import com.pokerlanka.mixtube.innertube.pages.renderer.findRenderers
 import com.pokerlanka.mixtube.innertube.pages.renderer.forEachObject
 import com.pokerlanka.mixtube.innertube.pages.renderer.largestImageUrl
+import com.pokerlanka.mixtube.innertube.pages.renderer.parseDurationText
 import com.pokerlanka.mixtube.innertube.pages.renderer.toFeedItem
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -24,6 +26,10 @@ data class VideoPlaylistPage(
     val isShortsGrid: Boolean = false,
     /** The count in the header, unavailable videos included. */
     val videoCount: Int? = null,
+    /** Maps `videoId -> setVideoId` for `browse/edit_playlist` remove and reorder actions. */
+    val setVideoIds: Map<String, String> = emptyMap(),
+    val isEditable: Boolean = false,
+    val isPrivate: Boolean = false,
 )
 
 /**
@@ -31,7 +37,8 @@ data class VideoPlaylistPage(
  * lockups carrying their own channel; unavailable entries are simply absent from the response.
  */
 internal fun JsonElement.toVideoPlaylistPage(): VideoPlaylistPage {
-    val (items, isShortsGrid) = playlistItems()
+    val parsedList = playlistItems()
+    val items = parsedList.items
     val header =
         findRenderers(
             "pageHeaderRenderer",
@@ -41,10 +48,40 @@ internal fun JsonElement.toVideoPlaylistPage(): VideoPlaylistPage {
             "courseProgressViewModel",
         )
     val pageHeader = header["pageHeaderViewModel"]
-    // Courses still arrive with the older playlistHeaderRenderer.
+    // Courses and signed-in editable playlists arrive with playlistHeaderRenderer.
     val legacyHeader = header["playlistHeaderRenderer"]
     val sidebar = header["playlistSidebarPrimaryInfoRenderer"]
     val owner = pageHeader?.headerOwner() ?: legacyHeader?.legacyOwner()
+    val setVideoIds = linkedMapOf<String, String>()
+    val videos =
+        items
+            .mapNotNull { item ->
+                val obj = item.objectOrNull()
+                val legacyVideo = obj?.get("playlistVideoRenderer").objectOrNull()?.toPlaylistRendererVideo(setVideoIds)
+                if (legacyVideo != null) return@mapNotNull legacyVideo
+                when (val feedItem = item.toFeedItem(FeedItemOwner())) {
+                    is FeedItem.VideoItem -> {
+                        obj?.extractSetVideoId(feedItem.video.id)?.let { setVideoIds[feedItem.video.id] = it }
+                        feedItem.video
+                    }
+
+                    is FeedItem.ShortItem -> {
+                        obj?.extractSetVideoId(feedItem.video.id)?.let { setVideoIds[feedItem.video.id] = it }
+                        feedItem.video
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            }.distinctBy { it.id }
+    val legacyPrivacy = legacyHeader?.get("privacy").stringOrNull()
+    val isEditable =
+        parsedList.isEditable ||
+            legacyHeader?.get("isEditable").booleanOrNull() == true
+    val isPrivate =
+        legacyPrivacy.equals("PRIVATE", ignoreCase = true) ||
+            (legacyPrivacy == null && pageHeader?.hasPrivateMetadata() == true)
     return VideoPlaylistPage(
         title =
             (
@@ -77,18 +114,10 @@ internal fun JsonElement.toVideoPlaylistPage(): VideoPlaylistPage {
                 .objectOrNull()
                 ?.get("thumbnail")
                 .largestImageUrl(),
-        videos =
-            items
-                .mapNotNull { item ->
-                    when (val feedItem = item.toFeedItem(FeedItemOwner())) {
-                        is FeedItem.VideoItem -> feedItem.video
-                        is FeedItem.ShortItem -> feedItem.video
-                        else -> null
-                    }
-                }.distinctBy { it.id },
+        videos = videos,
         continuation = items.lastOrNull().continuationToken(),
         isCourse = header["courseProgressViewModel"] != null,
-        isShortsGrid = isShortsGrid,
+        isShortsGrid = parsedList.isShortsGrid,
         videoCount =
             sidebar
                 ?.get("stats")
@@ -96,34 +125,72 @@ internal fun JsonElement.toVideoPlaylistPage(): VideoPlaylistPage {
                 ?.firstOrNull()
                 .youtubeText()
                 ?.filter(Char::isDigit)
-                ?.toIntOrNull(),
+                ?.toIntOrNull()
+                ?: legacyHeader
+                    ?.get("numVideosText")
+                    .youtubeText()
+                    ?.filter(Char::isDigit)
+                    ?.toIntOrNull(),
+        setVideoIds = setVideoIds,
+        isEditable = isEditable,
+        isPrivate = isPrivate,
     )
 }
 
+private data class PlaylistItemsExtraction(
+    val items: List<JsonElement> = emptyList(),
+    val isShortsGrid: Boolean = false,
+    val isEditable: Boolean = false,
+)
+
 /**
- * Items of the first page's list, or of a continuation's append action, and whether they came as
- * the Shorts grid instead of a list.
+ * Items of the first page's list, or of a continuation's append action, plus grid/editable flags.
  */
-private fun JsonElement.playlistItems(): Pair<List<JsonElement>, Boolean> {
-    val root = objectOrNull() ?: return emptyList<JsonElement>() to false
+private fun JsonElement.playlistItems(): PlaylistItemsExtraction {
+    val root = objectOrNull() ?: return PlaylistItemsExtraction()
     root["onResponseReceivedActions"].arrayOrNull()?.let { actions ->
-        return actions.flatMap { action ->
-            action
-                .objectOrNull()
-                ?.get("appendContinuationItemsAction")
-                .objectOrNull()
-                ?.get("continuationItems")
-                .arrayOrNull()
-                .orEmpty()
-        } to false
+        val items =
+            actions.flatMap { action ->
+                action
+                    .objectOrNull()
+                    ?.get("appendContinuationItemsAction")
+                    .objectOrNull()
+                    ?.get("continuationItems")
+                    .arrayOrNull()
+                    .orEmpty()
+            }
+        return PlaylistItemsExtraction(items = items)
     }
-    var list: List<JsonElement> = emptyList()
-    var isGrid = false
+    var result = PlaylistItemsExtraction()
     root["contents"].forEachObject { node ->
-        if (list.isNotEmpty()) return@forEachObject
+        if (result.items.isNotEmpty()) return@forEachObject
+        node["playlistVideoListRenderer"].objectOrNull()?.let { renderer ->
+            val rendererContents = renderer["contents"].arrayOrNull().orEmpty()
+            if (rendererContents.isNotEmpty() || renderer["isEditable"].booleanOrNull() == true) {
+                result =
+                    PlaylistItemsExtraction(
+                        items = rendererContents,
+                        isEditable = renderer["isEditable"].booleanOrNull() == true,
+                    )
+                return@forEachObject
+            }
+        }
         val contents = node["itemSectionRenderer"].objectOrNull()?.get("contents").arrayOrNull() ?: return@forEachObject
+        contents
+            .firstNotNullOfOrNull { it.objectOrNull()?.get("playlistVideoListRenderer").objectOrNull() }
+            ?.let { renderer ->
+                val rendererContents = renderer["contents"].arrayOrNull().orEmpty()
+                if (rendererContents.isNotEmpty() || renderer["isEditable"].booleanOrNull() == true) {
+                    result =
+                        PlaylistItemsExtraction(
+                            items = rendererContents,
+                            isEditable = renderer["isEditable"].booleanOrNull() == true,
+                        )
+                    return@forEachObject
+                }
+            }
         if (contents.any { it.objectOrNull()?.containsKey("lockupViewModel") == true }) {
-            list = contents
+            result = PlaylistItemsExtraction(items = contents)
             return@forEachObject
         }
         contents
@@ -136,11 +203,111 @@ private fun JsonElement.playlistItems(): Pair<List<JsonElement>, Boolean> {
                     .arrayOrNull()
             }?.takeIf { it.isNotEmpty() }
             ?.let {
-                list = it
-                isGrid = true
+                result = PlaylistItemsExtraction(items = it, isShortsGrid = true)
             }
     }
-    return list to isGrid
+    return result
+}
+
+private fun JsonObject.toPlaylistRendererVideo(setVideoIds: MutableMap<String, String>): Video? {
+    if (this["isPlayable"].booleanOrNull() == false) return null
+    val videoId = this["videoId"].stringOrNull()?.takeIf(String::isNotBlank) ?: return null
+    val title = this["title"].youtubeText()?.takeIf(String::isNotBlank) ?: return null
+    this["setVideoId"].stringOrNull()?.takeIf(String::isNotBlank)?.let { setVideoIds[videoId] = it }
+
+    val bylineRun =
+        this["shortBylineText"]
+            .objectOrNull()
+            ?.get("runs")
+            .arrayOrNull()
+            ?.firstOrNull()
+            .objectOrNull()
+    val bylineNavEndpoint = bylineRun?.get("navigationEndpoint").objectOrNull()
+    val browseEndpoint = bylineNavEndpoint?.get("browseEndpoint").objectOrNull()
+    val channelName = bylineRun?.get("text").stringOrNull().orEmpty()
+    val channelId = browseEndpoint?.get("browseId").stringOrNull().orEmpty()
+    val channelHandle = bylineNavEndpoint?.browseHandle()
+
+    val lengthSeconds =
+        this["lengthSeconds"].stringOrNull()?.toIntOrNull()
+            ?: parseDurationText(this["lengthText"].youtubeText())
+            ?: 0
+    val navEndpoint = this["navigationEndpoint"].objectOrNull()
+    val isShort =
+        navEndpoint?.containsKey("reelWatchEndpoint") == true ||
+            navEndpoint
+                ?.get("commandMetadata")
+                .objectOrNull()
+                ?.get("webCommandMetadata")
+                .objectOrNull()
+                ?.get("url")
+                .stringOrNull()
+                ?.startsWith("/shorts/") == true
+    val isLive =
+        this["thumbnailOverlays"]
+            .arrayOrNull()
+            ?.any { overlay ->
+                overlay
+                    .objectOrNull()
+                    ?.get("thumbnailOverlayTimeStatusRenderer")
+                    .objectOrNull()
+                    ?.get("style")
+                    .stringOrNull() == "LIVE"
+            } == true
+
+    return Video(
+        id = videoId,
+        title = title,
+        channelName = channelName,
+        channelId = channelId,
+        thumbnailUrl = this["thumbnail"].largestImageUrl().orEmpty(),
+        duration = lengthSeconds,
+        viewCount = 0L,
+        uploadDate = "",
+        isLive = isLive,
+        isShort = isShort,
+        channelHandle = channelHandle,
+    )
+}
+
+private fun JsonObject.extractSetVideoId(videoId: String): String? {
+    var found: String? = null
+    forEachObject { node ->
+        if (found != null) return@forEachObject
+        val editEndpoint = node["playlistEditEndpoint"].objectOrNull() ?: return@forEachObject
+        editEndpoint["actions"].arrayOrNull()?.forEach { action ->
+            val actionObj = action.objectOrNull() ?: return@forEach
+            val actionType = actionObj["action"].stringOrNull()
+            val removedId = actionObj["removedVideoId"].stringOrNull()
+            val setId = actionObj["setVideoId"].stringOrNull()?.takeIf(String::isNotBlank)
+            if (setId != null && (actionType == "ACTION_REMOVE_VIDEO" || removedId == videoId)) {
+                found = setId
+            }
+        }
+    }
+    return found
+}
+
+private fun JsonObject.hasPrivateMetadata(): Boolean {
+    var isPrivate = false
+    this["metadata"].forEachObject { node ->
+        if (isPrivate) return@forEachObject
+        val text =
+            node["text"]
+                .objectOrNull()
+                ?.get("content")
+                .stringOrNull()
+                ?.trim()
+        if (text.equals("Private", ignoreCase = true)) {
+            isPrivate = true
+            return@forEachObject
+        }
+        val iconName = node["iconName"].stringOrNull()
+        if (iconName == "LOCK" || iconName == "PRIVACY_PRIVATE") {
+            isPrivate = true
+        }
+    }
+    return isPrivate
 }
 
 /** The next-page token, from the older `continuationItemRenderer` or the `continuationItemViewModel` that replaced it. */

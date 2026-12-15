@@ -1,6 +1,7 @@
 package com.pokerlanka.mixtube.data.engagement
 
 import android.content.Context
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.local.PlaylistRepository
 import com.pokerlanka.mixtube.data.local.ViewHistory
 import com.pokerlanka.mixtube.data.local.WatchLaterCleanup
@@ -36,11 +37,13 @@ class VideoFeedbackUseCase
         private val videoStats: VideoStatsRecorder,
         private val watchLaterCleanup: WatchLaterCleanup,
         private val blockedNames: BlockedChannelNames,
+        private val syncManager: YouTubeAccountSyncManager,
     ) {
         /** Adds [video] to Watch later, or takes it out; returns whether it is saved afterwards. */
         suspend fun toggleWatchLater(video: Video): Boolean {
             if (saveToWatchLater(video)) return true
             playlistRepository.removeFromWatchLater(video.id)
+            syncManager.onWatchLaterChanged(video.id, added = false)
             return false
         }
 
@@ -48,6 +51,7 @@ class VideoFeedbackUseCase
         suspend fun saveToWatchLater(video: Video): Boolean {
             if (playlistRepository.isInWatchLater(video.id)) return false
             playlistRepository.addToWatchLater(video)
+            syncManager.onWatchLaterChanged(video.id, added = true)
             videoStats.onAction(LedgerAction.SAVE)
             runCatching { MixTubeNeuroEngine.onVideoInteraction(context, video, InteractionType.SAVED) }
             return true
@@ -58,6 +62,7 @@ class VideoFeedbackUseCase
             saved: Boolean,
         ) {
             if (saved) playlistRepository.addToWatchLater(video) else playlistRepository.removeFromWatchLater(video.id)
+            syncManager.onWatchLaterChanged(video.id, added = saved)
         }
 
         /**

@@ -10,49 +10,71 @@ data class EditPlaylistBody(
     val actions: List<Action>,
 )
 
+/**
+ * Flat structure rather than a sealed class so kotlinx.serialization does not inject a
+ * `"type"` discriminator field into the InnerTube JSON payload.
+ */
 @Serializable
-sealed class Action {
+data class Action(
+    val action: String,
+    val addedVideoId: String? = null,
+    val addedFullListId: String? = null,
+    val setVideoId: String? = null,
+    val movedSetVideoIdSuccessor: String? = null,
+    val removedVideoId: String? = null,
+    val playlistName: String? = null,
+    val playlistDescription: String? = null,
+    val playlistPrivacy: String? = null,
+    val deletedCustomThumbnail: DeletedCustomThumbnail? = null,
+) {
     @Serializable
-    data class AddVideoAction(
-        val action: String = "ACTION_ADD_VIDEO",
-        val addedVideoId: String,
-    ) : Action()
+    data class DeletedCustomThumbnail(
+        val name: String = "studio_square_thumbnail",
+        val type: String = "PLAYLIST_IMAGE_TYPE_CUSTOM_THUMBNAIL",
+    )
 
-    @Serializable
-    data class AddPlaylistAction(
-        val action: String = "ACTION_ADD_PLAYLIST",
-        val addedFullListId: String,
-    ) : Action()
+    companion object {
+        @Suppress("FunctionName")
+        fun AddVideoAction(addedVideoId: String): Action = Action(action = "ACTION_ADD_VIDEO", addedVideoId = addedVideoId)
 
-    @Serializable
-    data class MoveVideoAction(
-        val action: String = "ACTION_MOVE_VIDEO_BEFORE",
-        val setVideoId: String,
-        val movedSetVideoIdSuccessor: String?,
-    ) : Action()
+        @Suppress("FunctionName")
+        fun AddPlaylistAction(addedFullListId: String): Action = Action(action = "ACTION_ADD_PLAYLIST", addedFullListId = addedFullListId)
 
-    @Serializable
-    data class RemoveVideoAction(
-        val action: String = "ACTION_REMOVE_VIDEO",
-        val setVideoId: String,
-        val removedVideoId: String,
-    ) : Action()
+        @Suppress("FunctionName")
+        fun MoveVideoAction(
+            setVideoId: String,
+            movedSetVideoIdSuccessor: String?,
+        ): Action =
+            Action(
+                action = "ACTION_MOVE_VIDEO_BEFORE",
+                setVideoId = setVideoId,
+                movedSetVideoIdSuccessor = movedSetVideoIdSuccessor,
+            )
 
-    @Serializable
-    data class RenamePlaylistAction(
-        val action: String = "ACTION_SET_PLAYLIST_NAME",
-        val playlistName: String,
-    ) : Action()
+        @Suppress("FunctionName")
+        fun RemoveVideoAction(
+            setVideoId: String,
+            removedVideoId: String,
+        ): Action =
+            Action(
+                action = "ACTION_REMOVE_VIDEO",
+                setVideoId = setVideoId,
+                removedVideoId = removedVideoId,
+            )
 
-    @Serializable
-    data class RemoveCustomThumbnailAction(
-        val action: String = "ACTION_REMOVE_CUSTOM_THUMBNAIL",
-        val deletedCustomThumbnail: DeletedCustomThumbnail = DeletedCustomThumbnail(),
-    ) : Action() {
-        @Serializable
-        data class DeletedCustomThumbnail(
-            val name: String = "studio_square_thumbnail",
-            val type: String = "PLAYLIST_IMAGE_TYPE_CUSTOM_THUMBNAIL",
-        )
+        @Suppress("FunctionName")
+        fun RenamePlaylistAction(playlistName: String): Action = Action(action = "ACTION_SET_PLAYLIST_NAME", playlistName = playlistName)
+
+        @Suppress("FunctionName")
+        fun SetPlaylistDescriptionAction(playlistDescription: String): Action =
+            Action(action = "ACTION_SET_PLAYLIST_DESCRIPTION", playlistDescription = playlistDescription)
+
+        @Suppress("FunctionName")
+        fun SetPlaylistPrivacyAction(playlistPrivacy: String): Action =
+            Action(action = "ACTION_SET_PLAYLIST_PRIVACY", playlistPrivacy = playlistPrivacy)
+
+        @Suppress("FunctionName")
+        fun RemoveCustomThumbnailAction(): Action =
+            Action(action = "ACTION_REMOVE_CUSTOM_THUMBNAIL", deletedCustomThumbnail = DeletedCustomThumbnail())
     }
 }

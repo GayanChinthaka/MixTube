@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.R
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.engagement.LikedMediaUseCase
 import com.pokerlanka.mixtube.data.local.LikedVideoInfo
 import com.pokerlanka.mixtube.data.local.LikedVideosRepository
@@ -74,6 +75,7 @@ class PlaylistDetailViewModel
         private val likedVideos: LikedVideosRepository,
         private val likedMedia: LikedMediaUseCase,
         private val collections: DownloadedCollections,
+        private val syncManager: YouTubeAccountSyncManager,
         savedStateHandle: SavedStateHandle,
     ) : ViewModel() {
         val playlistId: String = checkNotNull(savedStateHandle["playlistId"])
@@ -136,6 +138,12 @@ class PlaylistDetailViewModel
 
         fun retry() {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (playlistId) {
+                PlaylistRepository.WATCH_LATER_ID -> syncManager.trySyncWatchLater(force = true)
+                PlaylistRepository.LIKED_VIDEOS_ID, PlaylistRepository.LIKED_MUSIC_ID -> syncManager.trySyncLikedVideos(force = true)
+                PlaylistRepository.SAVED_SHORTS_ID -> Unit
+                else -> if (_uiState.value.isLocalPlaylist) syncManager.syncSinglePlaylist(playlistId)
+            }
             loadPlaylist()
         }
 
@@ -149,6 +157,7 @@ class PlaylistDetailViewModel
                     repository.saveExternalVideoPlaylist(playlistId, state.playlistName, state.description, thumbnailUrl)
                 }
                 repository.addVideosToPlaylist(playlistId, state.videos)
+                syncManager.onExternalPlaylistSaved(playlistId, saved = true)
                 _uiState.update { it.copy(isLocalPlaylist = true, isSaved = true, isInMusicLibrary = state.isFromMusic) }
                 val saved = if (state.isFromMusic) R.string.toast_saved_playlist_to_music_library else R.string.ui_playlist_saved_to_library
                 _messages.send(PlaylistUiMessage(stringRes = saved))
@@ -170,6 +179,7 @@ class PlaylistDetailViewModel
         fun unsaveFromLibrary() {
             viewModelScope.launch {
                 repository.unsaveExternalPlaylist(playlistId)
+                syncManager.onExternalPlaylistSaved(playlistId, saved = false)
                 _uiState.update { it.copy(isLocalPlaylist = false, isSaved = false, isInMusicLibrary = null) }
                 _messages.send(PlaylistUiMessage(stringRes = R.string.ui_playlist_removed_from_library))
             }
@@ -186,6 +196,7 @@ class PlaylistDetailViewModel
             viewModelScope.launch {
                 val removed = repository.takeVideosFromPlaylist(playlistId, videoIds)
                 if (removed.isEmpty()) return@launch
+                syncManager.onPlaylistVideosRemoved(playlistId, removed.map { it.videoId })
                 _messages.send(
                     PlaylistUiMessage(
                         pluralRes = R.plurals.playlist_videos_removed,
@@ -213,8 +224,12 @@ class PlaylistDetailViewModel
         }
 
         fun reorderVideos(orderedVideoIds: List<String>) {
+            val previousOrder = _uiState.value.videos.map { it.id }
             viewModelScope.launch {
                 repository.reorderVideosInPlaylist(playlistId, orderedVideoIds)
+                detectSingleMovedVideo(previousOrder, orderedVideoIds)?.let { (movedId, successorId) ->
+                    syncManager.onPlaylistVideoMoved(playlistId, movedId, successorId)
+                }
             }
         }
 
@@ -224,19 +239,22 @@ class PlaylistDetailViewModel
         ) {
             viewModelScope.launch {
                 repository.updatePlaylistMetadata(playlistId, name, description, _uiState.value.isPrivate)
+                syncManager.onPlaylistMetadataUpdated(playlistId, name, description, _uiState.value.isPrivate)
                 _uiState.update { it.copy(playlistName = name, description = description) }
             }
         }
 
         fun deletePlaylist() {
             viewModelScope.launch {
+                val isUserCreated = repository.getPlaylistEntity(playlistId)?.isUserCreated ?: !_uiState.value.isSaved
                 repository.deletePlaylist(playlistId)
+                syncManager.onPlaylistDeleted(playlistId, isUserCreated)
             }
         }
 
         fun mergeIntoPlaylist(targetPlaylistId: String) {
             viewModelScope.launch {
-                _messages.send(mergeVideosIntoPlaylist(repository, _uiState.value.videos, targetPlaylistId))
+                _messages.send(mergeVideosIntoPlaylist(repository, syncManager, _uiState.value.videos, targetPlaylistId))
             }
         }
 
@@ -246,7 +264,7 @@ class PlaylistDetailViewModel
             description: String,
         ) {
             viewModelScope.launch {
-                _messages.send(createVideoPlaylistAndMerge(repository, _uiState.value.videos, name, description))
+                _messages.send(createVideoPlaylistAndMerge(repository, syncManager, _uiState.value.videos, name, description))
             }
         }
 
@@ -289,6 +307,7 @@ class PlaylistDetailViewModel
         }
 
         private suspend fun loadWatchLater() {
+            syncManager.trySyncWatchLater()
             _uiState.update {
                 it.copy(
                     playlistName = context.getString(R.string.watch_later),
@@ -319,6 +338,7 @@ class PlaylistDetailViewModel
         }
 
         private suspend fun loadLikes(music: Boolean) {
+            syncManager.trySyncLikedVideos()
             _uiState.update {
                 it.copy(
                     playlistName = context.getString(if (music) R.string.liked_music_playlist else R.string.liked_videos_playlist),
@@ -393,6 +413,9 @@ class PlaylistDetailViewModel
             }
             if (isSaved) {
                 refreshSavedPlaylist()
+            }
+            if (playlistId != PlaylistRepository.SAVED_SHORTS_ID) {
+                syncManager.syncSinglePlaylist(playlistId)
             }
             repository.getPlaylistVideosWithAddedAtFlow(playlistId).collect { videos ->
                 _uiState.update { it.copy(videos = videos) }
@@ -551,3 +574,18 @@ private fun com.pokerlanka.mixtube.data.music.model.MusicTrack.toPlaylistVideo()
         uploadDate = "",
         isMusic = true,
     )
+
+private fun detectSingleMovedVideo(
+    previousIds: List<String>,
+    newIds: List<String>,
+): Pair<String, String?>? {
+    if (previousIds.size != newIds.size || previousIds == newIds) return null
+    val movedId =
+        newIds.firstOrNull { id ->
+            previousIds.indexOf(id) != newIds.indexOf(id) &&
+                previousIds.filterNot { it == id } == newIds.filterNot { it == id }
+        } ?: return null
+    val newIndex = newIds.indexOf(movedId)
+    val successorId = newIds.getOrNull(newIndex + 1)
+    return movedId to successorId
+}

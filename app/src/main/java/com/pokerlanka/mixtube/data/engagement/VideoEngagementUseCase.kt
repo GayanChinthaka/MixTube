@@ -1,6 +1,7 @@
 package com.pokerlanka.mixtube.data.engagement
 
 import android.util.Log
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.local.ChannelSubscription
 import com.pokerlanka.mixtube.data.local.LikedVideoInfo
 import com.pokerlanka.mixtube.data.local.LikedVideosRepository
@@ -46,6 +47,7 @@ class VideoEngagementUseCase
         private val likedVideosRepository: LikedVideosRepository,
         private val signals: VideoEngagementSignals,
         private val videoStats: VideoStatsRecorder,
+        private val syncManager: YouTubeAccountSyncManager,
     ) {
         fun subscriptionState(channelId: String): Flow<Boolean> = subscriptionRepository.isSubscribed(channelId)
 
@@ -114,6 +116,7 @@ class VideoEngagementUseCase
                 subscriptionRepository.unsubscribe(channelId)
             }
             onApplied(subscribed)
+            syncManager.onSubscriptionChanged(channelId, subscribed)
             runCatching {
                 signals.channelSubscriptionChanged(channelId, channelName, subscribed)
             }.onFailure { Log.w(TAG, "Failed to record subscription signal", it) }
@@ -147,6 +150,7 @@ class VideoEngagementUseCase
                 ),
             )
             onApplied()
+            syncManager.onVideoLikeStateChanged(video.id, liked = true)
             videoStats.onAction(LedgerAction.LIKE)
             if (signalVideo == null) return
             try {
@@ -163,6 +167,7 @@ class VideoEngagementUseCase
         ) {
             likedVideosRepository.dislikeVideo(videoId)
             onApplied()
+            syncManager.onVideoDislikeStateChanged(videoId, disliked = true)
             videoStats.onDislike(
                 DislikedVideo(
                     videoId = videoId,
@@ -181,6 +186,7 @@ class VideoEngagementUseCase
 
         suspend fun removeLike(videoId: String) {
             likedVideosRepository.removeLikeState(videoId)
+            syncManager.onVideoLikeStateChanged(videoId, liked = false)
             videoStats.onDislikeRemoved(videoId)
         }
     }

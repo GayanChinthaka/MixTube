@@ -8,16 +8,21 @@ data class LikeBody(
     val context: Context,
     val target: Target,
 ) {
+    /**
+     * Flat structure rather than a sealed class so kotlinx.serialization does not inject a
+     * `"type"` discriminator field into the InnerTube JSON payload.
+     */
     @Serializable
-    sealed class Target {
-        @Serializable
-        data class VideoTarget(
-            val videoId: String,
-        ) : Target()
+    data class Target(
+        val videoId: String? = null,
+        val playlistId: String? = null,
+    ) {
+        companion object {
+            @Suppress("FunctionName")
+            fun VideoTarget(videoId: String): Target = Target(videoId = videoId)
 
-        @Serializable
-        data class PlaylistTarget(
-            val playlistId: String,
-        ) : Target()
+            @Suppress("FunctionName")
+            fun PlaylistTarget(playlistId: String): Target = Target(playlistId = playlistId)
+        }
     }
 }

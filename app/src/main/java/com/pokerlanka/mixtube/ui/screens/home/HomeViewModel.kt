@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.R
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.engagement.FeedInvalidationBus
 import com.pokerlanka.mixtube.data.feed.FeedPrefetchQueue
 import com.pokerlanka.mixtube.data.feed.FeedPrefetchRequest
@@ -106,6 +107,7 @@ class HomeViewModel
         private val snapshotRecorder: HomeSnapshotRecorder,
         private val neighbourChannels: NeighbourChannelsRepository,
         private val accountFeed: HomeAccountFeed,
+        private val syncManager: YouTubeAccountSyncManager,
         savedStateHandle: SavedStateHandle,
         @ApplicationContext private val appContext: Context,
     ) : ViewModel() {
@@ -508,6 +510,7 @@ class HomeViewModel
         fun removeContinueWatchingEntry(videoId: String) {
             viewModelScope.launch {
                 viewHistory.clearVideoHistory(videoId)
+                syncManager.onHistoryVideoRemoved(videoId)
             }
         }
 

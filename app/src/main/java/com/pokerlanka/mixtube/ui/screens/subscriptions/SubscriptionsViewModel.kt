@@ -3,6 +3,7 @@ package com.pokerlanka.mixtube.ui.screens.subscriptions
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.engagement.FeedInvalidationBus
 import com.pokerlanka.mixtube.data.innertube.SubscriptionRefreshStage
 import com.pokerlanka.mixtube.data.local.ChannelSubscription
@@ -58,6 +59,7 @@ class SubscriptionsViewModel
         private val subscriptionWatchedVideos: SubscriptionWatchedVideos,
         private val neuroEngine: MixTubeNeuroEngine,
         private val watchHistoryDao: WatchHistoryDao,
+        private val syncManager: YouTubeAccountSyncManager,
     ) : ViewModel() {
         companion object {
             private const val TAG = "SubsViewModel"
@@ -89,6 +91,7 @@ class SubscriptionsViewModel
         fun ensureStarted() {
             if (hasStarted) return
             hasStarted = true
+            syncManager.trySyncSubscriptions()
 
             val subscriptions =
                 subscriptionRepository
@@ -479,6 +482,7 @@ class SubscriptionsViewModel
 
         /** Explicit user refresh: every channel shown, regardless of how recently it was fetched. */
         fun refreshFeed() {
+            syncManager.trySyncSubscriptions(force = true)
             viewModelScope.launch(PerformanceDispatcher.networkIO) {
                 runRefresh(force = true, showLoading = true)
             }
@@ -511,6 +515,7 @@ class SubscriptionsViewModel
         fun unsubscribe(channelId: String) {
             viewModelScope.launch(PerformanceDispatcher.diskIO) {
                 subscriptionRepository.unsubscribe(channelId)
+                syncManager.onSubscriptionChanged(channelId, subscribed = false)
             }
         }
 
@@ -559,6 +564,7 @@ class SubscriptionsViewModel
         fun subscribeChannel(channel: ChannelSubscription) {
             viewModelScope.launch(PerformanceDispatcher.diskIO) {
                 subscriptionRepository.subscribe(channel)
+                syncManager.onSubscriptionChanged(channel.channelId, subscribed = true)
             }
         }
     }

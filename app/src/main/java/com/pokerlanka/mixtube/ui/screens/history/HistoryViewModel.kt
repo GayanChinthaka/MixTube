@@ -2,6 +2,7 @@ package com.pokerlanka.mixtube.ui.screens.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.engagement.HiddenContent
 import com.pokerlanka.mixtube.data.engagement.HiddenContentStore
 import com.pokerlanka.mixtube.data.local.VideoHistoryEntry
@@ -75,6 +76,7 @@ class HistoryViewModel
         private val shortsContentFilter: ShortsContentFilter,
         private val shortsQueueHandoff: ShortsQueueHandoff,
         hiddenContent: HiddenContentStore,
+        private val syncManager: YouTubeAccountSyncManager,
     ) : ViewModel() {
         private val isEnriching = AtomicBoolean(false)
         private val attemptedEnrichment = HashSet<String>()
@@ -137,6 +139,7 @@ class HistoryViewModel
                 .stateIn(viewModelScope, sharing, emptyList())
 
         init {
+            syncManager.trySyncWatchHistory()
             viewModelScope.launch {
                 shortsContentFilter.enabled.collect { enabled ->
                     _uiState.update { it.copy(shortsEnabled = enabled) }
@@ -335,6 +338,7 @@ class HistoryViewModel
         fun removeFromHistory(videoId: String) {
             viewModelScope.launch {
                 viewHistory.clearVideoHistory(videoId)
+                syncManager.onHistoryVideoRemoved(videoId)
             }
         }
 

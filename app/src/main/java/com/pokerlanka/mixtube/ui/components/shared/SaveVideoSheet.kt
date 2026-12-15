@@ -60,6 +60,8 @@ fun SaveVideoSheet(
                 )
             }
 
+    val canSyncWithYouTube by viewModel.canSyncWithYouTube.collectAsStateWithLifecycle()
+
     SaveToCollectionSheet(
         title = stringResource(R.string.save_to),
         entries = entries,
@@ -72,15 +74,28 @@ fun SaveVideoSheet(
     )
 
     if (showCreateDialog) {
+        var syncWithYouTube by androidx.compose.runtime.saveable
+            .rememberSaveable { mutableStateOf(true) }
         CollectionEditDialog(
             title = stringResource(R.string.create_new_playlist),
             confirmLabel = stringResource(R.string.create),
             icon = Icons.Default.PlaylistAdd,
             onDismiss = { showCreateDialog = false },
             onConfirm = { name, description ->
-                viewModel.createAndAdd(video, name, description)
+                viewModel.createAndAdd(video, name, description, syncWithYouTube = syncWithYouTube)
                 showCreateDialog = false
             },
+            extraContent =
+                if (canSyncWithYouTube) {
+                    {
+                        SyncWithYouTubeToggleRow(
+                            checked = syncWithYouTube,
+                            onCheckedChange = { syncWithYouTube = it },
+                        )
+                    }
+                } else {
+                    null
+                },
         )
     }
 }

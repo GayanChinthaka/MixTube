@@ -511,6 +511,133 @@ class InnerTube {
         userAgent(YouTubeClient.WEB.userAgent)
     }
 
+    suspend fun accountLikeVideo(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        videoId: String,
+    ) = mainSitePost(client, "like/like", account) { requestVisitorData ->
+        LikeBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            target = LikeBody.Target.VideoTarget(videoId),
+        )
+    }
+
+    suspend fun accountDislikeVideo(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        videoId: String,
+    ) = mainSitePost(client, "like/dislike", account) { requestVisitorData ->
+        LikeBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            target = LikeBody.Target.VideoTarget(videoId),
+        )
+    }
+
+    suspend fun accountUnlikeVideo(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        videoId: String,
+    ) = mainSitePost(client, "like/removelike", account) { requestVisitorData ->
+        LikeBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            target = LikeBody.Target.VideoTarget(videoId),
+        )
+    }
+
+    suspend fun accountLikePlaylist(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        playlistId: String,
+    ) = mainSitePost(client, "like/like", account) { requestVisitorData ->
+        LikeBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            target = LikeBody.Target.PlaylistTarget(playlistId.removePrefix("VL")),
+        )
+    }
+
+    suspend fun accountUnlikePlaylist(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        playlistId: String,
+    ) = mainSitePost(client, "like/removelike", account) { requestVisitorData ->
+        LikeBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            target = LikeBody.Target.PlaylistTarget(playlistId.removePrefix("VL")),
+        )
+    }
+
+    suspend fun accountSubscribeChannel(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        channelId: String,
+    ) = mainSitePost(client, "subscription/subscribe", account) { requestVisitorData ->
+        SubscribeBody(
+            channelIds = listOf(channelId),
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+        )
+    }
+
+    suspend fun accountUnsubscribeChannel(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        channelId: String,
+    ) = mainSitePost(client, "subscription/unsubscribe", account) { requestVisitorData ->
+        SubscribeBody(
+            channelIds = listOf(channelId),
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+        )
+    }
+
+    suspend fun accountCreatePlaylist(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        title: String,
+        privacyStatus: String = CreatePlaylistBody.PrivacyStatus.PRIVATE,
+        videoIds: List<String>? = null,
+    ) = mainSitePost(client, "playlist/create", account) { requestVisitorData ->
+        CreatePlaylistBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            title = title,
+            privacyStatus = privacyStatus,
+            videoIds = videoIds?.takeIf { it.isNotEmpty() },
+        )
+    }
+
+    suspend fun accountEditPlaylist(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        playlistId: String,
+        actions: List<Action>,
+    ) = mainSitePost(client, "browse/edit_playlist", account) { requestVisitorData ->
+        EditPlaylistBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            playlistId = playlistId.removePrefix("VL"),
+            actions = actions,
+        )
+    }
+
+    suspend fun accountDeletePlaylist(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        playlistId: String,
+    ) = mainSitePost(client, "playlist/delete", account) { requestVisitorData ->
+        PlaylistDeleteBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            playlistId = playlistId.removePrefix("VL"),
+        )
+    }
+
+    suspend fun accountFeedback(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        feedbackTokens: List<String>,
+    ) = mainSitePost(client, "feedback", account) { requestVisitorData ->
+        FeedbackBody(
+            context = client.toContext(locale, requestVisitorData, null, account.onBehalfOfUser),
+            feedbackTokens = feedbackTokens,
+        )
+    }
+
     /** The next page of a main-site panel whose continuation service is `/browse`. */
     suspend fun webBrowseContinuation(
         client: YouTubeClient,

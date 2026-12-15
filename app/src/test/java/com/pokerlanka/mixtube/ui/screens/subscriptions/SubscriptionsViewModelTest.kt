@@ -97,6 +97,7 @@ class SubscriptionsViewModelTest {
                 subscriptionWatchedVideos = SubscriptionWatchedVideos(watchProgress, playerPreferences, database),
                 neuroEngine = neuroEngine,
                 watchHistoryDao = mockk(relaxed = true),
+                syncManager = mockk(relaxed = true),
             )
         viewModelStore.put("subscriptions", viewModel)
     }

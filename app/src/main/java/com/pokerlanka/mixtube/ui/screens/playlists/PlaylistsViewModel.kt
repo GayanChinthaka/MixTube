@@ -1,8 +1,9 @@
 package com.pokerlanka.mixtube.ui.screens.playlists
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSession
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.local.PlaylistRepository
 import com.pokerlanka.mixtube.data.model.PlaylistInfo
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,6 +25,8 @@ class PlaylistsViewModel
     constructor(
         private val repository: PlaylistRepository,
         private val preferences: PlayerPreferences,
+        session: YouTubeAccountSession,
+        private val syncManager: YouTubeAccountSyncManager,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(PlaylistsUiState(isLoading = true))
         val uiState: StateFlow<PlaylistsUiState> = _uiState.asStateFlow()
@@ -34,8 +38,14 @@ class PlaylistsViewModel
 
         val compactLayout: StateFlow<Boolean> = preferences.playlistsCompactLayout.stateIn(viewModelScope, sharing, false)
 
+        val canSyncWithYouTube: StateFlow<Boolean> =
+            combine(session.signedIn, syncManager.autoSyncEnabled) { signedIn, autoSync ->
+                signedIn && autoSync
+            }.stateIn(viewModelScope, sharing, false)
+
         init {
             observePlaylists()
+            syncManager.trySyncPlaylists()
         }
 
         private fun observePlaylists() {
@@ -56,13 +66,21 @@ class PlaylistsViewModel
         fun createPlaylist(
             name: String,
             description: String,
+            syncWithYouTube: Boolean = true,
         ) {
             viewModelScope.launch {
+                val playlistId = System.currentTimeMillis().toString()
                 repository.createPlaylist(
-                    playlistId = System.currentTimeMillis().toString(),
+                    playlistId = playlistId,
                     name = name,
                     description = description,
                     isPrivate = true,
+                )
+                syncManager.onPlaylistCreated(
+                    localPlaylistId = playlistId,
+                    name = name,
+                    isPrivate = true,
+                    syncWithYouTube = syncWithYouTube,
                 )
             }
         }
@@ -81,7 +99,9 @@ class PlaylistsViewModel
 
         fun deletePlaylist(playlistId: String) {
             viewModelScope.launch {
+                val isUserCreated = repository.getPlaylistEntity(playlistId)?.isUserCreated ?: true
                 repository.deletePlaylist(playlistId)
+                syncManager.onPlaylistDeleted(playlistId, isUserCreated)
             }
         }
     }

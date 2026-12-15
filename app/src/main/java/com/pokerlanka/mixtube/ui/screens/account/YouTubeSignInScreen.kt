@@ -13,24 +13,36 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -43,6 +55,8 @@ import com.pokerlanka.mixtube.innertube.utils.parseCookieString
 import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeGlobalActionsMode
 import com.pokerlanka.mixtube.ui.components.layout.topbar.MixTubeTopBar
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeLoadingIndicator
+import com.pokerlanka.mixtube.ui.screens.settings.account.AdvancedLoginDialog
+import com.pokerlanka.mixtube.ui.screens.settings.account.AdvancedLoginTokens
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -172,6 +186,16 @@ fun YouTubeSignInScreen(
         }
     }
 
+    val advancedLoginRunning by viewModel.advancedLoginRunning.collectAsStateWithLifecycle()
+    val advancedLoginFailedText = stringResource(R.string.youtube_account_advanced_login_failed)
+    var showAdvancedLogin by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.advancedLoginResults.collect { signedIn ->
+            if (signedIn) showAdvancedLogin = false else snackbar.showSnackbar(advancedLoginFailedText)
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
@@ -186,6 +210,34 @@ fun YouTubeSignInScreen(
                     }
                 },
             )
+        },
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 2.dp,
+            ) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = { showAdvancedLogin = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Key,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.youtube_account_advanced_login))
+                    }
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -240,5 +292,14 @@ fun YouTubeSignInScreen(
     BackHandler {
         val view = webView
         if (view?.canGoBack() == true && state != SignInState.CHECKING) view.goBack() else leave()
+    }
+
+    if (showAdvancedLogin) {
+        AdvancedLoginDialog(
+            initial = AdvancedLoginTokens.Empty,
+            running = advancedLoginRunning,
+            onSignIn = viewModel::signInWithTokens,
+            onDismiss = { showAdvancedLogin = false },
+        )
     }
 }

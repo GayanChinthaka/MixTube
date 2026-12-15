@@ -72,6 +72,7 @@ class HistoryViewModelTest {
                     ShortsContentFilter(flowOf(true)),
                     ShortsQueueHandoff(),
                     HiddenContentStore(CoroutineScope(Dispatchers.Unconfined)),
+                    syncManager = mockk(relaxed = true),
                 )
             testDispatcher.scheduler.advanceUntilIdle()
 
@@ -95,6 +96,7 @@ class HistoryViewModelTest {
                     ShortsContentFilter(flowOf(true)),
                     ShortsQueueHandoff(),
                     HiddenContentStore(CoroutineScope(Dispatchers.Unconfined)),
+                    syncManager = mockk(relaxed = true),
                 )
             viewModel.clearHistory()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -116,6 +118,7 @@ class HistoryViewModelTest {
                     ShortsContentFilter(flowOf(true)),
                     ShortsQueueHandoff(),
                     HiddenContentStore(CoroutineScope(Dispatchers.Unconfined)),
+                    syncManager = mockk(relaxed = true),
                 )
             viewModel.removeFromHistory("vid_123")
             testDispatcher.scheduler.advanceUntilIdle()

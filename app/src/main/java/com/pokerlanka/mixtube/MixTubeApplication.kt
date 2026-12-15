@@ -10,6 +10,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.pokerlanka.mixtube.data.account.YouTubeAccountSession
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.local.SubscriptionRepository
@@ -78,6 +79,9 @@ class MixTubeApplication :
 
     @Inject
     lateinit var youTubeAccountSession: YouTubeAccountSession
+
+    @Inject
+    lateinit var youTubeAccountSyncManager: dagger.Lazy<YouTubeAccountSyncManager>
 
     @Inject
     lateinit var linkedForeground: LinkedForeground
@@ -170,6 +174,7 @@ class MixTubeApplication :
 
         YouTube.onVisitorDataChanged = visitorIdentityStore::save
         youTubeAccountSession.start(onSignedInChanged = homeFeedAccountReset::onAccountChanged)
+        youTubeAccountSyncManager.get().startObserving()
         WebPoTokenSession.bindIdentityStore(visitorIdentityStore)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {

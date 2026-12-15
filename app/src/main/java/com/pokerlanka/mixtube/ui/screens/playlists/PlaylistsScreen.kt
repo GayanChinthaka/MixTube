@@ -189,15 +189,28 @@ fun PlaylistsScreen(
     }
 
     if (creating) {
+        val canSyncWithYouTube by viewModel.canSyncWithYouTube.collectAsStateWithLifecycle()
+        var syncWithYouTube by rememberSaveable { mutableStateOf(true) }
         CollectionEditDialog(
             title = stringResource(R.string.create_new_playlist),
             confirmLabel = stringResource(R.string.create),
             icon = Icons.Default.VideoLibrary,
             onDismiss = { creating = false },
             onConfirm = { name, description ->
-                viewModel.createPlaylist(name, description)
+                viewModel.createPlaylist(name, description, syncWithYouTube = syncWithYouTube)
                 creating = false
             },
+            extraContent =
+                if (canSyncWithYouTube) {
+                    {
+                        com.pokerlanka.mixtube.ui.components.shared.SyncWithYouTubeToggleRow(
+                            checked = syncWithYouTube,
+                            onCheckedChange = { syncWithYouTube = it },
+                        )
+                    }
+                } else {
+                    null
+                },
         )
     }
 

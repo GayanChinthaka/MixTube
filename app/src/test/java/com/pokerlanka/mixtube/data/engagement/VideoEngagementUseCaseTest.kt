@@ -44,6 +44,7 @@ class VideoEngagementUseCaseTest {
             likedVideosRepository = likedVideosRepository,
             signals = signals,
             videoStats = mockk(relaxed = true),
+            syncManager = mockk(relaxed = true),
         )
 
     private val order = mutableListOf<String>()

@@ -1,8 +1,17 @@
 package com.pokerlanka.mixtube.innertube
 
 import com.google.common.truth.Truth.assertThat
+import com.pokerlanka.mixtube.innertube.models.Context
 import com.pokerlanka.mixtube.innertube.models.YouTubeClient
+import com.pokerlanka.mixtube.innertube.models.body.Action
+import com.pokerlanka.mixtube.innertube.models.body.EditPlaylistBody
+import com.pokerlanka.mixtube.innertube.models.body.FeedbackBody
+import com.pokerlanka.mixtube.innertube.models.body.LikeBody
+import com.pokerlanka.mixtube.innertube.models.body.SubscribeBody
 import com.pokerlanka.mixtube.innertube.utils.sha1
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Test
 
 class InnerTubeAccountTest {
@@ -109,5 +118,52 @@ class InnerTubeAccountTest {
         assertThat(headers).contains("Cookie" to signedIn.cookie)
         assertThat(headers).doesNotContain("Cookie" to "SOCS=CAE=")
         assertThat(headers.map { it.first }).contains("Authorization")
+    }
+
+    @Test
+    fun `like and playlist edit request bodies serialize without polymorphic type discriminator`() {
+        val context =
+            Context(
+                client =
+                    Context.Client(
+                        clientName = "WEB",
+                        clientVersion = "2.0",
+                        gl = "US",
+                        hl = "en",
+                        visitorData = null,
+                    ),
+            )
+        val json = Json { encodeDefaults = false }
+
+        val likeJson = json.encodeToString(LikeBody(context = context, target = LikeBody.Target.VideoTarget("vid123")))
+        val targetObj = json.parseToJsonElement(likeJson).jsonObject["target"]!!.jsonObject
+        assertThat(targetObj.containsKey("type")).isFalse()
+        assertThat(targetObj["videoId"].toString()).contains("vid123")
+
+        val playlistLikeJson = json.encodeToString(LikeBody(context = context, target = LikeBody.Target.PlaylistTarget("PL123")))
+        val plTargetObj = json.parseToJsonElement(playlistLikeJson).jsonObject["target"]!!.jsonObject
+        assertThat(plTargetObj.containsKey("type")).isFalse()
+        assertThat(plTargetObj["playlistId"].toString()).contains("PL123")
+
+        val editJson =
+            json.encodeToString(
+                EditPlaylistBody(
+                    context = context,
+                    playlistId = "PL123",
+                    actions =
+                        listOf(
+                            Action.AddVideoAction("vid1"),
+                            Action.RemoveVideoAction("set1", "vid1"),
+                            Action.SetPlaylistPrivacyAction("PRIVATE"),
+                        ),
+                ),
+            )
+        assertThat(editJson).doesNotContain("\"type\"")
+
+        val feedbackJson = json.encodeToString(FeedbackBody(context = context, feedbackTokens = listOf("tok1")))
+        assertThat(feedbackJson).contains("feedbackTokens")
+
+        val subJson = json.encodeToString(SubscribeBody(channelIds = listOf("UC1"), context = context))
+        assertThat(subJson).contains("UC1")
     }
 }

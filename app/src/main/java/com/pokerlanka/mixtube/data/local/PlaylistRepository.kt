@@ -6,6 +6,7 @@ import com.pokerlanka.mixtube.data.local.dao.VideoDao
 import com.pokerlanka.mixtube.data.local.entity.PlaylistEntity
 import com.pokerlanka.mixtube.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.mixtube.data.local.entity.VideoEntity
+import com.pokerlanka.mixtube.data.localmedia.LocalMediaIds
 import com.pokerlanka.mixtube.data.model.PlaylistInfo
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.innertube.YouTube
@@ -447,6 +448,48 @@ class PlaylistRepository
             if (remoteVideos.isEmpty()) return
             videoDao.mergeMetadata(remoteVideos.map(::normalizedEntity))
             playlistDao.replacePlaylistVideos(playlistId, remoteVideos.map { it.id }.distinct())
+        }
+
+        suspend fun getAllPlaylistsSnapshot(): List<PlaylistEntity> = playlistDao.getAllPlaylistsSnapshot()
+
+        suspend fun getPlaylistVideoIdsSnapshot(playlistId: String): List<String> = playlistDao.getVideoIdsInPlaylist(playlistId)
+
+        suspend fun upsertSyncedPlaylist(playlist: PlaylistEntity) {
+            playlistDao.insertPlaylist(playlist)
+        }
+
+        suspend fun reconcilePlaylistVideos(
+            playlistId: String,
+            remoteVideos: List<Video>,
+            preserveLocalIds: Set<String> = emptySet(),
+        ) {
+            if (playlistId == WATCH_LATER_ID && (remoteVideos.isNotEmpty() || preserveLocalIds.isNotEmpty())) {
+                ensureFixedPlaylist(WATCH_LATER_ID)
+            }
+            if (remoteVideos.isNotEmpty()) {
+                videoDao.mergeMetadata(remoteVideos.map(::normalizedEntity))
+            }
+            val currentIds = playlistDao.getVideoIdsInPlaylist(playlistId)
+            val remoteIds = remoteVideos.map { it.id }.distinct()
+            val remoteSet = remoteIds.toSet()
+            val keptLocalIds =
+                currentIds.filter { id ->
+                    id !in remoteSet && (LocalMediaIds.isLocal(id) || id in preserveLocalIds)
+                }
+            val mergedIds = (remoteIds + keptLocalIds).distinct()
+            playlistDao.replacePlaylistVideos(playlistId, mergedIds)
+        }
+
+        suspend fun removeVideosFromPlaylist(
+            playlistId: String,
+            videoIds: Collection<String>,
+        ) {
+            if (videoIds.isEmpty()) return
+            videoIds.forEach { videoId ->
+                playlistDao.removeVideoFromPlaylist(playlistId, videoId)
+            }
+            val newThumb = playlistDao.getFirstVideoThumbnail(playlistId) ?: ""
+            playlistDao.updatePlaylistThumbnail(playlistId, newThumb)
         }
 
         suspend fun getPlaylistEntity(playlistId: String): PlaylistEntity? = playlistDao.getPlaylist(playlistId)

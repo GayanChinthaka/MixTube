@@ -49,6 +49,7 @@ class ChannelViewModelTest {
                 playerPreferences = playerPreferences,
                 aiList = aiList,
                 hiddenContent = HiddenContentStore(CoroutineScope(Dispatchers.Unconfined)),
+                syncManager = mockk(relaxed = true),
             )
     }
 

@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiListRepository
 import com.pokerlanka.mixtube.data.local.AppFontPreferences
 import com.pokerlanka.mixtube.data.local.LocalDataManager
@@ -93,6 +94,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var widgetContentSync: dagger.Lazy<com.pokerlanka.mixtube.widget.core.refresh.WidgetContentSync>
+
+    @Inject
+    lateinit var youTubeAccountSyncManager: dagger.Lazy<YouTubeAccountSyncManager>
 
     private val incomingIntents by lazy { IncomingIntents(this, links) }
 
@@ -213,6 +217,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         LinkedSyncWorker.syncOnOpen(this)
+        youTubeAccountSyncManager.get().tryAutoSync()
     }
 
     override fun onDestroy() {

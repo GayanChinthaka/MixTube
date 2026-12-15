@@ -1,6 +1,7 @@
 package com.pokerlanka.mixtube.data.local
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -16,186 +17,282 @@ internal val Context.likedVideosDataStore: DataStore<Preferences> by safePrefere
     name = "liked_videos",
 )
 
-class LikedVideosRepository private constructor(
-    private val dataStore: DataStore<Preferences>,
-) {
-    companion object {
-        @Volatile
-        @Suppress("ktlint:standard:property-naming")
-        private var INSTANCE: LikedVideosRepository? = null
+class LikedVideosRepository
+    @VisibleForTesting
+    internal constructor(
+        private val dataStore: DataStore<Preferences>,
+    ) {
+        companion object {
+            @Volatile
+            @Suppress("ktlint:standard:property-naming")
+            private var INSTANCE: LikedVideosRepository? = null
 
-        fun getInstance(context: Context): LikedVideosRepository =
-            INSTANCE ?: synchronized(this) {
-                INSTANCE ?: LikedVideosRepository(
-                    context.likedVideosDataStore,
-                ).also { INSTANCE = it }
-            }
-
-        // Keys format: "video_{videoId}" -> JSON string with video info
-        private fun videoKey(videoId: String) = stringPreferencesKey("video_$videoId")
-
-        private const val LIKE_STATE_PREFIX = "like_state_"
-
-        private fun likeStateKey(videoId: String) = stringPreferencesKey("$LIKE_STATE_PREFIX$videoId")
-
-        private const val LIKED_VIDEOS_ORDER_KEY = "liked_videos_order"
-    }
-
-    /**
-     * Like a video
-     */
-    suspend fun likeVideo(videoInfo: LikedVideoInfo) {
-        dataStore.edit { preferences ->
-            // A like re-applied by sync or a restore carries less than an enriched record already holds.
-            val stored = preferences[videoKey(videoInfo.videoId)]?.let(::deserializeVideo)
-            preferences[videoKey(videoInfo.videoId)] = serializeVideo(stored?.let(videoInfo::keepingDetailsOf) ?: videoInfo)
-            preferences[likeStateKey(videoInfo.videoId)] = "LIKED"
-
-            // Update order list
-            val currentOrder = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
-            val orderList =
-                if (currentOrder.isEmpty()) {
-                    mutableListOf()
-                } else {
-                    currentOrder.split(",").toMutableList()
+            fun getInstance(context: Context): LikedVideosRepository =
+                INSTANCE ?: synchronized(this) {
+                    INSTANCE ?: LikedVideosRepository(
+                        context.likedVideosDataStore,
+                    ).also { INSTANCE = it }
                 }
 
-            if (!orderList.contains(videoInfo.videoId)) {
-                orderList.add(0, videoInfo.videoId) // Add to front
-                preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = orderList.joinToString(",")
-            }
-        }
-    }
+            // Keys format: "video_{videoId}" -> JSON string with video info
+            private fun videoKey(videoId: String) = stringPreferencesKey("video_$videoId")
 
-    /**
-     * Dislike a video (removes like if exists)
-     */
-    suspend fun dislikeVideo(videoId: String) {
-        dataStore.edit { preferences ->
-            preferences[likeStateKey(videoId)] = "DISLIKED"
+            private const val LIKE_STATE_PREFIX = "like_state_"
 
-            // Remove from liked videos list
-            val currentOrder = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
-            if (currentOrder.isNotEmpty()) {
-                val orderList = currentOrder.split(",").toMutableList()
-                orderList.remove(videoId)
-                preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = orderList.joinToString(",")
-            }
-        }
-    }
+            private fun likeStateKey(videoId: String) = stringPreferencesKey("$LIKE_STATE_PREFIX$videoId")
 
-    /** Every video the viewer has disliked. */
-    suspend fun dislikedVideoIds(): Set<String> =
-        dataStore.data
-            .first()
-            .asMap()
-            .mapNotNullTo(HashSet()) { (key, value) ->
-                key.name.removePrefix(LIKE_STATE_PREFIX).takeIf { value == "DISLIKED" && key.name.startsWith(LIKE_STATE_PREFIX) }
-            }
-
-    /**
-     * Get like state for a video (LIKED, DISLIKED, or null)
-     */
-    fun getLikeState(videoId: String): Flow<String?> =
-        dataStore.data.map { preferences ->
-            preferences[likeStateKey(videoId)]
+            private const val LIKED_VIDEOS_ORDER_KEY = "liked_videos_order"
         }
 
-    /**
-     * Remove like/dislike from a video
-     */
-    suspend fun removeLikeState(videoId: String) {
-        dataStore.edit { preferences ->
-            preferences.remove(likeStateKey(videoId))
+        /**
+         * Like a video
+         */
+        suspend fun likeVideo(videoInfo: LikedVideoInfo) {
+            dataStore.edit { preferences ->
+                // A like re-applied by sync or a restore carries less than an enriched record already holds.
+                val stored = preferences[videoKey(videoInfo.videoId)]?.let(::deserializeVideo)
+                preferences[videoKey(videoInfo.videoId)] = serializeVideo(stored?.let(videoInfo::keepingDetailsOf) ?: videoInfo)
+                preferences[likeStateKey(videoInfo.videoId)] = "LIKED"
 
-            // Remove from liked videos list
-            val currentOrder = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
-            if (currentOrder.isNotEmpty()) {
-                val orderList = currentOrder.split(",").toMutableList()
-                orderList.remove(videoId)
-                preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = orderList.joinToString(",")
-            }
-        }
-    }
+                // Update order list
+                val currentOrder = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
+                val orderList =
+                    if (currentOrder.isEmpty()) {
+                        mutableListOf()
+                    } else {
+                        currentOrder.split(",").toMutableList()
+                    }
 
-    /** Replaces the stored details of a video that is still liked; its place and like date stay. */
-    suspend fun updateDetails(videoInfo: LikedVideoInfo) {
-        dataStore.edit { preferences ->
-            val key = videoKey(videoInfo.videoId)
-            val stored = preferences[key]?.let(::deserializeVideo) ?: return@edit
-            preferences[key] = serializeVideo(videoInfo.copy(likedAt = stored.likedAt, isMusic = stored.isMusic))
-        }
-    }
-
-    /** Unlikes [videoIds] as one change and returns what [restoreLikes] needs to put them back. */
-    suspend fun takeLikes(videoIds: Collection<String>): List<LikedVideoInfo> {
-        val ids = videoIds.toSet()
-        var taken = emptyList<LikedVideoInfo>()
-        dataStore.edit { preferences ->
-            val order = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)].orEmpty().split(",").filter(String::isNotEmpty)
-            taken = order.filter { it in ids }.mapNotNull { id -> preferences[videoKey(id)]?.let(::deserializeVideo) }
-            taken.forEach { preferences.remove(likeStateKey(it.videoId)) }
-            preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = order.filterNot { it in ids }.joinToString(",")
-        }
-        return taken
-    }
-
-    /** Likes [likes] again, each back in its place by the date it was first liked. */
-    suspend fun restoreLikes(likes: List<LikedVideoInfo>) {
-        if (likes.isEmpty()) return
-        dataStore.edit { preferences -> preferences.insertLikes(likes) }
-    }
-
-    /**
-     * Adds likes brought from another app, each placed by the date it was liked. A video MixTube already
-     * holds a like or dislike for is left as it is. Returns the likes that were added.
-     */
-    suspend fun importLikes(likes: List<LikedVideoInfo>): List<LikedVideoInfo> {
-        var added = emptyList<LikedVideoInfo>()
-        dataStore.edit { preferences ->
-            added = likes.distinctBy { it.videoId }.filter { preferences[likeStateKey(it.videoId)] == null }
-            if (added.isNotEmpty()) preferences.insertLikes(added)
-        }
-        return added
-    }
-
-    private fun MutablePreferences.insertLikes(likes: List<LikedVideoInfo>) {
-        val orderKey = stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)
-        val order = this[orderKey].orEmpty().split(",").filter(String::isNotEmpty)
-        likes.forEach { like ->
-            val stored = this[videoKey(like.videoId)]?.let(::deserializeVideo)
-            this[videoKey(like.videoId)] = serializeVideo(stored?.let(like::keepingDetailsOf) ?: like)
-            this[likeStateKey(like.videoId)] = "LIKED"
-        }
-        val likedAt = likes.associate { it.videoId to it.likedAt }
-        val merged = (order + likes.map { it.videoId }).distinct()
-        val dated = merged.map { id -> id to (likedAt[id] ?: this[videoKey(id)]?.let(::deserializeVideo)?.likedAt ?: 0L) }
-        this[orderKey] = restoredOrder(order, dated).joinToString(",")
-    }
-
-    /**
-     * Every liked video, newest like first. Read by like date rather than the stored order, which
-     * older backup restores wrote back to front.
-     */
-    fun getAllLikedVideos(): Flow<List<LikedVideoInfo>> =
-        dataStore.data.map { preferences ->
-            val orderString = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
-            if (orderString.isEmpty()) {
-                emptyList()
-            } else {
-                orderString
-                    .split(",")
-                    .mapNotNull { videoId -> preferences[videoKey(videoId)]?.let(::deserializeVideo) }
-                    .newestLikeFirst()
+                if (!orderList.contains(videoInfo.videoId)) {
+                    orderList.add(0, videoInfo.videoId) // Add to front
+                    preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = orderList.joinToString(",")
+                }
             }
         }
 
-    fun getLikedVideosFlow(): Flow<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { !it.isMusic } }
+        /**
+         * Dislike a video (removes like if exists)
+         */
+        suspend fun dislikeVideo(videoId: String) {
+            dataStore.edit { preferences ->
+                preferences[likeStateKey(videoId)] = "DISLIKED"
 
-    fun getLikedMusicFlow(): Flow<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { it.isMusic } }
+                // Remove from liked videos list
+                val currentOrder = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
+                if (currentOrder.isNotEmpty()) {
+                    val orderList = currentOrder.split(",").toMutableList()
+                    orderList.remove(videoId)
+                    preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = orderList.joinToString(",")
+                }
+            }
+        }
 
-    private fun serializeVideo(video: LikedVideoInfo): String = LikeJson.encodeToString(LikedVideoInfo.serializer(), video)
-}
+        /** Every video the viewer has disliked. */
+        suspend fun dislikedVideoIds(): Set<String> =
+            dataStore.data
+                .first()
+                .asMap()
+                .mapNotNullTo(HashSet()) { (key, value) ->
+                    key.name.removePrefix(LIKE_STATE_PREFIX).takeIf { value == "DISLIKED" && key.name.startsWith(LIKE_STATE_PREFIX) }
+                }
+
+        /**
+         * Get like state for a video (LIKED, DISLIKED, or null)
+         */
+        fun getLikeState(videoId: String): Flow<String?> =
+            dataStore.data.map { preferences ->
+                preferences[likeStateKey(videoId)]
+            }
+
+        /**
+         * Remove like/dislike from a video
+         */
+        suspend fun removeLikeState(videoId: String) {
+            dataStore.edit { preferences ->
+                preferences.remove(likeStateKey(videoId))
+
+                // Remove from liked videos list
+                val currentOrder = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
+                if (currentOrder.isNotEmpty()) {
+                    val orderList = currentOrder.split(",").toMutableList()
+                    orderList.remove(videoId)
+                    preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = orderList.joinToString(",")
+                }
+            }
+        }
+
+        /** Replaces the stored details of a video that is still liked; its place and like date stay. */
+        suspend fun updateDetails(videoInfo: LikedVideoInfo) {
+            dataStore.edit { preferences ->
+                val key = videoKey(videoInfo.videoId)
+                val stored = preferences[key]?.let(::deserializeVideo) ?: return@edit
+                preferences[key] = serializeVideo(videoInfo.copy(likedAt = stored.likedAt, isMusic = stored.isMusic))
+            }
+        }
+
+        /** Unlikes [videoIds] as one change and returns what [restoreLikes] needs to put them back. */
+        suspend fun takeLikes(videoIds: Collection<String>): List<LikedVideoInfo> {
+            val ids = videoIds.toSet()
+            var taken = emptyList<LikedVideoInfo>()
+            dataStore.edit { preferences ->
+                val order = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)].orEmpty().split(",").filter(String::isNotEmpty)
+                taken = order.filter { it in ids }.mapNotNull { id -> preferences[videoKey(id)]?.let(::deserializeVideo) }
+                taken.forEach { preferences.remove(likeStateKey(it.videoId)) }
+                preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] = order.filterNot { it in ids }.joinToString(",")
+            }
+            return taken
+        }
+
+        /** Likes [likes] again, each back in its place by the date it was first liked. */
+        suspend fun restoreLikes(likes: List<LikedVideoInfo>) {
+            if (likes.isEmpty()) return
+            dataStore.edit { preferences -> preferences.insertLikes(likes) }
+        }
+
+        /**
+         * Adds likes brought from another app, each placed by the date it was liked. A video MixTube already
+         * holds a like or dislike for is left as it is. Returns the likes that were added.
+         */
+        suspend fun importLikes(likes: List<LikedVideoInfo>): List<LikedVideoInfo> {
+            var added = emptyList<LikedVideoInfo>()
+            dataStore.edit { preferences ->
+                added = likes.distinctBy { it.videoId }.filter { preferences[likeStateKey(it.videoId)] == null }
+                if (added.isNotEmpty()) preferences.insertLikes(added)
+            }
+            return added
+        }
+
+        suspend fun getAllLikedIds(): Set<String> =
+            dataStore.data
+                .map { preferences ->
+                    preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)]
+                        .orEmpty()
+                        .split(",")
+                        .filter { it.isNotEmpty() && preferences[likeStateKey(it)] == "LIKED" }
+                        .toSet()
+                }.first()
+
+        data class ReconciledLikes(
+            val addedIds: Set<String> = emptySet(),
+            val removedIds: Set<String> = emptySet(),
+        )
+
+        suspend fun reconcileSyncedLikes(
+            remoteLikes: List<LikedVideoInfo>,
+            skipAddIds: Set<String> = emptySet(),
+            skipRemoveIds: Set<String> = emptySet(),
+            allowRemoveMissing: Boolean = true,
+        ): ReconciledLikes {
+            val addedIds = linkedSetOf<String>()
+            val removedIds = linkedSetOf<String>()
+            dataStore.edit { preferences ->
+                val distinctRemote = remoteLikes.distinctBy { it.videoId }
+                val remoteIds = distinctRemote.mapTo(HashSet()) { it.videoId }
+                val toInsert =
+                    distinctRemote.filter { like ->
+                        like.videoId !in skipAddIds && preferences[likeStateKey(like.videoId)] == null
+                    }
+                if (toInsert.isNotEmpty()) {
+                    preferences.insertLikes(toInsert)
+                    toInsert.forEach { addedIds += it.videoId }
+                }
+                // Enrich metadata for already-liked entries without changing likedAt or list position.
+                distinctRemote.forEach { remote ->
+                    if (preferences[likeStateKey(remote.videoId)] == "LIKED" && remote.videoId !in addedIds) {
+                        val key = videoKey(remote.videoId)
+                        val stored = preferences[key]?.let(::deserializeVideo)
+                        if (stored != null) {
+                            preferences[key] = serializeVideo(remote.keepingDetailsOf(stored).copy(likedAt = stored.likedAt))
+                        }
+                    }
+                }
+                if (allowRemoveMissing) {
+                    val orderKey = stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)
+                    val currentOrder = preferences[orderKey].orEmpty().split(",").filter(String::isNotEmpty)
+                    val toRemove =
+                        currentOrder.filter { videoId ->
+                            videoId !in remoteIds &&
+                                videoId !in skipRemoveIds &&
+                                preferences[likeStateKey(videoId)] == "LIKED"
+                        }
+                    if (toRemove.isNotEmpty()) {
+                        val removeSet = toRemove.toSet()
+                        toRemove.forEach { id ->
+                            preferences.remove(likeStateKey(id))
+                            removedIds += id
+                        }
+                        preferences[orderKey] = currentOrder.filterNot { it in removeSet }.joinToString(",")
+                    }
+                }
+            }
+            return ReconciledLikes(addedIds = addedIds, removedIds = removedIds)
+        }
+
+        suspend fun clearLikes(videoIds: Collection<String>): Int {
+            if (videoIds.isEmpty()) return 0
+            var removedCount = 0
+            val targets = videoIds.toSet()
+            dataStore.edit { preferences ->
+                val orderKey = stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)
+                val currentOrder = preferences[orderKey].orEmpty().split(",").filter(String::isNotEmpty)
+                val remainingOrder =
+                    currentOrder.filterNot { id ->
+                        if (id in targets && preferences[likeStateKey(id)] == "LIKED") {
+                            preferences.remove(likeStateKey(id))
+                            removedCount++
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                targets.forEach { id ->
+                    if (preferences[likeStateKey(id)] == "LIKED") {
+                        preferences.remove(likeStateKey(id))
+                        removedCount++
+                    }
+                }
+                preferences[orderKey] = remainingOrder.joinToString(",")
+            }
+            return removedCount
+        }
+
+        private fun MutablePreferences.insertLikes(likes: List<LikedVideoInfo>) {
+            val orderKey = stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)
+            val order = this[orderKey].orEmpty().split(",").filter(String::isNotEmpty)
+            likes.forEach { like ->
+                val stored = this[videoKey(like.videoId)]?.let(::deserializeVideo)
+                this[videoKey(like.videoId)] = serializeVideo(stored?.let(like::keepingDetailsOf) ?: like)
+                this[likeStateKey(like.videoId)] = "LIKED"
+            }
+            val likedAt = likes.associate { it.videoId to it.likedAt }
+            val merged = (order + likes.map { it.videoId }).distinct()
+            val dated = merged.map { id -> id to (likedAt[id] ?: this[videoKey(id)]?.let(::deserializeVideo)?.likedAt ?: 0L) }
+            this[orderKey] = restoredOrder(order, dated).joinToString(",")
+        }
+
+        /**
+         * Every liked video, newest like first. Read by like date rather than the stored order, which
+         * older backup restores wrote back to front.
+         */
+        fun getAllLikedVideos(): Flow<List<LikedVideoInfo>> =
+            dataStore.data.map { preferences ->
+                val orderString = preferences[stringPreferencesKey(LIKED_VIDEOS_ORDER_KEY)] ?: ""
+                if (orderString.isEmpty()) {
+                    emptyList()
+                } else {
+                    orderString
+                        .split(",")
+                        .mapNotNull { videoId -> preferences[videoKey(videoId)]?.let(::deserializeVideo) }
+                        .newestLikeFirst()
+                }
+            }
+
+        fun getLikedVideosFlow(): Flow<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { !it.isMusic } }
+
+        fun getLikedMusicFlow(): Flow<List<LikedVideoInfo>> = getAllLikedVideos().map { list -> list.filter { it.isMusic } }
+
+        private fun serializeVideo(video: LikedVideoInfo): String = LikeJson.encodeToString(LikedVideoInfo.serializer(), video)
+    }
 
 private val LikeJson =
     Json {
@@ -264,5 +361,6 @@ data class LikedVideoInfo(
         copy(
             channelId = channelId?.takeIf(String::isNotBlank) ?: stored.channelId,
             durationSeconds = durationSeconds.takeIf { it > 0 } ?: stored.durationSeconds,
+            isMusic = isMusic || stored.isMusic,
         )
 }

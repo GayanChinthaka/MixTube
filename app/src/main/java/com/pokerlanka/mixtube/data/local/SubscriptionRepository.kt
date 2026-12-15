@@ -107,6 +107,144 @@ class SubscriptionRepository private constructor(
         }
     }
 
+    data class ReconciledSubscriptions(
+        val addedIds: Set<String> = emptySet(),
+        val removedIds: Set<String> = emptySet(),
+    )
+
+    /**
+     * Reconciles local subscriptions with [remoteChannels] without clobbering local notification,
+     * music, or feed check state on already-subscribed channels.
+     */
+    suspend fun reconcileSubscriptions(
+        remoteChannels: List<ChannelSubscription>,
+        skipAddIds: Set<String> = emptySet(),
+        skipRemoveIds: Set<String> = emptySet(),
+        allowRemoveMissing: Boolean = true,
+    ): ReconciledSubscriptions {
+        val addedIds = linkedSetOf<String>()
+        val removedIds = linkedSetOf<String>()
+        context.subscriptionsDataStore.edit { preferences ->
+            val orderKey = stringPreferencesKey(SUBSCRIPTIONS_ORDER_KEY)
+            val currentOrder =
+                preferences[orderKey]
+                    .orEmpty()
+                    .split(",")
+                    .filter { it.isNotEmpty() }
+            val knownIds = currentOrder.toMutableSet()
+            val newIds = mutableListOf<String>()
+            val distinctRemote = remoteChannels.distinctBy { it.channelId }
+            val remoteIdSet = distinctRemote.mapTo(HashSet()) { it.channelId }
+
+            distinctRemote.forEach { remote ->
+                val key = channelKey(remote.channelId)
+                val existing = preferences[key]?.let(::deserializeChannel)
+                if (existing != null) {
+                    val refreshedName = remote.channelName.takeIf(String::isNotBlank) ?: existing.channelName
+                    val refreshedThumb = remote.channelThumbnail.takeIf(String::isNotBlank) ?: existing.channelThumbnail
+                    if (refreshedName != existing.channelName || refreshedThumb != existing.channelThumbnail) {
+                        preferences[key] =
+                            serializeChannel(
+                                existing.copy(
+                                    channelName = refreshedName,
+                                    channelThumbnail = refreshedThumb,
+                                ),
+                            )
+                    }
+                    if (knownIds.add(remote.channelId)) {
+                        newIds += remote.channelId
+                    }
+                } else if (remote.channelId !in skipAddIds) {
+                    preferences[key] = serializeChannel(remote.withPreservedThumbnail(preferences))
+                    preferences.remove(unsubscribedKey(remote.channelId))
+                    addedIds += remote.channelId
+                    if (knownIds.add(remote.channelId)) {
+                        newIds += remote.channelId
+                    }
+                }
+            }
+
+            val updatedOrder =
+                if (newIds.isNotEmpty()) {
+                    newIds.asReversed() + currentOrder
+                } else {
+                    currentOrder
+                }
+
+            val finalOrder =
+                if (allowRemoveMissing) {
+                    val removeTargets =
+                        updatedOrder
+                            .filter { id -> id !in remoteIdSet && id !in skipRemoveIds }
+                            .toSet()
+                    if (removeTargets.isNotEmpty()) {
+                        removeTargets.forEach { id ->
+                            preferences.remove(channelKey(id))
+                            removedIds += id
+                        }
+                        updatedOrder.filterNot { it in removeTargets }
+                    } else {
+                        updatedOrder
+                    }
+                } else {
+                    updatedOrder
+                }
+
+            preferences[orderKey] = finalOrder.joinToString(",")
+        }
+
+        if (removedIds.isNotEmpty()) {
+            val cacheDao = AppDatabase.get(context).cacheDao()
+            removedIds.forEach { channelId ->
+                cacheDao.deleteSubscriptionFeedForChannel(channelId)
+                FeedInvalidationBus.emit(FeedInvalidationBus.Event.ChannelUnsubscribed(channelId))
+            }
+        }
+        return ReconciledSubscriptions(addedIds = addedIds, removedIds = removedIds)
+    }
+
+    /**
+     * Removes [channelIds] on account sign-out cleanup without recording device-sync tombstones.
+     */
+    suspend fun clearSyncedSubscriptions(channelIds: Collection<String>): Int {
+        if (channelIds.isEmpty()) return 0
+        val targets = channelIds.toSet()
+        val removed = linkedSetOf<String>()
+        context.subscriptionsDataStore.edit { preferences ->
+            val orderKey = stringPreferencesKey(SUBSCRIPTIONS_ORDER_KEY)
+            val currentOrder =
+                preferences[orderKey]
+                    .orEmpty()
+                    .split(",")
+                    .filter { it.isNotEmpty() }
+            val remainingOrder =
+                currentOrder.filterNot { id ->
+                    if (id in targets) {
+                        preferences.remove(channelKey(id))
+                        removed += id
+                        true
+                    } else {
+                        false
+                    }
+                }
+            targets.forEach { id ->
+                if (preferences.contains(channelKey(id))) {
+                    preferences.remove(channelKey(id))
+                    removed += id
+                }
+            }
+            preferences[orderKey] = remainingOrder.joinToString(",")
+        }
+        if (removed.isNotEmpty()) {
+            val cacheDao = AppDatabase.get(context).cacheDao()
+            removed.forEach { channelId ->
+                cacheDao.deleteSubscriptionFeedForChannel(channelId)
+                FeedInvalidationBus.emit(FeedInvalidationBus.Event.ChannelUnsubscribed(channelId))
+            }
+        }
+        return removed.size
+    }
+
     /**
      * Unsubscribe from a channel
      */

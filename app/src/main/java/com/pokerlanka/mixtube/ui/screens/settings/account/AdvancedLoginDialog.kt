@@ -33,9 +33,20 @@ internal fun AdvancedLoginDialog(
     running: Boolean,
     onSignIn: (AdvancedLoginTokens) -> Unit,
     onDismiss: () -> Unit,
+    initialAccountName: String = "",
+    initialAccountEmail: String = "",
+    initialAccountChannelHandle: String = "",
 ) {
     // Held in memory only: rememberSaveable would copy the session cookie into saved instance state.
-    var text by remember { mutableStateOf(initial.format()) }
+    var text by remember {
+        mutableStateOf(
+            initial.format(
+                accountName = initialAccountName,
+                accountEmail = initialAccountEmail,
+                accountChannelHandle = initialAccountChannelHandle,
+            ),
+        )
+    }
     val tokens = remember(text) { AdvancedLoginTokens.parse(text) }
 
     MixTubeAlertDialog(

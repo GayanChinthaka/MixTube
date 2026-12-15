@@ -2,6 +2,7 @@ package com.pokerlanka.mixtube.ui.screens.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.local.LikedVideosRepository
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.local.PlaylistRepository
@@ -68,6 +69,7 @@ class LibraryViewModel
         shortsContentFilter: ShortsContentFilter,
         playerPreferences: PlayerPreferences,
         private val recapReadiness: RecapReadiness,
+        syncManager: YouTubeAccountSyncManager,
     ) : ViewModel() {
         private val sharing = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L)
 
@@ -78,6 +80,10 @@ class LibraryViewModel
 
         init {
             viewModelScope.launch { _recapReady.value = runCatching { recapReadiness.readyPeriod() }.getOrNull() }
+            syncManager.trySyncPlaylists()
+            syncManager.trySyncWatchLater()
+            syncManager.trySyncLikedVideos()
+            syncManager.trySyncWatchHistory()
         }
 
         /** The waiting recap was opened or dismissed; it is not offered again. */

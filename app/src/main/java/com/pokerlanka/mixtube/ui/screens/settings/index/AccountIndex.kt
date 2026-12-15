@@ -54,18 +54,18 @@ internal object AccountIndex {
         )
     val incognito =
         entry("incognito", R.string.incognito_mode_title, R.string.incognito_mode_subtitle, R.string.youtube_account_section_general)
-    val importSubscriptions =
+    val autoSync =
         entry(
-            "import_subscriptions",
-            R.string.youtube_account_import_subscriptions,
-            R.string.youtube_account_import_subscriptions_summary,
+            "auto_sync",
+            R.string.youtube_account_auto_sync,
+            R.string.youtube_account_auto_sync_summary,
             R.string.youtube_account_section_library,
         )
-    val importLikes =
+    val syncNow =
         entry(
-            "import_likes",
-            R.string.youtube_account_import_likes,
-            R.string.youtube_account_import_likes_summary,
+            "sync_now",
+            R.string.youtube_account_sync_now,
+            R.string.youtube_account_sync_now_summary,
             R.string.youtube_account_section_library,
         )
     val sendWatchHistory =
@@ -76,5 +76,5 @@ internal object AccountIndex {
             R.string.youtube_account_section_history,
         )
 
-    val all = listOf(signIn, advancedLogin, incognito, importSubscriptions, importLikes, sendWatchHistory, signOut)
+    val all = listOf(signIn, advancedLogin, incognito, autoSync, syncNow, sendWatchHistory, signOut)
 }

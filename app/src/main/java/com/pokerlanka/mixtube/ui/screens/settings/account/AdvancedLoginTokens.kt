@@ -6,6 +6,10 @@ import com.pokerlanka.mixtube.innertube.InnerTubeAccount
 private const val COOKIE_LABEL = "***INNERTUBE COOKIE*** ="
 private const val VISITOR_DATA_LABEL = "***VISITOR DATA*** ="
 private const val DATA_SYNC_ID_LABEL = "***DATASYNC ID*** ="
+private const val PO_TOKEN_LABEL = "***PO TOKEN*** ="
+private const val ACCOUNT_NAME_LABEL = "***ACCOUNT NAME*** ="
+private const val ACCOUNT_EMAIL_LABEL = "***ACCOUNT EMAIL*** ="
+private const val ACCOUNT_HANDLE_LABEL = "***ACCOUNT CHANNEL HANDLE*** ="
 
 /**
  * The tokens an advanced login signs in with, in the labelled text form Mixora's Advanced Login
@@ -18,11 +22,19 @@ internal data class AdvancedLoginTokens(
     val visitorData: String?,
     val dataSyncId: String?,
 ) {
-    fun format(): String =
+    fun format(
+        accountName: String = "",
+        accountEmail: String = "",
+        accountChannelHandle: String = "",
+    ): String =
         listOf(
             COOKIE_LABEL + cookie,
             VISITOR_DATA_LABEL + visitorData.orEmpty(),
             DATA_SYNC_ID_LABEL + dataSyncId.orEmpty(),
+            PO_TOKEN_LABEL,
+            ACCOUNT_NAME_LABEL + accountName,
+            ACCOUNT_EMAIL_LABEL + accountEmail,
+            ACCOUNT_HANDLE_LABEL + accountChannelHandle,
         ).joinToString("\n")
 
     override fun toString(): String = "AdvancedLoginTokens(cookie=<redacted>)"

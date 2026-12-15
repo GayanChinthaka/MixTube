@@ -99,6 +99,42 @@ val Icons.AutoMirrored.Outlined.Comment: ImageVector
 
 private var cachedComment: ImageVector? = null
 
+val Icons.AutoMirrored.Outlined.Login: ImageVector
+    get() {
+        if (cachedLogin != null) return cachedLogin!!
+        cachedLogin =
+            materialIcon(name = "AutoMirrored.Outlined.Login", autoMirror = true) {
+                materialPath {
+                    moveTo(11.0f, 7.0f)
+                    lineTo(9.6f, 8.4f)
+                    lineToRelative(2.6f, 2.6f)
+                    horizontalLineTo(2.0f)
+                    verticalLineToRelative(2.0f)
+                    horizontalLineToRelative(10.2f)
+                    lineToRelative(-2.6f, 2.6f)
+                    lineTo(11.0f, 17.0f)
+                    lineToRelative(5.0f, -5.0f)
+                    lineTo(11.0f, 7.0f)
+                    close()
+                    moveTo(20.0f, 19.0f)
+                    horizontalLineToRelative(-8.0f)
+                    verticalLineToRelative(2.0f)
+                    horizontalLineToRelative(8.0f)
+                    curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+                    verticalLineTo(5.0f)
+                    curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+                    horizontalLineToRelative(-8.0f)
+                    verticalLineToRelative(2.0f)
+                    horizontalLineToRelative(8.0f)
+                    verticalLineTo(19.0f)
+                    close()
+                }
+            }
+        return cachedLogin!!
+    }
+
+private var cachedLogin: ImageVector? = null
+
 val Icons.AutoMirrored.Outlined.Logout: ImageVector
     get() {
         if (cachedLogout != null) return cachedLogout!!

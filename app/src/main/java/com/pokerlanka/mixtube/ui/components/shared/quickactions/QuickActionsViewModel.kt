@@ -3,6 +3,7 @@ package com.pokerlanka.mixtube.ui.components.shared.quickactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.R
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiChannelReporter
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiReportCheck
 import com.pokerlanka.mixtube.data.contentfilter.aislist.AiReportResult
@@ -63,6 +64,7 @@ class QuickActionsViewModel
         private val playerManager: Provider<EnhancedPlayerManager>,
         private val autoDownload: AutoDownloadTrigger,
         private val aiReporter: AiChannelReporter,
+        private val syncManager: YouTubeAccountSyncManager,
     ) : ViewModel() {
         val watchLaterIds: StateFlow<Set<String>> =
             playlistRepository
@@ -319,6 +321,11 @@ class QuickActionsViewModel
 
                         is QuickActionUndo.PlaylistRemoval -> {
                             playlistRepository.restorePlaylistVideos(undo.entries)
+                            undo.entries
+                                .groupBy { it.playlistId }
+                                .forEach { (playlistId, entries) ->
+                                    syncManager.onPlaylistVideosAdded(playlistId, entries.map { it.videoId })
+                                }
                         }
 
                         is QuickActionUndo.Unlike -> {

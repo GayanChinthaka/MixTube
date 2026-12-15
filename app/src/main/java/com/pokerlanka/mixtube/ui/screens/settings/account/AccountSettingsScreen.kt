@@ -1,11 +1,23 @@
 package com.pokerlanka.mixtube.ui.screens.settings.account
 
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Subscriptions
-import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,21 +25,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
+import com.pokerlanka.mixtube.data.account.YouTubeSyncStatus
 import com.pokerlanka.mixtube.ui.components.settings.SettingsFootnote
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.nav
 import com.pokerlanka.mixtube.ui.components.settings.switch
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeConfirmDialog
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeAlertDialog
 import com.pokerlanka.mixtube.ui.screens.settings.index.AccountIndex
 
 /**
  * The YouTube account MixTube is signed in with: a card for who it is and how to sign in or out,
- * then Incognito, importing its library and sharing watch history.
+ * then Incognito, two-way library sync and sharing watch history.
  */
 @Composable
 internal fun AccountSettingsScreen(
@@ -37,14 +54,22 @@ internal fun AccountSettingsScreen(
     viewModel: AccountSettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val imports by viewModel.imports.collectAsStateWithLifecycle()
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    val lastFullSyncEpochSec by viewModel.lastFullSyncEpochSec.collectAsStateWithLifecycle()
+    val pendingCount by viewModel.pendingCount.collectAsStateWithLifecycle()
+    val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
     val advancedLoginRunning by viewModel.advancedLoginRunning.collectAsStateWithLifecycle()
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var removeSyncedDataOnSignOut by rememberSaveable { mutableStateOf(false) }
     var showAdvancedLogin by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
-    val importFailedText = stringResource(R.string.youtube_account_import_failed)
+    val syncFailedText = stringResource(R.string.youtube_account_sync_failed)
     val advancedLoginFailedText = stringResource(R.string.youtube_account_advanced_login_failed)
-    LaunchedEffect(viewModel) { viewModel.importFailures.collect { snackbar.showSnackbar(importFailedText) } }
+    LaunchedEffect(syncStatus) {
+        if (syncStatus is YouTubeSyncStatus.Error) {
+            snackbar.showSnackbar(syncFailedText)
+        }
+    }
     LaunchedEffect(viewModel) {
         viewModel.advancedLoginResults.collect { signedIn ->
             if (signedIn) showAdvancedLogin = false else snackbar.showSnackbar(advancedLoginFailedText)
@@ -66,7 +91,10 @@ internal fun AccountSettingsScreen(
             AccountSummaryCard(
                 account = signedIn,
                 onSignIn = onSignIn,
-                onSignOut = { confirmSignOut = true },
+                onSignOut = {
+                    removeSyncedDataOnSignOut = false
+                    confirmSignOut = true
+                },
                 onAdvancedLogin = { showAdvancedLogin = true },
             )
         }
@@ -79,31 +107,23 @@ internal fun AccountSettingsScreen(
         if (signedIn == null) return@SettingsPage
 
         group(key = "account.library", header = R.string.youtube_account_section_library) {
-            nav(
-                AccountIndex.importSubscriptions,
-                onClick = viewModel::importSubscriptions,
-                enabled = !imports.subscriptionsRunning,
-                showChevron = false,
-                icon = Icons.Outlined.Subscriptions,
-                valueText = {
-                    importStatus(
-                        running = imports.subscriptionsRunning,
-                        added = imports.subscriptionsAdded,
-                        plural = R.plurals.youtube_account_imported_subscriptions,
-                    )
-                },
+            switch(
+                AccountIndex.autoSync,
+                viewModel.autoSyncEnabled,
+                viewModel::setAutoSyncEnabled,
+                icon = Icons.Outlined.Sync,
             )
             nav(
-                AccountIndex.importLikes,
-                onClick = viewModel::importLikedVideos,
-                enabled = !imports.likesRunning,
+                AccountIndex.syncNow,
+                onClick = viewModel::syncNow,
+                enabled = !isSyncing,
                 showChevron = false,
-                icon = Icons.Outlined.ThumbUp,
+                icon = Icons.Outlined.Sync,
                 valueText = {
-                    importStatus(
-                        running = imports.likesRunning,
-                        added = imports.likesAdded,
-                        plural = R.plurals.youtube_account_imported_likes,
+                    syncStatusText(
+                        syncing = isSyncing,
+                        lastSyncEpochSec = lastFullSyncEpochSec,
+                        pendingCount = pendingCount,
                     )
                 },
             )
@@ -126,32 +146,101 @@ internal fun AccountSettingsScreen(
             running = advancedLoginRunning,
             onSignIn = viewModel::signInWithTokens,
             onDismiss = { showAdvancedLogin = false },
+            initialAccountName = signedIn?.name.orEmpty(),
+            initialAccountEmail = signedIn?.email.orEmpty(),
+            initialAccountChannelHandle = signedIn?.channelHandle.orEmpty(),
         )
     }
 
     if (confirmSignOut) {
-        MixTubeConfirmDialog(
-            title = stringResource(R.string.youtube_account_sign_out_title),
-            text = stringResource(R.string.youtube_account_sign_out_text),
-            confirmLabel = stringResource(R.string.youtube_account_sign_out),
+        SignOutConfirmDialog(
+            removeSyncedData = removeSyncedDataOnSignOut,
+            onRemoveSyncedDataChange = { removeSyncedDataOnSignOut = it },
             onConfirm = {
                 confirmSignOut = false
-                viewModel.signOut()
+                viewModel.signOut(clearSyncedData = removeSyncedDataOnSignOut)
             },
             onDismiss = { confirmSignOut = false },
         )
     }
 }
 
-/** While an import runs it says so; after one finished, how many it added; before, the summary. */
 @Composable
-private fun importStatus(
-    running: Boolean,
-    added: Int?,
-    plural: Int,
-): String? =
-    when {
-        running -> stringResource(R.string.youtube_account_importing)
-        added != null -> pluralStringResource(plural, added, added)
-        else -> null
+private fun SignOutConfirmDialog(
+    removeSyncedData: Boolean,
+    onRemoveSyncedDataChange: (Boolean) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    MixTubeAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.youtube_account_sign_out_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.youtube_account_sign_out_text))
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = removeSyncedData,
+                                role = Role.Checkbox,
+                                onValueChange = onRemoveSyncedDataChange,
+                            ).padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Checkbox(
+                        checked = removeSyncedData,
+                        onCheckedChange = null,
+                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.youtube_account_sign_out_remove_data),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.youtube_account_sign_out_remove_data_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.youtube_account_sign_out))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun syncStatusText(
+    syncing: Boolean,
+    lastSyncEpochSec: Long,
+    pendingCount: Int,
+): String? {
+    if (syncing) return stringResource(R.string.youtube_account_syncing)
+    if (pendingCount > 0) {
+        return pluralStringResource(R.plurals.youtube_account_sync_pending, pendingCount, pendingCount)
     }
+    if (lastSyncEpochSec <= 0L) return null
+    val nowMs = System.currentTimeMillis()
+    val lastMs = lastSyncEpochSec * 1_000L
+    if (nowMs - lastMs < DateUtils.MINUTE_IN_MILLIS) {
+        return stringResource(R.string.youtube_account_sync_just_now)
+    }
+    val relative =
+        DateUtils
+            .getRelativeTimeSpanString(lastMs, nowMs, DateUtils.MINUTE_IN_MILLIS)
+            .toString()
+    return stringResource(R.string.youtube_account_sync_last, relative)
+}

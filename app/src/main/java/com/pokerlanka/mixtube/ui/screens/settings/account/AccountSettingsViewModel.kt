@@ -6,7 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.data.account.YouTubeAccount
 import com.pokerlanka.mixtube.data.account.YouTubeAccountSession
 import com.pokerlanka.mixtube.data.account.YouTubeAccountStore
-import com.pokerlanka.mixtube.data.account.YouTubeLibraryImport
+import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
+import com.pokerlanka.mixtube.data.account.YouTubeSyncStatus
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.player.IncognitoModeManager
 import com.pokerlanka.mixtube.ui.screens.settings.SettingsViewModel
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -35,15 +35,6 @@ internal sealed interface AccountPageState {
     ) : AccountPageState
 }
 
-/** Where each import stands. A count is the result of the last run; null before one finished. */
-@Immutable
-internal data class AccountImports(
-    val subscriptionsRunning: Boolean = false,
-    val likesRunning: Boolean = false,
-    val subscriptionsAdded: Int? = null,
-    val likesAdded: Int? = null,
-)
-
 @HiltViewModel
 class AccountSettingsViewModel
     @Inject
@@ -52,7 +43,7 @@ class AccountSettingsViewModel
         playerPreferences: PlayerPreferences,
         private val session: YouTubeAccountSession,
         private val store: YouTubeAccountStore,
-        private val libraryImport: YouTubeLibraryImport,
+        private val syncManager: YouTubeAccountSyncManager,
     ) : SettingsViewModel() {
         internal val state: StateFlow<AccountPageState> =
             session.account
@@ -63,13 +54,15 @@ class AccountSettingsViewModel
 
         val incognito: StateFlow<Boolean> = playerPreferences.incognitoModeActive.asState(false)
 
-        private val importState = MutableStateFlow(AccountImports())
-        internal val imports: StateFlow<AccountImports> = importState.asStateFlow()
+        val autoSyncEnabled: StateFlow<Boolean> = syncManager.autoSyncEnabled
 
-        private val importFailureEvents = Channel<Unit>(Channel.CONFLATED)
+        val isSyncing: StateFlow<Boolean> = syncManager.isSyncing
 
-        /** An import that failed, for the page to say so once. */
-        internal val importFailures: Flow<Unit> = importFailureEvents.receiveAsFlow()
+        val lastFullSyncEpochSec: StateFlow<Long> = syncManager.lastFullSyncEpochSec
+
+        val pendingCount: StateFlow<Int> = syncManager.pendingCount
+
+        val syncStatus: StateFlow<YouTubeSyncStatus> = syncManager.syncStatus
 
         private val advancedLoginChecking = MutableStateFlow(false)
 
@@ -86,44 +79,23 @@ class AccountSettingsViewModel
             if (!advancedLoginChecking.compareAndSet(expect = false, update = true)) return
             viewModelScope.launch {
                 val result = session.signIn(tokens.cookie, tokens.visitorData, tokens.dataSyncId)
-                if (result.isSuccess) importState.value = AccountImports()
                 advancedLoginChecking.value = false
                 advancedLoginEvents.trySend(result.isSuccess)
             }
         }
 
-        fun importSubscriptions() {
-            if (importState.value.subscriptionsRunning) return
-            importState.update { it.copy(subscriptionsRunning = true) }
-            viewModelScope.launch {
-                val result = libraryImport.importSubscriptions()
-                importState.update {
-                    it.copy(
-                        subscriptionsRunning = false,
-                        subscriptionsAdded = result.getOrNull() ?: it.subscriptionsAdded,
-                    )
-                }
-                if (result.isFailure) importFailureEvents.trySend(Unit)
-            }
-        }
+        fun setAutoSyncEnabled(enabled: Boolean) = write { syncManager.setAutoSyncEnabled(enabled) }
 
-        fun importLikedVideos() {
-            if (importState.value.likesRunning) return
-            importState.update { it.copy(likesRunning = true) }
-            viewModelScope.launch {
-                val result = libraryImport.importLikedVideos()
-                importState.update { it.copy(likesRunning = false, likesAdded = result.getOrNull() ?: it.likesAdded) }
-                if (result.isFailure) importFailureEvents.trySend(Unit)
-            }
+        fun syncNow() {
+            syncManager.performFullSync()
         }
 
         fun setSendWatchHistory(enabled: Boolean) = write { store.setSendWatchHistory(enabled) }
 
         fun setIncognito(enabled: Boolean) = write { IncognitoModeManager.setEnabled(context, enabled) }
 
-        fun signOut() =
+        fun signOut(clearSyncedData: Boolean = false) =
             write {
-                session.signOut()
-                importState.value = AccountImports()
+                syncManager.logout(clearSyncedData = clearSyncedData)
             }
     }

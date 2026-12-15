@@ -76,6 +76,7 @@ class QuickActionsMessagesTest {
             playerManager = { mockk(relaxed = true) },
             autoDownload = autoDownload,
             aiReporter = mockk(relaxed = true),
+            syncManager = mockk(relaxed = true),
         )
 
     private fun kotlinx.coroutines.test.TestScope.messagesOf(viewModel: QuickActionsViewModel): List<QuickActionMessage> {
