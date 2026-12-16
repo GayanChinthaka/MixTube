@@ -6,7 +6,6 @@ import com.pokerlanka.mixtube.sync2.crypto.ProtocolError
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolException
 import com.pokerlanka.mixtube.sync2.crypto.groupId
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.applyEntry
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.canonicalEntry
@@ -28,29 +27,24 @@ import kotlin.random.Random
 /** Roster entries as a store or a LAN peer hands them over (spec/protocol.md, Roster). */
 class RosterFuzzTest {
     private val device = newMember()
-    private val recovery = newMember()
-    private val group = groupId(device.sigPublic to device.kemPublic, recovery.sigPublic to recovery.kemPublic)
+    private val group = groupId(device.sigPublic, device.kemPublic)
     private val joiner = newMember()
     private val genesis =
         buildEntry(
             group,
             null,
             draft(Op.GENESIS, device).copy(
-                add =
-                    listOf(
-                        memberSubject(device.sigPublic, device.kemPublic, Role.DEVICE),
-                        memberSubject(recovery.sigPublic, recovery.kemPublic, Role.RECOVERY),
-                    ),
-                epoch = epochDraft(ByteArray(32) { 1 }, group, 0, listOf(device, recovery).map { SyncBytes.toHex(it.did) }),
+                add = listOf(memberSubject(device.sigPublic, device.kemPublic)),
+                epoch = epochDraft(ByteArray(32) { 1 }, group, 0, listOf(SyncBytes.toHex(device.did))),
             ),
-            listOf(device, recovery),
+            listOf(device),
         )
     private val state = applyEntry(null, genesis)
     private val add =
         buildEntry(
             group,
             state,
-            draft(Op.ADD, device).copy(add = listOf(memberSubject(joiner.sigPublic, joiner.kemPublic, Role.DEVICE))),
+            draft(Op.ADD, device).copy(add = listOf(memberSubject(joiner.sigPublic, joiner.kemPublic))),
             listOf(device, joiner),
         )
     private val addJson = entryJson(add).jsonObject

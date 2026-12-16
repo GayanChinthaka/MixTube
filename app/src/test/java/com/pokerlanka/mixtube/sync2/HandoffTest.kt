@@ -279,7 +279,6 @@ class HandoffTest {
         val mac = "bb".repeat(16)
         devices.heard(LiveReceived(mac, 1, playing.copy(state = LiveMessage.PAUSED)), at = 1_000)
         devices.lanPeers { it + mac }
-        devices.serverPeers(emptySet())
         assertTrue("quiet, but its LAN address answered", devices.isOnline(mac, at = 600_000))
         assertEquals(mac, devices.controlled(mac, at = 600_000)?.did)
 

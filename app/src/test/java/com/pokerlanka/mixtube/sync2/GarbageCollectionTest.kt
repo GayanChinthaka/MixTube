@@ -23,7 +23,6 @@ import com.pokerlanka.mixtube.sync2.engine.parseAck
 import com.pokerlanka.mixtube.sync2.engine.writeSnapshot
 import com.pokerlanka.mixtube.sync2.store.ChangeList
 import com.pokerlanka.mixtube.sync2.store.MAX_SEQ
-import com.pokerlanka.mixtube.sync2.store.StoreException
 import com.pokerlanka.mixtube.sync2.store.StorePaths
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -159,15 +158,13 @@ class GarbageCollectionTest {
             )
         }
 
-    /** The group's store, recording each delete it is asked for, or refusing them all as rate limited. */
+    /** The group's store, recording each delete it is asked for. */
     private class Watched(
         private val inner: MemoryStore,
-        private val refuse: Boolean = false,
     ) : ChangeList by inner {
         val deleted = ArrayList<String>()
 
         override suspend fun deleteObject(path: String) {
-            if (refuse) throw StoreException.Refused(429, "rate_limited")
             deleted += path
             inner.deleteObject(path)
         }
@@ -198,17 +195,6 @@ class GarbageCollectionTest {
             val store = Watched(g.store)
             Session.open(dbA, store, g.a).collectGarbage(setOf(LINK))
             assertEquals(emptyList<String>(), store.deleted)
-        }
-
-    @Test
-    fun a_rate_limited_collection_stops_and_finishes_on_a_later_sync() =
-        runTest {
-            val (g, dbA, first) = collectable()
-            Session.open(dbA, Watched(g.store, refuse = true), g.a).collectGarbage(setOf(LINK))
-            assertTrue(first in g.store.objects)
-
-            Session.open(dbA, g.store, g.a).collectGarbage(setOf(LINK))
-            assertFalse(first in g.store.objects)
         }
 
     /** Acks and manifests come from other devices: a collection visits only the objects this device holds. */

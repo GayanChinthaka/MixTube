@@ -11,8 +11,6 @@ import androidx.lifecycle.lifecycleScope
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.notification.NotificationHelper
 import com.pokerlanka.mixtube.player.GlobalPlayerState
-import com.pokerlanka.mixtube.ui.components.settings.SettingsDestination
-import com.pokerlanka.mixtube.ui.components.settings.SettingsTarget
 import com.pokerlanka.mixtube.ui.screens.update.UPDATE_ROUTE
 import kotlinx.coroutines.launch
 
@@ -29,11 +27,6 @@ internal class IncomingIntents(
         intent: Intent,
         isRestoringState: Boolean,
     ) {
-        if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_LINKED, false)) {
-            intent.removeExtra(NotificationHelper.EXTRA_OPEN_LINKED)
-            links.openRoute("settings?target=${SettingsTarget(SettingsDestination.SYNC).encode()}")
-            return
-        }
         if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_UPDATE, false)) {
             intent.removeExtra(NotificationHelper.EXTRA_OPEN_UPDATE)
             links.openRoute(UPDATE_ROUTE)

@@ -15,22 +15,14 @@ internal fun <T> canonical(
     value: T,
 ): String = SyncSerialization.canonicalJson(pairingJson.encodeToJsonElement(serializer, value))
 
-@Serializable
-data class StoreLocation(
-    val k: String,
-    val u: String? = null,
-)
-
-/** What the QR code carries: no long-term secret, only a one-time token and an ephemeral key. */
+/** What the QR code carries: no long-term secret, only a one-time token, a commitment to an ephemeral key, and where to reach the device. */
 @Serializable
 data class QrCode(
     val v: Int,
     val t: String,
     val c: String,
-    val r: String,
     val d: String,
-    val s: StoreLocation? = null,
-    val l: List<LanEndpoint>? = null,
+    val l: List<LanEndpoint>,
 )
 
 @Serializable
@@ -41,24 +33,21 @@ data class DeviceMeta(
 )
 
 @Serializable
-data class WelcomeStore(
-    val k: String,
-    val u: String? = null,
-    val i: String? = null,
-    /** A WebDAV store's user name and password, which travel only inside the pairing boxes. */
-    val n: String? = null,
-    val w: String? = null,
-)
-
-@Serializable
 internal sealed interface Message {
+    /** The first message each side sends once the channel is sealed: the group it is in, if any, which decides who joins whom. */
+    @Serializable
+    @SerialName("hello")
+    data class Hello(
+        val group: String? = null,
+    ) : Message
+
     @Serializable
     @SerialName("join")
     data class Join(
         val sig: String,
         val kem: String,
         val meta: DeviceMeta,
-        /** Over the LAN, the port this device's LAN service listens on (spec/protocol.md, Messages). */
+        /** The port this device's LAN service listens on (spec/protocol.md, Messages). */
         val p: Int? = null,
     ) : Message
 
@@ -74,6 +63,7 @@ internal sealed interface Message {
         val sig: String,
     ) : Message
 
+    /** The roster up to [head], and the new device's wrap of the current epoch. */
     @Serializable
     @SerialName("welcome")
     data class Welcome(
@@ -81,10 +71,8 @@ internal sealed interface Message {
         val head: String,
         val seq: Long,
         val link: String,
-        val store: WelcomeStore,
-        /** A LAN group has no store to read: the roster up to [head], and the new device's wrap of the current epoch. */
-        val entries: List<Entry>? = null,
-        val wrap: String? = null,
+        val entries: List<Entry>,
+        val wrap: String,
         val p: Int? = null,
     ) : Message
 

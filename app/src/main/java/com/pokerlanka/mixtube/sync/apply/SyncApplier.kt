@@ -16,7 +16,6 @@ import com.pokerlanka.mixtube.sync.merge.SettingsMerger
 import com.pokerlanka.mixtube.sync.merge.SubscribedChannelsMerger
 import com.pokerlanka.mixtube.sync.merge.SubscriptionsMerger
 import com.pokerlanka.mixtube.sync.merge.WatchHistoryMerger
-import com.pokerlanka.mixtube.sync.protocol.ApplyStats
 import com.pokerlanka.mixtube.sync.protocol.CollectionWire
 import com.pokerlanka.mixtube.sync.protocol.SyncCollection
 import com.pokerlanka.mixtube.sync.protocol.SyncSerialization
@@ -62,9 +61,6 @@ class SyncApplier
         private val masterBackup: MasterBackup,
     ) {
         // --- sender ---
-
-        /** The language this device's topic keys are stemmed for, announced with the brain's capability. */
-        suspend fun neuroKeyLanguage(): String = brains.keyLanguage()
 
         suspend fun exportPayload(
             collections: List<String>,

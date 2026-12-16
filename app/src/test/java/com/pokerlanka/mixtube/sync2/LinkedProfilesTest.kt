@@ -4,8 +4,6 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pokerlanka.mixtube.sync.identity.DeviceIdentity
-import com.pokerlanka.mixtube.sync.protocol.CollectionWire
-import com.pokerlanka.mixtube.sync.protocol.SyncCollection
 import com.pokerlanka.mixtube.sync2.changes.PROFILES
 import com.pokerlanka.mixtube.sync2.changes.batchContent
 import com.pokerlanka.mixtube.sync2.changes.parseBatch
@@ -39,9 +37,6 @@ class LinkedProfilesTest {
             DeviceIdentity(ApplicationProvider.getApplicationContext()),
             KeptBatches(createTempDirectory("kept").toFile(), db.profiles()),
         )
-
-    private fun watched(id: String) =
-        mapOf(SyncCollection.WATCH_HISTORY to CollectionWire(listOf("""{"title":"t","videoId":"$id"}"""), 1, ""))
 
     private fun names(vararg lines: String) = listOf(parseBatch(batchContent(PROFILES, "", null, lines.toList())))
 
@@ -79,41 +74,14 @@ class LinkedProfilesTest {
         }
 
     @Test
-    fun a_restored_device_starts_its_own_link_when_nothing_was_synced() =
+    fun a_device_with_no_link_starts_its_own() =
         runTest {
             val g = LinkedGroup(this).apply { create() }
-            val (device, db) = restoredDevice(g)
-            val row = profiles(db).links(Session.open(db, g.store, device))?.single()
-            assertEquals(LOCAL_PROFILE, row?.profile)
-            assertTrue(row?.caughtUp == true)
-            assertNotEquals(LINK, row?.link)
-        }
-
-    @Test
-    fun a_restored_device_links_to_the_one_link_synced() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            Session.open(g.deviceDb(), g.store, g.a).push(watched("aaaaaaaaaaa"), LINK)
-            val (device, db) = restoredDevice(g)
-            assertEquals(
-                listOf(ProfileLinkRow(LOCAL_PROFILE, LINK, caughtUp = true)),
-                profiles(db).links(Session.open(db, g.store, device)),
-            )
-        }
-
-    @Test
-    fun a_restored_device_reads_the_lowest_of_several_links_from_its_snapshot() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            Session.open(g.deviceDb(), g.store, g.a).apply {
-                push(watched("aaaaaaaaaaa"), LINK)
-                push(watched("bbbbbbbbbbb"), other)
-            }
-            val (device, db) = restoredDevice(g)
-            assertEquals(
-                listOf(ProfileLinkRow(LOCAL_PROFILE, minOf(LINK, other), caughtUp = false)),
-                profiles(db).links(Session.open(db, g.store, device)),
-            )
+            val db = g.deviceDb()
+            val row = profiles(db).links(Session.open(db, g.store, g.b)).single()
+            assertEquals(LOCAL_PROFILE, row.profile)
+            assertTrue(row.caughtUp)
+            assertNotEquals(LINK, row.link)
         }
 
     @Test

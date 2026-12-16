@@ -1,6 +1,6 @@
 package com.pokerlanka.mixtube.sync2.crypto
 
-/** A member's key pairs: this device's own, or the recovery key while it is in use. */
+/** A device's key pairs for its current membership. */
 class MemberSecrets(
     val sigSeed: ByteArray,
     val kemSecret: ByteArray,
@@ -15,11 +15,11 @@ class MemberSecrets(
     }
 }
 
-/** The id of a group commits to the keys of its genesis (spec/crypto.md, Group id). */
+/** The id of a group commits to the keys of the device that started it (spec/crypto.md, Group id). */
 fun groupId(
-    device: Pair<ByteArray, ByteArray>,
-    recovery: Pair<ByteArray, ByteArray>,
-): ByteArray = labeledId("group", device.first + device.second + recovery.first + recovery.second, 16)
+    sigPublic: ByteArray,
+    kemPublic: ByteArray,
+): ByteArray = labeledId("group", sigPublic + kemPublic, 16)
 
 fun memberId(
     sigPublic: ByteArray,

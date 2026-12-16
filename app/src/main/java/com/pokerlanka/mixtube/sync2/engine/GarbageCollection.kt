@@ -7,8 +7,6 @@ import com.pokerlanka.mixtube.sync2.data.AckRow
 import com.pokerlanka.mixtube.sync2.data.CollectedRow
 import com.pokerlanka.mixtube.sync2.data.LinkRow
 import com.pokerlanka.mixtube.sync2.data.ManifestRow
-import com.pokerlanka.mixtube.sync2.roster.Role
-import com.pokerlanka.mixtube.sync2.store.StoreException
 import com.pokerlanka.mixtube.sync2.store.StorePaths
 import com.pokerlanka.mixtube.sync2.store.checkSeq
 import kotlinx.serialization.Serializable
@@ -107,12 +105,11 @@ class Facts(
  */
 suspend fun Session.collectGarbage(linked: Set<String?>) {
     val dao = db.collection()
-    val current = state.members.filterValues { it.role == Role.DEVICE }.keys
+    val current = state.members.keys
     val collectable =
         entries
-            .flatMap {
-                it.add.orEmpty()
-            }.filter { it.role == Role.DEVICE && (it.did == me || it.did !in current) }
+            .flatMap { it.add.orEmpty() }
+            .filter { it.did == me || it.did !in current }
             .map { it.did }
             .toSet()
     val manifests = dao.manifests().map { Logged(it.did, it.seq, parseManifest(it.manifest.toByteArray())) }
@@ -135,39 +132,34 @@ suspend fun Session.collectGarbage(linked: Set<String?>) {
         ).plan()
     val held = heldPaths()
     var budget = BUDGET
-    try {
-        for (old in plan.manifests) {
-            // Only what this device holds: another device may have deleted the rest already.
-            val paths = old.manifest.parts.map { StorePaths.blob(old.did, it.blob) } + StorePaths.log(old.did, old.seq)
-            val present = paths.filter { it in held }
-            if (budget < present.size) continue
-            present.forEach { store.deleteObject(it) }
-            dao.deleteManifest(old.did, old.seq)
-            budget -= present.size
-        }
-        for ((did, range) in plan.logs) {
-            val kept = manifests.filter { it.did == did }.map { it.seq }.toSet()
-            // The range comes from other devices' acks and manifests: visit only what this device holds in it.
-            val doomed =
-                held
-                    .mapNotNull(StorePaths::parseLog)
-                    .filter { (of, seq) ->
-                        of == did && seq in range && seq !in kept
-                    }.map { it.second }
-            var done = range.last
-            for (seq in doomed.sorted()) {
-                if (budget == 0) {
-                    done = seq - 1
-                    break
-                }
-                store.deleteObject(StorePaths.log(did, seq))
-                budget--
+    for (old in plan.manifests) {
+        // Only what this device holds: another device may have deleted the rest already.
+        val paths = old.manifest.parts.map { StorePaths.blob(old.did, it.blob) } + StorePaths.log(old.did, old.seq)
+        val present = paths.filter { it in held }
+        if (budget < present.size) continue
+        present.forEach { store.deleteObject(it) }
+        dao.deleteManifest(old.did, old.seq)
+        budget -= present.size
+    }
+    for ((did, range) in plan.logs) {
+        val kept = manifests.filter { it.did == did }.map { it.seq }.toSet()
+        // The range comes from other devices' acks and manifests: visit only what this device holds in it.
+        val doomed =
+            held
+                .mapNotNull(StorePaths::parseLog)
+                .filter { (of, seq) ->
+                    of == did && seq in range && seq !in kept
+                }.map { it.second }
+        var done = range.last
+        for (seq in doomed.sorted()) {
+            if (budget == 0) {
+                done = seq - 1
+                break
             }
-            dao.setCollected(CollectedRow(did, done))
+            store.deleteObject(StorePaths.log(did, seq))
+            budget--
         }
-    } catch (e: StoreException.Refused) {
-        // The server is rate limiting this device: stop, so syncs and pairing get their share; the rest goes next time.
-        if (!e.rateLimited) throw e
+        dao.setCollected(CollectedRow(did, done))
     }
 }
 

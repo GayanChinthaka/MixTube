@@ -17,7 +17,6 @@ import com.pokerlanka.mixtube.sync2.engine.isDue
 import com.pokerlanka.mixtube.sync2.engine.parseManifest
 import com.pokerlanka.mixtube.sync2.engine.writeSnapshot
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.memberSubject
 import com.pokerlanka.mixtube.sync2.store.MAX_SEQ
@@ -127,7 +126,7 @@ class SnapshotsTest {
                 buildEntry(
                     g.group,
                     state,
-                    draft(Op.ADD, g.a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic, Role.DEVICE))),
+                    draft(Op.ADD, g.a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic))),
                     listOf(g.a, c),
                 )
             g.store.appendRoster(state.head, add, wraps(g.group, 0, g.epochKey, listOf(c)), null)

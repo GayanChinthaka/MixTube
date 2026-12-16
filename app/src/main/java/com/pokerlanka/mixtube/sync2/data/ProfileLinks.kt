@@ -8,8 +8,6 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import androidx.room.migration.AutoMigrationSpec
-import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * The link this device's data syncs under (spec/protocol.md, Profiles), as [LOCAL_PROFILE]. A link
@@ -57,16 +55,6 @@ data class LinkReadRow(
 
 /** The id this device's data syncs under in profile_links. */
 const val LOCAL_PROFILE = ""
-
-/** The one link a group had, and what was sent under it, now belong to this device's link. */
-class SentPerLink : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE sent SET link = COALESCE((SELECT link FROM group_record WHERE id = 1), '')")
-        db.execSQL(
-            "INSERT INTO profile_links (profile, link, caughtUp) SELECT '$LOCAL_PROFILE', link, 1 FROM group_record WHERE id = 1 AND link != ''",
-        )
-    }
-}
 
 @Dao
 interface LinkedProfileDao {

@@ -20,7 +20,6 @@ internal enum class SyncTrigger {
     HOURLY,
     LAN_SEARCH,
     LAN_MEETING,
-    SERVER_CHANGE,
 }
 
 /** Only Sync now and the syncs a user's own change needs run while this device doesn't sync automatically. */

@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.ButtonDefaults
@@ -23,35 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.sync2.data.LAN_STORE
-import com.pokerlanka.mixtube.sync2.data.WEBDAV_STORE
 import com.pokerlanka.mixtube.ui.screens.sync.SyncCard
 
 private val CardPadding = 16.dp
 private val TileSize = 40.dp
 private val TileIconSize = 22.dp
-
-/** Where a group keeps its data. */
-internal enum class LinkedStore { SERVER, WEBDAV, LAN }
-
-internal fun linkedStore(storeUrl: String?): LinkedStore =
-    when {
-        storeUrl == LAN_STORE -> LinkedStore.LAN
-        storeUrl?.startsWith(WEBDAV_STORE) == true -> LinkedStore.WEBDAV
-        else -> LinkedStore.SERVER
-    }
-
-internal fun LinkedStore.icon(): ImageVector =
-    when (this) {
-        LinkedStore.SERVER -> Icons.Outlined.Dns
-        LinkedStore.WEBDAV -> Icons.Outlined.Cloud
-        LinkedStore.LAN -> Icons.Outlined.Wifi
-    }
 
 /** Where the group syncs, when this device last did, and the page's one button: Sync now. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -60,7 +38,6 @@ internal fun LinkedStatusCard(
     state: LinkedUiState,
     onSyncNow: () -> Unit,
 ) {
-    val store = linkedStore(state.storeUrl)
     val status =
         when {
             state.syncing -> stringResource(R.string.linked_syncing)
@@ -80,19 +57,12 @@ internal fun LinkedStatusCard(
                 modifier = Modifier.size(TileSize),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(store.icon(), contentDescription = null, modifier = Modifier.size(TileIconSize))
+                    Icon(Icons.Outlined.Wifi, contentDescription = null, modifier = Modifier.size(TileIconSize))
                 }
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    text =
-                        stringResource(
-                            when (store) {
-                                LinkedStore.SERVER -> R.string.linked_store_server
-                                LinkedStore.WEBDAV -> R.string.linked_store_webdav
-                                LinkedStore.LAN -> R.string.linked_store_lan
-                            },
-                        ),
+                    text = stringResource(R.string.linked_syncs_on_wifi),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

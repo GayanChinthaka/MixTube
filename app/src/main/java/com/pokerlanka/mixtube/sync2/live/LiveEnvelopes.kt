@@ -6,14 +6,15 @@ import com.pokerlanka.mixtube.sync2.crypto.decodePayload
 import com.pokerlanka.mixtube.sync2.crypto.encodePayload
 import com.pokerlanka.mixtube.sync2.crypto.purposeKey
 import com.pokerlanka.mixtube.sync2.engine.Session
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.store.Header
-import com.pokerlanka.mixtube.sync2.store.MAX_LIVE_MESSAGE
 import com.pokerlanka.mixtube.sync2.store.ObjectType
 import com.pokerlanka.mixtube.sync2.store.ZERO_HASH
 import com.pokerlanka.mixtube.sync2.store.parseObject
 import com.pokerlanka.mixtube.sync2.store.sealObject
 import kotlinx.coroutines.CancellationException
+
+/** The most a live message may hold (spec/store.md, Untrusted input). */
+internal const val MAX_LIVE_MESSAGE = 64L * 1024
 
 /** A live message another member sent, with its live counter. */
 class LiveReceived(
@@ -29,7 +30,7 @@ internal fun Session.sealLive(
 ): ByteArray {
     val epoch = state.epoch
     val header = Header(ObjectType.LIVE, group, epoch, device.did, seq, ZERO_HASH)
-    val key = purposeKey(sealingKey(), group, epoch, Purpose.LIVE)
+    val key = purposeKey(currentKey(), group, epoch, Purpose.LIVE)
     return sealObject(header, key, encodePayload(LiveMessage.encode(message)), device.sigSeed)
 }
 
@@ -40,7 +41,7 @@ internal suspend fun Session.openLive(bytes: ByteArray): LiveReceived? =
         val parsed = parseObject(bytes, group)
         val header = parsed.header
         val sender = SyncBytes.toHex(header.sender)
-        val member = state.members[sender]?.takeIf { it.role == Role.DEVICE }
+        val member = state.members[sender]
         if (header.type != ObjectType.LIVE || !header.prev.contentEquals(ZERO_HASH) || sender == me || member == null) {
             null
         } else {

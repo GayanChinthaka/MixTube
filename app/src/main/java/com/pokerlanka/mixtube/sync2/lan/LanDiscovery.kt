@@ -8,14 +8,18 @@ import android.os.Build
 import com.pokerlanka.mixtube.sync.crypto.SyncBytes
 import kotlinx.coroutines.CompletableDeferred
 
-private const val SERVICE_TYPE = "_flow._tcp"
+private const val MEMBER_SERVICE = "_flow._tcp"
+
+/** What a device showing a pairing code advertises, for a device that types the code to find it. */
+const val PAIRING_SERVICE = "_flowpair._tcp"
 
 /**
- * mDNS on Android (spec/live.md, Discovery): advertises `_flow._tcp` with `v=2` and this hour's tag, and
+ * mDNS on Android (spec/live.md, Discovery): advertises [serviceType], for members with `v=2` and this hour's tag, and
  * finds the other services. Only the tag tells members apart; the instance name is random per start.
  */
 class LanDiscovery(
     context: Context,
+    private val serviceType: String = MEMBER_SERVICE,
 ) {
     private val nsd = context.getSystemService(NsdManager::class.java)
 
@@ -39,15 +43,17 @@ class LanDiscovery(
     fun advertise(
         name: String,
         port: Int,
-        tag: ByteArray,
+        tag: ByteArray?,
     ) {
         val info =
             NsdServiceInfo().apply {
                 serviceName = name
-                serviceType = SERVICE_TYPE
+                serviceType = this@LanDiscovery.serviceType
                 setPort(port)
-                setAttribute("v", "2")
-                setAttribute("t", SyncBytes.toHex(tag))
+                if (tag != null) {
+                    setAttribute("v", "2")
+                    setAttribute("t", SyncBytes.toHex(tag))
+                }
             }
         val listener =
             object : NsdManager.RegistrationListener {
@@ -71,7 +77,7 @@ class LanDiscovery(
         registration = listener
     }
 
-    /** Reports each MixTube service that answers, other than this device's [own] names: its address, port and tag. */
+    /** Reports each service of [serviceType] that answers, other than this device's [own] names: its address, port and tag. */
     fun discover(
         own: Set<String>,
         onFound: (host: String, port: Int, tag: String?) -> Unit,
@@ -117,7 +123,7 @@ class LanDiscovery(
                     error: Int,
                 ) = Unit
             }
-        nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        nsd.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
         discovery = listener
     }
 

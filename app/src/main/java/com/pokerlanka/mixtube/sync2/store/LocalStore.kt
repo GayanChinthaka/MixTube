@@ -4,7 +4,6 @@ import com.pokerlanka.mixtube.sync2.data.HeldDao
 import com.pokerlanka.mixtube.sync2.data.HeldRow
 import com.pokerlanka.mixtube.sync2.roster.Entry
 import com.pokerlanka.mixtube.sync2.roster.ForkResolution
-import com.pokerlanka.mixtube.sync2.roster.ValidEntries
 import com.pokerlanka.mixtube.sync2.roster.canonicalEntry
 import com.pokerlanka.mixtube.sync2.roster.entryHash
 import com.pokerlanka.mixtube.sync2.roster.parseEntry
@@ -19,7 +18,7 @@ private const val PAGE = 500
 /**
  * What this device holds of its group, in the store layout (spec/store.md): every roster entry it has
  * seen, fork candidates included, the wraps and chain boxes, and the log objects and blobs. Sessions
- * read it; the server, if any, and LAN peers fill it.
+ * read it; LAN peers fill it.
  */
 class LocalStore(
     private val root: File,
@@ -29,7 +28,7 @@ class LocalStore(
 
     private fun read(path: String): ByteArray? = file(path).takeIf { it.isFile }?.readBytes()
 
-    /** Writes a file once; an existing one is kept, as no store overwrites. */
+    /** Writes a file once; an existing one is kept, as nothing held is overwritten. */
     private fun write(
         path: String,
         bytes: ByteArray,
@@ -58,14 +57,6 @@ class LocalStore(
     suspend fun resolved(): ForkResolution {
         val genesis = held.genesis()?.let { parseEntry(Json.parseToJsonElement(it)) }
         return resolveForks(genesis?.group, entries(), held.rosterPins().toSet(), genesis?.let(::entryHash))
-    }
-
-    /** What decides whether a new entry counts, given what this device holds. */
-    internal suspend fun validEntries(): ValidEntries {
-        val genesis = held.genesis()?.let { parseEntry(Json.parseToJsonElement(it)) }
-        val valid = ValidEntries(genesis?.group, genesis?.let(::entryHash))
-        entries().forEach(valid::admit)
-        return valid
     }
 
     suspend fun addEntries(entries: List<Entry>) =
@@ -106,10 +97,6 @@ class LocalStore(
     override suspend fun rosterAfter(after: Long): List<Entry> = resolved().chain.filter { it.seq > after }
 
     override suspend fun rosterView(): List<Entry> = entries()
-
-    override val linear: Boolean get() = false
-
-    override val heldHere: Boolean get() = true
 
     override suspend fun appendRoster(
         head: String,
@@ -157,14 +144,6 @@ class LocalStore(
     suspend fun clear() {
         withContext(Dispatchers.IO) { root.deleteRecursively() }
     }
-
-    /** The highest log `seq` held of each sender. */
-    suspend fun logTips(): Map<String, Long> =
-        held
-            .paths()
-            .mapNotNull(StorePaths::parseLog)
-            .groupBy({ it.first }, { it.second })
-            .mapValues { (_, seqs) -> seqs.max() }
 
     /** What a LAN peer asked for with [vv]: the log objects held above it, and the blobs held. */
     suspend fun list(vv: Map<String, Long>): Pair<List<String>, List<String>> {

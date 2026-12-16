@@ -11,7 +11,6 @@ import com.pokerlanka.mixtube.sync2.data.RosterRow
 import com.pokerlanka.mixtube.sync2.device.DeviceKeys
 import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.linking.deviceNames
-import com.pokerlanka.mixtube.sync2.store.GroupStore
 import com.pokerlanka.mixtube.sync2.store.LocalStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -29,7 +28,7 @@ import javax.inject.Singleton
 
 private const val TAG = "LiveChannel"
 
-/** Something a live envelope goes out on: the server's live socket, or a LAN session. */
+/** Something a live envelope goes out on: a LAN session. */
 interface LiveTransport {
     suspend fun send(envelope: ByteArray)
 }
@@ -53,7 +52,7 @@ class LiveChannel
         private val sealed = MutableSharedFlow<ByteArray>(extraBufferCapacity = 16)
         private var cached: Pair<Pair<GroupRecord, List<RosterRow>>, Session>? = null
 
-        /** Whether any device can be reached now, through the server or the LAN. */
+        /** Whether any device can be reached now on the LAN. */
         val connected: StateFlow<Set<LiveTransport>> = transports.asStateFlow()
 
         /** What other current devices send, in the order it arrives. */
@@ -69,10 +68,10 @@ class LiveChannel
             return { transports.update { it - transport } }
         }
 
-        /** Sends [message] to every reachable device; returns its counter, or null when this device isn't linked or a restore is unfinished. */
+        /** Sends [message] to every reachable device; returns its counter, or null when this device isn't linked. */
         suspend fun send(message: LiveMessage): Long? =
             lock.withLock {
-                val session = session()?.takeUnless { it.removalPending } ?: return null
+                val session = session() ?: return null
                 val seq = (db.live().counter(session.me) ?: 0) + 1
                 // Saved before it leaves, so a crash can't make a counter repeat.
                 db.live().setCounter(LiveCounterRow(session.me, seq))
@@ -109,7 +108,7 @@ class LiveChannel
             val current = (db.groups().group() ?: return null) to db.groups().roster()
             cached?.takeIf { it.first == current }?.let { return it.second }
             return try {
-                Session.open(db, GroupStore(local, null), keys.load()).also { cached = current to it }
+                Session.open(db, local, keys.load()).also { cached = current to it }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

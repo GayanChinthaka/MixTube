@@ -13,7 +13,6 @@ import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
 import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.epochDraft
 import com.pokerlanka.mixtube.sync2.roster.memberSubject
@@ -170,7 +169,7 @@ class SessionTest {
             val dbB = g.deviceDb()
 
             val nextKey = SyncCrypto.randomBytes(32)
-            val remaining = listOf(g.a, g.recovery)
+            val remaining = listOf(g.a)
             var state = g.store.head()
             val remove =
                 draft(Op.REMOVE, g.a).copy(
@@ -208,7 +207,7 @@ class SessionTest {
             buildEntry(
                 group,
                 state,
-                draft(Op.ADD, a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic, Role.DEVICE))),
+                draft(Op.ADD, a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic))),
                 listOf(a, c),
             )
         assertEquals(Appended.Done, store.appendRoster(state.head, add, wraps(group, epoch, key, listOf(c)), null))

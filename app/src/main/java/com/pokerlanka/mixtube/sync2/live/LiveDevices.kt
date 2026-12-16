@@ -40,28 +40,18 @@ class LiveDevices
     @Inject
     constructor() {
         private val peers = MutableStateFlow<Map<String, LivePeer>>(emptyMap())
-        private var server = emptySet<String>()
         private var lan = emptySet<String>()
         private val reachable = MutableStateFlow<Set<String>>(emptySet())
 
         val devices: StateFlow<Map<String, LivePeer>> = peers.asStateFlow()
 
-        /**
-         * The devices a transport reaches now: the server reports them connected to the live channel
-         * (spec/live.md, Server relay), or their LAN address answered this device's last session.
-         */
+        /** The devices whose LAN address answered this device's last session. */
         val online: StateFlow<Set<String>> = reachable.asStateFlow()
-
-        @Synchronized
-        fun serverPeers(online: Set<String>) {
-            server = online
-            reachable.value = server + lan
-        }
 
         @Synchronized
         fun lanPeers(change: (Set<String>) -> Set<String>) {
             lan = change(lan)
-            reachable.value = server + lan
+            reachable.value = lan
         }
 
         fun heard(

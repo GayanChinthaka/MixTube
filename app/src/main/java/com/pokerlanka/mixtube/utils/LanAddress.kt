@@ -1,21 +1,17 @@
 package com.pokerlanka.mixtube.utils
 
-import android.util.Log
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
 /**
- * Picks this device's LAN IPv4 for the QR code, and can list every candidate it considered.
+ * Lists this device's LAN IPv4 addresses for the QR code, best first.
  *
- * The winner is what the QR tells the peer to dial, so a wrong pick is a connection that simply
- * never arrives. Ranking mirrors the desktop's `rank_lan_candidates` so both ends of a pair choose
+ * The first is what the QR tells the other device to dial first, so a wrong pick is a slower connection. Ranking mirrors the desktop's `rank_lan_candidates` so both ends of a pair choose
  * comparably: private ranges first, and a **physical interface always beats a virtual one whatever
  * its range** — with WireGuard/Mullvad/Tailscale up, the tunnel address is frequently the one the
  * OS enumerates first even though it exists only inside the tunnel.
  */
 object LanAddress {
-    private const val TAG = "LanAddress"
-
     /** Interface-name prefixes that mean "virtual, container, or VPN adapter". */
     private val VIRTUAL_PREFIXES = listOf("tun", "tap", "utun", "wg", "ppp", "veth", "br-", "zt")
 
@@ -28,17 +24,9 @@ object LanAddress {
         val ip: String,
         /** True when the interface looks virtual/VPN — such an address is only ever a last resort. */
         val virtual: Boolean,
-    ) {
-        override fun toString(): String = "$interfaceName=$ip${if (virtual) " (virtual)" else ""}"
-    }
+    )
 
-    /** The address the QR should advertise, or null when this device has no usable LAN address. */
-    fun resolve(): String? = candidates().firstOrNull()?.ip
-
-    /**
-     * Every plausible LAN IPv4 on this device, best first. Logged when hosting so the next
-     * "the phone shows a QR but nothing connects" report arrives with the ranking attached.
-     */
+    /** Every plausible LAN IPv4 on this device, best first. */
     fun candidates(): List<Candidate> {
         val interfaces =
             runCatching { NetworkInterface.getNetworkInterfaces()?.toList() }.getOrNull()
@@ -56,11 +44,6 @@ object LanAddress {
             }
         }
         return rank(pairs)
-    }
-
-    fun logCandidates(chosen: String?) {
-        val ranked = candidates()
-        Log.i(TAG, "LAN candidates (best first): ${ranked.joinToString()} -> advertising ${chosen ?: "none"}")
     }
 
     /**

@@ -2,253 +2,203 @@ package com.pokerlanka.mixtube.sync2
 
 import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.pokerlanka.mixtube.sync.crypto.SyncBytes
-import com.pokerlanka.mixtube.sync.protocol.CollectionWire
-import com.pokerlanka.mixtube.sync.protocol.SyncCollection
-import com.pokerlanka.mixtube.sync2.changes.applyBatches
-import com.pokerlanka.mixtube.sync2.crypto.agreementPublicKey
-import com.pokerlanka.mixtube.sync2.crypto.pairingProof
-import com.pokerlanka.mixtube.sync2.crypto.pairingSlot
+import com.pokerlanka.mixtube.sync2.crypto.WrongCodeException
+import com.pokerlanka.mixtube.sync2.crypto.isPairingCode
+import com.pokerlanka.mixtube.sync2.crypto.normalizePairingCode
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
-import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.linking.Channel
-import com.pokerlanka.mixtube.sync2.linking.Code
-import com.pokerlanka.mixtube.sync2.linking.DeviceMeta
-import com.pokerlanka.mixtube.sync2.linking.MailboxPipe
+import com.pokerlanka.mixtube.sync2.linking.LinkRole
+import com.pokerlanka.mixtube.sync2.linking.Message
 import com.pokerlanka.mixtube.sync2.linking.Offer
 import com.pokerlanka.mixtube.sync2.linking.Pipe
-import com.pokerlanka.mixtube.sync2.linking.StoreLocation
-import com.pokerlanka.mixtube.sync2.linking.addDevice
-import com.pokerlanka.mixtube.sync2.linking.join
+import com.pokerlanka.mixtube.sync2.linking.linkRole
+import com.pokerlanka.mixtube.sync2.linking.listenOn
 import com.pokerlanka.mixtube.sync2.linking.newOffer
 import com.pokerlanka.mixtube.sync2.linking.readCode
-import com.pokerlanka.mixtube.sync2.linking.scannerKey
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertArrayEquals
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlinx.coroutines.channels.Channel as Queue
 
-private const val SHOWER_FILE_0 = "a-0000000000000000.p"
-private const val SHOWER_FILE_1 = "a-0000000000000001.p"
+/** Two ends of a pipe in memory; closing one end stops the other's receive, as a closed socket does. */
+private class MemoryPipe(
+    private val inbox: Queue<ByteArray>,
+    private val outbox: Queue<ByteArray>,
+) : Pipe {
+    override suspend fun send(bytes: ByteArray) = outbox.send(bytes)
 
-/** Pairing through the mailbox: a member shows a code, a new device answers it, both confirm, and it syncs. */
+    override suspend fun receive(): ByteArray = inbox.receiveCatching().getOrNull() ?: throw LinkedException.Stopped()
+
+    fun close() {
+        outbox.close()
+    }
+}
+
+private fun pipes(): Pair<MemoryPipe, MemoryPipe> {
+    val forth = Queue<ByteArray>(Queue.UNLIMITED)
+    val back = Queue<ByteArray>(Queue.UNLIMITED)
+    return MemoryPipe(back, forth) to MemoryPipe(forth, back)
+}
+
+/** The sealed channel a device opens by scanning the QR code or typing the six digits (spec/protocol.md, Channel). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = Application::class)
 class PairingTest {
-    private val meta = DeviceMeta("app-new", "New phone", "android")
+    private val offer: Offer = runBlocking { newOffer("Living room TV", listenOn(listOf("127.0.0.1"))) }
 
-    @Test
-    fun a_new_device_pairs_and_then_syncs() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            val dbA = g.deviceDb()
-            val session = Session.open(dbA, g.store, g.a)
-            session.push(
-                mapOf(SyncCollection.WATCH_HISTORY to CollectionWire(listOf("""{"title":"t","videoId":"aaaaaaaaaaa"}"""), 1, "")),
-                LINK,
-            )
+    @After
+    fun stop() = offer.listening.stop()
 
-            val newcomer = newMember()
-            val dbN = emptyDb()
-            val offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)
-            val codes = ArrayList<String>()
-            val shown = { sas: String ->
-                codes += sas
-                true
-            }
-            val did =
-                coroutineScope {
-                    val added = async { addDevice(session, g.store, offer, g.a, LINK) { shown(it) } }
-                    val joined =
-                        async {
-                            join(
-                                dbN,
-                                heldStore(dbN),
-                                { g.store },
-                                g.store,
-                                readCode(offer.qr) as Code.Member,
-                                newcomer,
-                                meta,
-                                JOINER,
-                            ) { shown(it) }
-                        }
-                    joined.await()
-                    added.await()
-                }
-            assertEquals(2, codes.size)
-            assertEquals(codes[0], codes[1])
-            assertEquals(SyncBytes.toHex(newcomer.did), did)
-            assertTrue(did in g.store.head().members)
-            assertTrue("a joined device has no words to confirm", dbN.groups().group()!!.recoverySaved)
+    /** The shower's side of one connection, closing its end when the connection doesn't hold the code. */
+    private suspend fun show(end: MemoryPipe): Channel? = Channel.shower(end, offer, end.receive()).also { if (it == null) end.close() }
 
-            val joinedSession = Session.open(dbN, g.store, newcomer)
-            val pulled = joinedSession.pull(setOf(LINK))
-            var arrived = 0
-            pulled.batches.values.forEach { batches ->
-                applyBatches(dbN.sent(), LINK, batches, 0, { emptyMap() }) {
-                    arrived +=
-                        it.getValue(SyncCollection.WATCH_HISTORY).lines.size
-                }
-            }
-            joinedSession.finish(pulled)
-            assertEquals(1, arrived)
-        }
-
-    @Test
-    fun declining_the_code_adds_nobody() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            val session = Session.open(g.deviceDb(), g.store, g.a)
-            val before = g.store.head().seq
-            val offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)
-            val results =
-                coroutineScope {
-                    val added = async { runCatching { addDevice(session, g.store, offer, g.a, LINK) { false } } }
-                    val joined =
-                        async {
-                            runCatching {
-                                val db = emptyDb()
-                                join(
-                                    db,
-                                    heldStore(db),
-                                    { g.store },
-                                    g.store,
-                                    readCode(offer.qr) as Code.Member,
-                                    newMember(),
-                                    meta,
-                                    JOINER,
-                                ) { false }
-                            }
-                        }
-                    listOf(added.await(), joined.await())
-                }
-            results.forEach { assertTrue("${it.exceptionOrNull()}", it.exceptionOrNull() is LinkedException.Declined) }
-            assertEquals(before, g.store.head().seq)
-        }
-
-    /** Stops at the shower's key, and records what the scanner sent until then. */
-    private class AnswersOnce(
-        private val answer: ByteArray,
-    ) : Pipe {
-        val sent = ArrayList<ByteArray>()
-
-        override suspend fun send(bytes: ByteArray) {
-            sent += bytes
-        }
-
-        override suspend fun receive() = answer
+    private suspend fun assertTalk(
+        a: Channel,
+        b: Channel,
+    ) {
+        a.send(Message.Hello("group"))
+        assertEquals(Message.Hello("group"), b.receive())
+        b.send(Message.Done)
+        assertEquals(Message.Done, a.receive())
     }
 
-    private fun memberCode(offer: Offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)) =
-        readCode(offer.qr) as Code.Member
+    @Test
+    fun a_scanned_qr_code_opens_the_same_channel_on_both_sides() =
+        runTest {
+            val (scanner, shower) = pipes()
+            coroutineScope {
+                val shown = async { show(shower) }
+                val scanned = Channel.scanner(scanner, readCode(offer.qr))
+                assertTalk(scanned, checkNotNull(shown.await()))
+            }
+        }
+
+    @Test
+    fun a_typed_code_opens_the_same_channel_on_both_sides() =
+        runTest {
+            val (enterer, shower) = pipes()
+            coroutineScope {
+                val shown = async { show(shower) }
+                val typed = Channel.enterer(enterer, offer.code)
+                assertTalk(typed, checkNotNull(shown.await()))
+            }
+        }
+
+    @Test
+    fun a_wrong_code_links_nothing_on_either_side() =
+        runTest {
+            val wrong = ((offer.code.toInt() + 1) % 1_000_000).toString().padStart(6, '0')
+            val (enterer, shower) = pipes()
+            coroutineScope {
+                val shown = async { show(shower) }
+                assertTrue(runCatching { Channel.enterer(enterer, wrong) }.exceptionOrNull() is WrongCodeException)
+                assertNull(shown.await())
+            }
+        }
+
+    @Test
+    fun five_wrong_codes_end_the_code_so_six_digits_can_t_be_guessed() =
+        runTest {
+            val wrong = ((offer.code.toInt() + 1) % 1_000_000).toString().padStart(6, '0')
+            repeat(4) {
+                val (enterer, shower) = pipes()
+                coroutineScope {
+                    val shown = async { show(shower) }
+                    runCatching { Channel.enterer(enterer, wrong) }
+                    assertNull(shown.await())
+                }
+            }
+            val (enterer, shower) = pipes()
+            coroutineScope {
+                val shown = async { runCatching { show(shower) }.also { shower.close() } }
+                runCatching { Channel.enterer(enterer, wrong) }
+                assertTrue(shown.await().exceptionOrNull() is LinkedException.TooManyTries)
+            }
+        }
 
     @Test
     fun a_shower_key_that_does_not_match_the_code_stops_the_scanner_before_any_box() =
         runTest {
-            val otherKey = agreementPublicKey(ByteArray(32) { 7 })
-            for (answer in listOf(otherKey, otherKey.copyOf(31), otherKey + 1)) {
-                val pipe = AnswersOnce(answer)
-                val error = runCatching { Channel.scanner(pipe, memberCode()) }.exceptionOrNull()
-                assertTrue("$error", error is LinkedException.Declined)
-                assertEquals(1, pipe.sent.size)
+            val (scanner, shower) = pipes()
+            coroutineScope {
+                val impostor =
+                    async {
+                        shower.receive()
+                        shower.send(ByteArray(32) { 7 })
+                    }
+                assertTrue(runCatching { Channel.scanner(scanner, readCode(offer.qr)) }.exceptionOrNull() is LinkedException.Unexpected)
+                impostor.await()
             }
         }
 
     @Test
-    fun the_scanner_goes_on_when_the_shower_key_matches_the_code() =
+    fun a_code_reveals_its_key_once() =
         runTest {
-            val offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)
-            val pipe = AnswersOnce(offer.public)
-            val code = memberCode(offer)
-            Channel.scanner(pipe, code)
-            val key = scannerKey(pipe.sent.single(), offer.token)
-            assertEquals(32, key?.size)
+            val (scanner, shower) = pipes()
+            coroutineScope {
+                val shown = async { show(shower) }
+                Channel.scanner(scanner, readCode(offer.qr))
+                assertNotNull(shown.await())
+            }
+            val (again, shower2) = pipes()
+            coroutineScope {
+                val shown = async { runCatching { show(shower2) }.also { shower2.close() } }
+                runCatching { Channel.scanner(again, readCode(offer.qr)) }
+                assertTrue(shown.await().exceptionOrNull() is LinkedException.Unexpected)
+            }
         }
 
     @Test
-    fun a_code_reveals_its_key_once() {
-        val offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)
-        assertArrayEquals(offer.public, offer.reveal())
-        assertTrue(runCatching { offer.reveal() }.exceptionOrNull() is LinkedException.Unexpected)
+    fun a_first_message_without_the_proof_proves_nothing() =
+        runTest {
+            val (_, shower) = pipes()
+            for (first in listOf(
+                ByteArray(0),
+                byteArrayOf(1) + ByteArray(48),
+                byteArrayOf(1) + ByteArray(10),
+                byteArrayOf(9) + ByteArray(48),
+            )) {
+                assertNull(Channel.shower(shower, offer, first))
+            }
+        }
+
+    @Test
+    fun a_typed_code_is_six_digits_with_any_spacing() {
+        assertTrue(isPairingCode(normalizePairingCode(" 482 913 ")))
+        assertTrue(isPairingCode(normalizePairingCode("482-913")))
+        assertFalse(isPairingCode(normalizePairingCode("48291")))
+        assertFalse(isPairingCode(normalizePairingCode("4829134")))
+        assertTrue(isPairingCode(offer.code))
     }
 
     @Test
-    fun a_second_scanner_on_the_mailbox_gets_nothing_and_a_failed_attempt_ends_the_code() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            val session = Session.open(g.deviceDb(), g.store, g.a)
-            val offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)
-            val slot = SyncBytes.toHex(pairingSlot(offer.token))
-            val added = async { runCatching { addDevice(session, g.store, offer, g.a, LINK) { true } } }
-            testScheduler.runCurrent()
-
-            val scanner = MailboxPipe(g.store, slot, shower = false)
-            val first = agreementPublicKey(ByteArray(32) { 8 })
-            scanner.send(first + pairingProof(offer.token, first))
-            assertArrayEquals(offer.public, scanner.receive())
-
-            val second = agreementPublicKey(ByteArray(32) { 9 })
-            MailboxPipe(g.store, slot, shower = false).send(second + pairingProof(offer.token, second))
-            delay(10_000)
-            assertNull(g.store.getMessage(slot, SHOWER_FILE_1))
-
-            scanner.send(ByteArray(100))
-            assertTrue(added.await().isFailure)
-            assertNull("the code is finished", g.store.getMessage(slot, SHOWER_FILE_0))
-            assertTrue(runCatching { offer.reveal() }.isFailure)
-        }
-
-    @Test
-    fun a_wrong_proof_on_the_mailbox_gets_no_answer() =
-        runTest {
-            val g = LinkedGroup(this).apply { create() }
-            val session = Session.open(g.deviceDb(), g.store, g.a)
-            val offer = newOffer(StoreLocation("server", "memory"), "Desktop A", null)
-            val slot = SyncBytes.toHex(pairingSlot(offer.token))
-            val added = async { runCatching { addDevice(session, g.store, offer, g.a, LINK) { true } } }
-            testScheduler.runCurrent()
-
-            val key = agreementPublicKey(ByteArray(32) { 8 })
-            MailboxPipe(g.store, slot, shower = false).send(key + pairingProof(ByteArray(16) { 1 }, key))
-            delay(10_000)
-            assertNull(g.store.getMessage(slot, SHOWER_FILE_0))
-            assertTrue("${added.await()}", added.await().exceptionOrNull() is LinkedException.TimedOut)
-        }
-
-    @Test
-    fun first_messages_of_any_other_size_prove_nothing() {
-        val token = ByteArray(16) { 1 }
-        val key = agreementPublicKey(ByteArray(32) { 8 })
-        val valid = key + pairingProof(token, key)
-        assertArrayEquals(key, scannerKey(valid, token))
-        assertNull(scannerKey(valid + 0, token))
-        assertNull(scannerKey(valid.copyOf(47), token))
-        assertNull(scannerKey(key, token))
+    fun whichever_device_is_in_a_group_adds_the_other() {
+        assertEquals(LinkRole.ADD, linkRole("g", null, shower = false))
+        assertEquals(LinkRole.ADD, linkRole("g", null, shower = true))
+        assertEquals(LinkRole.JOIN, linkRole(null, "g", shower = true))
+        assertEquals(LinkRole.JOIN, linkRole(null, "g", shower = false))
     }
 
     @Test
-    fun a_code_with_the_key_itself_is_refused() {
-        val qr = newOffer(StoreLocation("server", "memory"), "Desktop A", null).qr
-        val named = qr.replace("\"c\":", "\"e\":")
-        val both = qr.replace("\"c\":", "\"e\":\"AAAA\",\"c\":")
-        for (code in listOf(named, both)) {
-            assertTrue(code, runCatching { readCode(code) }.exceptionOrNull() is LinkedException.Unexpected)
-        }
+    fun of_two_devices_in_no_group_the_one_showing_the_code_starts_one() {
+        assertEquals(LinkRole.START, linkRole(null, null, shower = true))
+        assertEquals(LinkRole.JOIN, linkRole(null, null, shower = false))
     }
 
     @Test
-    fun codes_that_are_not_flow_sync_2_are_refused() {
-        val newWithStore = newOffer(StoreLocation("server", "memory"), "Desktop A", null).qr.replace("\"r\":\"m\"", "\"r\":\"n\"")
-        val mixTubeSync1 = """{"v":1,"sid":"AAAAAAAAAAAAAAAAAAAAAA","k":"AAAA","ip":"192.168.1.2","p":1,"d":"x","exp":0}"""
-        for (qr in listOf(newWithStore, mixTubeSync1, "not json")) {
-            assertTrue(qr, runCatching { readCode(qr) }.exceptionOrNull() is LinkedException.Unexpected)
-        }
+    fun two_devices_already_in_groups_do_not_link() {
+        assertThrows(LinkedException.AlreadyTogether::class.java) { linkRole("g", "g", shower = true) }
+        assertThrows(LinkedException.LinkedElsewhere::class.java) { linkRole("g", "h", shower = true) }
     }
 }

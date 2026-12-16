@@ -11,7 +11,7 @@ import org.junit.Test
 import javax.crypto.AEADBadTagException
 
 /**
- * Known-answer tests for FLOW-SYNC/1 crypto. These guard byte-exact interop with the Rust
+ * Known-answer tests for the symmetric crypto linked devices use, byte-exact with the Rust
  * desktop (RustCrypto). HKDF is validated against RFC 5869, base64url against RFC 4648, and
  * AES-GCM via round-trip + tamper + AAD-binding.
  */
@@ -69,61 +69,17 @@ class SyncCryptoTest {
         assertEquals("OKM", expectedOkm, SyncBytes.toHex(okm))
     }
 
-    // --- directional key derivation ---
-
-    @Test
-    fun directional_keys_are_deterministic_and_distinct() {
-        val master = SyncBytes.fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
-        val sid = SyncBytes.fromHex("a0a1a2a3a4a5a6a7a8a9aaabacadaeaf")
-
-        val k1 = SyncCrypto.deriveKeys(master, sid)
-        val k2 = SyncCrypto.deriveKeys(master, sid)
-
-        assertArrayEquals("h2c deterministic", k1.hostToClient, k2.hostToClient)
-        assertArrayEquals("c2h deterministic", k1.clientToHost, k2.clientToHost)
-        assertEquals(32, k1.hostToClient.size)
-        assertEquals(32, k1.clientToHost.size)
-        assertFalse("directions must differ", k1.hostToClient.contentEquals(k1.clientToHost))
-
-        // sealKey(host) must equal openKey(client) — the host->client channel.
-        assertArrayEquals(k1.sealKey(isHost = true), k1.openKey(isHost = false))
-        assertArrayEquals(k1.sealKey(isHost = false), k1.openKey(isHost = true))
-    }
-
-    private fun assertFalse(
-        msg: String,
-        cond: Boolean,
-    ) = assertTrue(msg, !cond)
-
-    // --- SAS ---
-
-    @Test
-    fun sas_is_six_digits_and_deterministic() {
-        val master = SyncBytes.fromHex("ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100")
-        val sid = SyncBytes.fromHex("00112233445566778899aabbccddeeff")
-
-        val sas1 = SyncCrypto.sas(master, sid)
-        val sas2 = SyncCrypto.sas(master, sid)
-        assertEquals(sas1, sas2)
-        assertEquals("must be 6 chars", 6, sas1.length)
-        assertTrue("must be all digits: $sas1", sas1.all { it.isDigit() })
-
-        // Different session id => (almost surely) different SAS.
-        val other = SyncCrypto.sas(master, SyncBytes.fromHex("ffffffffffffffffffffffffffffffff"))
-        assertNotEquals(sas1, other)
-    }
-
     // --- AES-256-GCM seal/open ---
 
     @Test
     fun gcm_seal_open_roundtrip() {
-        val key = SyncCrypto.randomMasterKey()
-        val nonce = SyncCrypto.randomNonce()
+        val key = SyncCrypto.randomBytes(32)
+        val nonce = SyncCrypto.randomBytes(12)
         val aad = SyncBytes.fromHex("01") + ByteArray(24) { it.toByte() } + SyncBytes.fromHex("0a")
         val plaintext = "hello flow-sync".toByteArray()
 
         val sealed = SyncCrypto.seal(key, nonce, plaintext, aad)
-        assertEquals("ct should be plaintext+tag", plaintext.size + SyncCrypto.TAG_LEN, sealed.size)
+        assertEquals("ct should be plaintext+tag", plaintext.size + 16, sealed.size)
 
         val opened = SyncCrypto.open(key, nonce, sealed, aad)
         assertArrayEquals(plaintext, opened)
@@ -131,8 +87,8 @@ class SyncCryptoTest {
 
     @Test
     fun gcm_open_fails_on_tampered_ciphertext() {
-        val key = SyncCrypto.randomMasterKey()
-        val nonce = SyncCrypto.randomNonce()
+        val key = SyncCrypto.randomBytes(32)
+        val nonce = SyncCrypto.randomBytes(12)
         val aad = ByteArray(26)
         val sealed = SyncCrypto.seal(key, nonce, "secret".toByteArray(), aad)
         sealed[0] = (sealed[0].toInt() xor 0x01).toByte() // flip a bit
@@ -147,8 +103,8 @@ class SyncCryptoTest {
 
     @Test
     fun gcm_open_fails_on_wrong_aad() {
-        val key = SyncCrypto.randomMasterKey()
-        val nonce = SyncCrypto.randomNonce()
+        val key = SyncCrypto.randomBytes(32)
+        val nonce = SyncCrypto.randomBytes(12)
         val sealed = SyncCrypto.seal(key, nonce, "secret".toByteArray(), ByteArray(26) { 1 })
         try {
             SyncCrypto.open(key, nonce, sealed, ByteArray(26) { 2 })

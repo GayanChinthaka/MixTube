@@ -7,8 +7,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
-import androidx.room.migration.AutoMigrationSpec
-import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** An object or blob this device holds, in the order it arrived; [cursor] is what `changes` pages by. */
 @Entity(tableName = "held", indices = [Index(value = ["path"], unique = true)])
@@ -40,14 +38,4 @@ interface HeldDao {
 
     @Query("DELETE FROM held WHERE path = :path")
     suspend fun remove(path: String)
-}
-
-/**
- * Sessions now read the objects this device holds, so their cursor starts over on that index; the
- * server's cursor moves to its own column.
- */
-class HoldObjects : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE group_record SET serverCursor = cursor, cursor = 0")
-    }
 }

@@ -18,11 +18,11 @@ import com.pokerlanka.mixtube.ui.components.shared.deviceKindIcon
 import com.pokerlanka.mixtube.ui.screens.sync.SyncRowGroup
 import com.pokerlanka.mixtube.ui.screens.sync.SyncSection
 
-private enum class AddWay { SHOW_CODE, SCAN_CODE }
+private enum class AddWay { SHOW_CODE, ENTER_CODE }
 
 /**
- * The group's devices, each opening its own sheet, and "Add a device" as the last row. A device
- * with a camera asks whether to show a code or scan the new device's; one without shows a code.
+ * The group's devices, each opening its own sheet, and "Add a device" as the last row, which asks whether to show a
+ * code or read the new device's: scanned with the [camera], or typed on a device without one.
  */
 @Composable
 internal fun LinkedDeviceRows(
@@ -32,9 +32,9 @@ internal fun LinkedDeviceRows(
     kinds: Map<String, String>,
     busy: Boolean,
     consent: Map<String, Boolean>,
-    onAddDevice: () -> Unit,
-    /** Null on a device without a camera. */
-    onScanNewDevice: (() -> Unit)?,
+    camera: Boolean,
+    onShowCode: () -> Unit,
+    onEnterCode: () -> Unit,
     onRename: (id: String, name: String) -> Unit,
     onRemove: (id: String, also: List<String>) -> Unit,
     addedBy: suspend (String) -> List<String>,
@@ -57,11 +57,8 @@ internal fun LinkedDeviceRows(
             } else {
                 MixTubeNavRow(
                     title = stringResource(R.string.linked_add_device),
-                    onClick = { if (onScanNewDevice == null) onAddDevice() else choosingAdd = true },
-                    supportingText =
-                        stringResource(
-                            if (onScanNewDevice == null) R.string.linked_add_device_show_hint else R.string.linked_add_device_hint,
-                        ),
+                    onClick = { choosingAdd = true },
+                    supportingText = stringResource(if (camera) R.string.linked_add_device_hint else R.string.linked_add_device_hint_tv),
                     leadingIcon = Icons.Outlined.Add,
                     showChevron = false,
                     enabled = !busy,
@@ -70,28 +67,28 @@ internal fun LinkedDeviceRows(
             }
         }
     }
-    if (choosingAdd && onScanNewDevice != null) {
+    if (choosingAdd) {
         MixTubeChoiceDialog(
             title = stringResource(R.string.linked_add_device),
             options =
                 listOf(
                     MixTubeChoice(
                         AddWay.SHOW_CODE,
-                        stringResource(R.string.linked_add_show_code),
+                        stringResource(R.string.linked_show_code),
                         stringResource(R.string.linked_add_show_code_hint),
                     ),
                     MixTubeChoice(
-                        AddWay.SCAN_CODE,
-                        stringResource(R.string.linked_add_scan_code),
-                        stringResource(R.string.linked_add_scan_code_hint),
+                        AddWay.ENTER_CODE,
+                        stringResource(if (camera) R.string.linked_scan_code else R.string.linked_enter_code),
+                        stringResource(if (camera) R.string.linked_add_scan_code_hint else R.string.linked_add_enter_code_hint),
                     ),
                 ),
             selected = null,
             onSelect = { way ->
                 choosingAdd = false
                 when (way) {
-                    AddWay.SHOW_CODE -> onAddDevice()
-                    AddWay.SCAN_CODE -> onScanNewDevice()
+                    AddWay.SHOW_CODE -> onShowCode()
+                    AddWay.ENTER_CODE -> onEnterCode()
                 }
             },
             onDismiss = { choosingAdd = false },

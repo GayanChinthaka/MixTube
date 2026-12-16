@@ -46,9 +46,9 @@
     -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Device Sync (FLOW-SYNC/1): resolve the host LAN IP for the QR code. -->
+    <!-- Linked devices: resolve the LAN address the QR code lists. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- Device Sync: scan the peer's QR code to receive the session key out-of-band. -->
+    <!-- Linked devices: scan the other device's QR code. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
@@ -247,15 +247,6 @@
             android:name=".data.video.downloader.work.DownloadActionReceiver"
             android:exported="false" />
 
-        <!-- Device Sync (FLOW-SYNC/1) foreground service: keeps the LAN WebSocket
-             transfer alive while the screen is off / app is backgrounded. -->
-        <service
-            android:name=".sync.transport.SyncForegroundService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="dataSync">
-        </service>
-        
         <!-- Notification action receiver for downloads and other actions -->
         <receiver 
             android:name=".notification.NotificationActionReceiver"

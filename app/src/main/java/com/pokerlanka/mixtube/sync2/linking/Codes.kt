@@ -3,38 +3,27 @@ package com.pokerlanka.mixtube.sync2.linking
 import com.pokerlanka.mixtube.sync.crypto.SyncBytes
 import com.pokerlanka.mixtube.sync.crypto.SyncCrypto
 import com.pokerlanka.mixtube.sync2.crypto.agreementPublicKey
+import com.pokerlanka.mixtube.sync2.crypto.newPairingCode
 import com.pokerlanka.mixtube.sync2.crypto.pairingCommit
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
 import kotlinx.serialization.SerializationException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 private const val NAME_LIMIT = 64
+private const val QR_VERSION = 3
+
+/** Wrong codes typed against one offer before it stops taking any, so a guess at six digits can't go on. */
+private const val CODE_TRIES = 5
 
 internal fun key(value: String): ByteArray =
     runCatching { SyncBytes.b64urlDecode(value) }.getOrNull()?.takeIf { it.size == KEY_SIZE } ?: throw LinkedException.Unexpected()
 
-/** A code read from another device (spec/protocol.md, QR code), checked for what this build can answer. */
-sealed class Code(
+/** A QR code read off another device's screen (spec/protocol.md, QR code). */
+class ScannedCode internal constructor(
     val qr: QrCode,
-    val lan: List<LanEndpoint>,
 ) {
-    /**
-     * A member's code, which a new device answers: where its group lives (a MixTube server or WebDAV
-     * folder, null for a LAN group), and LAN addresses to try first.
-     */
-    class Member(
-        qr: QrCode,
-        val store: StoreLocation?,
-        lan: List<LanEndpoint>,
-    ) : Code(qr, lan) {
-        val storeUrl: String? get() = store?.u
-    }
-
-    /** A new device's code, which a member answers over the LAN. */
-    class New(
-        qr: QrCode,
-        lan: List<LanEndpoint>,
-    ) : Code(qr, lan)
+    val lan: List<LanEndpoint> get() = qr.l
 
     internal val token: ByteArray
         get() = runCatching { SyncBytes.b64urlDecode(qr.t) }.getOrNull()?.takeIf { it.size == 16 } ?: throw LinkedException.Unexpected()
@@ -43,8 +32,8 @@ sealed class Code(
     internal val commitment: ByteArray get() = key(qr.c)
 }
 
-/** Reads a FLOW-SYNC/2 code; FLOW-SYNC/1 codes and stores other than a MixTube server or WebDAV are refused. */
-fun readCode(text: String): Code {
+/** Reads a QR code of this version; anything else is refused. */
+fun readCode(text: String): ScannedCode {
     val qr =
         try {
             pairingJson.decodeFromString(QrCode.serializer(), text.trim())
@@ -53,51 +42,48 @@ fun readCode(text: String): Code {
         } catch (_: IllegalArgumentException) {
             throw LinkedException.Unexpected()
         }
-    val lan = qr.l.orEmpty()
-    val store = qr.s
-    return when {
-        qr.v == 2 && qr.r == "m" && store?.k in setOf("server", "webdav") && store?.u != null -> Code.Member(qr, store, lan)
-        qr.v == 2 && qr.r == "m" && store?.k == "lan" && lan.isNotEmpty() -> Code.Member(qr, null, lan)
-        qr.v == 2 && qr.r == "n" && store == null && lan.isNotEmpty() -> Code.New(qr, lan)
-        else -> throw LinkedException.Unexpected()
-    }
+    if (qr.v != QR_VERSION || qr.l.isEmpty()) throw LinkedException.Unexpected()
+    return ScannedCode(qr)
 }
 
-/** A code this device shows, valid until it stops listening. */
+/** The QR code and the six-digit [code] this device shows, valid until it stops listening. */
 class Offer internal constructor(
     val qr: String,
+    val code: String,
     internal val token: ByteArray,
     internal val secret: ByteArray,
     internal val public: ByteArray,
-    internal val listening: Listening?,
+    internal val listening: Listening,
 ) {
     private val revealed = AtomicBoolean(false)
+    private val wrongCodes = AtomicInteger(0)
 
-    /** The shower's key, given out at most once per code, whichever way the scanner arrived (spec/protocol.md, Channel). */
+    /** The shower's key, given out at most once per code (spec/protocol.md, Channel). */
     internal fun reveal(): ByteArray {
         if (!revealed.compareAndSet(false, true)) throw LinkedException.Unexpected()
         return public
     }
+
+    /** Counts a wrong code typed against this offer; past the limit the whole offer stops. */
+    internal fun wrongCode() {
+        if (wrongCodes.incrementAndGet() >= CODE_TRIES) throw LinkedException.TooManyTries()
+    }
 }
 
-/** A member's code ([store] set) or a new device's ([store] null, so it must listen). */
 fun newOffer(
-    store: StoreLocation?,
     deviceName: String,
-    listening: Listening?,
+    listening: Listening,
 ): Offer {
     val token = SyncCrypto.randomBytes(16)
     val secret = SyncCrypto.randomBytes(KEY_SIZE)
     val public = agreementPublicKey(secret)
     val code =
         QrCode(
-            v = 2,
+            v = QR_VERSION,
             t = SyncBytes.b64urlEncode(token),
             c = SyncBytes.b64urlEncode(pairingCommit(public)),
-            r = if (store != null) "m" else "n",
             d = deviceName.take(NAME_LIMIT),
-            s = store,
-            l = listening?.addresses,
+            l = listening.addresses,
         )
-    return Offer(canonical(QrCode.serializer(), code), token, secret, public, listening)
+    return Offer(canonical(QrCode.serializer(), code), newPairingCode(), token, secret, public, listening)
 }

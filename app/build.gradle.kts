@@ -357,9 +357,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.gson)
 
-    // Linked devices: Ed25519, X25519 and HPKE, recovery words
+    // Linked devices: Ed25519, X25519, HPKE and the J-PAKE pairing code
     implementation(libs.bouncycastle.bcprov)
-    implementation(libs.kotlin.bip39)
 
     // --- Media Playback ---
     implementation(libs.androidx.media3.exoplayer)

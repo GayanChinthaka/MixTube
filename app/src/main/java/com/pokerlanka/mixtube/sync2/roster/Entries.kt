@@ -20,9 +20,7 @@ data class Draft(
 fun memberSubject(
     sigPublic: ByteArray,
     kemPublic: ByteArray,
-    role: Role,
-): Subject =
-    Subject(SyncBytes.toHex(memberId(sigPublic, kemPublic)), SyncBytes.b64urlEncode(sigPublic), SyncBytes.b64urlEncode(kemPublic), role)
+): Subject = Subject(SyncBytes.toHex(memberId(sigPublic, kemPublic)), SyncBytes.b64urlEncode(sigPublic), SyncBytes.b64urlEncode(kemPublic))
 
 fun epochDraft(
     epochKey: ByteArray,

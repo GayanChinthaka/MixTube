@@ -23,7 +23,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Ties linked sync to the app being in use. Live messages, the live socket and LAN sessions run while
+ * Ties linked sync to the app being in use. Live messages and LAN sessions run while
  * the app is in the foreground or playing, and stop otherwise to spare the battery. What changes here
  * goes out soon after while the app is in the foreground, and the rest as soon as it goes to the background.
  */
@@ -33,7 +33,6 @@ class LinkedForeground
     constructor(
         @ApplicationContext private val context: Context,
         private val db: LinkedDatabase,
-        private val live: LinkedLive,
         private val lan: LanSync,
         private val now: NowPlaying,
         private val handoff: Handoff,
@@ -64,7 +63,6 @@ class LinkedForeground
         }
 
         private suspend fun runLive() {
-            live.start()
             lan.start()
             try {
                 coroutineScope {
@@ -73,7 +71,6 @@ class LinkedForeground
                     now.run()
                 }
             } finally {
-                live.stop()
                 lan.stop()
             }
         }

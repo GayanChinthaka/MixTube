@@ -16,7 +16,6 @@ private const val WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 /** A WebSocket server on a bare socket, so a test decides every byte it sends. Answers the upgrade, then runs [frames]. */
 internal class RawWebSocketPeer(
     private val responseHeaders: String = "",
-    private val beforeUpgrade: (String, Socket) -> Boolean = { _, _ -> false },
     private val frames: (OutputStream) -> Unit,
 ) : AutoCloseable {
     private val server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
@@ -38,15 +37,11 @@ internal class RawWebSocketPeer(
 
     private fun serve(socket: Socket) {
         runCatching {
-            while (true) {
-                val head = readHead(socket) ?: return
-                if (beforeUpgrade(head, socket)) continue
-                requestHead = head
-                upgrade(socket, head)
-                socket.getOutputStream().apply(frames).flush()
-                release.await(60, TimeUnit.SECONDS)
-                return
-            }
+            val head = readHead(socket) ?: return
+            requestHead = head
+            upgrade(socket, head)
+            socket.getOutputStream().apply(frames).flush()
+            release.await(60, TimeUnit.SECONDS)
         }
     }
 

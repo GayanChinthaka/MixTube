@@ -12,7 +12,6 @@ import com.pokerlanka.mixtube.sync2.linking.leaveGroup
 import com.pokerlanka.mixtube.sync2.linking.removeDevices
 import com.pokerlanka.mixtube.sync2.linking.rotateEpoch
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.memberSubject
 import kotlinx.coroutines.flow.first
@@ -38,7 +37,7 @@ class LeavingTest {
             buildEntry(
                 group,
                 state,
-                draft(Op.ADD, a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic, Role.DEVICE))),
+                draft(Op.ADD, a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic))),
                 listOf(a, c),
             )
         store.appendRoster(state.head, add, wraps(group, 0, epochKey, listOf(c)), null)
@@ -67,8 +66,8 @@ class LeavingTest {
             assertEquals(1, after.epoch)
             assertEquals("LAN sync follows the epoch it advertises under", 1, dbA.groups().observeEpoch().first())
             assertFalse(after.rotate)
-            assertEquals(setOf(g.hex(g.a), g.hex(g.recovery)), after.members.keys)
-            assertTrue("the recovery member gets the new key", g.store.holdsKey(1, g.hex(g.recovery)))
+            assertEquals(setOf(g.hex(g.a)), after.members.keys)
+            assertTrue("the device that stays gets the new key", g.store.holdsKey(1, g.hex(g.a)))
             assertFalse("the device that left never does", g.store.holdsKey(1, g.hex(g.b)))
             assertTrue(g.store.holdsKey(1, "chain"))
         }

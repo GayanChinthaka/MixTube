@@ -3,23 +3,13 @@ package com.pokerlanka.mixtube.sync2
 import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pokerlanka.mixtube.sync.crypto.SyncBytes
-import com.pokerlanka.mixtube.sync2.crypto.recoveryKeys
-import com.pokerlanka.mixtube.sync2.crypto.recoverySecret
+import com.pokerlanka.mixtube.sync2.crypto.groupId
 import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.linking.DeviceMeta
 import com.pokerlanka.mixtube.sync2.linking.createGroup
-import com.pokerlanka.mixtube.sync2.roster.Role
-import com.pokerlanka.mixtube.sync2.store.ServerStore
-import io.ktor.server.request.path
-import io.ktor.server.request.receiveText
-import io.ktor.server.response.respondBytes
+import com.pokerlanka.mixtube.sync2.linking.deviceNames
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -28,69 +18,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], application = Application::class)
 class GroupSetupTest {
     @Test
-    fun creating_a_group_claims_the_server_and_the_engine_opens_it() =
+    fun a_new_group_is_held_by_its_creator_alone_and_the_engine_opens_it() =
         runTest {
-            val instance = "01".repeat(16)
-            var claimed: JsonObject? = null
-            StandInServer {
-                val genesis = claimed?.get("entry")?.jsonObject
-                when (val path = request.path()) {
-                    "/v1/claim" -> {
-                        claimed = Json.parseToJsonElement(receiveText()).jsonObject
-                        respondJson(201, "{}")
-                    }
+            val db = emptyDb()
+            val local = heldStore(db)
+            val device = newMember()
+            createGroup(db, local, device, DeviceMeta("app-a", "Pixel", "android"), LINK)
 
-                    "/v1/auth/challenge" -> {
-                        respondJson(
-                            200,
-                            """{"challenge":"AAAA","instance":"$instance","group":"${genesis?.get(
-                                "group",
-                            )?.jsonPrimitive?.content}","time":0}""",
-                        )
-                    }
-
-                    "/v1/auth/token" -> {
-                        respondJson(200, """{"token":"t","expires":${Long.MAX_VALUE / 2}}""")
-                    }
-
-                    "/v1/roster" -> {
-                        val after = request.queryParameters["after"]?.toLong() ?: -1
-                        respondJson(200, if (after < 0) """{"entries":[$genesis]}""" else """{"entries":[]}""")
-                    }
-
-                    else -> {
-                        val did = path.substringAfterLast('/').removeSuffix(".k")
-                        val wrap =
-                            checkNotNull(claimed)
-                                .getValue("wraps")
-                                .jsonObject
-                                .getValue(did)
-                                .jsonPrimitive.content
-                        respondBytes(SyncBytes.b64urlDecode(wrap))
-                    }
-                }
-            }.use { server ->
-                val db = emptyDb()
-                val device = newMember()
-                val words = createGroup(db, server.url, "admin", device, DeviceMeta("app-a", "Pixel", "android"), LINK)
-
-                val session = Session.open(db, ServerStore.connect(server.url, device, instance, null), device)
-                val recoveryDid = SyncBytes.toHex(recoveryKeys(checkNotNull(recoverySecret(words))).did)
-                assertEquals(
-                    Role.RECOVERY,
-                    session.state.members
-                        .getValue(recoveryDid)
-                        .role,
-                )
-                assertEquals(
-                    Role.DEVICE,
-                    session.state.members
-                        .getValue(SyncBytes.toHex(device.did))
-                        .role,
-                )
-                assertEquals(LINK, db.groups().group()?.link)
-                assertFalse("the creator still has to confirm its words", db.groups().group()!!.recoverySaved)
-                assertEquals(instance, db.groups().group()?.instance)
-            }
+            val session = Session.open(db, local, device)
+            val me = SyncBytes.toHex(device.did)
+            assertEquals(setOf(me), session.state.members.keys)
+            assertEquals(0, session.state.epoch)
+            assertEquals(SyncBytes.toHex(groupId(device.sigPublic, device.kemPublic)), db.groups().group()?.groupId)
+            assertEquals(LINK, db.groups().group()?.link)
+            assertEquals("Pixel", deviceNames(session).getValue(me).name)
         }
 }

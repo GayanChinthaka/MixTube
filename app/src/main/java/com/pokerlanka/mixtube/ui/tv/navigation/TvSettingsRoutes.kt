@@ -87,7 +87,7 @@ private fun TvSettings(
             SettingsHostOptions(
                 pages =
                     mapOf(
-                        SettingsDestination.SYNC to { onBack -> SyncScreen(onBack = onBack, hostOnly = true) },
+                        SettingsDestination.SYNC to { onBack -> SyncScreen(onBack = onBack, canScan = false) },
                         SettingsDestination.REMOTE_GUIDE to { onBack -> TvRemoteGuideScreen(onBack = onBack) },
                     ),
             )

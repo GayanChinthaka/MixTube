@@ -1,28 +1,36 @@
 package com.pokerlanka.mixtube.ui.screens.sync.linked
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.sync2.data.LAN_STORE
-import com.pokerlanka.mixtube.sync2.data.WEBDAV_STORE
 import com.pokerlanka.mixtube.sync2.service.LinkPhase
-import com.pokerlanka.mixtube.ui.screens.sync.SyncActionRow
-import com.pokerlanka.mixtube.ui.screens.sync.SyncScanContent
-import kotlinx.coroutines.delay
+import com.pokerlanka.mixtube.ui.components.shared.dpadFocusOnEnter
 
-private const val REQUEST_POLL_MS = 3_000L
+private enum class Page { START, ENTER, LINK, OVERVIEW, LEAVE_FAILED }
 
-/** Linked devices, below the one-time sync choices on the Sync screen. */
+/**
+ * Linked devices: how to link this device while it isn't, and its group once it is. [camera] is false on a device
+ * without one, such as a TV, which types the other device's code instead of scanning it.
+ */
 @Composable
 internal fun LinkedDevicesSection(
-    hostOnly: Boolean,
+    camera: Boolean,
     viewModel: LinkedDevicesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -33,84 +41,77 @@ internal fun LinkedDevicesSection(
     val leftOut by viewModel.leftOutCollections.collectAsStateWithLifecycle()
     // Each finished sync may have changed the devices and when each last synced.
     LaunchedEffect(state.linked, state.lastSync?.atMs) { if (state.linked) viewModel.refreshDevices() }
-    // Devices asking to join with the admin token show up while this screen is open.
-    LaunchedEffect(state.linked, state.storeUrl) {
-        // Only a MixTube server takes join requests.
-        while (state.storeUrl?.let { it != LAN_STORE && !it.startsWith(WEBDAV_STORE) } == true) {
-            viewModel.refreshRequests()
-            delay(REQUEST_POLL_MS)
-        }
-    }
 
-    val words = state.words
-    var scanning by rememberSaveable { mutableStateOf(false) }
-    when {
-        words != null -> {
-            LinkedRecoveryWords(words, state.busy, viewModel::confirmWordsSaved)
+    var entering by rememberSaveable { mutableStateOf(false) }
+    val page =
+        when {
+            link != LinkPhase.Idle -> Page.LINK
+            entering -> Page.ENTER
+            leaveFailed != null -> Page.LEAVE_FAILED
+            state.linked -> Page.OVERVIEW
+            else -> Page.START
         }
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    // Keyed on the page, not the state: the state changes on every sync and would fade the page each time.
+    AnimatedContent(
+        targetState = page,
+        transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
+        label = "linkedPage",
+        contentAlignment = Alignment.TopCenter,
+    ) { _ ->
+        Column(
+            modifier = Modifier.fillMaxWidth().then(dpadFocusOnEnter()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            when (page) {
+                Page.LINK -> {
+                    LinkedLinkPanel(link, viewModel::closeLink)
+                }
 
-        link != LinkPhase.Idle -> {
-            LinkedLinkPanel(link, viewModel::answer, viewModel::closeLink)
-        }
+                Page.ENTER -> {
+                    LinkedEnterCode(
+                        camera = camera,
+                        onScanned = {
+                            entering = false
+                            viewModel.enterQr(it)
+                        },
+                        onTyped = {
+                            entering = false
+                            viewModel.enterCode(it)
+                        },
+                        onBack = { entering = false },
+                    )
+                }
 
-        scanning -> {
-            SyncScanContent(prompt = stringResource(R.string.linked_scan_new_device)) {
-                scanning = false
-                viewModel.enterCode(it)
+                Page.LEAVE_FAILED -> {
+                    LeaveAnyway(checkNotNull(leaveFailed), state.busy, viewModel::forget, viewModel::keepGroup)
+                }
+
+                Page.OVERVIEW -> {
+                    LinkedOverview(
+                        state = state,
+                        camera = camera,
+                        onSyncNow = viewModel::syncNow,
+                        onShowCode = viewModel::showCode,
+                        onEnterCode = { entering = true },
+                        onRename = viewModel::rename,
+                        onRemove = viewModel::remove,
+                        addedBy = viewModel::addedBy,
+                        onLeave = viewModel::leave,
+                        onForget = viewModel::forget,
+                        onLoadContest = viewModel::loadContest,
+                        onKeepSide = viewModel::keepSide,
+                        consent = consent,
+                        onConsent = viewModel::setConsent,
+                        thisDevice = { LinkedThisDeviceRows(autoSync, leftOut, state.busy, viewModel::setAutoSync, viewModel::setLeftOut) },
+                    )
+                }
+
+                Page.START -> {
+                    LinkedStart(camera = camera, onShowCode = viewModel::showCode, onEnterCode = { entering = true })
+                }
             }
-            SyncActionRow(confirmLabel = stringResource(R.string.linked_back), onConfirm = { scanning = false })
-        }
-
-        leaveFailed != null -> {
-            LeaveAnyway(checkNotNull(leaveFailed), state.busy, viewModel::forget, viewModel::keepGroup)
-        }
-
-        state.linked -> {
-            LinkedOverview(
-                state = state,
-                onSyncNow = viewModel::syncNow,
-                onAddDevice = viewModel::addDevice,
-                onScanNewDevice = if (hostOnly) null else ({ scanning = true }),
-                onRename = viewModel::rename,
-                onRemove = viewModel::remove,
-                addedBy = viewModel::addedBy,
-                onAnswerRecoveryNotice = viewModel::answerRecoveryNotice,
-                onRemoveAfterNotice = viewModel::removeAfterNotice,
-                onReplaceWords = viewModel::replaceWords,
-                onLeave = viewModel::leave,
-                onForget = viewModel::forget,
-                onLoadContest = viewModel::loadContest,
-                onKeepSide = viewModel::keepSide,
-                onUpdateLogin = viewModel::updateLogin,
-                onStartLoginChange = viewModel::startLoginChange,
-                onFinishLoginChange = viewModel::finishLoginChange,
-                onCancelLoginChange = viewModel::cancelLoginChange,
-                consent = consent,
-                onConsent = viewModel::setConsent,
-                onAccept = viewModel::accept,
-                onDecline = viewModel::decline,
-                thisDevice = { LinkedThisDeviceRows(autoSync, leftOut, state.busy, viewModel::setAutoSync, viewModel::setLeftOut) },
-            )
-        }
-
-        else -> {
-            LinkedSetup(
-                hostOnly = hostOnly,
-                busy = state.busy,
-                error = state.error,
-                onCreate = viewModel::create,
-                onResetAndCreate = viewModel::resetAndCreate,
-                onCreateOnWebDav = viewModel::createOnWebDav,
-                onCreateOnNetwork = viewModel::createOnNetwork,
-                onEnterCode = viewModel::enterCode,
-                onJoinWithAdmin = viewModel::joinWithAdmin,
-                onShowCode = viewModel::showCode,
-                onRestore = viewModel::restore,
-                onRestoreFromWebDav = viewModel::restoreFromWebDav,
-                restoreDevices = state.restoreDevices,
-                onConfirmRestore = viewModel::confirmRestore,
-                onCancelRestore = viewModel::cancelRestore,
-            )
         }
     }
 }

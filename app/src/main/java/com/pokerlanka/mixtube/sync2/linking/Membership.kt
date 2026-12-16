@@ -4,8 +4,6 @@ import com.pokerlanka.mixtube.sync.crypto.SyncBytes
 import com.pokerlanka.mixtube.sync.crypto.SyncCrypto
 import com.pokerlanka.mixtube.sync2.crypto.MemberSecrets
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolError
-import com.pokerlanka.mixtube.sync2.crypto.recoveryKeys
-import com.pokerlanka.mixtube.sync2.crypto.recoveryWords
 import com.pokerlanka.mixtube.sync2.crypto.reject
 import com.pokerlanka.mixtube.sync2.crypto.sealChain
 import com.pokerlanka.mixtube.sync2.crypto.wrapEpochKey
@@ -15,13 +13,9 @@ import com.pokerlanka.mixtube.sync2.roster.Draft
 import com.pokerlanka.mixtube.sync2.roster.Entry
 import com.pokerlanka.mixtube.sync2.roster.EpochField
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.applyEntry
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.epochDraft
-import com.pokerlanka.mixtube.sync2.roster.installerGone
-import com.pokerlanka.mixtube.sync2.roster.memberSubject
-import com.pokerlanka.mixtube.sync2.roster.recoveryMember
 import com.pokerlanka.mixtube.sync2.roster.sealDeviceMeta
 import com.pokerlanka.mixtube.sync2.store.Appended
 import com.pokerlanka.mixtube.sync2.store.StreamPosition
@@ -71,7 +65,7 @@ suspend fun removeDevices(
     device: MemberSecrets,
     removed: List<String>,
     read: Map<String, StreamPosition>? = null,
-): String? {
+) {
     val state = session.state
     val positions =
         read?.mapValues { (_, at) -> Cut(at.seq, SyncBytes.toHex(at.hash)) }
@@ -80,28 +74,17 @@ suspend fun removeDevices(
                 .streams()
                 .associate { it.did to Cut(it.seq, it.hash) }
     val cut = removed.mapNotNull { did -> positions[did]?.takeIf { it.seq > 0 }?.let { did to it } }.toMap()
-    val replacing = installerGone(state.members, removed)
-    val secret = SyncCrypto.randomBytes(32)
-    val next = recoveryKeys(secret)
-    val old = recoveryMember(state.members)?.key.takeIf { replacing }
-    val gone = removed + listOfNotNull(old)
-    val remaining =
-        state.members.filterKeys { it !in gone }.mapValues { (_, member) -> member.kem } +
-            if (replacing) mapOf(SyncBytes.toHex(next.did) to next.kemPublic) else emptyMap()
+    val remaining = state.members.filterKeys { it !in removed }.mapValues { (_, member) -> member.kem }
     val epoch = newEpoch(session.group, state.epoch + 1, remaining, session.currentKey())
     val draft =
         Draft(
             op = Op.REMOVE,
             signer = SyncBytes.toHex(device.did),
-            add = if (replacing) listOf(memberSubject(next.sigPublic, next.kemPublic, Role.RECOVERY)) else null,
-            remove = gone,
+            remove = removed,
             cut = cut.ifEmpty { null },
             epoch = epoch.field,
         )
-    val signers = if (replacing) listOf(device, next) else listOf(device)
-    appendChecked(session, buildEntry(session.group, state, draft, signers), epoch.wraps, epoch.chain)
-    next.wipe()
-    return if (replacing) recoveryWords(secret).also { secret.fill(0) } else null
+    appendChecked(session, buildEntry(session.group, state, draft, listOf(device)), epoch.wraps, epoch.chain)
 }
 
 /**
@@ -124,8 +107,8 @@ suspend fun leaveGroup(
 }
 
 /**
- * Starts the epoch a device that left never receives: a wrap for every current member, the recovery
- * member included, and the history chain box. False when another device's entry got there first;
+ * Starts the epoch a device that left never receives: a wrap for every current member and the
+ * history chain box. False when another device's entry got there first;
  * the next read adopts it instead (spec/protocol.md, Forks).
  */
 suspend fun rotateEpoch(

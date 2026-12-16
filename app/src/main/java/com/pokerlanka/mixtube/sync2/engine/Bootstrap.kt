@@ -42,10 +42,10 @@ private fun Manifest.covers(first: Map<String, Long>): Boolean =
 
 /**
  * Where a device that has read nothing starts (spec/protocol.md, Snapshots): `null` when every log
- * still starts at its first object, or when no snapshot of [links] (every link when null) covers the logs that
+ * still starts at its first object, or when no snapshot of [links] covers the logs that
  * don't. With several links, each log goes on from the lowest place their snapshots name, chained to its hash.
  */
-internal suspend fun Session.bootstrap(links: Set<String?>?): Start? {
+internal suspend fun Session.bootstrap(links: Set<String?>): Start? {
     val logs = HashMap<String, MutableList<Long>>()
     var cursor = 0L
     while (true) {
@@ -110,11 +110,11 @@ private suspend fun Session.checkManifestChain(
     if (!MessageDigest.isEqual(walkCut(did, seq - 1, null)[seq], parsed.hash)) reject(ProtocolError.PREV)
 }
 
-/** Every snapshot manifest of [links] (every link when null) in [did]'s log. */
+/** Every snapshot manifest of [links] in [did]'s log. */
 private suspend fun Session.manifests(
     did: String,
     seqs: List<Long>,
-    links: Set<String?>?,
+    links: Set<String?>,
 ): List<Found> =
     seqs.mapNotNull { seq ->
         val bytes = store.getObject(StorePaths.log(did, seq)) ?: return@mapNotNull null
@@ -123,7 +123,7 @@ private suspend fun Session.manifests(
             if (parsed.header.type != ObjectType.SNAPSHOT) return@mapNotNull null
             checkManifestChain(did, parsed)
             val manifest = (openContent(parsed) as Content.Snapshot).manifest
-            Found(did, parsed.header.epoch, manifest).takeIf { links == null || manifest.link in links }
+            Found(did, parsed.header.epoch, manifest).takeIf { manifest.link in links }
         } catch (_: ProtocolException) {
             null
         }

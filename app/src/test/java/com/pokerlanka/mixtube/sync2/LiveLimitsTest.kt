@@ -9,10 +9,10 @@ import com.pokerlanka.mixtube.sync2.crypto.encodePayload
 import com.pokerlanka.mixtube.sync2.crypto.purposeKey
 import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.live.LiveMessage
+import com.pokerlanka.mixtube.sync2.live.MAX_LIVE_MESSAGE
 import com.pokerlanka.mixtube.sync2.live.openLive
 import com.pokerlanka.mixtube.sync2.live.sealLive
 import com.pokerlanka.mixtube.sync2.store.Header
-import com.pokerlanka.mixtube.sync2.store.MAX_LIVE_MESSAGE
 import com.pokerlanka.mixtube.sync2.store.ObjectType
 import com.pokerlanka.mixtube.sync2.store.sealObject
 import kotlinx.coroutines.test.runTest

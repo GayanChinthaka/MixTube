@@ -4,7 +4,6 @@ kotlin = "2.4.10"
 coreKtx = "1.19.0"
 conscrypt = "2.6.1"
 bouncycastle = "1.86"
-kotlinBip39 = "1.0.9"
 activityCompose = "1.13.0"
 navigationEvent = "1.2.0"  # pinned above the 1.1.x that activity and compose ask for: 1.1.x crashes on a back swipe while a popup closes (#2190)
 composeBom = "2026.11.01"
@@ -139,7 +138,6 @@ androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 conscrypt-openjdk-uber = { group = "org.conscrypt", name = "conscrypt-openjdk-uber", version.ref = "conscrypt" }
 bouncycastle-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncycastle" }
-kotlin-bip39 = { group = "cash.z.ecc.android", name = "kotlin-bip39", version.ref = "kotlinBip39" }
 androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }

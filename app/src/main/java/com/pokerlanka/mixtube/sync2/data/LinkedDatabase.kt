@@ -1,6 +1,5 @@
 package com.pokerlanka.mixtube.sync2.data
 
-import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -62,19 +61,8 @@ interface SentDao {
         ProfileNameRow::class,
         LinkReadRow::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
-    autoMigrations = [
-        AutoMigration(from = 1, to = 2),
-        AutoMigration(from = 2, to = 3, spec = HoldObjects::class),
-        AutoMigration(from = 3, to = 4),
-        AutoMigration(from = 4, to = 5),
-        AutoMigration(from = 5, to = 6, spec = SentPerLink::class),
-        AutoMigration(from = 6, to = 7),
-        AutoMigration(from = 7, to = 8),
-        AutoMigration(from = 8, to = 9),
-        AutoMigration(from = 9, to = 10),
-    ],
 )
 abstract class LinkedDatabase : RoomDatabase() {
     abstract fun sent(): SentDao

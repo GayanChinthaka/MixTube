@@ -1,50 +1,40 @@
 package com.pokerlanka.mixtube.sync2
 
-import cash.z.ecc.android.bip39.Mnemonics
 import com.pokerlanka.mixtube.sync.crypto.SyncBytes
+import com.pokerlanka.mixtube.sync2.crypto.CodeExchange
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolException
+import com.pokerlanka.mixtube.sync2.crypto.WrongCodeException
 import com.pokerlanka.mixtube.sync2.crypto.encodePayload
 import com.pokerlanka.mixtube.sync2.crypto.pairingAad
 import com.pokerlanka.mixtube.sync2.crypto.pairingCommit
-import com.pokerlanka.mixtube.sync2.crypto.recoverySecret
-import com.pokerlanka.mixtube.sync2.crypto.recoveryWords
 import com.pokerlanka.mixtube.sync2.crypto.seal
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
 import com.pokerlanka.mixtube.sync2.linking.Channel
-import com.pokerlanka.mixtube.sync2.linking.Code
 import com.pokerlanka.mixtube.sync2.linking.LanEndpoint
 import com.pokerlanka.mixtube.sync2.linking.Pipe
 import com.pokerlanka.mixtube.sync2.linking.QrCode
-import com.pokerlanka.mixtube.sync2.linking.StoreLocation
 import com.pokerlanka.mixtube.sync2.linking.canonical
+import com.pokerlanka.mixtube.sync2.linking.listenOn
 import com.pokerlanka.mixtube.sync2.linking.newOffer
 import com.pokerlanka.mixtube.sync2.linking.readCode
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlin.random.Random
 
-/** What pairing reads from another device: its code, its recovery words, and its sealed messages (spec/protocol.md, Pairing). */
+/** What pairing reads from another device: its QR code, its code exchange, and its sealed messages (spec/protocol.md, Pairing). */
 class PairingFuzzTest {
-    private val words = Mnemonics.getCachedWords("en")
-
     private fun Random.base64OrText(): String = if (nextBoolean()) SyncBytes.b64urlEncode(bytes(40)) else text()
 
     private fun Random.code(): QrCode =
         QrCode(
-            v = if (nextBoolean()) 2 else nextInt(),
+            v = if (nextBoolean()) 3 else nextInt(),
             t = base64OrText(),
             c = base64OrText(),
-            r = listOf("m", "n", text(2)).random(this),
             d = text(),
-            s =
-                StoreLocation(
-                    listOf("server", "webdav", "lan", text(4)).random(this),
-                    if (nextBoolean()) text() else null,
-                ).takeIf { nextBoolean() },
-            l = List(nextInt(3)) { LanEndpoint(text(), nextInt()) }.takeIf { nextBoolean() },
+            l = List(nextInt(3)) { LanEndpoint(text(), nextInt()) },
         )
 
     @Test
@@ -62,8 +52,10 @@ class PairingFuzzTest {
         }
 
     @Test
-    fun a_changed_member_code_is_read_cleanly() {
-        val valid = newOffer(StoreLocation("lan"), "Desk", null).qr.toByteArray()
+    fun a_changed_code_is_read_cleanly() {
+        val listening = runBlocking { listenOn(listOf("127.0.0.1")) }
+        val valid = newOffer("Desk", listening).qr.toByteArray()
+        listening.stop()
         forAll(generate = { mutation(valid).decodeToString() }) { text ->
             refusedCleanly<LinkedException.Unexpected> {
                 val code = readCode(text)
@@ -74,33 +66,27 @@ class PairingFuzzTest {
     }
 
     @Test
-    fun a_member_code_reads_back() {
-        val offer = newOffer(StoreLocation("webdav", "https://dav.example/mixtube"), "Desk", null)
-        val code = readCode(offer.qr) as Code.Member
+    fun a_code_reads_back() {
+        val listening = runBlocking { listenOn(listOf("127.0.0.1")) }
+        val offer = newOffer("Desk", listening)
+        listening.stop()
+        val code = readCode(offer.qr)
         assertArrayEquals(offer.token, code.token)
         assertArrayEquals(pairingCommit(offer.public), code.commitment)
-        assertEquals("https://dav.example/mixtube", code.storeUrl)
+        assertEquals(listening.addresses, code.lan)
     }
 
     @Test
-    fun recovery_words_round_trip_in_any_case_and_spacing() =
-        forAll(generate = { nextBytes(32) }) { secret ->
-            val words = recoveryWords(secret).uppercase().replace(" ", " \n\t ")
-            assertArrayEquals(secret, recoverySecret("  $words "))
+    fun any_round_of_a_code_exchange_from_the_other_device_is_refused_cleanly() {
+        val valid = CodeExchange("123456", shower = false).round1()
+        forAll(cases = 20, generate = { if (nextBoolean()) mutation(valid) else text(200).toByteArray() }) { bytes ->
+            refusedCleanly<WrongCodeException> {
+                val exchange = CodeExchange("123456", shower = true)
+                exchange.round1()
+                exchange.takeRound1(bytes)
+            }
         }
-
-    @Test
-    fun valid_shorter_phrases_are_refused() =
-        forAll(generate = { nextBytes(listOf(16, 20, 24, 28).random(this)) }) { assertNull(recoverySecret(recoveryWords(it))) }
-
-    @Test
-    fun any_list_of_words_is_refused_or_gives_a_secret() =
-        forAll(generate = { List(nextInt(1, 30)) { words.random(this) }.joinToString(" ") }) { phrase ->
-            recoverySecret(phrase)?.let { assertEquals(32, it.size) }
-        }
-
-    @Test
-    fun arbitrary_text_is_not_a_recovery_secret() = forAll(generate = { text(200) }) { assertNull(recoverySecret(it)) }
+    }
 
     private class OnePipe(
         private val bytes: ByteArray,
@@ -125,8 +111,8 @@ class PairingFuzzTest {
     @Test
     fun arbitrary_messages_from_the_other_device_are_refused_cleanly() =
         runTest {
-            val fields = listOf("type", "sig", "kem", "meta", "p", "entry", "group", "head", "seq", "link", "store", "entries", "wrap")
-            val types = listOf("join", "entry", "accept", "welcome", "done")
+            val fields = listOf("type", "sig", "kem", "meta", "p", "entry", "group", "head", "seq", "link", "entries", "wrap")
+            val types = listOf("hello", "join", "entry", "accept", "welcome", "done")
             forAll(generate = { shaped(fields, types) }) { content ->
                 val sealed = seal(key, pairingAad(token, 0), encodePayload(content.toByteArray()))
                 refusedCleanly<LinkedException.Unexpected> { receive(sealed) }

@@ -11,12 +11,9 @@ import com.pokerlanka.mixtube.sync2.crypto.wrapEpochKey
 import com.pokerlanka.mixtube.sync2.data.GroupRecord
 import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.data.addEntries
-import com.pokerlanka.mixtube.sync2.linking.DeviceMeta
-import com.pokerlanka.mixtube.sync2.linking.restore
 import com.pokerlanka.mixtube.sync2.roster.Draft
 import com.pokerlanka.mixtube.sync2.roster.Entry
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.RosterState
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.epochDraft
@@ -27,8 +24,6 @@ import com.pokerlanka.mixtube.sync2.store.ChangeList
 import com.pokerlanka.mixtube.sync2.store.ChangedObject
 import com.pokerlanka.mixtube.sync2.store.KeyName
 import com.pokerlanka.mixtube.sync2.store.LocalStore
-import com.pokerlanka.mixtube.sync2.store.Mailbox
-import com.pokerlanka.mixtube.sync2.store.Remote
 import com.pokerlanka.mixtube.sync2.store.kcName
 import com.pokerlanka.mixtube.sync2.store.wrapsEpoch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -42,12 +37,8 @@ const val JOINER = "joining-profile"
 
 fun newMember() = MemberSecrets(SyncCrypto.randomBytes(32), SyncCrypto.randomBytes(32))
 
-/** The server's rules in memory: linear roster appends, immutable objects, one change cursor, a pairing mailbox. */
-class MemoryStore :
-    ChangeList,
-    Remote {
-    private val slots = HashMap<String, HashMap<String, ByteArray>>()
-
+/** A store in memory: linear roster appends, immutable objects, one change cursor. */
+class MemoryStore : ChangeList {
     val roster = ArrayList<Entry>()
     val keys = HashMap<KeyName, ByteArray>()
     val objects = LinkedHashMap<String, Pair<Long, ByteArray>>()
@@ -111,27 +102,6 @@ class MemoryStore :
         objects.remove(path)
     }
 
-    override suspend fun openSlot(slot: String) {
-        slots[slot] = HashMap()
-    }
-
-    override suspend fun putMessage(
-        slot: String,
-        name: String,
-        bytes: ByteArray,
-    ) {
-        checkNotNull(slots[slot])[name] = bytes
-    }
-
-    override suspend fun getMessage(
-        slot: String,
-        name: String,
-    ) = slots[slot]?.get(name)
-
-    override suspend fun closeSlot(slot: String) {
-        slots.remove(slot)
-    }
-
     override suspend fun changes(cursor: Long): Pair<List<ChangedObject>, Long> {
         val fresh = objects.entries.filter { it.value.first > cursor }.sortedBy { it.value.first }
         return fresh.map {
@@ -147,9 +117,7 @@ class MemoryStore :
 /** A store whose cursor never moves: every page lists every object again. */
 class StuckPages(
     private val store: MemoryStore,
-) : Remote,
-    ChangeList by store,
-    Mailbox by store {
+) : ChangeList by store {
     private var pages = 0
 
     override suspend fun changes(cursor: Long): Pair<List<ChangedObject>, Long> {
@@ -179,22 +147,17 @@ class LinkedGroup(
     val epochKey: ByteArray = SyncCrypto.randomBytes(32)
     val a = newMember()
     val b = newMember()
-    val recovery = newMember()
-    val group: ByteArray = groupId(a.sigPublic to a.kemPublic, recovery.sigPublic to recovery.kemPublic)
+    val group: ByteArray = groupId(a.sigPublic, a.kemPublic)
 
     suspend fun create() {
         val genesis =
             draft(Op.GENESIS, a).copy(
-                add =
-                    listOf(
-                        memberSubject(a.sigPublic, a.kemPublic, Role.DEVICE),
-                        memberSubject(recovery.sigPublic, recovery.kemPublic, Role.RECOVERY),
-                    ),
-                epoch = epochDraft(epochKey, group, 0, listOf(a, recovery).map { SyncBytes.toHex(it.did) }),
+                add = listOf(memberSubject(a.sigPublic, a.kemPublic)),
+                epoch = epochDraft(epochKey, group, 0, listOf(SyncBytes.toHex(a.did))),
             )
-        store.roster += buildEntry(group, null, genesis, listOf(a, recovery))
+        store.roster += buildEntry(group, null, genesis, listOf(a))
         val kc = kcName(epochCommitment(epochKey, group, 0))
-        wraps(group, 0, epochKey, listOf(a, recovery)).forEach { (did, wrap) ->
+        wraps(group, 0, epochKey, listOf(a)).forEach { (did, wrap) ->
             store.keys[KeyName(0, kc, did)] =
                 SyncBytes.b64urlDecode(wrap)
         }
@@ -203,7 +166,7 @@ class LinkedGroup(
             buildEntry(
                 group,
                 state,
-                draft(Op.ADD, a).copy(add = listOf(memberSubject(b.sigPublic, b.kemPublic, Role.DEVICE))),
+                draft(Op.ADD, a).copy(add = listOf(memberSubject(b.sigPublic, b.kemPublic))),
                 listOf(a, b),
             )
         check(store.appendRoster(state.head, add, wraps(group, 0, epochKey, listOf(b)), null) == Appended.Done)
@@ -212,21 +175,9 @@ class LinkedGroup(
     /** A device database that has joined this group with the roster as far as it is now. */
     suspend fun deviceDb(): LinkedDatabase =
         scope.emptyDb().also { db ->
-            db.groups().saveGroup(GroupRecord(SyncBytes.toHex(group), "memory", null, LINK))
+            db.groups().saveGroup(GroupRecord(SyncBytes.toHex(group), LINK))
             db.groups().addEntries(store.roster)
         }
-}
-
-val RESTORED = DeviceMeta("app-restored", "Restored", "android")
-
-/** A device restored onto an empty database, as `restoreGroup` leaves it: no link chosen yet. */
-suspend fun TestScope.restoredDevice(g: LinkedGroup): Pair<MemberSecrets, LinkedDatabase> {
-    val device = newMember()
-    val restored = restore(g.store, g.store, g.recovery, device, RESTORED)
-    val db = emptyDb()
-    db.groups().addEntries(restored.entries)
-    db.groups().saveGroup(GroupRecord(SyncBytes.toHex(g.group), "memory", null, link = ""))
-    return device to db
 }
 
 fun heldStore(db: LinkedDatabase): LocalStore = LocalStore(createTempDirectory("held").toFile(), db.held())

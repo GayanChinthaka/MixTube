@@ -1,4 +1,4 @@
-package com.pokerlanka.mixtube.ui.screens.sync
+package com.pokerlanka.mixtube.ui.screens.sync.linked
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -15,31 +15,33 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-class SyncSetupContentTest {
+class LinkedEnterCodeTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun manualEntryRequiresDataAndSubmitsTrimmedPayload() {
-        var submitted: String? = null
+    fun typedCodeNeedsSixDigitsAndSubmitsThemWithoutSpaces() {
+        var typed: String? = null
         composeRule.setContent {
             MaterialTheme {
                 Column {
-                    SyncManualEntryContent(onSubmit = { submitted = it })
+                    LinkedEnterCode(camera = false, onScanned = {}, onTyped = { typed = it }, onBack = {})
                 }
             }
         }
 
-        val connectButton = composeRule.onNodeWithText(context.getString(R.string.sync_connect))
-        connectButton.assertIsNotEnabled()
+        val link = composeRule.onNodeWithText(context.getString(R.string.linked_link))
+        link.assertIsNotEnabled()
 
-        composeRule.onNode(hasSetTextAction()).performTextInput("  pairing-data  ")
-        connectButton.assertIsEnabled().performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("482 91")
+        link.assertIsNotEnabled()
+        composeRule.onNode(hasSetTextAction()).performTextInput("3")
+        link.assertIsEnabled().performClick()
 
         composeRule.runOnIdle {
-            assertEquals("pairing-data", submitted)
+            assertEquals("482913", typed)
         }
     }
 }

@@ -1,7 +1,5 @@
 package com.pokerlanka.mixtube.ui.screens.sync.linked
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
@@ -15,60 +13,42 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync2.service.LinkedError
+import com.pokerlanka.mixtube.ui.components.settings.SettingsNotice
 import com.pokerlanka.mixtube.ui.screens.sync.SyncActionRow
 import com.pokerlanka.mixtube.ui.screens.sync.SyncStepHeader
 
 /**
- * A linked device's group, laid out like a Settings page: what needs an answer, where it syncs and
- * when it last did, the devices, and the rarer group actions last.
+ * A linked device's group, laid out like a Settings page: a failed step, when it last synced, the devices, and
+ * leaving last.
  */
 @Composable
 internal fun LinkedOverview(
     state: LinkedUiState,
+    camera: Boolean,
     onSyncNow: () -> Unit,
-    onAddDevice: () -> Unit,
-    /** Null on a device without a camera. */
-    onScanNewDevice: (() -> Unit)?,
+    onShowCode: () -> Unit,
+    onEnterCode: () -> Unit,
     onRename: (id: String, name: String) -> Unit,
     onRemove: (id: String, also: List<String>) -> Unit,
     addedBy: suspend (String) -> List<String>,
-    onAnswerRecoveryNotice: () -> Unit,
-    onRemoveAfterNotice: (String) -> Unit,
-    onReplaceWords: () -> Unit,
     onLeave: () -> Unit,
     onForget: () -> Unit,
     onLoadContest: () -> Unit,
     onKeepSide: (String) -> Unit,
-    onUpdateLogin: (user: String, password: String) -> Unit,
-    onStartLoginChange: (user: String, password: String) -> Unit,
-    onFinishLoginChange: () -> Unit,
-    onCancelLoginChange: () -> Unit,
     /** Each device's remembered playback answer: true allowed, false not, absent asks. */
     consent: Map<String, Boolean>,
     onConsent: (id: String, allowed: Boolean?) -> Unit,
-    onAccept: (id: String) -> Unit,
-    onDecline: (id: String) -> Unit,
     /** How this device itself syncs. */
     thisDevice: @Composable () -> Unit,
 ) {
     if (groupGone(state, onForget, onLoadContest, onKeepSide)) return
 
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
-    var replacingWords by rememberSaveable { mutableStateOf(false) }
-    LinkedAlerts(
-        state = state,
-        onReplaceWords = { replacingWords = true },
-        onAnswerRecoveryNotice = onAnswerRecoveryNotice,
-        onRemoveAfterNotice = onRemoveAfterNotice,
-        onUpdateLogin = onUpdateLogin,
-        onFinishLoginChange = onFinishLoginChange,
-        onCancelLoginChange = onCancelLoginChange,
-        onAccept = onAccept,
-        onDecline = onDecline,
-    )
+    state.error?.let { error ->
+        SettingsNotice(text = error.message(), icon = Icons.Outlined.ErrorOutline, isWarning = true)
+    }
     LinkedStatusCard(state, onSyncNow)
     LinkedDeviceRows(
         devices = state.devices.orEmpty(),
@@ -77,42 +57,22 @@ internal fun LinkedOverview(
         kinds = state.kinds,
         busy = state.busy,
         consent = consent,
-        onAddDevice = onAddDevice,
-        onScanNewDevice = onScanNewDevice,
+        camera = camera,
+        onShowCode = onShowCode,
+        onEnterCode = onEnterCode,
         onRename = onRename,
         onRemove = onRemove,
         addedBy = addedBy,
         onConsent = onConsent,
     )
     thisDevice()
-    LinkedGroupRows(
-        state = state,
-        onReplaceWords = { replacingWords = true },
-        onLeave = { confirmLeave = true },
-        onStartLoginChange = onStartLoginChange,
-    )
+    LinkedGroupRows(busy = state.busy, onLeave = { confirmLeave = true })
 
-    if (replacingWords) {
-        ReplaceWordsDialog(
-            onDismiss = { replacingWords = false },
-            onReplace = {
-                replacingWords = false
-                onReplaceWords()
-            },
-        )
-    }
     if (confirmLeave) {
         AlertDialog(
             onDismissRequest = { confirmLeave = false },
             title = { Text(stringResource(R.string.linked_leave_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.linked_leave_body))
-                    if (state.devices.orEmpty().any { it.thisDevice && it.setRecoveryKey }) {
-                        Text(stringResource(R.string.linked_leave_stops_others))
-                    }
-                }
-            },
+            text = { Text(stringResource(R.string.linked_leave_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmLeave = false

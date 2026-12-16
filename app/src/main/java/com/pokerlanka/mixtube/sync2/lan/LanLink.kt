@@ -23,7 +23,6 @@ import com.pokerlanka.mixtube.sync2.crypto.u64
 import com.pokerlanka.mixtube.sync2.crypto.verify
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
 import com.pokerlanka.mixtube.sync2.engine.Session
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.b64
 import com.pokerlanka.mixtube.sync2.store.MAX_OBJECT_SIZE
 import kotlinx.coroutines.TimeoutCancellationException
@@ -128,8 +127,7 @@ internal suspend fun SyncConnection.receiveHello(): ByteArray? =
     }
 
 /** The signing key of a current device other than this one, or a rejection. */
-private fun Session.memberKey(did: String): ByteArray =
-    state.members[did]?.takeIf { it.role == Role.DEVICE && did != me }?.sig ?: reject(ProtocolError.SENDER)
+private fun Session.memberKey(did: String): ByteArray = state.members[did]?.takeIf { did != me }?.sig ?: reject(ProtocolError.SENDER)
 
 /** The signing key of a device this one has seen removed, when it was a device in [epoch], the epoch of its hello. */
 private fun Session.removedKey(
@@ -137,7 +135,7 @@ private fun Session.removedKey(
     epoch: Int,
 ): ByteArray? {
     if (did in state.members) return null
-    val sender = state.senders[did]?.takeIf { it.role == Role.DEVICE } ?: return null
+    val sender = state.senders[did] ?: return null
     val until = sender.until ?: return null
     return sender.sig.takeIf { epoch in sender.since..until }
 }

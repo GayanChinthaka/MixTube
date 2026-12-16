@@ -62,59 +62,6 @@ val Icons.Outlined.AddAPhoto: ImageVector
 
 private var cachedAddAPhoto: ImageVector? = null
 
-val Icons.Outlined.AddLink: ImageVector
-    get() {
-        if (cachedAddLink != null) return cachedAddLink!!
-        cachedAddLink =
-            materialIcon(name = "Outlined.AddLink") {
-                materialPath {
-                    moveTo(8.0f, 11.0f)
-                    horizontalLineToRelative(8.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineTo(8.0f)
-                    verticalLineTo(11.0f)
-                    close()
-                    moveTo(20.1f, 12.0f)
-                    horizontalLineTo(22.0f)
-                    curveToRelative(0.0f, -2.76f, -2.24f, -5.0f, -5.0f, -5.0f)
-                    horizontalLineToRelative(-4.0f)
-                    verticalLineToRelative(1.9f)
-                    horizontalLineToRelative(4.0f)
-                    curveTo(18.71f, 8.9f, 20.1f, 10.29f, 20.1f, 12.0f)
-                    close()
-                    moveTo(3.9f, 12.0f)
-                    curveToRelative(0.0f, -1.71f, 1.39f, -3.1f, 3.1f, -3.1f)
-                    horizontalLineToRelative(4.0f)
-                    verticalLineTo(7.0f)
-                    horizontalLineTo(7.0f)
-                    curveToRelative(-2.76f, 0.0f, -5.0f, 2.24f, -5.0f, 5.0f)
-                    reflectiveCurveToRelative(2.24f, 5.0f, 5.0f, 5.0f)
-                    horizontalLineToRelative(4.0f)
-                    verticalLineToRelative(-1.9f)
-                    horizontalLineTo(7.0f)
-                    curveTo(5.29f, 15.1f, 3.9f, 13.71f, 3.9f, 12.0f)
-                    close()
-                    moveTo(19.0f, 12.0f)
-                    horizontalLineToRelative(-2.0f)
-                    verticalLineToRelative(3.0f)
-                    horizontalLineToRelative(-3.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineToRelative(3.0f)
-                    verticalLineToRelative(3.0f)
-                    horizontalLineToRelative(2.0f)
-                    verticalLineToRelative(-3.0f)
-                    horizontalLineToRelative(3.0f)
-                    verticalLineToRelative(-2.0f)
-                    horizontalLineToRelative(-3.0f)
-                    verticalLineTo(12.0f)
-                    close()
-                }
-            }
-        return cachedAddLink!!
-    }
-
-private var cachedAddLink: ImageVector? = null
-
 val Icons.Outlined.AddPhotoAlternate: ImageVector
     get() {
         if (cachedAddPhotoAlternate != null) return cachedAddPhotoAlternate!!
@@ -1330,40 +1277,6 @@ val Icons.Outlined.ClosedCaption: ImageVector
 
 private var cachedClosedCaption: ImageVector? = null
 
-val Icons.Outlined.Cloud: ImageVector
-    get() {
-        if (cachedCloud != null) return cachedCloud!!
-        cachedCloud =
-            materialIcon(name = "Outlined.Cloud") {
-                materialPath {
-                    moveTo(12.0f, 6.0f)
-                    curveToRelative(2.62f, 0.0f, 4.88f, 1.86f, 5.39f, 4.43f)
-                    lineToRelative(0.3f, 1.5f)
-                    lineToRelative(1.53f, 0.11f)
-                    curveToRelative(1.56f, 0.1f, 2.78f, 1.41f, 2.78f, 2.96f)
-                    curveToRelative(0.0f, 1.65f, -1.35f, 3.0f, -3.0f, 3.0f)
-                    horizontalLineTo(6.0f)
-                    curveToRelative(-2.21f, 0.0f, -4.0f, -1.79f, -4.0f, -4.0f)
-                    curveToRelative(0.0f, -2.05f, 1.53f, -3.76f, 3.56f, -3.97f)
-                    lineToRelative(1.07f, -0.11f)
-                    lineToRelative(0.5f, -0.95f)
-                    curveTo(8.08f, 7.14f, 9.94f, 6.0f, 12.0f, 6.0f)
-                    moveToRelative(0.0f, -2.0f)
-                    curveTo(9.11f, 4.0f, 6.6f, 5.64f, 5.35f, 8.04f)
-                    curveTo(2.34f, 8.36f, 0.0f, 10.91f, 0.0f, 14.0f)
-                    curveToRelative(0.0f, 3.31f, 2.69f, 6.0f, 6.0f, 6.0f)
-                    horizontalLineToRelative(13.0f)
-                    curveToRelative(2.76f, 0.0f, 5.0f, -2.24f, 5.0f, -5.0f)
-                    curveToRelative(0.0f, -2.64f, -2.05f, -4.78f, -4.65f, -4.96f)
-                    curveTo(18.67f, 6.59f, 15.64f, 4.0f, 12.0f, 4.0f)
-                    close()
-                }
-            }
-        return cachedCloud!!
-    }
-
-private var cachedCloud: ImageVector? = null
-
 val Icons.Outlined.CloudOff: ImageVector
     get() {
         if (cachedCloudOff != null) return cachedCloudOff!!
@@ -1840,55 +1753,6 @@ val Icons.Outlined.DataUsage: ImageVector
     }
 
 private var cachedDataUsage: ImageVector? = null
-
-val Icons.Outlined.DeleteForever: ImageVector
-    get() {
-        if (cachedDeleteForever != null) return cachedDeleteForever!!
-        cachedDeleteForever =
-            materialIcon(name = "Outlined.DeleteForever") {
-                materialPath {
-                    moveTo(14.12f, 10.47f)
-                    lineTo(12.0f, 12.59f)
-                    lineToRelative(-2.13f, -2.12f)
-                    lineToRelative(-1.41f, 1.41f)
-                    lineTo(10.59f, 14.0f)
-                    lineToRelative(-2.12f, 2.12f)
-                    lineToRelative(1.41f, 1.41f)
-                    lineTo(12.0f, 15.41f)
-                    lineToRelative(2.12f, 2.12f)
-                    lineToRelative(1.41f, -1.41f)
-                    lineTo(13.41f, 14.0f)
-                    lineToRelative(2.12f, -2.12f)
-                    close()
-                    moveTo(15.5f, 4.0f)
-                    lineToRelative(-1.0f, -1.0f)
-                    horizontalLineToRelative(-5.0f)
-                    lineToRelative(-1.0f, 1.0f)
-                    horizontalLineTo(5.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineToRelative(14.0f)
-                    verticalLineTo(4.0f)
-                    close()
-                    moveTo(6.0f, 19.0f)
-                    curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
-                    horizontalLineToRelative(8.0f)
-                    curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
-                    verticalLineTo(7.0f)
-                    horizontalLineTo(6.0f)
-                    verticalLineToRelative(12.0f)
-                    close()
-                    moveTo(8.0f, 9.0f)
-                    horizontalLineToRelative(8.0f)
-                    verticalLineToRelative(10.0f)
-                    horizontalLineTo(8.0f)
-                    verticalLineTo(9.0f)
-                    close()
-                }
-            }
-        return cachedDeleteForever!!
-    }
-
-private var cachedDeleteForever: ImageVector? = null
 
 val Icons.Outlined.DeleteSweep: ImageVector
     get() {
@@ -3575,63 +3439,6 @@ val Icons.Outlined.Key: ImageVector
 
 private var cachedKey: ImageVector? = null
 
-val Icons.Outlined.Lan: ImageVector
-    get() {
-        if (cachedLan != null) return cachedLan!!
-        cachedLan =
-            materialIcon(name = "Outlined.Lan") {
-                materialPath {
-                    moveTo(13.0f, 22.0f)
-                    horizontalLineToRelative(8.0f)
-                    verticalLineToRelative(-7.0f)
-                    horizontalLineToRelative(-3.0f)
-                    verticalLineToRelative(-4.0f)
-                    horizontalLineToRelative(-5.0f)
-                    verticalLineTo(9.0f)
-                    horizontalLineToRelative(3.0f)
-                    verticalLineTo(2.0f)
-                    horizontalLineTo(8.0f)
-                    verticalLineToRelative(7.0f)
-                    horizontalLineToRelative(3.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineTo(6.0f)
-                    verticalLineToRelative(4.0f)
-                    horizontalLineTo(3.0f)
-                    verticalLineToRelative(7.0f)
-                    horizontalLineToRelative(8.0f)
-                    verticalLineToRelative(-7.0f)
-                    horizontalLineTo(8.0f)
-                    verticalLineToRelative(-2.0f)
-                    horizontalLineToRelative(8.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineToRelative(-3.0f)
-                    verticalLineTo(22.0f)
-                    close()
-                    moveTo(10.0f, 7.0f)
-                    verticalLineTo(4.0f)
-                    horizontalLineToRelative(4.0f)
-                    verticalLineToRelative(3.0f)
-                    horizontalLineTo(10.0f)
-                    close()
-                    moveTo(9.0f, 17.0f)
-                    verticalLineToRelative(3.0f)
-                    horizontalLineTo(5.0f)
-                    verticalLineToRelative(-3.0f)
-                    horizontalLineTo(9.0f)
-                    close()
-                    moveTo(19.0f, 17.0f)
-                    verticalLineToRelative(3.0f)
-                    horizontalLineToRelative(-4.0f)
-                    verticalLineToRelative(-3.0f)
-                    horizontalLineTo(19.0f)
-                    close()
-                }
-            }
-        return cachedLan!!
-    }
-
-private var cachedLan: ImageVector? = null
-
 val Icons.Outlined.Language: ImageVector
     get() {
         if (cachedLanguage != null) return cachedLanguage!!
@@ -3961,36 +3768,6 @@ val Icons.Outlined.ManageAccounts: ImageVector
     }
 
 private var cachedManageAccounts: ImageVector? = null
-
-val Icons.Outlined.MergeType: ImageVector
-    get() {
-        if (cachedMergeType != null) return cachedMergeType!!
-        cachedMergeType =
-            materialIcon(name = "Outlined.MergeType") {
-                materialPath {
-                    moveTo(17.0f, 20.41f)
-                    lineTo(18.41f, 19.0f)
-                    lineTo(15.0f, 15.59f)
-                    lineTo(13.59f, 17.0f)
-                    lineTo(17.0f, 20.41f)
-                    close()
-                    moveTo(7.5f, 8.0f)
-                    horizontalLineTo(11.0f)
-                    verticalLineToRelative(5.59f)
-                    lineTo(5.59f, 19.0f)
-                    lineTo(7.0f, 20.41f)
-                    lineToRelative(6.0f, -6.0f)
-                    verticalLineTo(8.0f)
-                    horizontalLineToRelative(3.5f)
-                    lineTo(12.0f, 3.5f)
-                    lineTo(7.5f, 8.0f)
-                    close()
-                }
-            }
-        return cachedMergeType!!
-    }
-
-private var cachedMergeType: ImageVector? = null
 
 val Icons.Outlined.MicOff: ImageVector
     get() {
@@ -4544,56 +4321,6 @@ val Icons.Outlined.PermMedia: ImageVector
     }
 
 private var cachedPermMedia: ImageVector? = null
-
-val Icons.Outlined.PersonAdd: ImageVector
-    get() {
-        if (cachedPersonAdd != null) return cachedPersonAdd!!
-        cachedPersonAdd =
-            materialIcon(name = "Outlined.PersonAdd") {
-                materialPath {
-                    moveTo(15.0f, 12.0f)
-                    curveToRelative(2.21f, 0.0f, 4.0f, -1.79f, 4.0f, -4.0f)
-                    reflectiveCurveToRelative(-1.79f, -4.0f, -4.0f, -4.0f)
-                    reflectiveCurveToRelative(-4.0f, 1.79f, -4.0f, 4.0f)
-                    reflectiveCurveToRelative(1.79f, 4.0f, 4.0f, 4.0f)
-                    close()
-                    moveTo(15.0f, 6.0f)
-                    curveToRelative(1.1f, 0.0f, 2.0f, 0.9f, 2.0f, 2.0f)
-                    reflectiveCurveToRelative(-0.9f, 2.0f, -2.0f, 2.0f)
-                    reflectiveCurveToRelative(-2.0f, -0.9f, -2.0f, -2.0f)
-                    reflectiveCurveToRelative(0.9f, -2.0f, 2.0f, -2.0f)
-                    close()
-                    moveTo(15.0f, 14.0f)
-                    curveToRelative(-2.67f, 0.0f, -8.0f, 1.34f, -8.0f, 4.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineToRelative(16.0f)
-                    verticalLineToRelative(-2.0f)
-                    curveToRelative(0.0f, -2.66f, -5.33f, -4.0f, -8.0f, -4.0f)
-                    close()
-                    moveTo(9.0f, 18.0f)
-                    curveToRelative(0.22f, -0.72f, 3.31f, -2.0f, 6.0f, -2.0f)
-                    curveToRelative(2.7f, 0.0f, 5.8f, 1.29f, 6.0f, 2.0f)
-                    lineTo(9.0f, 18.0f)
-                    close()
-                    moveTo(6.0f, 15.0f)
-                    verticalLineToRelative(-3.0f)
-                    horizontalLineToRelative(3.0f)
-                    verticalLineToRelative(-2.0f)
-                    lineTo(6.0f, 10.0f)
-                    lineTo(6.0f, 7.0f)
-                    lineTo(4.0f, 7.0f)
-                    verticalLineToRelative(3.0f)
-                    lineTo(1.0f, 10.0f)
-                    verticalLineToRelative(2.0f)
-                    horizontalLineToRelative(3.0f)
-                    verticalLineToRelative(3.0f)
-                    close()
-                }
-            }
-        return cachedPersonAdd!!
-    }
-
-private var cachedPersonAdd: ImageVector? = null
 
 val Icons.Outlined.PersonSearch: ImageVector
     get() {
@@ -6012,42 +5739,6 @@ val Icons.Outlined.SpeakerGroup: ImageVector
 
 private var cachedSpeakerGroup: ImageVector? = null
 
-val Icons.Outlined.Spellcheck: ImageVector
-    get() {
-        if (cachedSpellcheck != null) return cachedSpellcheck!!
-        cachedSpellcheck =
-            materialIcon(name = "Outlined.Spellcheck") {
-                materialPath {
-                    moveTo(12.45f, 16.0f)
-                    horizontalLineToRelative(2.09f)
-                    lineTo(9.43f, 3.0f)
-                    lineTo(7.57f, 3.0f)
-                    lineTo(2.46f, 16.0f)
-                    horizontalLineToRelative(2.09f)
-                    lineToRelative(1.12f, -3.0f)
-                    horizontalLineToRelative(5.64f)
-                    lineToRelative(1.14f, 3.0f)
-                    close()
-                    moveTo(6.43f, 11.0f)
-                    lineTo(8.5f, 5.48f)
-                    lineTo(10.57f, 11.0f)
-                    lineTo(6.43f, 11.0f)
-                    close()
-                    moveTo(21.59f, 11.59f)
-                    lineToRelative(-8.09f, 8.09f)
-                    lineTo(9.83f, 16.0f)
-                    lineToRelative(-1.41f, 1.41f)
-                    lineToRelative(5.09f, 5.09f)
-                    lineTo(23.0f, 13.0f)
-                    lineToRelative(-1.41f, -1.41f)
-                    close()
-                }
-            }
-        return cachedSpellcheck!!
-    }
-
-private var cachedSpellcheck: ImageVector? = null
-
 val Icons.Outlined.SportsEsports: ImageVector
     get() {
         if (cachedSportsEsports != null) return cachedSportsEsports!!
@@ -7090,42 +6781,6 @@ val Icons.Outlined.Update: ImageVector
     }
 
 private var cachedUpdate: ImageVector? = null
-
-val Icons.Outlined.Upload: ImageVector
-    get() {
-        if (cachedUpload != null) return cachedUpload!!
-        cachedUpload =
-            materialIcon(name = "Outlined.Upload") {
-                materialPath {
-                    moveTo(9.0f, 16.0f)
-                    horizontalLineToRelative(6.0f)
-                    verticalLineToRelative(-6.0f)
-                    horizontalLineToRelative(4.0f)
-                    lineToRelative(-7.0f, -7.0f)
-                    lineToRelative(-7.0f, 7.0f)
-                    horizontalLineToRelative(4.0f)
-                    verticalLineToRelative(6.0f)
-                    close()
-                    moveTo(12.0f, 5.83f)
-                    lineTo(14.17f, 8.0f)
-                    lineTo(13.0f, 8.0f)
-                    verticalLineToRelative(6.0f)
-                    horizontalLineToRelative(-2.0f)
-                    lineTo(11.0f, 8.0f)
-                    lineTo(9.83f, 8.0f)
-                    lineTo(12.0f, 5.83f)
-                    close()
-                    moveTo(5.0f, 18.0f)
-                    horizontalLineToRelative(14.0f)
-                    verticalLineToRelative(2.0f)
-                    lineTo(5.0f, 20.0f)
-                    close()
-                }
-            }
-        return cachedUpload!!
-    }
-
-private var cachedUpload: ImageVector? = null
 
 val Icons.Outlined.UploadFile: ImageVector
     get() {

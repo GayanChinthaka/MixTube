@@ -9,14 +9,13 @@ import com.pokerlanka.mixtube.sync2.data.LanAddressRow
 import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
 import com.pokerlanka.mixtube.sync2.lan.MAX_LAN_FRAME
-import com.pokerlanka.mixtube.sync2.store.Mailbox
 import com.pokerlanka.mixtube.utils.LanAddress
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeout
@@ -24,22 +23,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
 import java.security.MessageDigest
-import java.util.Locale
 
-private const val PAIR_PATH = "/flow-sync/2/pair"
+private const val PAIR_PATH = "/flow-sync/3/pair"
 private const val CONNECT_TIMEOUT_MS = 3_000L
 private const val CLOSE_WAIT_MS = 5_000L
-private const val POLL_INTERVAL_MS = 2_000L
-internal const val SLOT_LIFETIME_MS = 180_000L
 
-/** How long a connection has to send its first message before it is dropped. */
-private const val FIRST_MESSAGE_MS = 5_000L
+/** How long a code stays up, and how long the other device has to answer each pairing message. */
+internal const val PAIRING_MS = 180_000L
+
+/** How long a connection has to prove it holds the code before it is dropped. */
+private const val HANDSHAKE_MS = 15_000L
 
 /** Connections waited on at once, and as many more left unserved until one ends; any further ones are closed. */
 private const val WAITING_CONNECTIONS = 8
 private const val PROOF_SIZE = 16
 
-/** Addresses a code lists, best first, as many as FLOW-SYNC/1 codes carry. */
+/** Addresses a code lists, best first. */
 private const val LAN_ADDRESSES = 3
 internal const val KEY_SIZE = 32
 
@@ -50,68 +49,21 @@ data class LanEndpoint(
     val p: Int,
 )
 
-/**
- * How pairing messages travel (spec/protocol.md, Channel): through a store's mailbox, or over a LAN
- * WebSocket. Either way the scanner's key goes first and the shower's second, in the clear.
- */
+/** How pairing messages travel (spec/protocol.md, Channel): the scanner's first message goes first, in the clear. */
 internal interface Pipe {
     suspend fun send(bytes: ByteArray)
 
     suspend fun receive(): ByteArray
 }
 
-/** The scanner's key from its first message, or null when the message doesn't prove it read the code. */
+/** The scanner's key from its QR proof, or null when it doesn't prove it read the code. */
 internal fun scannerKey(
-    first: ByteArray,
+    proof: ByteArray,
     token: ByteArray,
 ): ByteArray? {
-    if (first.size != KEY_SIZE + PROOF_SIZE) return null
-    val key = first.copyOfRange(0, KEY_SIZE)
-    return key.takeIf { MessageDigest.isEqual(first.copyOfRange(KEY_SIZE, first.size), pairingProof(token, it)) }
-}
-
-/** A slot of a store's pairing mailbox: one file per message, numbered from 0 in each direction. */
-internal class MailboxPipe(
-    private val mailbox: Mailbox,
-    private val slot: String,
-    shower: Boolean,
-) : Pipe {
-    private val sendDirection = if (shower) 'a' else 'b'
-    private val receiveDirection = if (shower) 'b' else 'a'
-    private var sent = 0L
-    private var received = 0L
-    private var waited = 0L
-
-    private fun name(
-        direction: Char,
-        seq: Long,
-    ) = "%c-%016x.p".format(Locale.ROOT, direction, seq)
-
-    override suspend fun send(bytes: ByteArray) {
-        mailbox.putMessage(slot, name(sendDirection, sent), bytes)
-        sent++
-    }
-
-    override suspend fun receive(): ByteArray {
-        val name = name(receiveDirection, received)
-        waited = 0L
-        while (true) {
-            mailbox.getMessage(slot, name)?.let {
-                received++
-                return it
-            }
-            if (waited >= SLOT_LIFETIME_MS) throw LinkedException.TimedOut()
-            delay(POLL_INTERVAL_MS)
-            waited += POLL_INTERVAL_MS
-        }
-    }
-
-    /** The shower's first step. A wrong proof ends this path but not the code, so it goes quiet and the LAN stays open. */
-    suspend fun awaitScanner(token: ByteArray): ByteArray {
-        scannerKey(receive(), token)?.let { return it }
-        delay(SLOT_LIFETIME_MS - waited)
-        throw LinkedException.TimedOut()
-    }
+    if (proof.size != KEY_SIZE + PROOF_SIZE) return null
+    val key = proof.copyOfRange(0, KEY_SIZE)
+    return key.takeIf { MessageDigest.isEqual(proof.copyOfRange(KEY_SIZE, proof.size), pairingProof(token, it)) }
 }
 
 /** A WebSocket to the other device on the same network, at [host]: one frame per message. */
@@ -124,7 +76,7 @@ internal class LanPipe(
     override suspend fun receive(): ByteArray =
         try {
             // A closed connection: the other device gave up, often on an error of its own.
-            withTimeout(SLOT_LIFETIME_MS) { connection.receive() } ?: throw LinkedException.Stopped()
+            withTimeout(PAIRING_MS) { connection.receive() } ?: throw LinkedException.Stopped()
         } catch (_: TimeoutCancellationException) {
             throw LinkedException.TimedOut()
         }
@@ -143,35 +95,41 @@ class Listening internal constructor(
     private val connections: ReceiveChannel<SyncConnection>,
     val addresses: List<LanEndpoint>,
 ) {
+    val port: Int get() = addresses.first().p
+
     /**
-     * Waits on connections at once, each with a few seconds to prove it read the code, so a silent
-     * one can't hold up the real scanner. The first to prove it wins and every other is dropped.
+     * Waits on connections at once, each with a few seconds to prove it holds the code through [authenticate], so a
+     * silent or wrong one can't hold up the real device. The first to prove it wins and every other is dropped. An
+     * [authenticate] that throws [LinkedException.TooManyTries] ends the wait.
      */
-    internal suspend fun accept(token: ByteArray): Pair<LanPipe, ByteArray> =
+    internal suspend fun <T> accept(authenticate: suspend (LanPipe) -> T?): Pair<LanPipe, T> =
         try {
-            withTimeout(SLOT_LIFETIME_MS) {
+            withTimeout(PAIRING_MS) {
                 coroutineScope {
-                    val winner = CompletableDeferred<Pair<SyncConnection, ByteArray>>()
+                    val winner = CompletableDeferred<Pair<LanPipe, T>>()
                     val waiting = Semaphore(WAITING_CONNECTIONS)
                     val serving =
                         launch {
                             for (connection in connections) {
                                 waiting.acquire()
                                 launch {
+                                    val pipe = LanPipe(connection, connection.remoteHost?.let(LocalNetworkAddress::urlHost))
                                     var won = false
                                     try {
-                                        val first = withTimeoutOrNull(FIRST_MESSAGE_MS) { connection.receive() }
-                                        won = first?.let { scannerKey(it, token) }?.let { winner.complete(connection to it) } == true
+                                        val proven = withTimeoutOrNull(HANDSHAKE_MS) { attempt(pipe, authenticate) }
+                                        won = proven != null && winner.complete(pipe to proven)
+                                    } catch (e: LinkedException.TooManyTries) {
+                                        winner.completeExceptionally(e)
                                     } finally {
-                                        if (!won) connection.close()
+                                        if (!won) pipe.close()
                                         waiting.release()
                                     }
                                 }
                             }
                         }
-                    val (connection, key) = winner.await()
+                    val won = winner.await()
                     serving.cancel()
-                    LanPipe(connection, connection.remoteHost?.let(LocalNetworkAddress::urlHost)) to key
+                    won
                 }
             }
         } catch (_: TimeoutCancellationException) {
@@ -182,6 +140,21 @@ class Listening internal constructor(
 
     fun stop() = server.stop()
 }
+
+/** One connection's try at the code: a failure of its own only drops it. */
+private suspend fun <T> attempt(
+    pipe: LanPipe,
+    authenticate: suspend (LanPipe) -> T?,
+): T? =
+    try {
+        authenticate(pipe)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: LinkedException.TooManyTries) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
 
 /** Listens on every interface and lists the local addresses another device may reach; null without any. */
 suspend fun listen(): Listening? {
@@ -205,7 +178,7 @@ internal suspend fun listenOn(addresses: List<String>): Listening {
     return Listening(server, connections, addresses.map { LanEndpoint(it, port) })
 }
 
-/** Dials the addresses a code lists, in order, each for a few seconds. */
+/** Dials [addresses] in order, each for a few seconds. */
 internal suspend fun dial(addresses: List<LanEndpoint>): LanPipe? {
     val client = WsClient(OkHttpClient(), MAX_LAN_FRAME)
     for (address in addresses.filter { LocalNetworkAddress.isLocal(it.a) }) {

@@ -53,17 +53,13 @@ class LinkedProfiles
         }
 
         /**
-         * This device's link, or null while it can't tell yet. Of several links an earlier build kept here, the one the
-         * group record names stays. A restored device, whose group record names no link, links to the one link the logs
-         * name, or the lowest of several, read from its snapshot (spec/protocol.md, Recovery); a device with no link
-         * otherwise starts a new one.
+         * This device's link. Of several links an earlier build kept here, the one the group record names stays; a
+         * device with no link starts a new one.
          */
-        suspend fun links(session: Session): List<ProfileLinkRow>? {
+        suspend fun links(session: Session): List<ProfileLinkRow> {
             keepOneLink(session.record.link)
             dao.links().takeIf { it.isNotEmpty() }?.let { return it }
-            val named = if (session.record.link.isEmpty()) session.namedLinks() ?: return null else emptySet()
-            // The restore already read every log, so a link that is the only one it found needs no catching up.
-            dao.choose(LOCAL_PROFILE, named.minOrNull() ?: UUID.randomUUID().toString(), caughtUp = named.size <= 1)
+            dao.choose(LOCAL_PROFILE, UUID.randomUUID().toString(), caughtUp = true)
             return dao.links()
         }
 

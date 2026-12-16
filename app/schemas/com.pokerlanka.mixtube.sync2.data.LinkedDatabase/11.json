@@ -1,8 +1,8 @@
 {
   "formatVersion": 1,
   "database": {
-    "version": 9,
-    "identityHash": "32a82ec50ac53aacb6109756402bbd78",
+    "version": 11,
+    "identityHash": "5d2412d41738df823ed38a37ecfcd817",
     "entities": [
       {
         "tableName": "sent",
@@ -51,24 +51,13 @@
       },
       {
         "tableName": "group_record",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`groupId` TEXT NOT NULL, `storeUrl` TEXT NOT NULL, `instance` TEXT, `link` TEXT NOT NULL, `ownSeq` INTEGER NOT NULL, `ownPrev` TEXT NOT NULL, `cursor` INTEGER NOT NULL, `recoverySaved` INTEGER NOT NULL DEFAULT 0, `serverCursor` INTEGER NOT NULL DEFAULT 0, `uploaded` INTEGER NOT NULL DEFAULT 0, `loginDue` INTEGER, `loginSent` INTEGER, `recoveryNoticeDevice` TEXT, `recoveryNoticeAt` INTEGER, `recoveryDue` INTEGER NOT NULL DEFAULT 0, `id` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`groupId` TEXT NOT NULL, `link` TEXT NOT NULL, `ownSeq` INTEGER NOT NULL, `ownPrev` TEXT NOT NULL, `cursor` INTEGER NOT NULL, `id` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "groupId",
             "columnName": "groupId",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "storeUrl",
-            "columnName": "storeUrl",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "instance",
-            "columnName": "instance",
-            "affinity": "TEXT"
           },
           {
             "fieldPath": "link",
@@ -93,54 +82,6 @@
             "columnName": "cursor",
             "affinity": "INTEGER",
             "notNull": true
-          },
-          {
-            "fieldPath": "recoverySaved",
-            "columnName": "recoverySaved",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "serverCursor",
-            "columnName": "serverCursor",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "uploaded",
-            "columnName": "uploaded",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "loginDue",
-            "columnName": "loginDue",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "loginSent",
-            "columnName": "loginSent",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "recoveryNoticeDevice",
-            "columnName": "recoveryNoticeDevice",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "recoveryNoticeAt",
-            "columnName": "recoveryNoticeAt",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "recoveryDue",
-            "columnName": "recoveryDue",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
           },
           {
             "fieldPath": "id",
@@ -638,7 +579,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '32a82ec50ac53aacb6109756402bbd78')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5d2412d41738df823ed38a37ecfcd817')"
     ]
   }
 }

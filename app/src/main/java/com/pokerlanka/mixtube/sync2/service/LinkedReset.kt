@@ -2,13 +2,10 @@ package com.pokerlanka.mixtube.sync2.service
 
 import android.content.Context
 import com.pokerlanka.mixtube.sync.apply.SyncChangeLedgerStore
-import com.pokerlanka.mixtube.sync2.data.LAN_STORE
 import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.device.DeviceKeys
-import com.pokerlanka.mixtube.sync2.device.StoreCredentials
 import com.pokerlanka.mixtube.sync2.lan.LanSync
 import com.pokerlanka.mixtube.sync2.linking.leaveGroup
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.store.LocalStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -30,7 +27,6 @@ class LinkedReset
         private val local: LocalStore,
         private val ledger: SyncChangeLedgerStore,
         private val keys: DeviceKeys,
-        private val credentials: StoreCredentials,
         // Lazy: syncing needs this class to stop when this device is removed.
         private val sync: dagger.Lazy<LinkedSync>,
         private val lan: dagger.Lazy<LanSync>,
@@ -47,18 +43,16 @@ class LinkedReset
          * Leaves the group (spec/protocol.md, Leaving): appends `leave` while other devices remain, so
          * they start an epoch without this one and stop counting its acks, then forgets the group with
          * this device's keys. The last device only forgets it. A `leave` carries no data. When the
-         * store can't take the `leave`, nothing is forgotten and [leaveFailed] says why.
+         * `leave` can't be written or told, nothing is forgotten and [leaveFailed] says why.
          */
         suspend fun leave() {
             try {
-                db.groups().group()?.let { record ->
+                if (db.groups().group() != null) {
                     val device = keys.load()
-                    val session = sync.get().open(record, device)
-                    if (session.state.members.values
-                            .count { it.role == Role.DEVICE } > 1
-                    ) {
+                    val session = sync.get().open(device)
+                    if (session.state.members.size > 1) {
                         leaveGroup(session, device)
-                        if (record.storeUrl == LAN_STORE) lan.get().farewell(session)
+                        lan.get().farewell(session)
                     }
                 }
             } catch (e: CancellationException) {
@@ -83,7 +77,6 @@ class LinkedReset
             withContext(Dispatchers.IO) { db.clearAllTables() }
             local.clear()
             keys.delete()
-            credentials.clear()
             unannounced.value = null
         }
 
@@ -99,10 +92,10 @@ class LinkedReset
         }
 
         /**
-         * This device's data was replaced wholesale (a restore or an import). When it syncs, diffing it
+         * This device's data was replaced wholesale (a backup restore or an import). When it syncs, diffing it
          * against what was sent would read every missing record as a deletion and send it to every device, so both
          * syncs start over: the ledgers are reset and the linked group is left; linking again brings the data back.
-         * When the store can't be told, the user is asked as after a failed leave.
+         * When the other devices can't be told, the user is asked as after a failed leave.
          */
         suspend fun dataReplaced() {
             ledger.reset()

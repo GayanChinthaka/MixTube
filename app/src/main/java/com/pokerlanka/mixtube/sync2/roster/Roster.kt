@@ -18,15 +18,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 @Serializable
-enum class Role {
-    @SerialName("device")
-    DEVICE,
-
-    @SerialName("recovery")
-    RECOVERY,
-}
-
-@Serializable
 enum class Op(
     val rank: Int,
 ) {
@@ -36,23 +27,17 @@ enum class Op(
     @SerialName("leave")
     LEAVE(1),
 
-    @SerialName("recovery")
-    RECOVERY(2),
-
-    @SerialName("restore")
-    RESTORE(3),
-
     @SerialName("rotate")
-    ROTATE(4),
+    ROTATE(2),
 
     @SerialName("add")
-    ADD(5),
+    ADD(3),
 
     @SerialName("rename")
-    RENAME(6),
+    RENAME(4),
 
     @SerialName("genesis")
-    GENESIS(7),
+    GENESIS(5),
 }
 
 @Serializable
@@ -60,7 +45,6 @@ data class Subject(
     val did: String,
     val sig: String,
     val kem: String,
-    val role: Role,
 )
 
 @Serializable
@@ -96,16 +80,11 @@ data class Entry(
 class Member(
     val sig: ByteArray,
     val kem: ByteArray,
-    val role: Role,
-    val used: Boolean,
-    /** For a recovery member from a `recovery` or `remove` entry: the device that signed it. */
-    val installer: String? = null,
 )
 
 /** A member of any time: what step 2 of reading an envelope checks a sender against. */
 class Sender(
     val sig: ByteArray,
-    val role: Role,
     /** The epoch in force when it was added. */
     val since: Int,
     /** The last epoch it could write under, once it was removed or left. */
@@ -124,8 +103,6 @@ class RosterState(
     val senders: Map<String, Sender>,
     /** A device left during this epoch, so the next device to write appends a `rotate` first. */
     val rotate: Boolean = false,
-    /** The device that set the recovery key is gone, so it must be replaced before anything is written. */
-    val recoveryDue: Boolean = false,
 )
 
 // Strict: an unknown field is a malformed entry; absent fields are omitted, never null.
@@ -167,7 +144,7 @@ fun checkSender(
 ): Sender {
     val sender = senders[did] ?: reject(ProtocolError.SENDER)
     val gone = sender.until != null && (epoch > sender.until || seq > (sender.cut?.seq ?: 0))
-    if (sender.role != Role.DEVICE || epoch < sender.since || gone) reject(ProtocolError.SENDER)
+    if (epoch < sender.since || gone) reject(ProtocolError.SENDER)
     return sender
 }
 
@@ -236,21 +213,11 @@ private fun strictlySorted(values: List<String>): Boolean = values.zipWithNext()
 private fun checkShape(entry: Entry) {
     val (add, remove, epoch) =
         when (entry.op) {
-            Op.GENESIS -> Triple(2, false, true)
-
+            Op.GENESIS -> Triple(1, false, true)
             Op.ADD -> Triple(1, false, false)
-
-            Op.RESTORE -> Triple(1, false, true)
-
-            // Takes a subject when it replaces the recovery key too, which checkReplacement decides.
-            Op.REMOVE -> Triple(entry.add?.size ?: 0, true, true)
-
+            Op.REMOVE -> Triple(0, true, true)
             Op.RENAME -> Triple(0, false, false)
-
-            Op.RECOVERY -> Triple(1, true, true)
-
             Op.LEAVE -> Triple(0, true, false)
-
             Op.ROTATE -> Triple(0, false, true)
         }
     entry.cut?.let { cut ->
@@ -264,18 +231,6 @@ private fun checkShape(entry: Entry) {
             strictlySorted(entry.remove.orEmpty()) &&
             strictlySorted(entry.epoch?.to.orEmpty())
     if (!sorted) reject(ProtocolError.ROSTER_FORMAT)
-    val roles =
-        entry.add
-            .orEmpty()
-            .map { it.role }
-            .sorted()
-    val expected =
-        when (entry.op) {
-            Op.GENESIS -> listOf(Role.DEVICE, Role.RECOVERY)
-            Op.RECOVERY, Op.REMOVE -> listOf(Role.RECOVERY)
-            else -> listOf(Role.DEVICE)
-        }
-    if (added > 0 && roles != expected) reject(ProtocolError.ROSTER_OP)
 }
 
 private fun checkSubject(
@@ -287,7 +242,7 @@ private fun checkSubject(
     if (!isValidSigningKey(sig) || SyncBytes.toHex(memberId(sig, kem)) != subject.did || subject.did in senders) {
         reject(ProtocolError.ROSTER_KEY)
     }
-    return Member(sig, kem, subject.role, used = false)
+    return Member(sig, kem)
 }
 
 private fun checkSigner(
@@ -295,41 +250,8 @@ private fun checkSigner(
     state: RosterState?,
     added: Map<String, Member>,
 ): Member {
-    val signer =
-        if (entry.op == Op.GENESIS) {
-            added[entry.signer]?.takeIf { it.role == Role.DEVICE }
-        } else {
-            val wanted = if (entry.op == Op.RESTORE) Role.RECOVERY else Role.DEVICE
-            state?.members?.get(entry.signer)?.takeIf { it.role == wanted && !it.used }
-        }
+    val signer = if (entry.op == Op.GENESIS) added[entry.signer] else state?.members?.get(entry.signer)
     return signer ?: reject(ProtocolError.ROSTER_SIGNER)
-}
-
-/** The current recovery key's id and member. */
-fun recoveryMember(members: Map<String, Member>): Map.Entry<String, Member>? =
-    members.entries.firstOrNull { it.value.role == Role.RECOVERY }
-
-/** The current recovery key was set by a device that is gone, or goes with [removed]. */
-fun installerGone(
-    members: Map<String, Member>,
-    removed: Collection<String> = emptyList(),
-): Boolean {
-    val installer = recoveryMember(members)?.value?.installer ?: return false
-    return installer !in members || installer in removed
-}
-
-/** A removal replaces the recovery key exactly when the device that set it is gone. */
-private fun checkReplacement(
-    entry: Entry,
-    state: RosterState?,
-) {
-    if (state == null) return
-    if (entry.op == Op.ROTATE && state.recoveryDue) reject(ProtocolError.ROSTER_OP)
-    if (entry.op != Op.REMOVE) return
-    val removed = entry.remove.orEmpty()
-    val required = installerGone(state.members, removed)
-    val names = recoveryMember(state.members)?.key in removed
-    if (required != (entry.add != null) || required != names) reject(ProtocolError.ROSTER_OP)
 }
 
 /** The current devices [removed] added, following those devices' additions in turn. */
@@ -349,13 +271,11 @@ fun devicesAddedBy(
     return found.filter { it in members }
 }
 
-/** A genesis must carry the id its keys commit to (spec/crypto.md, Group id). */
+/** A genesis must carry the id its device's keys commit to (spec/crypto.md, Group id). */
 private fun checkGroupId(entry: Entry) {
-    fun keys(role: Role): Pair<ByteArray, ByteArray> {
-        val subject = entry.add.orEmpty().first { it.role == role }
-        return SyncBytes.b64urlDecode(subject.sig) to SyncBytes.b64urlDecode(subject.kem)
-    }
-    if (SyncBytes.toHex(groupId(keys(Role.DEVICE), keys(Role.RECOVERY))) != entry.group) reject(ProtocolError.ROSTER_GROUP)
+    val founder = entry.add.orEmpty().single()
+    val id = groupId(SyncBytes.b64urlDecode(founder.sig), SyncBytes.b64urlDecode(founder.kem))
+    if (SyncBytes.toHex(id) != entry.group) reject(ProtocolError.ROSTER_GROUP)
 }
 
 private fun checkChain(
@@ -379,7 +299,6 @@ fun applyEntry(
     checkChain(state, entry)
     checkShape(entry)
     if (entry.op == Op.GENESIS) checkGroupId(entry)
-    checkReplacement(entry, state)
 
     val senders = state?.senders.orEmpty().toMutableMap()
     val added = entry.add.orEmpty().associate { it.did to checkSubject(it, senders) }
@@ -393,34 +312,21 @@ fun applyEntry(
     }
 
     val members = state?.members.orEmpty().toMutableMap()
-    val replaces = entry.op == Op.RECOVERY || (entry.op == Op.REMOVE && entry.add != null)
     // A leave removes exactly its signer; every other removal removes someone else.
     for (id in entry.remove.orEmpty()) {
-        val member = members[id] ?: reject(ProtocolError.ROSTER_OP)
-        if ((id == entry.signer) != (entry.op == Op.LEAVE)) reject(ProtocolError.ROSTER_OP)
-        val recovery = member.role == Role.RECOVERY
-        if (recovery && (!replaces || entry.cut?.containsKey(id) == true)) reject(ProtocolError.ROSTER_OP)
-        if (!recovery && entry.op == Op.RECOVERY) reject(ProtocolError.ROSTER_OP)
-        members.remove(id)
-        senders[id]?.let { senders[id] = Sender(it.sig, it.role, it.since, state?.epoch, entry.cut?.get(id)) }
+        if (members.remove(id) == null || (id == entry.signer) != (entry.op == Op.LEAVE)) reject(ProtocolError.ROSTER_OP)
+        senders[id]?.let { senders[id] = Sender(it.sig, it.since, state?.epoch, entry.cut?.get(id)) }
     }
-    if (entry.op == Op.LEAVE && members.values.none { it.role == Role.DEVICE }) reject(ProtocolError.ROSTER_OP)
-    if (entry.op ==
-        Op.RESTORE
-    ) {
-        members[entry.signer] = Member(signer.sig, signer.kem, signer.role, used = true, installer = signer.installer)
-    }
+    if (entry.op == Op.LEAVE && members.isEmpty()) reject(ProtocolError.ROSTER_OP)
     val inForce = entry.epoch?.n ?: state?.epoch ?: 0
     added.forEach { (id, member) ->
-        senders[id] = Sender(member.sig, member.role, inForce)
-        val installer = if (member.role == Role.RECOVERY && entry.op != Op.GENESIS) entry.signer else null
-        members[id] = Member(member.sig, member.kem, member.role, member.used, installer)
+        senders[id] = Sender(member.sig, inForce)
+        members[id] = member
     }
 
     val meta = entry.meta
     if (meta != null) {
-        val renamesOneDevice = meta.size == 1 && meta.keys.all { members[it]?.role == Role.DEVICE }
-        if (!members.keys.containsAll(meta.keys) || (entry.op == Op.RENAME && !renamesOneDevice)) reject(ProtocolError.ROSTER_META)
+        if (!members.keys.containsAll(meta.keys) || (entry.op == Op.RENAME && meta.size != 1)) reject(ProtocolError.ROSTER_META)
     } else if (entry.op == Op.RENAME) {
         reject(ProtocolError.ROSTER_META)
     }
@@ -440,7 +346,6 @@ fun applyEntry(
         members = members.toSortedMap(),
         senders = senders,
         rotate = entry.op == Op.LEAVE || (epoch == null && state?.rotate == true),
-        recoveryDue = installerGone(members),
     )
 }
 

@@ -2,42 +2,43 @@ package com.pokerlanka.mixtube.ui.screens.sync.linked
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddLink
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeActionButtonPair
-import com.pokerlanka.mixtube.ui.components.shared.MixTubePairAction
-import com.pokerlanka.mixtube.ui.screens.sync.SyncOption
-import com.pokerlanka.mixtube.ui.screens.sync.SyncOptions
-import com.pokerlanka.mixtube.ui.screens.sync.SyncSection
 
 private val IntroInset = 4.dp
 
 /**
- * The page before this device is linked: what linking does, the two ways most people start as
- * buttons, and the rarer ways as rows. A device without a camera ([hostOnly]) starts by showing a
- * code instead of scanning one.
+ * The page before this device is linked: what linking does, and the two ways to start. One device shows a code;
+ * the other scans it, or types it on a device without a camera ([camera] false).
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LinkedStart(
-    hostOnly: Boolean,
-    onCreate: () -> Unit,
-    onJoin: () -> Unit,
-    onJoinWithAdmin: () -> Unit,
+    camera: Boolean,
     onShowCode: () -> Unit,
-    onRestore: () -> Unit,
+    onEnterCode: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = IntroInset),
@@ -50,41 +51,38 @@ internal fun LinkedStart(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    val create = MixTubePairAction(Icons.Outlined.AddLink, stringResource(R.string.linked_create_title), onCreate)
-    val join =
-        SyncOption(
-            Icons.Outlined.QrCodeScanner,
-            stringResource(R.string.linked_join_title),
-            stringResource(R.string.linked_join_body),
-            onJoin,
-        )
-    val showCode =
-        SyncOption(
-            Icons.Outlined.QrCode2,
-            stringResource(R.string.linked_show_code_title),
-            stringResource(R.string.linked_show_code_body),
-            onShowCode,
-        )
-    val second = if (hostOnly) showCode else join
-    MixTubeActionButtonPair(primary = create, secondary = MixTubePairAction(second.icon, second.title, second.onClick))
-    SyncSection(stringResource(R.string.linked_other_ways)) {
-        SyncOptions(
-            listOfNotNull(
-                if (hostOnly) join else null,
-                SyncOption(
-                    Icons.Outlined.Dns,
-                    stringResource(R.string.linked_join_admin_title),
-                    stringResource(R.string.linked_join_admin_body),
-                    onJoinWithAdmin,
-                ),
-                if (hostOnly) null else showCode,
-                SyncOption(
-                    Icons.Outlined.Key,
-                    stringResource(R.string.linked_restore_title),
-                    stringResource(R.string.linked_restore_body),
-                    onRestore,
-                ),
-            ),
-        )
+    val height = ButtonDefaults.MediumContainerHeight
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onShowCode,
+            shapes = ButtonDefaults.shapes(),
+            contentPadding = ButtonDefaults.contentPaddingFor(height),
+            modifier = Modifier.fillMaxWidth().heightIn(min = height),
+        ) {
+            StartLabel(Icons.Outlined.QrCode2, stringResource(R.string.linked_show_code), height)
+        }
+        FilledTonalButton(
+            onClick = onEnterCode,
+            shapes = ButtonDefaults.shapes(),
+            contentPadding = ButtonDefaults.contentPaddingFor(height),
+            modifier = Modifier.fillMaxWidth().heightIn(min = height),
+        ) {
+            if (camera) {
+                StartLabel(Icons.Outlined.QrCodeScanner, stringResource(R.string.linked_scan_code), height)
+            } else {
+                StartLabel(Icons.Outlined.Password, stringResource(R.string.linked_enter_code), height)
+            }
+        }
     }
+}
+
+@Composable
+private fun StartLabel(
+    icon: ImageVector,
+    label: String,
+    height: Dp,
+) {
+    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(height)))
+    Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
+    Text(text = label, style = ButtonDefaults.textStyleFor(height))
 }

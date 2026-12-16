@@ -10,7 +10,6 @@ import com.pokerlanka.mixtube.sync2.changes.parseBatch
 import com.pokerlanka.mixtube.sync2.crypto.MemberSecrets
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolError
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolException
-import com.pokerlanka.mixtube.sync2.crypto.Purpose
 import com.pokerlanka.mixtube.sync2.crypto.checkEpochKey
 import com.pokerlanka.mixtube.sync2.crypto.decodePayload
 import com.pokerlanka.mixtube.sync2.crypto.encodePayload
@@ -24,30 +23,21 @@ import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.data.StreamRow
 import com.pokerlanka.mixtube.sync2.data.addEntries
 import com.pokerlanka.mixtube.sync2.data.replaceRoster
-import com.pokerlanka.mixtube.sync2.data.serverUrl
 import com.pokerlanka.mixtube.sync2.data.toEntries
-import com.pokerlanka.mixtube.sync2.data.webDavUrl
 import com.pokerlanka.mixtube.sync2.roster.Entry
-import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.RosterState
 import com.pokerlanka.mixtube.sync2.roster.Settlement
 import com.pokerlanka.mixtube.sync2.roster.checkSender
-import com.pokerlanka.mixtube.sync2.roster.entryHash
 import com.pokerlanka.mixtube.sync2.roster.replayRoster
 import com.pokerlanka.mixtube.sync2.roster.settleRoster
 import com.pokerlanka.mixtube.sync2.store.ChangeList
 import com.pokerlanka.mixtube.sync2.store.Header
 import com.pokerlanka.mixtube.sync2.store.ObjectType
 import com.pokerlanka.mixtube.sync2.store.ParsedObject
-import com.pokerlanka.mixtube.sync2.store.StoreException
-import com.pokerlanka.mixtube.sync2.store.StoreLogin
 import com.pokerlanka.mixtube.sync2.store.StorePaths
 import com.pokerlanka.mixtube.sync2.store.StreamPosition
 import com.pokerlanka.mixtube.sync2.store.ZERO_HASH
 import com.pokerlanka.mixtube.sync2.store.cutChain
-import com.pokerlanka.mixtube.sync2.store.decodeStoreLogin
-import com.pokerlanka.mixtube.sync2.store.encodeStoreLogin
 import com.pokerlanka.mixtube.sync2.store.kcName
 import com.pokerlanka.mixtube.sync2.store.nextInStream
 import com.pokerlanka.mixtube.sync2.store.parseObject
@@ -68,11 +58,6 @@ internal sealed interface Content {
 
     class Ack(
         val vv: Map<String, Long>,
-    ) : Content
-
-    /** A store login this device may take; null when the read rule says to ignore it. */
-    class Login(
-        val login: StoreLogin?,
     ) : Content
 }
 
@@ -96,15 +81,13 @@ class Pulled internal constructor(
     /** Where reading each link apart from the others stands, and the links that reached where reading of every link stood. */
     internal val reads: List<LinkReadRow>,
     internal val readsDone: List<LinkReadRow>,
-    /** The latest store login read, for the caller to keep as pending. */
-    val login: StoreLogin?,
     /** Objects removed senders wrote after their logs ended, which [Session.finish] deletes. */
     internal val pastCut: List<String> = emptyList(),
 )
 
 /**
- * One sync with a store: verify the roster, push this device's changes, pull everyone else's. It
- * holds no secrets beyond the session: epoch keys are unwrapped from the store each time.
+ * One sync with what this device holds: verify the roster, push this device's changes, pull everyone
+ * else's. It holds no secrets beyond the session: epoch keys are unwrapped from the store each time.
  */
 class Session private constructor(
     internal val db: LinkedDatabase,
@@ -132,16 +115,8 @@ class Session private constructor(
     var record = record
         private set
 
+    /** The current key, for sealing anything other devices will read. */
     internal fun currentKey(): ByteArray = keys.held(state.epoch)
-
-    /** A restore hasn't signed out the devices the user didn't choose yet, so they hold this key (spec/protocol.md, Recovery). */
-    val removalPending: Boolean get() = record.restoreKeep != null
-
-    /** The current key for sealing anything other devices will read. */
-    internal fun sealingKey(): ByteArray {
-        if (removalPending) throw LinkedException.RestoreUnfinished()
-        return currentKey()
-    }
 
     init {
         for (entry in entries) {
@@ -150,21 +125,11 @@ class Session private constructor(
     }
 
     companion object {
-        /**
-         * What to settle from: a store's answer, or what this device holds with what it has applied.
-         * Peers on the LAN of a group on a server can only extend the applied chain: its server orders the rest.
-         */
+        /** What to settle from: what this device holds, with what it has applied. */
         internal suspend fun viewOf(
             store: ChangeList,
-            record: GroupRecord,
             applied: List<Entry>,
-        ): List<Entry> {
-            val shown = store.rosterView()
-            if (!store.heldHere) return shown
-            if (record.serverUrl == null) return applied + shown
-            val reached = applied.lastOrNull()?.let(::entryHash)?.let { hashSetOf(it) } ?: hashSetOf()
-            return applied + shown.sortedBy { it.seq }.filter { it.prev in reached && reached.add(entryHash(it)) }
-        }
+        ): List<Entry> = applied + store.rosterView()
 
         /** The chain this device has applied, without asking the store whether it still stands. */
         internal suspend fun onApplied(
@@ -191,11 +156,9 @@ class Session private constructor(
             val applied = groups.roster().toEntries()
             replayRoster(applied)
             val pins = groups.rosterPins().toSet()
-            store.usePins(pins)
-            val settled = settleRoster(record.groupId, applied, viewOf(store, record, applied), pins, store.linear)
+            val settled = settleRoster(record.groupId, applied, viewOf(store, applied), pins)
             if (settled is Settlement.Contested) throw LinkedException.Contested()
-            if (settled is Settlement.Rollback) throw LinkedException.RosterRolledBack()
-            if (settled !is Settlement.Apply) throw LinkedException.RosterRewritten()
+            check(settled is Settlement.Apply)
             val entries = settled.chain.toMutableList()
             val state = replayRoster(entries)
             val member = SyncBytes.toHex(device.did) in state.members
@@ -204,12 +167,6 @@ class Session private constructor(
             // Nothing is saved until the new chain's key opens: without it the device stays where it was.
             if (member) session.unwrapCurrent()
             if (settled.extendsApplied) groups.addEntries(entries.drop(applied.size)) else groups.replaceRoster(entries)
-            recoveryChange(SyncBytes.toHex(device.did), applied, entries)?.let { groups.setRecoveryNotice(it, System.currentTimeMillis()) }
-            if (record.recoveryDue != session.state.recoveryDue) groups.setRecoveryDue(session.state.recoveryDue)
-            if (record.webDavUrl != null) {
-                val known = applied.map(::entryHash).toSet()
-                entries.lastOrNull { it.op == Op.REMOVE && entryHash(it) !in known }?.epoch?.let { groups.setLoginDue(it.n) }
-            }
             if (!member) throw LinkedException.Removed()
             return session
         }
@@ -275,11 +232,10 @@ class Session private constructor(
         type: ObjectType,
         content: ByteArray,
     ) {
-        if (state.recoveryDue) throw LinkedException.RecoveryDue()
         val seq = record.ownSeq + 1
         val epoch = state.epoch
         val header = Header(type, group, epoch, device.did, seq, SyncBytes.fromHex(record.ownPrev))
-        val key = purposeKey(sealingKey(), group, epoch, type.purpose)
+        val key = purposeKey(currentKey(), group, epoch, type.purpose)
         val sealed = sealObject(header, key, encodePayload(content), device.sigSeed)
         store.putObject(StorePaths.log(me, seq), sealed)
         record = record.copy(ownSeq = seq, ownPrev = SyncBytes.toHex(sha256(sealed)))
@@ -291,7 +247,6 @@ class Session private constructor(
         exported: Map<String, CollectionWire>,
         link: String?,
     ): Int {
-        if (state.recoveryDue) return 0
         val outgoing = outgoingBatches(db.sent(), exported, state.head, link, System.currentTimeMillis())
         for (batch in outgoing.batches) write(ObjectType.CHANGES, batch.content)
         markSent(db.sent(), outgoing)
@@ -304,15 +259,6 @@ class Session private constructor(
      * then calls [finish].
      */
     suspend fun pull(links: Set<String?>): Pulled = read(links)
-
-    /**
-     * The links that change batches and snapshot manifests name for profile data, which a restored device chooses
-     * from (spec/protocol.md, Recovery), or null while the logs can't be read to the end yet.
-     */
-    suspend fun namedLinks(): Set<String>? {
-        val read = read(links = null)
-        return if (read.stalled) null else read.links.filterNotNull().toSet()
-    }
 
     /**
      * Starts reading [link], linked after this device read past the beginning of the logs (spec/protocol.md,
@@ -350,12 +296,9 @@ class Session private constructor(
         return records
     }
 
-    /** How far every other device's log can be read now, with nothing saved. */
-    internal suspend fun readablePositions(): Map<String, StreamPosition> = read(links = null).positions
-
-    /** Batches of [links] only, or every batch when [links] is null. */
-    private suspend fun read(links: Set<String?>?): Pulled {
-        fun wanted(link: String?) = links == null || link in links
+    /** Batches of [links] only. */
+    private suspend fun read(links: Set<String?>): Pulled {
+        fun wanted(link: String?) = link in links
         val positions = db.groups().streams().associateTo(HashMap()) { it.did to StreamPosition(it.seq, SyncBytes.fromHex(it.hash)) }
         val batches = LinkedHashMap<String, MutableList<IncomingBatch>>()
         var cursor = record.cursor
@@ -368,7 +311,6 @@ class Session private constructor(
         val pastCut = ArrayList<String>()
         val manifests = ArrayList<Logged>()
         val named = HashSet<String?>()
-        var login: StoreLogin? = null
         val (reads, readsDone) = catchUp(db.profiles().reads().filter { wanted(it.link) }, positions, batches)
         var floors = emptyMap<Pair<String?, String>, Long>()
         if (positions.isEmpty() && cursor == 0L) {
@@ -402,10 +344,6 @@ class Session private constructor(
                                 acks[did] = content.vv
                             }
 
-                            is Content.Login -> {
-                                login = content.login ?: login
-                            }
-
                             is Content.Snapshot -> {
                                 manifests += Logged(did, seq, content.manifest)
                                 named += content.manifest.link
@@ -433,7 +371,7 @@ class Session private constructor(
             if (next <= cursor && positions.all { (did, at) -> before[did] == at.seq }) break
             cursor = next
         }
-        return Pulled(batches, positions, held ?: cursor, consumed, held != null, acks, manifests, named, reads, readsDone, login, pastCut)
+        return Pulled(batches, positions, held ?: cursor, consumed, held != null, acks, manifests, named, reads, readsDone, pastCut)
     }
 
     /**
@@ -528,53 +466,25 @@ class Session private constructor(
         return cutChain(cut.seq, SyncBytes.fromHex(cut.hash), from, hash, group) { store.getObject(StorePaths.log(did, it)) }
     }
 
-    /**
-     * A store login, under its own rule (spec/store.md, Store logins): only under the chain's key of the
-     * epoch in force, from a current device, and never a reason to stop reading a log.
-     */
-    private fun loginIn(parsed: ParsedObject): StoreLogin? {
-        val epoch = parsed.header.epoch
-        val sender = state.members[SyncBytes.toHex(parsed.header.sender)] ?: return null
-        if (record.webDavUrl == null || epoch != state.epoch || sender.role != Role.DEVICE) return null
-        return try {
-            decodeStoreLogin(decodePayload(parsed.open(purposeKey(currentKey(), group, epoch, Purpose.STORE))))
-        } catch (_: ProtocolException) {
-            null
-        }
-    }
-
-    /** Writes [login] to this device's log (spec/protocol.md, Replacing a store's login). The session was just opened, so the roster was re-read and isn't contested. */
-    suspend fun writeLogin(login: StoreLogin) {
-        write(ObjectType.LOGIN, encodeStoreLogin(login))
-        db.groups().setLoginSent(record.ownSeq)
-        db.groups().noteLogin(state.epoch)
-    }
-
     internal suspend fun openContent(parsed: ParsedObject): Content {
-        if (parsed.header.type == ObjectType.LOGIN) return Content.Login(loginIn(parsed))
         val epoch = parsed.header.epoch
         val content = decodePayload(openUnder(epoch) { parsed.open(purposeKey(it, group, epoch, parsed.header.type.purpose)) })
         return when (parsed.header.type) {
             ObjectType.CHANGES -> Content.Batch(parseBatch(content))
             ObjectType.SNAPSHOT -> Content.Snapshot(parseManifest(content))
             ObjectType.ACK -> Content.Ack(parseAck(content))
-            ObjectType.LIVE, ObjectType.LOGIN -> reject(ProtocolError.SUITE)
+            ObjectType.LIVE -> reject(ProtocolError.SUITE)
         }
     }
 
     /** Saves how far reading got, after the caller applied the batches, and acknowledges it. */
     suspend fun finish(pulled: Pulled) {
-        if (pulled.login != null) db.groups().noteLogin(state.epoch)
         db.groups().saveStreams(pulled.positions.map { (did, p) -> StreamRow(did, p.seq, SyncBytes.toHex(p.hash)) }, pulled.cursor)
         db.profiles().updateReads(pulled.reads, pulled.readsDone)
         record = record.copy(cursor = pulled.cursor)
         recordCollection(pulled)
-        try {
-            pulled.pastCut.forEach { store.deleteObject(it) }
-        } catch (_: StoreException) {
-            // Best effort: a new reader's listing finds them again.
-        }
-        if (pulled.consumed > 0 && !state.recoveryDue) {
+        pulled.pastCut.forEach { store.deleteObject(it) }
+        if (pulled.consumed > 0) {
             val vv = JsonObject(pulled.positions.toSortedMap().mapValues { (_, p) -> JsonPrimitive(p.seq) })
             write(ObjectType.ACK, SyncSerialization.canonicalJson(JsonObject(mapOf("vv" to vv))).toByteArray())
         }

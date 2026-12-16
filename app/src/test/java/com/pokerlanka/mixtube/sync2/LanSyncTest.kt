@@ -12,7 +12,6 @@ import com.pokerlanka.mixtube.sync.transport.WsServer
 import com.pokerlanka.mixtube.sync2.crypto.MemberSecrets
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolError
 import com.pokerlanka.mixtube.sync2.crypto.ProtocolException
-import com.pokerlanka.mixtube.sync2.data.LAN_STORE
 import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.data.toEntries
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
@@ -30,13 +29,11 @@ import com.pokerlanka.mixtube.sync2.linking.removeDevices
 import com.pokerlanka.mixtube.sync2.linking.renameDevice
 import com.pokerlanka.mixtube.sync2.roster.Entry
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.entryHash
 import com.pokerlanka.mixtube.sync2.roster.forkWinner
 import com.pokerlanka.mixtube.sync2.roster.memberSubject
 import com.pokerlanka.mixtube.sync2.store.Appended
-import com.pokerlanka.mixtube.sync2.store.GroupStore
 import com.pokerlanka.mixtube.sync2.store.LocalStore
 import com.pokerlanka.mixtube.sync2.store.MAX_SEQ
 import com.pokerlanka.mixtube.sync2.store.StorePaths
@@ -72,9 +69,9 @@ class LanSyncTest {
         val db: LinkedDatabase,
         val local: LocalStore,
     ) {
-        suspend fun session() = Session.open(db, GroupStore(local, null), keys)
+        suspend fun session() = Session.open(db, local, keys)
 
-        suspend fun lanSession() = Session.openForLan(db, GroupStore(local, null), keys)
+        suspend fun lanSession() = Session.openForLan(db, local, keys)
     }
 
     /** A member of [g] that holds the roster and its own wrap, as a LAN group member would. */
@@ -83,7 +80,6 @@ class LanSyncTest {
         keys: MemberSecrets,
     ): Member {
         val db = g.deviceDb()
-        db.groups().saveGroup(checkNotNull(db.groups().group()).copy(storeUrl = LAN_STORE))
         val local = heldStore(db)
         local.addEntries(g.store.roster)
         val did = SyncBytes.toHex(keys.did)
@@ -476,7 +472,7 @@ class LanSyncTest {
                 buildEntry(
                     g.group,
                     before,
-                    draft(Op.ADD, g.a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic, Role.DEVICE))),
+                    draft(Op.ADD, g.a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic))),
                     listOf(g.a, c),
                 )
             g.store.appendRoster(before.head, add, wraps(g.group, 0, g.epochKey, listOf(c)), null)

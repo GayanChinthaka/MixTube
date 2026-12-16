@@ -48,8 +48,6 @@ object NotificationHelper {
     const val CHANNEL_UPDATES = "updates_channel"
     const val CHANNEL_NEW_VERSION = "new_version_channel"
     const val EXTRA_OPEN_UPDATE = "com.pokerlanka.mixtube.extra.OPEN_UPDATE"
-    const val EXTRA_OPEN_LINKED = "com.pokerlanka.mixtube.extra.OPEN_LINKED"
-    private const val NOTIFICATION_JOIN_REQUEST = 9998
     const val CHANNEL_IMPORTS = "imports_channel"
 
     const val NOTIFICATION_NEW_VIDEO = 2000 // Base ID, per-video IDs are this + (videoId hash & 0xFFFF)
@@ -324,39 +322,6 @@ object NotificationHelper {
         val manager = NotificationManagerCompat.from(context)
         val updatesBlocked = manager.getNotificationChannel(CHANNEL_UPDATES)?.importance == NotificationManager.IMPORTANCE_NONE
         return newVersionChannel(BuildConfig.UPDATE_CHANNEL, updatesBlocked)
-    }
-
-    /** A device asked to join this device's linked group with the admin token; the tap opens Linked devices. */
-    fun showJoinRequest(
-        context: Context,
-        name: String,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        val intent =
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_OPEN_LINKED, true)
-            }
-        val pendingIntent =
-            PendingIntent.getActivity(
-                context,
-                NOTIFICATION_JOIN_REQUEST,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        val text = context.getString(R.string.linked_join_notification_text, name)
-        val notification =
-            NotificationCompat
-                .Builder(context, CHANNEL_GENERAL)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.linked_join_notification_title))
-                .setContentText(text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build()
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_JOIN_REQUEST, notification)
     }
 
     // ========== GENERAL NOTIFICATIONS ==========

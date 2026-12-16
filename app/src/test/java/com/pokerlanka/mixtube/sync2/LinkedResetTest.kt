@@ -12,15 +12,14 @@ import com.pokerlanka.mixtube.sync.apply.SyncChangeLedgerStore
 import com.pokerlanka.mixtube.sync.crypto.SyncBytes
 import com.pokerlanka.mixtube.sync.protocol.SyncCollection
 import com.pokerlanka.mixtube.sync2.data.SentRecord
+import com.pokerlanka.mixtube.sync2.device.DamagedKeysException
 import com.pokerlanka.mixtube.sync2.device.DeviceKeys
-import com.pokerlanka.mixtube.sync2.device.StoreCredentials
 import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.lan.LanSync
 import com.pokerlanka.mixtube.sync2.roster.Op
 import com.pokerlanka.mixtube.sync2.service.LinkedError
 import com.pokerlanka.mixtube.sync2.service.LinkedReset
 import com.pokerlanka.mixtube.sync2.service.LinkedSync
-import com.pokerlanka.mixtube.sync2.store.StoreException
 import com.pokerlanka.mixtube.sync2.store.StorePaths
 import io.mockk.coEvery
 import io.mockk.coJustRun
@@ -34,29 +33,18 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.IOException
 
-/** A restore or import while linked starts both syncs over instead of sending every missing record as a deletion. */
+/** A backup restore or import while linked starts sync over instead of sending every missing record as a deletion. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = Application::class)
 class LinkedResetTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    /** A store that can't be reached, as when restoring offline. */
-    private val unreachable =
-        dagger.Lazy {
-            mockk<LinkedSync> {
-                coEvery {
-                    open(
-                        any(),
-                        any(),
-                    )
-                } throws StoreException.Network(IOException())
-            }
-        }
+    /** A group this device can't open, as with keys the Keystore no longer opens. */
+    private val unopenable = dagger.Lazy { mockk<LinkedSync> { coEvery { open(any()) } throws DamagedKeysException() } }
 
-    /** These groups live on a store; a LAN farewell is never asked for. */
-    private val noLan = dagger.Lazy<LanSync> { error("not a LAN group") }
+    /** The farewell reaches whoever is on the network; these tests have no network. */
+    private val lan = dagger.Lazy { mockk<LanSync> { coJustRun { farewell(any()) } } }
 
     @Before
     fun workManager() {
@@ -81,11 +69,11 @@ class LinkedResetTest {
                     coEvery { load() } returns g.a
                     coJustRun { delete() }
                 }
-            val reset = LinkedReset(context, db, local, ledger, keys, StoreCredentials(context), unreachable, noLan)
+            val reset = LinkedReset(context, db, local, ledger, keys, unopenable, lan)
             reset.dataReplaced()
 
             assertEquals(CollectionLedger(), ledger.load(SyncCollection.WATCH_HISTORY))
-            assertEquals("the user is asked, nothing is forgotten silently", LinkedError.UNREACHABLE, reset.leaveFailed.value)
+            assertEquals("the user is asked, nothing is forgotten silently", LinkedError.LOCAL, reset.leaveFailed.value)
             assertTrue(db.groups().group() != null)
 
             reset.forget()
@@ -107,7 +95,7 @@ class LinkedResetTest {
                     coEvery { load() } returns g.a
                     coJustRun { delete() }
                 }
-            val sync = dagger.Lazy { mockk<LinkedSync> { coEvery { open(any(), any()) } coAnswers { Session.open(db, g.store, g.a) } } }
+            val sync = dagger.Lazy { mockk<LinkedSync> { coEvery { open(any()) } coAnswers { Session.open(db, g.store, g.a) } } }
 
             LinkedReset(
                 context,
@@ -115,9 +103,8 @@ class LinkedResetTest {
                 heldStore(db),
                 SyncChangeLedgerStore(context),
                 keys,
-                StoreCredentials(context),
                 sync,
-                noLan,
+                lan,
             ).dataReplaced()
 
             assertEquals(

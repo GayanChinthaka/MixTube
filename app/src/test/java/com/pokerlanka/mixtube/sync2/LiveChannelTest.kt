@@ -16,7 +16,6 @@ import com.pokerlanka.mixtube.sync2.live.LiveReceived
 import com.pokerlanka.mixtube.sync2.live.LiveTransport
 import com.pokerlanka.mixtube.sync2.live.openLive
 import com.pokerlanka.mixtube.sync2.live.sealLive
-import com.pokerlanka.mixtube.sync2.store.GroupStore
 import com.pokerlanka.mixtube.sync2.store.parseObject
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -108,7 +107,7 @@ class LiveChannelTest {
             check(rotateEpoch(Session.open(g.deviceDb(), g.store, g.a), g.a))
             local.addEntries(g.store.roster)
             g.store.keys.forEach { (key, wrap) -> local.putKey(key.epoch, key.kc, key.name, wrap) }
-            Session.open(db, GroupStore(local, null), g.a)
+            Session.open(db, local, g.a)
             channel.send(now)
 
             assertEquals(listOf(0, 1), sent.map { parseObject(it, g.group).header.epoch })

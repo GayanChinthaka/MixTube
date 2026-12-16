@@ -5,24 +5,13 @@ import com.pokerlanka.mixtube.sync2.crypto.ProtocolError
 import com.pokerlanka.mixtube.sync2.crypto.reject
 import com.pokerlanka.mixtube.sync2.roster.Entry
 import com.pokerlanka.mixtube.sync2.roster.EpochField
-import kotlinx.serialization.Serializable
-import java.io.IOException
 
-/** What the sync engine needs from a store: the MixTube server, plain file stores through [FileLayout], and what a device holds. */
+/** What the sync engine needs from a store: what this device holds of its group. */
 interface Store {
     suspend fun rosterAfter(after: Long): List<Entry>
 
-    /** Every roster entry the store shows, fork candidates included. */
+    /** Every roster entry held, fork candidates included. */
     suspend fun rosterView(): List<Entry> = rosterAfter(-1)
-
-    /** Whether the store orders appends, so it has no honest way to change an entry it answered with. */
-    val linear: Boolean get() = true
-
-    /** Whether this is what the device itself holds, rather than a store's answer. */
-    val heldHere: Boolean get() = false
-
-    /** The entries this device chose between sides of a contested roster, for a store that picks a winner itself. */
-    fun usePins(pins: Set<String>) = Unit
 
     suspend fun appendRoster(
         head: String,
@@ -56,12 +45,7 @@ interface Store {
     ) = Unit
 }
 
-/** A group's shared store: a MixTube server, or files through [FileLayout]. Both carry the pairing mailbox. */
-interface Remote :
-    Store,
-    Mailbox
-
-/** A store that lists what arrived after a cursor: what a device holds, and the MixTube server. File stores keep no such list. */
+/** A store that lists what arrived after a cursor. */
 interface ChangeList : Store {
     /** Objects that arrived after [cursor], and the cursor to pass next time. */
     suspend fun changes(cursor: Long): Pair<List<ChangedObject>, Long>
@@ -123,73 +107,7 @@ sealed interface Appended {
     ) : Appended
 }
 
-/** A device asking to join with the admin token, by the name it gave. */
-@Serializable
-data class JoinRequest(
-    val id: String,
-    val name: String,
-    val expires: Long,
-)
-
-@Serializable
 data class ChangedObject(
     val path: String,
     val size: Long,
 )
-
-sealed class StoreException(
-    message: String,
-    cause: Throwable? = null,
-) : Exception(message, cause) {
-    class Insecure : StoreException("The server must use HTTPS unless it is on a private network")
-
-    class Network(
-        cause: IOException,
-    ) : StoreException("Could not reach the server", cause)
-
-    class Refused(
-        val status: Int,
-        val code: String,
-    ) : StoreException("The server refused the request: $code ($status)") {
-        val rateLimited: Boolean get() = status == 429
-    }
-
-    /** The MixTube server refused the admin token. */
-    class AdminRefused : StoreException("The server refused the admin token")
-
-    /** The MixTube server blocks admin requests from this address for a while after repeated wrong tokens. */
-    class AdminBlocked : StoreException("The server is blocking admin requests for now")
-
-    /** The MixTube server issues this device no token: it is no longer in the group, and can't read the roster to see that. */
-    class SignInRefused : StoreException("The server refused this device's sign-in")
-
-    /** A file store refused the user name or password; nothing more is sent with them. */
-    class LoginRefused : StoreException("The store refused the user name or password")
-
-    class InstanceChanged : StoreException("This is not the server instance this device paired with")
-
-    class Malformed : StoreException("The server sent an invalid response")
-
-    /** An answer past the size it may have (spec/store.md, Untrusted input). */
-    class TooLarge : StoreException("The server sent more than an answer may hold")
-
-    /** Whether this read failed for the one item asked for, not because the store is out of reach, wants a login or asks for time (spec/store.md, Untrusted input). */
-    val stopsOnlyItsItem: Boolean
-        get() =
-            when (this) {
-                is TooLarge -> true
-                is Refused -> status in 400..499 && status !in NOT_ABOUT_THE_ITEM
-                else -> false
-            }
-}
-
-/** 4xx answers that say something about the store or this device rather than the item asked for. */
-private val NOT_ABOUT_THE_ITEM = setOf(401, 407, 408, 429)
-
-/** What [read] answers, or null when it failed for that one item. */
-internal suspend fun <T> oneItem(read: suspend () -> T?): T? =
-    try {
-        read()
-    } catch (e: StoreException) {
-        if (e.stopsOnlyItsItem) null else throw e
-    }

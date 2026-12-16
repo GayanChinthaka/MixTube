@@ -9,36 +9,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The shared FLOW-SYNC/1 golden vectors (addendum §11), mirrored in
- * `notes/sync/fixtures/golden_vectors.json`. Any drift in Android's HKDF, SAS, AES-GCM byte layout,
- * or canonical-JSON key ordering fails here; the desktop (Rust) asserts the **same** fixture, so the
- * union is the cross-platform anti-drift gate. Update only with a protocol version bump.
+ * The shared golden vectors (addendum §11), mirrored in `notes/sync/fixtures/golden_vectors.json`, for the AES-GCM
+ * byte layout and canonical-JSON key ordering that linked devices still use.
  */
 class SyncGoldenVectorsTest {
-    private val master = SyncBytes.fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
-    private val sid = SyncBytes.fromHex("a0a1a2a3a4a5a6a7a8a9aaabacadaeaf")
-
-    @Test
-    fun directional_keys_match_golden() {
-        val keys = SyncCrypto.deriveKeys(master, sid)
-        assertEquals("221ee0e415029675477ff6f034cd21c7b097a1979be22a11b6e4e8ec9fe09f0c", SyncBytes.toHex(keys.hostToClient))
-        assertEquals("39bdede0bb3be1d2c07da377caecf4bb52ce2b8dff02ad1a468de2fcec6331e8", SyncBytes.toHex(keys.clientToHost))
-    }
-
-    @Test
-    fun sas_matches_golden() {
-        assertEquals("996576", SyncCrypto.sas(master, sid))
-    }
+    private val key = SyncBytes.fromHex("221ee0e415029675477ff6f034cd21c7b097a1979be22a11b6e4e8ec9fe09f0c")
 
     @Test
     fun raw_gcm_seal_matches_golden() {
-        val keys = SyncCrypto.deriveKeys(master, sid)
         val nonce = SyncBytes.fromHex("0102030405060708090a0b0c")
         val aad = SyncBytes.fromHex("01a0a1a2a3a4a5a6a7a8a9aaabacadaeaf100000000000000003")
-        val ct = SyncCrypto.seal(keys.hostToClient, nonce, "flow-sync golden".toByteArray(Charsets.UTF_8), aad)
+        val ct = SyncCrypto.seal(key, nonce, "flow-sync golden".toByteArray(Charsets.UTF_8), aad)
         assertEquals("7b3de5b1fbf326894fcc98a9836edaa15f1164b1fada823ba82f4e0195352944", SyncBytes.toHex(ct))
         // And it must open back to the plaintext (interop both directions).
-        assertEquals("flow-sync golden", String(SyncCrypto.open(keys.hostToClient, nonce, ct, aad), Charsets.UTF_8))
+        assertEquals("flow-sync golden", String(SyncCrypto.open(key, nonce, ct, aad), Charsets.UTF_8))
     }
 
     @Test

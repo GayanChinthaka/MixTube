@@ -28,10 +28,6 @@ sealed interface Settlement {
         val contested: List<Entry>,
         val sides: List<Entry>,
     ) : Settlement
-
-    data object Rollback : Settlement
-
-    data object Rewritten : Settlement
 }
 
 private enum class Status { STANDS, FALLS }
@@ -213,29 +209,16 @@ fun resolveForks(
     return ForkResolution(chain = chain, standing = standing.map { it.entry })
 }
 
-/**
- * What to do with a store's [view], given the chain this device has [applied]. [linear] is a MixTube
- * server, which has no honest way to change an entry it already answered with.
- */
+/** What to do with the entries held, [view], given the chain this device has [applied]. */
 fun settleRoster(
     group: String,
     applied: List<Entry>,
     view: List<Entry>,
     pins: Set<String> = emptySet(),
-    linear: Boolean = false,
 ): Settlement {
-    val shown = view.map(::entryHash).toSet()
-    if (applied.any { entryHash(it) !in shown }) return Settlement.Rollback
     val resolved = resolveForks(group, view, pins, applied.firstOrNull()?.let(::entryHash))
     if (resolved.contested.isNotEmpty()) return Settlement.Contested(resolved.contested, resolved.sides)
     if (resolved.chain.isEmpty()) reject(ProtocolError.ROSTER_CHAIN)
     val extendsApplied = applied.map(::entryHash) == resolved.chain.take(applied.size).map(::entryHash)
-    if (!extendsApplied && linear) return Settlement.Rewritten
     return Settlement.Apply(resolved.chain, resolved.standing, extendsApplied)
 }
-
-/** The chain the rule picks from what a store shows, or nothing while the roster is contested. */
-fun winningChain(
-    held: List<Entry>,
-    pins: Set<String> = emptySet(),
-): List<Entry> = resolveForks(null, held, pins).chain

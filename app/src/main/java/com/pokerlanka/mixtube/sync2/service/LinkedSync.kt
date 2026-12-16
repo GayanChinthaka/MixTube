@@ -2,7 +2,6 @@ package com.pokerlanka.mixtube.sync2.service
 
 import android.content.Context
 import android.util.Log
-import com.pokerlanka.mixtube.notification.NotificationHelper
 import com.pokerlanka.mixtube.sync.apply.PeerInfo
 import com.pokerlanka.mixtube.sync.apply.SyncApplier
 import com.pokerlanka.mixtube.sync.crypto.SyncBytes
@@ -15,15 +14,10 @@ import com.pokerlanka.mixtube.sync2.changes.TableChanges
 import com.pokerlanka.mixtube.sync2.changes.applyBatches
 import com.pokerlanka.mixtube.sync2.changes.collectionsToPush
 import com.pokerlanka.mixtube.sync2.crypto.MemberSecrets
-import com.pokerlanka.mixtube.sync2.data.GroupRecord
 import com.pokerlanka.mixtube.sync2.data.KeptBatches
 import com.pokerlanka.mixtube.sync2.data.LinkedDatabase
 import com.pokerlanka.mixtube.sync2.data.ProfileLinkRow
-import com.pokerlanka.mixtube.sync2.data.serverUrl
-import com.pokerlanka.mixtube.sync2.data.webDavUrl
 import com.pokerlanka.mixtube.sync2.device.DeviceKeys
-import com.pokerlanka.mixtube.sync2.device.StoreCredentials
-import com.pokerlanka.mixtube.sync2.device.WebDavLogin
 import com.pokerlanka.mixtube.sync2.engine.LinkedException
 import com.pokerlanka.mixtube.sync2.engine.Session
 import com.pokerlanka.mixtube.sync2.engine.collectGarbage
@@ -31,17 +25,8 @@ import com.pokerlanka.mixtube.sync2.engine.isDue
 import com.pokerlanka.mixtube.sync2.engine.writeSnapshot
 import com.pokerlanka.mixtube.sync2.linking.DeviceMeta
 import com.pokerlanka.mixtube.sync2.linking.deviceNames
-import com.pokerlanka.mixtube.sync2.linking.finishRestore
 import com.pokerlanka.mixtube.sync2.linking.rotateEpoch
-import com.pokerlanka.mixtube.sync2.store.FileLayout
-import com.pokerlanka.mixtube.sync2.store.GroupStore
 import com.pokerlanka.mixtube.sync2.store.LocalStore
-import com.pokerlanka.mixtube.sync2.store.Remote
-import com.pokerlanka.mixtube.sync2.store.ServerStore
-import com.pokerlanka.mixtube.sync2.store.StoreException
-import com.pokerlanka.mixtube.sync2.store.StoreLogin
-import com.pokerlanka.mixtube.sync2.store.WebDavStore
-import com.pokerlanka.mixtube.sync2.store.checkFolder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +69,6 @@ class LinkedSync
         private val local: LocalStore,
         private val indicator: SyncIndicator,
         private val reset: LinkedReset,
-        private val credentials: StoreCredentials,
         private val tables: TableChanges,
         private val profiles: LinkedProfiles,
         private val kept: KeptBatches,
@@ -97,78 +81,13 @@ class LinkedSync
 
         val lastSync: StateFlow<LastSync?> = last.asStateFlow()
 
-        /** New recovery words a restore's removal had to make, to show once. */
-        val replacedWords = MutableStateFlow<String?>(null)
-
         val syncing: StateFlow<Boolean> = active.asStateFlow()
 
         /** Each device a sync the user asked for applied changes from. */
         val received: SharedFlow<Received> = arrivals.asSharedFlow()
 
-        /** The group's MixTube server, or null for a group that lives on its devices alone. */
-        fun server(
-            record: GroupRecord,
-            device: MemberSecrets,
-        ): ServerStore? = record.serverUrl?.let { ServerStore.connect(it, device, record.instance, record.groupId) }
-
-        /** The group's shared store: its MixTube server or WebDAV folder, or null for a group on its devices alone. */
-        suspend fun remote(
-            record: GroupRecord,
-            device: MemberSecrets,
-        ): Remote? {
-            val folder = folder(record) ?: return server(record, device)
-            return FileLayout(folder, SyncBytes.toHex(device.did))
-        }
-
-        /** The group's WebDAV folder with the saved login, or null for a group elsewhere. */
-        private suspend fun folder(record: GroupRecord): WebDavStore? {
-            val url = record.webDavUrl ?: return null
-            val login = credentials.webDav()?.takeIf { !it.refused } ?: throw StoreException.LoginRefused()
-            return WebDavStore.connect(url, login.user, login.password, login.conditional)
-        }
-
-        /** When the group's store last heard from each device: its MixTube server, or its WebDAV folder; null for a group with neither. */
-        suspend fun seen(
-            record: GroupRecord,
-            device: MemberSecrets,
-        ): Map<String, Long>? = folder(record)?.seen() ?: server(record, device)?.seen()
-
-        suspend fun groupStore(
-            record: GroupRecord,
-            device: MemberSecrets,
-        ): GroupStore = GroupStore(local, remote(record, device))
-
-        /** A session on what this device holds, after copying the server's roster and keys. */
-        suspend fun open(
-            record: GroupRecord,
-            device: MemberSecrets,
-        ): Session {
-            val store = groupStore(record, device)
-            store.download(SyncBytes.toHex(device.did), record.serverCursor, objects = false)
-            return Session.open(db, store, device)
-        }
-
-        /**
-         * Whether the folder takes [login] and still holds the group. If so it replaces the saved one, whatever
-         * was pending, and the change this device had under way.
-         */
-        suspend fun adoptLogin(login: StoreLogin): Boolean {
-            val record = db.groups().group() ?: return false
-            val folder = record.webDavUrl ?: return false
-            val conditional = checkFolder(WebDavStore.connect(folder, login.user, login.password), record.groupId) ?: return false
-            credentials.save(WebDavLogin(login.user, login.password, conditional))
-            credentials.forgetPending()
-            db.groups().forgetLoginChange()
-            return true
-        }
-
-        /** The folder refused the login: tries the pending one once, and otherwise nothing more is sent until the user enters one. */
-        private suspend fun onLoginRefused() {
-            val login = credentials.webDav() ?: return
-            if (login.refused) return
-            val adopted = credentials.pending()?.let { pending -> runCatching { adoptLogin(pending) }.getOrDefault(false) } ?: false
-            if (adopted) LinkedSyncWorker.syncSoon(context) else credentials.save(login.copy(refused = true))
-        }
+        /** A session on what this device holds of its group. */
+        suspend fun open(device: MemberSecrets): Session = Session.open(db, local, device)
 
         /** [announce]: say what arrived, for a sync the user asked for; the others stay silent. */
         suspend fun syncNow(announce: Boolean = false): LastSync =
@@ -182,13 +101,10 @@ class LinkedSync
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        // Out of the group: a verified roster drops this device, or its server refuses it a token.
-                        // Nothing more goes to a WebDAV server that refused the login until the user enters it again.
+                        // Out of the group: a verified roster drops this device.
                         when (e) {
                             is LinkedException.Removed -> reset.removed()
                             is LinkedException.RemovalUnconfirmed -> LinkedSyncWorker.cancel(context)
-                            is StoreException.SignInRefused -> LinkedSyncWorker.cancel(context)
-                            is StoreException.LoginRefused -> onLoginRefused()
                         }
                         e.linkedError()
                     } finally {
@@ -226,51 +142,17 @@ class LinkedSync
 
         private suspend fun run(announce: Boolean) {
             if (reset.leaveFailed.value != null) return
-            val record = db.groups().group() ?: return
+            db.groups().group() ?: return
             val device = keys.load()
-            val me = SyncBytes.toHex(device.did)
-            val store = groupStore(record, device)
-            // Without the server, what LAN peers brought is still merged; the server's part waits for the next run.
-            val offline =
-                try {
-                    db.groups().setServerCursor(store.download(me, record.serverCursor, objects = true))
-                    null
-                } catch (e: StoreException.Network) {
-                    e
-                }
-            val reading = if (offline == null) store else GroupStore(local, null)
-            var session = Session.open(db, reading, device)
-            if (session.removalPending) {
-                // It needs the store to take the removal; what it read stays for this sync once that's done.
-                if (offline != null) throw offline
-                // A read that isn't finished doesn't remove: the next sync goes on from what it holds (spec/protocol.md, Recovery, step 6).
-                if (store.cutShort) throw LinkedException.RestoreUnfinished()
-                session =
-                    finishRestore(session, device, { replacedWords.value = it }) {
-                        store.download(me, record.serverCursor, objects = false)
-                        Session.open(db, reading, device)
-                    }
-                if (session.removalPending) return
-            }
-            val links = profiles.links(session) ?: return
+            var session = open(device)
+            val links = profiles.links(session)
             // A device left: start the epoch it never receives before writing anything, then read the roster back (spec/protocol.md, Leaving).
-            if (session.state.rotate && !session.state.recoveryDue && offline == null) {
+            if (session.state.rotate) {
                 if (rotateEpoch(session, device)) db.snapshots().snapshotSoon()
-                store.download(me, record.serverCursor, objects = false)
-                session = Session.open(db, reading, device)
+                session = open(device)
             }
             exchange(session, links, announce)
-            if (offline != null) throw offline
             session.collectGarbage(links.mapTo(HashSet<String?>()) { it.link } + null)
-            val uploaded = store.upload(me, db.groups().group()?.uploaded ?: 0)
-            db.groups().setUploaded(uploaded.cursor)
-            // The sync is done; a failed look for devices asking to join only waits for the next one.
-            try {
-                server(record, device)?.joinRequests()?.firstOrNull()?.let { NotificationHelper.showJoinRequest(context, it.name) }
-            } catch (_: StoreException) {
-            }
-            // Everything else in this sync is done; the user still has to hear that the device's changes aren't going out.
-            uploaded.refused?.let { throw it }
         }
 
         /**
@@ -341,7 +223,6 @@ class LinkedSync
             val pulled = session.pull(links.mapTo(HashSet<String?>()) { it.link } + null)
             if (pushed > 0 || merged > 0 || pulled.batches.isNotEmpty()) indicator.show()
             route(pulled.batches)
-            pulled.login?.let { credentials.savePending(it) }
             session.finish(pulled)
             // Finishing the pull is what drops the reads it completed.
             if (catchingUp.isNotEmpty() && started && db.profiles().reads().isEmpty()) leaving.caughtUp(catchingUp)

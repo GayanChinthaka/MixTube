@@ -11,7 +11,6 @@ import com.pokerlanka.mixtube.sync2.linking.deviceNames
 import com.pokerlanka.mixtube.sync2.linking.removeDevices
 import com.pokerlanka.mixtube.sync2.linking.renameDevice
 import com.pokerlanka.mixtube.sync2.roster.Op
-import com.pokerlanka.mixtube.sync2.roster.Role
 import com.pokerlanka.mixtube.sync2.roster.buildEntry
 import com.pokerlanka.mixtube.sync2.roster.memberSubject
 import kotlinx.coroutines.test.runTest
@@ -37,7 +36,7 @@ class MembershipTest {
             val state = g.store.head()
             assertEquals(1, state.epoch)
             assertFalse(SyncBytes.toHex(g.b.did) in state.members)
-            assertTrue(SyncBytes.toHex(g.recovery.did) in state.members)
+            assertTrue(SyncBytes.toHex(g.a.did) in state.members)
             assertTrue(runCatching { Session.open(dbB, g.store, g.b) }.exceptionOrNull() is LinkedException.Removed)
             assertEquals(1, Session.open(dbA, g.store, g.a).state.epoch)
         }
@@ -68,7 +67,7 @@ class MembershipTest {
                 buildEntry(
                     g.group,
                     state,
-                    draft(Op.ADD, g.a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic, Role.DEVICE))),
+                    draft(Op.ADD, g.a).copy(add = listOf(memberSubject(c.sigPublic, c.kemPublic))),
                     listOf(g.a, c),
                 )
             g.store.appendRoster(state.head, add, wraps(g.group, 0, g.epochKey, listOf(c)), null)

@@ -28,7 +28,6 @@ import com.pokerlanka.mixtube.sync2.service.AutoSync
 import com.pokerlanka.mixtube.sync2.service.LinkedSync
 import com.pokerlanka.mixtube.sync2.service.SyncTrigger
 import com.pokerlanka.mixtube.sync2.service.linkedError
-import com.pokerlanka.mixtube.sync2.store.GroupStore
 import com.pokerlanka.mixtube.sync2.store.LocalStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -72,8 +71,8 @@ private const val FIRST_RETRY_MS = 5_000L
 private const val LAST_RETRY_MS = 5 * 60_000L
 
 /**
- * Syncs linked devices on the same network (spec/live.md, LAN transport), for LAN groups and groups
- * on a server alike: it serves sessions, advertises this device, finds the others over mDNS and at
+ * Syncs linked devices on the same network (spec/live.md, LAN transport): it serves sessions,
+ * advertises this device, finds the others over mDNS and at
  * the addresses of earlier sessions, and when two members meet each pulls what it lacks; the usual
  * sync then merges it.
  */
@@ -185,7 +184,7 @@ class LanSync
             return open()
         }
 
-        private suspend fun open(): Session = Session.openForLan(db, GroupStore(local, null), keys.load())
+        private suspend fun open(): Session = Session.openForLan(db, local, keys.load())
 
         /** Peers met in another group are no longer this device's. */
         private fun forgetPeers(id: String?) {

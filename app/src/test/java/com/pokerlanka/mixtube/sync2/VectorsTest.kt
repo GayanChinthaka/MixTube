@@ -28,20 +28,13 @@ import com.pokerlanka.mixtube.sync2.crypto.pairingAad
 import com.pokerlanka.mixtube.sync2.crypto.pairingCommit
 import com.pokerlanka.mixtube.sync2.crypto.pairingKeys
 import com.pokerlanka.mixtube.sync2.crypto.pairingProof
-import com.pokerlanka.mixtube.sync2.crypto.pairingSlot
 import com.pokerlanka.mixtube.sync2.crypto.purposeKey
-import com.pokerlanka.mixtube.sync2.crypto.recoveryKeys
-import com.pokerlanka.mixtube.sync2.crypto.recoverySecret
-import com.pokerlanka.mixtube.sync2.crypto.recoveryWords
 import com.pokerlanka.mixtube.sync2.crypto.reject
 import com.pokerlanka.mixtube.sync2.crypto.sealWithSalt
 import com.pokerlanka.mixtube.sync2.crypto.unwrapEpochKey
 import com.pokerlanka.mixtube.sync2.crypto.verify
 import com.pokerlanka.mixtube.sync2.crypto.wrapEpochKeyWithEphemeral
 import com.pokerlanka.mixtube.sync2.linking.scannerKey
-import com.pokerlanka.mixtube.sync2.roster.checkSender
-import com.pokerlanka.mixtube.sync2.roster.parseEntry
-import com.pokerlanka.mixtube.sync2.roster.replayRoster
 import com.pokerlanka.mixtube.sync2.store.ObjectType
 import com.pokerlanka.mixtube.sync2.store.StorePaths
 import com.pokerlanka.mixtube.sync2.store.StreamPosition
@@ -67,10 +60,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The FLOW-SYNC/2 shared test vectors, copied unchanged from `MixTube-Tube/flow-sync` into
- * `resources/sync2/`. The reference library, the server, Desktop and Android must all pass them.
+ * The FLOW-SYNC/2 shared test vectors, copied unchanged from `MixTube-Tube/flow-sync` into `resources/sync2/`, for
+ * the parts this build still shares: its groups live on the LAN alone, have no recovery key and pair with a code.
  */
 class VectorsTest {
+    private companion object {
+        const val STORE_LOGIN: Byte = 0x04
+    }
+
     private fun load(name: String): JsonElement =
         Json
             .parseToJsonElement(
@@ -202,20 +199,6 @@ class VectorsTest {
         assertArrayEquals(c["previousKey"].bytes, previous)
     }
 
-    @Test
-    fun recovery() {
-        val v = load("recovery")
-        for (c in v["cases"].items) {
-            val secret = c["secret"].bytes
-            assertEquals(c["words"].text, recoveryWords(secret))
-            assertArrayEquals(secret, recoverySecret(c["words"].text))
-            assertArrayEquals(c["did"].bytes, recoveryKeys(secret).did)
-        }
-        for (words in v["invalidWords"].items) {
-            assertNull(recoverySecret(words.text))
-        }
-    }
-
     /** The reading order from store.md, as the app implements it. */
     private fun read(
         v: JsonElement,
@@ -240,7 +223,8 @@ class VectorsTest {
     @Test
     fun envelopes_open_in_stream_order() {
         val v = load("envelope")
-        for (c in v["cases"].items) {
+        // Store logins (type 0x04) belonged to WebDAV groups, which this build no longer has.
+        for (c in v["cases"].items.filter { it["object"].bytes[4] != STORE_LOGIN }) {
             assertArrayEquals(c["content"].bytes, read(v, c["object"].bytes, c.jsonObject["last"]))
         }
         for (n in v["negatives"].items) {
@@ -270,12 +254,9 @@ class VectorsTest {
         val b = pairingKeys(v["scannerSecret"].bytes, shower, token, shower, scanner)
         assertArrayEquals(v["showerKey"].bytes, a.showerKey)
         assertArrayEquals(v["scannerKey"].bytes, a.scannerKey)
-        assertEquals(v["sas"].text, a.sas)
         assertArrayEquals(a.showerKey, b.showerKey)
         assertArrayEquals(a.scannerKey, b.scannerKey)
-        assertEquals(a.sas, b.sas)
         assertArrayEquals(shower, agreementPublicKey(v["showerSecret"].bytes))
-        assertArrayEquals(v["slot"].bytes, pairingSlot(token))
         assertArrayEquals(v["commit"].bytes, pairingCommit(shower))
         assertArrayEquals(v["proof"].bytes, pairingProof(token, scanner))
         assertArrayEquals(v["scannerFirst"].bytes, scanner + v["proof"].bytes)
@@ -301,24 +282,6 @@ class VectorsTest {
         assertArrayEquals(v["clientToServer"].bytes, session.clientToServer)
         assertArrayEquals(v["serverToClient"].bytes, session.serverToClient)
         assertArrayEquals(v["frameAad"].bytes, lanFrameAad(5))
-    }
-
-    @Test
-    fun who_may_write_under_which_epoch() {
-        val v = load("senders")
-        val state = replayRoster(v["entries"].items.map(::parseEntry))
-        for (case in v["senders"].items) {
-            val checked =
-                runCatching {
-                    checkSender(state.senders, case["did"].text, case["epoch"].jsonPrimitive.int, case["seq"].jsonPrimitive.long)
-                }
-            val error = case.jsonObject["error"]
-            if (error == null) {
-                assertTrue(case["name"].text, checked.isSuccess)
-            } else {
-                assertEquals(case["name"].text, error.text, (checked.exceptionOrNull() as ProtocolException).error.code)
-            }
-        }
     }
 
     @Test

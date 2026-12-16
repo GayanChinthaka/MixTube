@@ -26,8 +26,7 @@ suspend fun contestSides(
     val record = groups.group() ?: throw LinkedException.NotLinked()
     val applied = groups.roster().toEntries()
     val pins = groups.rosterPins().toSet()
-    store.usePins(pins)
-    val settled = settleRoster(record.groupId, applied, Session.viewOf(store, record, applied), pins, store.linear)
+    val settled = settleRoster(record.groupId, applied, Session.viewOf(store, applied), pins)
     if (settled !is Settlement.Contested) return emptyList()
     val names = deviceNames(Session.onApplied(db, store, device))
 
