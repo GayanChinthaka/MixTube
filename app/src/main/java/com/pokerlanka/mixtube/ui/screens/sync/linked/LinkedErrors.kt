@@ -20,6 +20,7 @@ internal fun LinkedError.message(): String =
             LinkedError.TOO_MANY_TRIES -> R.string.linked_error_too_many_tries
             LinkedError.ALREADY_TOGETHER -> R.string.linked_error_already_together
             LinkedError.LINKED_ELSEWHERE -> R.string.linked_error_linked_elsewhere
+            LinkedError.GROUP_FULL -> R.string.linked_error_group_full
             LinkedError.LAN_UNREACHABLE -> R.string.linked_error_lan_unreachable
             LinkedError.UNEXPECTED -> R.string.linked_error_unexpected
             LinkedError.STOPPED -> R.string.linked_error_stopped

@@ -1,5 +1,6 @@
 package com.pokerlanka.mixtube.ui.screens.sync.linked
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,9 +17,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.sync2.service.LinkPhase
 import com.pokerlanka.mixtube.ui.components.shared.dpadFocusOnEnter
 
@@ -37,15 +40,22 @@ internal fun LinkedDevicesSection(
     val link by viewModel.link.collectAsStateWithLifecycle()
     val leaveFailed by viewModel.leaveFailed.collectAsStateWithLifecycle()
     val consent by viewModel.consent.collectAsStateWithLifecycle()
-    val autoSync by viewModel.autoSyncOn.collectAsStateWithLifecycle()
     val leftOut by viewModel.leftOutCollections.collectAsStateWithLifecycle()
     // Each finished sync may have changed the devices and when each last synced.
     LaunchedEffect(state.linked, state.lastSync?.atMs) { if (state.linked) viewModel.refreshDevices() }
 
+    val context = LocalContext.current
+    LaunchedEffect(link) {
+        if (link == LinkPhase.Done) {
+            Toast.makeText(context, R.string.linked_done_title, Toast.LENGTH_SHORT).show()
+            viewModel.closeLink()
+        }
+    }
+
     var entering by rememberSaveable { mutableStateOf(false) }
     val page =
         when {
-            link != LinkPhase.Idle -> Page.LINK
+            link != LinkPhase.Idle && link != LinkPhase.Done -> Page.LINK
             entering -> Page.ENTER
             leaveFailed != null -> Page.LEAVE_FAILED
             state.linked -> Page.OVERVIEW
@@ -92,19 +102,16 @@ internal fun LinkedDevicesSection(
                     LinkedOverview(
                         state = state,
                         camera = camera,
-                        onSyncNow = viewModel::syncNow,
                         onShowCode = viewModel::showCode,
                         onEnterCode = { entering = true },
                         onRename = viewModel::rename,
-                        onRemove = viewModel::remove,
-                        addedBy = viewModel::addedBy,
                         onLeave = viewModel::leave,
                         onForget = viewModel::forget,
                         onLoadContest = viewModel::loadContest,
                         onKeepSide = viewModel::keepSide,
                         consent = consent,
                         onConsent = viewModel::setConsent,
-                        thisDevice = { LinkedThisDeviceRows(autoSync, leftOut, state.busy, viewModel::setAutoSync, viewModel::setLeftOut) },
+                        thisDevice = { LinkedThisDeviceRows(leftOut, state.busy, viewModel::setLeftOut) },
                     )
                 }
 

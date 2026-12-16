@@ -2,7 +2,6 @@ package com.pokerlanka.mixtube.ui.screens.sync.linked
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeNavRow
-import com.pokerlanka.mixtube.ui.components.shared.MixTubeSwitchRow
 import com.pokerlanka.mixtube.ui.screens.sync.COLLECTION_KEYS
 import com.pokerlanka.mixtube.ui.screens.sync.SyncRowGroup
 import com.pokerlanka.mixtube.ui.screens.sync.SyncSection
@@ -20,35 +18,21 @@ import com.pokerlanka.mixtube.ui.screens.sync.collectionLabel
 /** How this device takes part in the group, whatever the other devices do. */
 @Composable
 internal fun LinkedThisDeviceRows(
-    autoSync: Boolean,
     leftOut: Set<String>,
     busy: Boolean,
-    onAutoSync: (Boolean) -> Unit,
     onLeftOut: (Set<String>) -> Unit,
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     SyncSection(stringResource(R.string.linked_this_device)) {
-        SyncRowGroup(count = 2) { index, shape ->
-            if (index == 0) {
-                MixTubeSwitchRow(
-                    title = stringResource(R.string.linked_auto_sync),
-                    checked = autoSync,
-                    onCheckedChange = onAutoSync,
-                    supportingText = stringResource(if (autoSync) R.string.linked_auto_sync_on else R.string.linked_auto_sync_off),
-                    leadingIcon = Icons.Outlined.Sync,
-                    enabled = !busy,
-                    shape = shape,
-                )
-            } else {
-                MixTubeNavRow(
-                    title = stringResource(R.string.linked_sync_choice),
-                    onClick = { choosing = true },
-                    supportingText = choiceSummary(leftOut),
-                    leadingIcon = Icons.Outlined.Checklist,
-                    enabled = !busy,
-                    shape = shape,
-                )
-            }
+        SyncRowGroup(count = 1) { _, shape ->
+            MixTubeNavRow(
+                title = stringResource(R.string.linked_sync_choice),
+                onClick = { choosing = true },
+                supportingText = choiceSummary(leftOut),
+                leadingIcon = Icons.Outlined.Checklist,
+                enabled = !busy,
+                shape = shape,
+            )
         }
     }
     if (choosing) LinkedSyncChoiceSheet(leftOut, onLeftOut, onDismiss = { choosing = false })

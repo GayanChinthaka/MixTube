@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material3.MaterialTheme
@@ -47,16 +46,8 @@ internal fun LinkedLinkPanel(
             SyncActionRow(confirmLabel = stringResource(R.string.linked_cancel), onConfirm = onClose)
         }
 
-        LinkPhase.Done -> {
-            SyncStepHeader(
-                icon = Icons.Outlined.CheckCircle,
-                title = stringResource(R.string.linked_done_title),
-                body = stringResource(R.string.linked_done_body),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            SyncActionRow(confirmLabel = stringResource(R.string.linked_done), onConfirm = onClose)
-        }
+        // Said with a toast by the section, which then closes the panel.
+        LinkPhase.Done -> {}
 
         is LinkPhase.Failed -> {
             SyncStepHeader(
@@ -73,7 +64,7 @@ internal fun LinkedLinkPanel(
 
 /**
  * The QR code for a device with a camera and the same code as six digits to type, while this device waits. Where a
- * remote drives the page they sit side by side, so a TV screen holds both.
+ * remote drives the page, as on a TV, it is the wait, the two codes side by side, then Cancel, so the screen holds all.
  */
 @Composable
 private fun ShowingCodes(
@@ -81,32 +72,31 @@ private fun ShowingCodes(
     code: String,
     onCancel: () -> Unit,
 ) {
-    // A remote lands on Cancel; above the codes, focusing it leaves both of them on screen.
-    val dpad = LocalDpadNavigation.current
     val cancel: @Composable () -> Unit = {
         SyncActionRow(confirmLabel = stringResource(R.string.linked_cancel), onConfirm = onCancel)
     }
-    SyncStepHeader(
-        icon = Icons.Outlined.QrCode2,
-        title = stringResource(R.string.linked_show_code_title),
-        body = stringResource(R.string.linked_show_code_body),
-    )
-    if (dpad) {
-        cancel()
+    if (LocalDpadNavigation.current) {
+        Busy(stringResource(R.string.linked_waiting))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CodeCard(code, Modifier.weight(1f))
             QrPlate(qr, Modifier.weight(1f))
+            CodeCard(code, Modifier.weight(1f))
         }
+        cancel()
     } else {
+        SyncStepHeader(
+            icon = Icons.Outlined.QrCode2,
+            title = stringResource(R.string.linked_show_code_title),
+            body = stringResource(R.string.linked_show_code_body),
+        )
         QrPlate(qr, Modifier.fillMaxWidth())
         CodeCard(code, Modifier.fillMaxWidth())
+        Busy(stringResource(R.string.linked_waiting))
+        cancel()
     }
-    Busy(stringResource(R.string.linked_waiting))
-    if (!dpad) cancel()
 }
 
 @Composable

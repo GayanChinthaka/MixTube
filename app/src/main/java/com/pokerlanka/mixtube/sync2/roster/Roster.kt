@@ -254,23 +254,6 @@ private fun checkSigner(
     return signer ?: reject(ProtocolError.ROSTER_SIGNER)
 }
 
-/** The current devices [removed] added, following those devices' additions in turn. */
-fun devicesAddedBy(
-    entries: List<Entry>,
-    removed: String,
-): List<String> {
-    val found = LinkedHashSet<String>()
-    val from = ArrayDeque(listOf(removed))
-    while (from.isNotEmpty()) {
-        val signer = from.removeFirst()
-        for (entry in entries.filter { it.op == Op.ADD && it.signer == signer }) {
-            for (subject in entry.add.orEmpty()) if (found.add(subject.did)) from += subject.did
-        }
-    }
-    val members = replayRoster(entries).members
-    return found.filter { it in members }
-}
-
 /** A genesis must carry the id its device's keys commit to (spec/crypto.md, Group id). */
 private fun checkGroupId(entry: Entry) {
     val founder = entry.add.orEmpty().single()

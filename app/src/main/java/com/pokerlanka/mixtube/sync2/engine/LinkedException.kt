@@ -24,6 +24,8 @@ sealed class LinkedException(
 
     class AlreadyTogether : LinkedException("The two devices are already linked to each other")
 
+    class GroupFull : LinkedException("This device is already linked to another device")
+
     class LinkedElsewhere : LinkedException("Both devices are already linked, each to other devices")
 
     class LanUnreachable : LinkedException("The other device can't be reached on this network")

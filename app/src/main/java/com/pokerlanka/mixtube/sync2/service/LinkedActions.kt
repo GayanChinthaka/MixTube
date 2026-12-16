@@ -35,9 +35,7 @@ import com.pokerlanka.mixtube.sync2.linking.newOffer
 import com.pokerlanka.mixtube.sync2.linking.reachScanned
 import com.pokerlanka.mixtube.sync2.linking.reachTyped
 import com.pokerlanka.mixtube.sync2.linking.readCode
-import com.pokerlanka.mixtube.sync2.linking.removeDevices
 import com.pokerlanka.mixtube.sync2.linking.renameDevice
-import com.pokerlanka.mixtube.sync2.roster.devicesAddedBy
 import com.pokerlanka.mixtube.sync2.store.LocalStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -139,20 +137,6 @@ class LinkedActions
             renameDevice(session, keys.load(), id, current.copy(name = name.trim().take(NAME_LIMIT)))
         }
 
-        /** Removes [id] and [also]. */
-        suspend fun remove(
-            id: String,
-            also: List<String>,
-        ) {
-            // The cut names what this device has read, so read what it can first (spec/protocol.md, Removal).
-            sync.syncNow()
-            removeDevices(session(), keys.load(), also + id)
-            db.snapshots().snapshotSoon()
-        }
-
-        /** The current devices [id] added, for the user to remove with it if they don't recognise them. */
-        suspend fun addedBy(id: String): List<String> = devicesAddedBy(session().entries, id)
-
         /** Leaves the group, telling the others ([LinkedReset.leave]). */
         suspend fun leave() = reset.leave()
 
@@ -173,10 +157,6 @@ class LinkedActions
 
         /** Forgets the group and this device's keys without telling the others, as after being removed. */
         suspend fun forget() = reset.forget()
-
-        val syncing: StateFlow<Boolean> = sync.syncing
-
-        fun syncNow() = LinkedSyncWorker.syncSoon(context, announce = true)
 
         /** Shows a QR code and a six-digit code until another device on this network scans or types it, then links the two. */
         fun showCode() =

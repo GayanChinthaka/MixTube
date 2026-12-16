@@ -20,6 +20,7 @@ enum class LinkedError(
     TOO_MANY_TRIES,
     ALREADY_TOGETHER,
     LINKED_ELSEWHERE,
+    GROUP_FULL,
     LAN_UNREACHABLE,
     UNEXPECTED,
     STOPPED,
@@ -46,6 +47,8 @@ fun Throwable.linkedError(): LinkedError =
         is LinkedException.AlreadyTogether -> LinkedError.ALREADY_TOGETHER
 
         is LinkedException.LinkedElsewhere -> LinkedError.LINKED_ELSEWHERE
+
+        is LinkedException.GroupFull -> LinkedError.GROUP_FULL
 
         is LinkedException.LanUnreachable -> LinkedError.LAN_UNREACHABLE
 

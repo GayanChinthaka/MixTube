@@ -20,19 +20,15 @@ import com.pokerlanka.mixtube.ui.screens.sync.SyncActionRow
 import com.pokerlanka.mixtube.ui.screens.sync.SyncStepHeader
 
 /**
- * A linked device's group, laid out like a Settings page: a failed step, when it last synced, the devices, and
- * leaving last.
+ * A linked device's group, laid out like a Settings page: a failed step, the devices, and disconnecting last.
  */
 @Composable
 internal fun LinkedOverview(
     state: LinkedUiState,
     camera: Boolean,
-    onSyncNow: () -> Unit,
     onShowCode: () -> Unit,
     onEnterCode: () -> Unit,
     onRename: (id: String, name: String) -> Unit,
-    onRemove: (id: String, also: List<String>) -> Unit,
-    addedBy: suspend (String) -> List<String>,
     onLeave: () -> Unit,
     onForget: () -> Unit,
     onLoadContest: () -> Unit,
@@ -49,7 +45,6 @@ internal fun LinkedOverview(
     state.error?.let { error ->
         SettingsNotice(text = error.message(), icon = Icons.Outlined.ErrorOutline, isWarning = true)
     }
-    LinkedStatusCard(state, onSyncNow)
     LinkedDeviceRows(
         devices = state.devices.orEmpty(),
         presence = state.presence,
@@ -61,12 +56,10 @@ internal fun LinkedOverview(
         onShowCode = onShowCode,
         onEnterCode = onEnterCode,
         onRename = onRename,
-        onRemove = onRemove,
-        addedBy = addedBy,
         onConsent = onConsent,
     )
     thisDevice()
-    LinkedGroupRows(busy = state.busy, onLeave = { confirmLeave = true })
+    LinkedDisconnectRow(busy = state.busy, onLeave = { confirmLeave = true })
 
     if (confirmLeave) {
         AlertDialog(

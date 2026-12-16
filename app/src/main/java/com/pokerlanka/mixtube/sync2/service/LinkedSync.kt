@@ -26,6 +26,7 @@ import com.pokerlanka.mixtube.sync2.engine.writeSnapshot
 import com.pokerlanka.mixtube.sync2.linking.DeviceMeta
 import com.pokerlanka.mixtube.sync2.linking.deviceNames
 import com.pokerlanka.mixtube.sync2.linking.rotateEpoch
+import com.pokerlanka.mixtube.sync2.roster.Op
 import com.pokerlanka.mixtube.sync2.store.LocalStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -145,6 +146,11 @@ class LinkedSync
             db.groups().group() ?: return
             val device = keys.load()
             var session = open(device)
+            // A group links two devices: once the other one disconnected or was removed, this one disconnects too.
+            if (session.state.members.size == 1 && session.entries.any { it.op == Op.LEAVE || it.op == Op.REMOVE }) {
+                reset.forget()
+                return
+            }
             val links = profiles.links(session)
             // A device left: start the epoch it never receives before writing anything, then read the roster back (spec/protocol.md, Leaving).
             if (session.state.rotate) {

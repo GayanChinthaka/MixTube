@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.pokerlanka.mixtube.R
+import com.pokerlanka.mixtube.sync2.linking.MAX_LINKED_DEVICES
 import com.pokerlanka.mixtube.sync2.service.LinkedDevice
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
@@ -21,8 +22,8 @@ import com.pokerlanka.mixtube.ui.screens.sync.SyncSection
 private enum class AddWay { SHOW_CODE, ENTER_CODE }
 
 /**
- * The group's devices, each opening its own sheet, and "Add a device" as the last row, which asks whether to show a
- * code or read the new device's: scanned with the [camera], or typed on a device without one.
+ * The group's devices, each opening its own sheet, and while there is room "Add a device" as the last row, which asks
+ * whether to show a code or read the new device's: scanned with the [camera], or typed on a device without one.
  */
 @Composable
 internal fun LinkedDeviceRows(
@@ -36,14 +37,14 @@ internal fun LinkedDeviceRows(
     onShowCode: () -> Unit,
     onEnterCode: () -> Unit,
     onRename: (id: String, name: String) -> Unit,
-    onRemove: (id: String, also: List<String>) -> Unit,
-    addedBy: suspend (String) -> List<String>,
     onConsent: (id: String, allowed: Boolean?) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var choosingAdd by rememberSaveable { mutableStateOf(false) }
     SyncSection(stringResource(R.string.linked_devices)) {
-        SyncRowGroup(count = devices.size + 1) { index, shape ->
+        // Only a device left alone in its group has room for another.
+        val canAdd = devices.size < MAX_LINKED_DEVICES
+        SyncRowGroup(count = devices.size + if (canAdd) 1 else 0) { index, shape ->
             val device = devices.getOrNull(index)
             if (device != null) {
                 MixTubeNavRow(
@@ -99,12 +100,9 @@ internal fun LinkedDeviceRows(
             device = device,
             status = deviceStatus(device, presence, nearby),
             icon = deviceKindIcon(kinds[device.id], device.platform),
-            devices = devices,
             consent = consent[device.id],
             onConsent = { onConsent(device.id, it) },
             onRename = { name -> onRename(device.id, name) },
-            onRemove = { also -> onRemove(device.id, also) },
-            addedBy = addedBy,
             onDismiss = { open = null },
         )
     }

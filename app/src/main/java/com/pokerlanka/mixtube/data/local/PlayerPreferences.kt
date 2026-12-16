@@ -405,7 +405,6 @@ class PlayerPreferences(
         private fun <T> device(key: Preferences.Key<T>): Preferences.Key<T> = key.also { names += it.name }
 
         val DEFAULT_QUALITY_WIFI = device(stringPreferencesKey("default_quality_wifi"))
-        val LINKED_AUTO_SYNC = device(booleanPreferencesKey("linked_auto_sync"))
         val LINKED_LEFT_OUT = device(stringSetPreferencesKey("linked_left_out"))
         val LINKED_TAKEN_BACK = device(stringSetPreferencesKey("linked_taken_back"))
         val DEFAULT_QUALITY_CELLULAR = device(stringPreferencesKey("default_quality_cellular"))
@@ -1000,17 +999,6 @@ class PlayerPreferences(
                     ?.let { stored -> runCatching { GestureOverlayStyle.valueOf(stored) }.getOrNull() }
                     ?: GestureOverlayStyle.CIRCULAR
             }
-
-    /** Whether this device syncs linked devices on its own, or only on Sync now. */
-    val linkedAutoSync: Flow<Boolean> =
-        context.devicePreferencesDataStore.data
-            .map { preferences -> preferences[DeviceKeys.LINKED_AUTO_SYNC] ?: true }
-
-    suspend fun setLinkedAutoSync(enabled: Boolean) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.LINKED_AUTO_SYNC] = enabled
-        }
-    }
 
     /** The linked-devices collections this device leaves out (spec/protocol.md, Leaving collections out). */
     val linkedLeftOut: Flow<Set<String>> =

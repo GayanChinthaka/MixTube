@@ -39,6 +39,9 @@ import com.pokerlanka.mixtube.sync2.store.kcName
 import kotlinx.serialization.SerializationException
 import java.security.MessageDigest
 
+/** A group links this many devices at most: this one and one other. */
+const val MAX_LINKED_DEVICES = 2
+
 /** The first byte of the first message: how the device that dialled read the code. */
 private const val BY_QR: Byte = 1
 private const val BY_CODE: Byte = 2
@@ -248,6 +251,7 @@ internal suspend fun addDevice(
     link: String,
     port: Int?,
 ): String {
+    if (session.state.members.size >= MAX_LINKED_DEVICES) throw LinkedException.GroupFull()
     val join = channel.receive() as? Message.Join ?: throw LinkedException.Unexpected()
     val sigPublic = key(join.sig)
     val kemPublic = key(join.kem)

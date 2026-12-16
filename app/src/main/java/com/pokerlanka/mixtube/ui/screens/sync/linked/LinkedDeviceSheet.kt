@@ -40,26 +40,22 @@ import com.pokerlanka.mixtube.ui.components.shared.quickactions.QuickActionsShee
 
 private const val NAME_LIMIT = 64
 private val ToggleHorizontalPadding = 16.dp
-private val GroupGap = 16.dp
 
-private enum class SheetMode { SHEET, RENAME, REMOVE }
+private enum class SheetMode { SHEET, RENAME }
 
 /**
- * One device of the group: its name, whether it may start playback here, and removing it. This
- * device's own sheet only renames it. Renaming and removing hand the sheet over to a dialog.
+ * One device of the group: its name, and whether it may start playback here. This device's own sheet only renames
+ * it. Renaming hands the sheet over to a dialog.
  */
 @Composable
 internal fun LinkedDeviceSheet(
     device: LinkedDevice,
     status: String,
     icon: ImageVector,
-    devices: List<LinkedDevice>,
     /** The remembered playback answer: true allowed, false not, null asks. */
     consent: Boolean?,
     onConsent: (Boolean?) -> Unit,
     onRename: (String) -> Unit,
-    onRemove: (also: List<String>) -> Unit,
-    addedBy: suspend (String) -> List<String>,
     onDismiss: () -> Unit,
 ) {
     var mode by rememberSaveable { mutableStateOf(SheetMode.SHEET) }
@@ -102,23 +98,6 @@ internal fun LinkedDeviceSheet(
                         onSelected = onConsent,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = ToggleHorizontalPadding),
                     )
-                    Spacer(Modifier.height(GroupGap))
-                    QuickActionsGroup(
-                        title = null,
-                        rows =
-                            listOf(
-                                QuickActionRow("remove") { shape ->
-                                    MixTubeNavRow(
-                                        title = stringResource(R.string.linked_remove_from_group),
-                                        onClick = { sheet.hideThen { mode = SheetMode.REMOVE } },
-                                        leadingIcon = Icons.Outlined.Delete,
-                                        showChevron = false,
-                                        destructive = true,
-                                        shape = shape,
-                                    )
-                                },
-                            ),
-                    )
                 }
             }
         }
@@ -127,13 +106,6 @@ internal fun LinkedDeviceSheet(
             RenameDialog(device.name, onDismiss) { name ->
                 onDismiss()
                 onRename(name)
-            }
-        }
-
-        SheetMode.REMOVE -> {
-            RemoveDialog(device, devices, addedBy, onDismiss) { also ->
-                onDismiss()
-                onRemove(also)
             }
         }
     }
@@ -163,44 +135,6 @@ private fun RenameDialog(
                 enabled = name.isNotBlank(),
             ) { Text(stringResource(R.string.linked_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.linked_cancel)) } },
-    )
-}
-
-/** Removing [device], after saying what that means, with the devices it added offered for removal too. */
-@Composable
-private fun RemoveDialog(
-    device: LinkedDevice,
-    devices: List<LinkedDevice>,
-    addedBy: suspend (String) -> List<String>,
-    onDismiss: () -> Unit,
-    onRemove: (also: List<String>) -> Unit,
-) {
-    var added by remember { mutableStateOf(emptyList<LinkedDevice>()) }
-    var also by remember { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(device.id) {
-        val ids = addedBy(device.id)
-        added = devices.filter { it.id in ids && !it.thisDevice }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.linked_remove_title, device.name)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.linked_remove_body))
-                if (added.isNotEmpty()) Text(stringResource(R.string.linked_remove_also, device.name))
-                for (other in added) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = other.id in also,
-                            onCheckedChange = { also = if (it) also + other.id else also - other.id },
-                        )
-                        Text(other.name)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onRemove(also.toList()) }) { Text(stringResource(R.string.linked_remove)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.linked_cancel)) } },
     )
 }

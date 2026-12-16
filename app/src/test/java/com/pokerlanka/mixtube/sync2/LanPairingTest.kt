@@ -180,6 +180,41 @@ class LanPairingTest {
         }
 
     @Test
+    fun a_device_already_linked_to_another_adds_no_third() =
+        runTest {
+            val member = linked()
+            val second = device()
+            val third = device()
+            val first = offer()
+            withContext(Dispatchers.Default) {
+                coroutineScope {
+                    val added = async { add(member, awaitShown(first)) }
+                    join(second, reachScanned(readCode(first.qr)))
+                    added.await()
+                }
+            }
+            first.listening.stop()
+            val again = offer()
+            val refused =
+                withContext(Dispatchers.Default) {
+                    coroutineScope {
+                        val added = async { runCatching { add(member, awaitShown(again)) }.exceptionOrNull() }
+                        runCatching { join(third, reachScanned(readCode(again.qr))) }
+                        added.await()
+                    }
+                }
+            again.listening.stop()
+            assertTrue("$refused", refused is LinkedException.GroupFull)
+            assertEquals(null, third.group())
+            assertEquals(
+                2,
+                member
+                    .session()
+                    .state.members.size,
+            )
+        }
+
+    @Test
     fun nobody_to_reach_on_the_network_says_so() =
         runTest {
             val error = runCatching { reachTyped(emptyList(), "123456") }.exceptionOrNull()
