@@ -23,10 +23,8 @@ import coil3.toBitmap
 import com.pokerlanka.mixtube.BuildConfig
 import com.pokerlanka.mixtube.MainActivity
 import com.pokerlanka.mixtube.R
-import com.pokerlanka.mixtube.data.local.AppDatabase
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.local.ThumbnailQuality
-import com.pokerlanka.mixtube.data.local.entity.NotificationEntity
 import com.pokerlanka.mixtube.data.update.AppRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -59,23 +57,6 @@ object NotificationHelper {
     private const val NOTIFICATION_BITMAP_MAX_PX = 512
 
     private var channelsCreated = false
-
-    /**
-     * Store notification in database
-     */
-    internal suspend fun storeNotification(
-        context: Context,
-        entity: NotificationEntity,
-    ) {
-        withContext(Dispatchers.IO) {
-            try {
-                val db = AppDatabase.get(context)
-                db.notificationDao().insertNotification(entity)
-            } catch (e: Exception) {
-                android.util.Log.e("NotificationHelper", "Failed to store notification", e)
-            }
-        }
-    }
 
     /**
      * Initialize all notification channels

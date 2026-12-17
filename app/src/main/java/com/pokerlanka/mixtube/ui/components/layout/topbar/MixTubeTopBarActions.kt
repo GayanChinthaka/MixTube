@@ -1,19 +1,13 @@
 package com.pokerlanka.mixtube.ui.components.layout.topbar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -21,18 +15,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 
 /**
- * The Notifications and Settings actions every root destination gets.
+ * The Settings action every root destination gets.
  *
  * Renders nothing when the shell has not provided [LocalMixTubeGlobalActions] — the case in previews
  * and in isolated Compose tests.
@@ -40,58 +29,12 @@ import com.pokerlanka.mixtube.R
 @Composable
 internal fun MixTubeGlobalActionsRow() {
     val actions = LocalMixTubeGlobalActions.current ?: return
-    val unreadCount by actions.unreadNotifications.collectAsStateWithLifecycle()
 
-    MixTubeNotificationsAction(
-        unreadCount = unreadCount,
-        onClick = actions.onOpenNotifications,
-    )
     IconButton(onClick = actions.onOpenSettings) {
         Icon(
             imageVector = Icons.Outlined.Settings,
             contentDescription = stringResource(R.string.settings),
         )
-    }
-}
-
-@Composable
-private fun MixTubeNotificationsAction(
-    unreadCount: Int,
-    onClick: () -> Unit,
-) {
-    IconButton(onClick = onClick) {
-        Box(contentAlignment = Alignment.TopEnd) {
-            Icon(
-                imageVector = Icons.Outlined.Notifications,
-                contentDescription = stringResource(R.string.notifications),
-            )
-            if (unreadCount > 0) {
-                Box(
-                    modifier =
-                        Modifier
-                            .offset(x = 6.dp, y = (-4).dp)
-                            .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
-                            .size(16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text =
-                            if (unreadCount > 9) {
-                                stringResource(R.string.notification_badge_9_plus)
-                            } else {
-                                unreadCount.toString()
-                            },
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style =
-                            MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                lineHeight = 9.sp,
-                            ),
-                    )
-                }
-            }
-        }
     }
 }
 

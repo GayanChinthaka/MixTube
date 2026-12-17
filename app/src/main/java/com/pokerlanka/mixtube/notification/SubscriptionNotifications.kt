@@ -9,7 +9,6 @@ import androidx.core.app.NotificationManagerCompat
 import com.pokerlanka.mixtube.MainActivity
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
-import com.pokerlanka.mixtube.data.local.entity.NotificationEntity
 import com.pokerlanka.mixtube.notification.NotificationHelper.CHANNEL_SUBSCRIPTIONS
 import com.pokerlanka.mixtube.notification.NotificationHelper.NOTIFICATION_NEW_VIDEO
 import com.pokerlanka.mixtube.notification.NotificationHelper.NOTIFICATION_NEW_VIDEO_SUMMARY
@@ -41,19 +40,6 @@ object SubscriptionNotifications {
         if (!NotificationHelper.hasNotificationPermission(context)) return
         if (!PlayerPreferences(context).notifNewVideosEnabled.first()) return
         if (videos.isEmpty()) return
-
-        videos.forEach { v ->
-            NotificationHelper.storeNotification(
-                context,
-                NotificationEntity(
-                    videoId = v.videoId,
-                    title = v.videoTitle,
-                    channelName = v.channelName,
-                    thumbnailUrl = v.thumbnailUrl,
-                    type = "NEW_VIDEO",
-                ),
-            )
-        }
 
         val manager = NotificationManagerCompat.from(context)
         val multiple = videos.size > 1

@@ -10,7 +10,6 @@ import com.pokerlanka.mixtube.data.local.dao.DownloadCollectionDao
 import com.pokerlanka.mixtube.data.local.dao.DownloadDao
 import com.pokerlanka.mixtube.data.local.dao.HomeFeedCacheDao
 import com.pokerlanka.mixtube.data.local.dao.MusicGraphDao
-import com.pokerlanka.mixtube.data.local.dao.NotificationDao
 import com.pokerlanka.mixtube.data.local.dao.PlaylistDao
 import com.pokerlanka.mixtube.data.local.dao.RecognitionHistoryDao
 import com.pokerlanka.mixtube.data.local.dao.SubscriptionGroupDao
@@ -30,7 +29,6 @@ import com.pokerlanka.mixtube.data.local.entity.MusicGraphPlaylistEntity
 import com.pokerlanka.mixtube.data.local.entity.MusicGraphTrackEntity
 import com.pokerlanka.mixtube.data.local.entity.MusicHomeCacheEntity
 import com.pokerlanka.mixtube.data.local.entity.MusicHomeChipEntity
-import com.pokerlanka.mixtube.data.local.entity.NotificationEntity
 import com.pokerlanka.mixtube.data.local.entity.PlaylistEntity
 import com.pokerlanka.mixtube.data.local.entity.PlaylistVideoCrossRef
 import com.pokerlanka.mixtube.data.local.entity.RecognitionHistoryEntity
@@ -43,13 +41,13 @@ import com.pokerlanka.mixtube.data.local.entity.WatchHistoryEntity
 import com.pokerlanka.mixtube.data.local.migrations.MIGRATIONS
 import com.pokerlanka.mixtube.data.local.migrations.Migration24To25
 import com.pokerlanka.mixtube.data.local.migrations.Migration33To34
+import com.pokerlanka.mixtube.data.local.migrations.Migration34To35
 
 @Database(
     entities = [
         VideoEntity::class,
         PlaylistEntity::class,
         PlaylistVideoCrossRef::class,
-        NotificationEntity::class,
         SubscriptionFeedEntity::class,
         MusicHomeCacheEntity::class,
         MusicHomeChipEntity::class,
@@ -80,16 +78,15 @@ import com.pokerlanka.mixtube.data.local.migrations.Migration33To34
         AutoMigration(from = 31, to = 32),
         AutoMigration(from = 32, to = 33),
         AutoMigration(from = 33, to = 34, spec = Migration33To34::class),
+        AutoMigration(from = 34, to = 35, spec = Migration34To35::class),
     ],
-    version = 34,
+    version = 35,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun videoDao(): VideoDao
 
     abstract fun playlistDao(): PlaylistDao
-
-    abstract fun notificationDao(): NotificationDao
 
     abstract fun cacheDao(): CacheDao
 

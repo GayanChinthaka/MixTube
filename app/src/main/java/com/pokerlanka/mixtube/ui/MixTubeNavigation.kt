@@ -30,7 +30,6 @@ import com.pokerlanka.mixtube.ui.screens.history.HistoryScreen
 import com.pokerlanka.mixtube.ui.screens.home.HomeScreen
 import com.pokerlanka.mixtube.ui.screens.home.HomeViewModel
 import com.pokerlanka.mixtube.ui.screens.library.LibraryScreen
-import com.pokerlanka.mixtube.ui.screens.notifications.NotificationScreen
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.player.state.VideoPlayerUiState
 import com.pokerlanka.mixtube.ui.screens.playlists.PlaylistDetailScreen
@@ -100,19 +99,6 @@ fun NavGraphBuilder.mixTubeAppGraph(
 
     page(YOUTUBE_SIGN_IN_ROUTE) {
         YouTubeSignInScreen(onBack = { navController.popBackStack() })
-    }
-
-    // Notifications Screen
-    page("notifications") {
-        NotificationScreen(
-            onBackClick = { navController.popBackStack() },
-            onNotificationClick = { videoId ->
-                navController.navigateToPlayer(videoId)
-            },
-            onOpenSettings = {
-                navController.navigate("settings?target=${SettingsTarget(SettingsDestination.NOTIFICATIONS).encode()}")
-            },
-        )
     }
 
     page(

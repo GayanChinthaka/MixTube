@@ -56,7 +56,6 @@ import com.pokerlanka.mixtube.ui.components.videoplayer.PlayerSheetValue
 import com.pokerlanka.mixtube.ui.components.videoplayer.rememberPlayerDraggableState
 import com.pokerlanka.mixtube.ui.screens.equalizer.EqualizerViewModel
 import com.pokerlanka.mixtube.ui.screens.home.HomeViewModel
-import com.pokerlanka.mixtube.ui.screens.notifications.NotificationViewModel
 import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.playon.PlayOnHost
 import com.pokerlanka.mixtube.ui.screens.playon.remoteSlot
@@ -91,8 +90,6 @@ fun MixTubeApp(
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
 
     val playerViewModel: VideoPlayerViewModel = hiltViewModel(activity!!)
-    // Activity-scoped so the unread badge has exactly one collector for the whole shell.
-    val notificationViewModel: NotificationViewModel = hiltViewModel(activity)
     val equalizerViewModel: EqualizerViewModel = hiltViewModel(activity)
     val playerUiStateResult = playerViewModel.uiState.collectAsStateWithLifecycle()
     val playerUiState by playerUiStateResult
@@ -376,8 +373,6 @@ fun MixTubeApp(
                         }
 
                         ProvideMixTubeGlobalActions(
-                            unreadNotifications = notificationViewModel.unreadCount,
-                            onOpenNotifications = { navController.navigate("notifications") },
                             onOpenSettings = { navController.navigate("settings") },
                         ) {
                             CompositionLocalProvider(

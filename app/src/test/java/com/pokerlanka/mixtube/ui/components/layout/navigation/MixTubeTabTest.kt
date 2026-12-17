@@ -84,9 +84,9 @@ class MixTubeTabTest {
     }
 
     /**
-     * Settings and Notifications live in the top bar of every root destination, which only works if
-     * a root destination always exists. Subscriptions and Library are unconditional in
-     * [visibleMixTubeTabs]; this pins that down so hiding tabs can never orphan those screens.
+     * Settings lives in the top bar of every root destination, which only works if a root
+     * destination always exists. Subscriptions and Library are unconditional in
+     * [visibleMixTubeTabs]; this pins that down so hiding tabs can never orphan that screen.
      */
     @Test
     fun everyVisibilityCombinationKeepsAnUnhideableRootDestination() {

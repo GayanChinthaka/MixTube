@@ -327,7 +327,6 @@
     <string name="transcript_too_long_to_copy">Too long to copy. Save it as a file instead</string>
     <string name="transcript_saved">Transcript saved</string>
     <string name="transcript_save_failed">Couldn\'t save the transcript</string>
-    <string name="notification_badge_9_plus">9+</string>
     <string name="personalized_feed">Your personalized feed</string>
     <plurals name="videos_curated_template">
         <item quantity="one">%1$d video curated just for you</item>
@@ -495,26 +494,8 @@
     <string name="remove_from_history">Remove from history</string>
     <string name="time_today">Today</string>
     <string name="time_yesterday">Yesterday</string>
-    <string name="time_earlier">Earlier</string>
-    <string name="notifications_group_new">New</string>
-    <string name="notifications_group_last_week">Last 7 days</string>
-    <string name="notifications_meta">%1$s · %2$s</string>
-    <string name="notifications_removed">Notification removed</string>
-    <string name="notifications_already_in_watch_later">Already in Watch Later</string>
-    <string name="notifications_save_to_watch_later">Save to Watch Later</string>
-    <string name="notifications_open_settings">Notification settings</string>
-    <string name="notifications_clear_title">Clear all notifications?</string>
-    <plurals name="notifications_clear_body">
-        <item quantity="one">This removes %d notification. You can\'t undo this.</item>
-        <item quantity="other">This removes %d notifications. You can\'t undo this.</item>
-    </plurals>
-    <string name="notifications_clear_confirm">Clear all</string>
-    <!-- Notifications Screen -->
-    <string name="clear_all_notifications">Clear all notifications</string>
     <string name="delete">Delete</string>
     <string name="dismiss">Dismiss</string>
-    <string name="peace_and_quiet">Peace and quiet</string>
-    <string name="notifications_empty_body">You\'re all caught up! New updates from your subscriptions will appear here.</string>
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <!-- Incognito Mode -->
