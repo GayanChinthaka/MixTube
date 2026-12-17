@@ -153,5 +153,5 @@ fun mixTubeTypography(family: FontFamily): Typography {
     )
 }
 
-/** The type scale in the system font, for surfaces that cannot take the user's font (widgets). */
+/** The type scale in the system font. */
 val Typography: Typography = mixTubeTypography(MixTubeFontFamily)

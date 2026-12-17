@@ -109,3 +109,13 @@ internal fun linkedVideo(videoId: String) =
         description = "",
         channelThumbnailUrl = "",
     )
+
+private fun NavHostController.popTransientRouteOrNavigateStart(defaultStartRoute: String) {
+    if (previousBackStackEntry != null) {
+        popBackStack()
+    } else {
+        navigate(defaultStartRoute) {
+            launchSingleTop = true
+        }
+    }
+}

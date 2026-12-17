@@ -261,62 +261,6 @@
             </intent-filter>
         </receiver>
 
-
-        <activity
-            android:name=".widget.config.WidgetConfigActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@style/Theme.MixTube">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-        <receiver
-            android:name=".widget.quickactions.QuickActionsWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_quick_actions_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_quick_actions_info" />
-        </receiver>
-        <receiver
-            android:name=".widget.recent.RecentlyPlayedWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_recently_played_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_recently_played_info" />
-        </receiver>
-        <receiver
-            android:name=".widget.playlist.PlaylistWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_playlist_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_playlist_info" />
-        </receiver>
-        <receiver
-            android:name=".widget.downloads.DownloadsWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_downloads_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_downloads_info" />
-        </receiver>
-
         <!-- Download with MixTube in the share menu: a shared link opens the download menu. -->
         <activity-alias
             android:name=".DownloadShareAlias"

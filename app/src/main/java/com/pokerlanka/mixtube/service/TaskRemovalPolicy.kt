@@ -1,7 +1,6 @@
 package com.pokerlanka.mixtube.service
 
 import androidx.media3.common.Player
-import com.pokerlanka.mixtube.widget.config.WidgetConfigActivity
 
 /**
  * Whether a media service stays up when MixTube is swiped away from recents. Media3's own rule keeps it
@@ -34,12 +33,3 @@ internal fun Player.keepsPlayingOnTaskRemoved(
         playbackState = playbackState,
         hasMedia = mediaItemCount > 0,
     )
-
-/**
- * Activities that sit in a task of their own and never lead into the app. Android reports the end of
- * that task to every running service as a task removal, the same call a swipe from recents makes (#1973).
- */
-private val sideTaskRoots = setOf(WidgetConfigActivity::class.java.name)
-
-/** Whether the removed task, named by its root activity's class, was one of MixTube's side tasks rather than the app. */
-internal fun isSideTaskRemoval(rootClassName: String?): Boolean = rootClassName in sideTaskRoots

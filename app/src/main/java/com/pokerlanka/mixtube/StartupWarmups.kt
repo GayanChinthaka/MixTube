@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * The network warm-ups that only pay off when someone is about to watch: the n-decoder player id,
  * a missing visitor id, the PoToken WebView and the player script. They wait for the first activity,
- * so a process started in the background for a worker, a widget or the media controls skips them.
+ * so a process started in the background for a worker or the media controls skips them.
  */
 internal class StartupWarmups(
     private val application: Application,

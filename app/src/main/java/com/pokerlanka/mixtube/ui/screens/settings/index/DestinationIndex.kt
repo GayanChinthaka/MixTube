@@ -10,12 +10,11 @@ internal object DestinationIndex {
     private const val KEY_PREFIX = "dest."
 
     /**
-     * Pages about phone hardware or features TV leaves out: widgets, the navigation bar, local media,
+     * Pages about phone hardware or features TV leaves out: the navigation bar, local media,
      * notifications, and the app lock, which needs a screen lock most TVs don't have.
      */
     private val notOnTv =
         setOf(
-            SettingsDestination.WIDGETS,
             SettingsDestination.NAVIGATION_BAR,
             SettingsDestination.LOCAL_MEDIA,
             SettingsDestination.NOTIFICATIONS,
@@ -81,7 +80,6 @@ internal object DestinationIndex {
             SettingsDestination.DOWNLOADS -> R.string.settings_downloads_summary
             SettingsDestination.LOCAL_MEDIA -> R.string.settings_local_media_summary
             SettingsDestination.NOTIFICATIONS -> R.string.settings_item_notifications_subtitle
-            SettingsDestination.WIDGETS -> R.string.settings_widgets_summary
             SettingsDestination.ABOUT -> R.string.settings_about_summary
             SettingsDestination.REMOTE_GUIDE -> R.string.tv_remote_guide_subtitle
         }

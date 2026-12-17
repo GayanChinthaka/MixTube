@@ -26,7 +26,6 @@ private val ROUTE_KEYS: Map<String, String> =
         "playlist/{playlistId}" to "playlist",
         "savedShorts" to "savedShorts",
         "localMedia" to "localMedia",
-        WIDGET_PLAYLIST_ROUTE to "widgetPlaylist",
         DOWNLOADS_ROUTE to DOWNLOADS_ROUTE,
         DOWNLOADS_TAB_ROUTE to DOWNLOADS_TAB_ROUTE,
     )

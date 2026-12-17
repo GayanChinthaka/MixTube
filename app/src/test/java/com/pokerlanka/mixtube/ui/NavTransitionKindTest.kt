@@ -43,7 +43,6 @@ class NavTransitionKindTest {
     fun routesThatLeaveAtOnceDoNotMove() {
         assertEquals(NavTransitionKind.NONE, kind("home", PLAYER_ROUTE_PATTERN))
         assertEquals(NavTransitionKind.NONE, kind(PLAYER_ROUTE_PATTERN, "home"))
-        assertEquals(NavTransitionKind.NONE, kind("home", WIDGET_PLAYLIST_ROUTE))
         assertEquals(NavTransitionKind.NONE, kind("home", LINKED_PLAYLIST_ROUTE_PATTERN))
     }
 

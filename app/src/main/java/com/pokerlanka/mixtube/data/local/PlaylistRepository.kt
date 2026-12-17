@@ -423,12 +423,7 @@ class PlaylistRepository
 
         suspend fun getPlaylistIdsForVideo(videoId: String): List<String> = playlistDao.getPlaylistIdsForVideo(videoId)
 
-        fun getPlaylistVideosFlow(playlistId: String): Flow<List<Video>> =
-            playlistDao.getVideosForPlaylist(playlistId).map { entities ->
-                entities.map { it.toDomain() }
-            }
-
-        /** Like [getPlaylistVideosFlow] but each video carries when it was added to this playlist. */
+        /** A playlist's videos, each carrying when it was added to this playlist. */
         fun getPlaylistVideosWithAddedAtFlow(playlistId: String): Flow<List<Video>> =
             playlistDao.getVideosWithMetaForPlaylist(playlistId).map { rows ->
                 // addedAt <= 0 means "unknown" (legacy rows reordered before the addedAt column

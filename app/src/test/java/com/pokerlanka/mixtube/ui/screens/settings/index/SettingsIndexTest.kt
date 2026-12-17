@@ -65,7 +65,6 @@ class SettingsIndexTest {
         val onTv = all.filter { DestinationIndex.isReachable(it, tv = true) }
         val hidden =
             setOf(
-                SettingsDestination.WIDGETS,
                 SettingsDestination.LOCAL_MEDIA,
                 SettingsDestination.NOTIFICATIONS,
             )

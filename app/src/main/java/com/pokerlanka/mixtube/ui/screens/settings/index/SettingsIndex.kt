@@ -28,7 +28,6 @@ internal object SettingsIndex {
             LocalMediaIndex.all +
             NotificationsIndex.all +
             HistoryIndex.all +
-            WidgetsIndex.all +
             AboutIndex.all
     }
 }
