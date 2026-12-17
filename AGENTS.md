@@ -45,7 +45,7 @@ fixes that the real one already handles, it will not track upstream behaviour ch
 becomes code the project has to maintain forever.
 
 This rule applies to Material 3 and M3 Expressive components, Compose foundation/animation/
-gesture APIs, Media3/ExoPlayer, AndroidX (WorkManager, Paging, Room, DataStore, Lifecycle, Glance),
+gesture APIs, Media3/ExoPlayer, AndroidX (WorkManager, Paging, Room, DataStore, Lifecycle),
 the platform SDK, and every third-party library in `gradle/libs.versions.toml`. It applies equally
 to protocols and formats — do not write a parser, a codec, a cipher, a signature scheme or a
 transport by hand when a maintained implementation is on the classpath.
@@ -100,7 +100,6 @@ Before writing any component, effect, animation, formatter, parser, scheduler, o
 | HTTP | OkHttp 5.4.0 / Ktor 3.5.2 | Raw sockets or `HttpURLConnection` |
 | Dates and times | `java.time` — **core library desugaring is enabled, minSdk 26**, so all of it is available | `SimpleDateFormat`, `Calendar`, or manual millisecond arithmetic |
 | Images | Coil 3.5.0 | Custom loaders, caches, or decoders |
-| Widgets | Glance 1.2.0 + `glance-material3` | Hand-built `RemoteViews` |
 
 Known debt in this table, to fix opportunistically when already in a file: 5 files still use
 `SimpleDateFormat` and 3 use `Calendar.getInstance()`; 52 already use `java.time`.
@@ -451,16 +450,6 @@ rows, bespoke empty/error states, bespoke badges, bespoke formatters, or a secon
 3. Follow current Kotlin and Android best practices — when unsure, check official docs rather than guessing.
 4. DO NOT edit the app's Room database schema without explicit instruction (schema changes require a version bump and migration, handled deliberately).
 5. DO NOT bump the app version in any file — version bumps are done manually by the project owner.
-6. Every PR with a change users can notice adds a nightly note: one new file
-   `.github/nightly-notes/YYYY-MM-DD-<branch>.md` (the date the PR is opened, the branch name in
-   lowercase with `/` replaced by `-`) holding `## New`, `## Improved` or `## Fixed` headings, each
-   with one short `- ` bullet per change, written for users, issues as `(#123)`, no em-dashes. One
-   file per PR, never edit another PR's file. CI, test and refactor-only PRs add none. CI publishes
-   every note as the nightly release body that the in-app update screen shows, and the Checks job
-   fails on a malformed note (`python3 .github/scripts/nightly_notes.py --check`). This is separate
-   from the release changelog in `app/src/main/assets/changelog/v*.txt`; at a stable release the
-   notes are folded into it and into `release-notes.md`, and the note files are deleted (keep the
-   folder's `README.md`).
 
 ## AI-only guidelines
 
