@@ -5,23 +5,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import kotlinx.coroutines.flow.StateFlow
 
 /**
  * App-shell destinations that must stay reachable from every root screen.
  *
- * Before this existed, `notifications` had a single entry point — the Home top bar — so turning
- * Home off in navigation settings orphaned the screen entirely. Root tabs 3 (Subscriptions) and 4
- * (Library) can never be hidden, so rendering these actions on every backless destination
- * guarantees reachability for any navigation configuration.
- *
- * [unreadNotifications] is a mixtube rather than a current value so that a change invalidates only the
- * action that collects it, instead of the whole shell that provides it.
+ * Root tabs 3 (Subscriptions) and 4 (Library) can never be hidden, so rendering these actions on
+ * every backless destination keeps Settings reachable for any navigation configuration, even with
+ * Home turned off.
  */
 @Immutable
 data class MixTubeGlobalActions(
-    val unreadNotifications: StateFlow<Int>,
-    val onOpenNotifications: () -> Unit,
     val onOpenSettings: () -> Unit,
 )
 
@@ -37,16 +30,12 @@ val LocalMixTubeGlobalActions = staticCompositionLocalOf<MixTubeGlobalActions?> 
  */
 @Composable
 fun ProvideMixTubeGlobalActions(
-    unreadNotifications: StateFlow<Int>,
-    onOpenNotifications: () -> Unit,
     onOpenSettings: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val actions =
-        remember(unreadNotifications, onOpenNotifications, onOpenSettings) {
+        remember(onOpenSettings) {
             MixTubeGlobalActions(
-                unreadNotifications = unreadNotifications,
-                onOpenNotifications = onOpenNotifications,
                 onOpenSettings = onOpenSettings,
             )
         }

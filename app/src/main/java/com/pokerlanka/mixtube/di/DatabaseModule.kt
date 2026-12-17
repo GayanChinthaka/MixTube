@@ -2,7 +2,6 @@ package com.pokerlanka.mixtube.di
 
 import android.content.Context
 import com.pokerlanka.mixtube.data.local.AppDatabase
-import com.pokerlanka.mixtube.data.local.dao.NotificationDao
 import com.pokerlanka.mixtube.data.local.dao.PlaylistDao
 import com.pokerlanka.mixtube.data.local.dao.VideoDao
 import dagger.Module
@@ -26,9 +25,6 @@ object DatabaseModule {
 
     @Provides
     fun providePlaylistDao(database: AppDatabase): PlaylistDao = database.playlistDao()
-
-    @Provides
-    fun provideNotificationDao(database: AppDatabase): NotificationDao = database.notificationDao()
 
     @Provides
     fun provideCacheDao(database: AppDatabase): com.pokerlanka.mixtube.data.local.dao.CacheDao = database.cacheDao()

@@ -21,8 +21,8 @@ import com.pokerlanka.mixtube.R
  * Which screens show the app-shell actions ([MixTubeGlobalActions]).
  *
  * [Auto] is the default and resolves from the bar's own shape: a bar with no back affordance is a
- * root destination, and every root destination must be able to reach Notifications and Settings.
- * A new root tab therefore cannot forget them — it would have to opt out with [None].
+ * root destination, and every root destination must be able to reach Settings.
+ * A new root tab therefore cannot forget it — it would have to opt out with [None].
  */
 enum class MixTubeGlobalActionsMode {
     Auto,

@@ -141,7 +141,6 @@ internal val PAGES_WITH_NAVIGATION_BAR: Set<String> =
         DOWNLOADS_ROUTE,
         "localMedia",
         "savedShorts",
-        "notifications",
     )
 
 /** Whether the bar shows on the screen at [route]: every tab's first screen, Search when [onSearch], listed pages when [onInnerPages]. */

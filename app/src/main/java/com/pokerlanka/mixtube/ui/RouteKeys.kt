@@ -10,7 +10,6 @@ private val ROUTE_KEYS: Map<String, String> =
     mapOf(
         "home" to "home",
         UPDATE_ROUTE to UPDATE_ROUTE,
-        "notifications" to "notifications",
         SHORTS_ROUTE_PATTERN to SHORTS_ROUTE_KEY,
         "subscriptions" to "subscriptions",
         "library" to "library",

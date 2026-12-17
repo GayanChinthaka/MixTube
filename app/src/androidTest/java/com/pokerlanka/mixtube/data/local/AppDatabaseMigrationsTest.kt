@@ -114,4 +114,22 @@ class AppDatabaseMigrationsTest {
                 }
             }
         }
+
+    @Test
+    fun migrate34To35DropsTheNotificationsTable() =
+        runTest {
+            helper.createDatabase(34).use { connection ->
+                connection.execSQL(
+                    "INSERT INTO notifications (videoId, title, channelName, thumbnailUrl, timestamp, isRead, type) " +
+                        "VALUES ('v1', 'Title', 'Channel', NULL, 1, 0, 'NEW_VIDEO')",
+                )
+            }
+
+            helper.runMigrationsAndValidate(35).use { connection ->
+                connection.prepare("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'notifications'").use {
+                    assertTrue(it.step())
+                    assertEquals(0L, it.getLong(0))
+                }
+            }
+        }
 }

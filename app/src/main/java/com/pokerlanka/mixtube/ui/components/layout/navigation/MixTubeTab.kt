@@ -72,7 +72,7 @@ data class NavigationVisibility(
 
 /**
  * The tabs to show, in the user's order. Subscriptions and Library cannot be hidden: every root
- * destination carries Notifications and Settings in its top bar, so one must always exist.
+ * destination carries Settings in its top bar, so one must always exist.
  */
 fun visibleMixTubeTabs(
     order: List<Int>,
