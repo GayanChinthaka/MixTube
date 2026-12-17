@@ -24,7 +24,7 @@ internal fun mixTubeTabForDestination(
 internal fun NavBackStackEntry.mixTubeTab(): MixTubeTab? =
     mixTubeTabForDestination(destination.route, arguments?.getString(SHORTS_ROUTE_ARG))
 
-/** The tab a route handed in from outside the graph (a widget, a shortcut) names, if any. */
+/** The tab a route handed in from outside the graph (a link, a notification) names, if any. */
 internal fun mixTubeTabForRoute(
     route: String,
     downloadsTab: Boolean,

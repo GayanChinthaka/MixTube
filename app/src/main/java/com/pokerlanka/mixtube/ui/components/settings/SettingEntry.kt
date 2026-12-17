@@ -36,7 +36,7 @@ sealed interface SettingAvailability {
         val sdk: Int,
     ) : SettingAvailability
 
-    /** Means nothing on a TV, such as home-screen widgets or the phone's navigation bar. */
+    /** Means nothing on a TV, such as the phone's navigation bar. */
     data object NotOnTv : SettingAvailability
 
     /** Only on a TV, such as the remote's key guide. */

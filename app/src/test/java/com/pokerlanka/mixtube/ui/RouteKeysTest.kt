@@ -32,11 +32,6 @@ class RouteKeysTest {
     }
 
     @Test
-    fun theWidgetPlaylistEntryHasItsOwnKey() {
-        assertEquals("widgetPlaylist", routeKeyFor(WIDGET_PLAYLIST_ROUTE))
-    }
-
-    @Test
     fun downloadsKeepsWhichEntryWasOpened() {
         assertEquals(DOWNLOADS_ROUTE, routeKeyFor(DOWNLOADS_ROUTE))
         assertEquals(DOWNLOADS_TAB_ROUTE, routeKeyFor(DOWNLOADS_TAB_ROUTE))

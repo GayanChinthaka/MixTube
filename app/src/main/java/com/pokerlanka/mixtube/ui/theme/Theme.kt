@@ -201,8 +201,8 @@ fun MixTubeTheme(
 
 /**
  * Non-composable resolution of the app's active color scheme. Single source of truth
- * shared by [MixTubeTheme] and the home-screen widgets, so widgets always render in the
- * exact palette the user selected in-app (including custom and Material You themes).
+ * shared by [MixTubeTheme] and the theme settings, so both show the exact palette the user
+ * selected (including custom and Material You themes).
  */
 fun resolveMixTubeColorScheme(
     context: Context,

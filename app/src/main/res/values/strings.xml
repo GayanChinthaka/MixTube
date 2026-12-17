@@ -1930,7 +1930,6 @@
     <string name="history_delete_shorts_title">Delete Shorts?</string>
     <string name="history_delete_shorts_body">This removes all Shorts from your watch history. Other videos are kept.</string>
     <!-- Music recognition (Shazam) -->
-    <string name="search_in_mixtube">Search in MixTube</string>
     <string name="close_popup_player">Close popup player</string>
     <string name="more_videos">More videos</string>
     <string name="close_more_videos">Close more videos</string>
@@ -1978,50 +1977,6 @@
     <string name="tv_guide_player_media">Play, Pause, Previous, Next, Rewind, Fast-forward, and Captions keys work directly.</string>
     <string name="tv_guide_player_back">Close a panel or the controls first; press again to leave the player.</string>
     <string name="tv_rail_playing_on_description">Playing on %1$s: %2$s</string>
-    <!-- Home-screen widgets -->
-    <string name="widget_quick_actions_label">Quick actions</string>
-    <string name="widget_quick_actions_description">Search MixTube and jump to downloads, history, or recognition</string>
-    <string name="widget_recently_played_label">Continue watching</string>
-    <string name="widget_recently_played_description">Pick up videos where you left off</string>
-    <string name="widget_downloads_label">Downloads</string>
-    <string name="widget_downloads_description">Play your downloaded videos and songs</string>
-    <string name="widget_recently_played">Continue watching</string>
-    <string name="widget_downloads">Downloads</string>
-    <string name="widget_play">Play</string>
-    <string name="widget_no_recent">Videos you watch will appear here</string>
-    <string name="widget_no_downloads">Your downloads will appear here</string>
-    <string name="widget_short_badge">Short</string>
-    <plurals name="widget_minutes_left">
-        <item quantity="one">%d min left</item>
-        <item quantity="other">%d min left</item>
-    </plurals>
-    <plurals name="widget_downloads_in_progress">
-        <item quantity="one">%d downloading</item>
-        <item quantity="other">%d downloading</item>
-    </plurals>
-    <string name="widget_browse_downloads">Browse downloads</string>
-    <string name="widget_shuffle">Shuffle</string>
-    <string name="widget_config_shortcuts">Shortcuts</string>
-    <string name="widget_config_shortcuts_footer">Choose up to four. Search is always there.</string>
-    <string name="widget_playlist_label">Playlist</string>
-    <string name="widget_playlist_description">Watch later or any playlist, one tap from playing</string>
-    <string name="widget_choose_playlist">Choose a playlist</string>
-    <string name="widget_config_playlist">Your playlists</string>
-    <string name="widget_playlist_empty">Nothing here yet</string>
-    <string name="widget_refresh">Refresh</string>
-    <plurals name="widget_playlist_songs">
-        <item quantity="one">%d song</item>
-        <item quantity="other">%d songs</item>
-    </plurals>
-    <plurals name="widget_playlist_videos">
-        <item quantity="one">%d video</item>
-        <item quantity="other">%d videos</item>
-    </plurals>
-    <string name="settings_widgets_title">Widgets</string>
-    <string name="settings_widgets_summary">Put MixTube on your home screen</string>
-    <string name="settings_widgets_add_header">Add to home screen</string>
-    <string name="settings_widgets_footer">Tap one to place it, or long-press your home screen.</string>
-    <string name="settings_widgets_unsupported">Your launcher can\'t add widgets for apps. Long-press your home screen to add one.</string>
     <!-- Localization follow-up (#738) -->
     <string name="ui_open_in_youtube">Open in YouTube</string>
     <string name="ui_playback_error">Playback error</string>
@@ -2344,7 +2299,7 @@
     <string name="font_custom">Custom font</string>
     <string name="font_choose_file">Choose a font file</string>
     <string name="font_choose_file_summary">A .ttf or .otf file, up to %1$d MB</string>
-    <string name="font_system_only_note">Widgets and notifications keep the system font.</string>
+    <string name="font_system_only_note">Notifications keep the system font.</string>
     <string name="font_preview_glyphs">Aa</string>
     <string name="font_preview_title">Late night lo-fi mix</string>
     <string name="font_preview_body">2.4M views · 3 weeks ago</string>

@@ -93,9 +93,6 @@ class MainActivity : ComponentActivity() {
     lateinit var localPlayback: dagger.Lazy<com.pokerlanka.mixtube.sync2.live.LocalPlayback>
 
     @Inject
-    lateinit var widgetContentSync: dagger.Lazy<com.pokerlanka.mixtube.widget.core.refresh.WidgetContentSync>
-
-    @Inject
     lateinit var youTubeAccountSyncManager: dagger.Lazy<YouTubeAccountSyncManager>
 
     private val incomingIntents by lazy { IncomingIntents(this, links) }
@@ -185,12 +182,6 @@ class MainActivity : ComponentActivity() {
         }
 
         val dataManager = LocalDataManager(applicationContext)
-
-        lifecycleScope.launch {
-            com.pokerlanka.mixtube.widget.core.MixTubeWidgets
-                .observeThemeChanges(applicationContext)
-        }
-        lifecycleScope.launch(Dispatchers.Default) { widgetContentSync.get().startIfPlaced() }
 
         incomingIntents.handle(intent, isRestoringState = incomingIntents.isRestoring(savedInstanceState))
 

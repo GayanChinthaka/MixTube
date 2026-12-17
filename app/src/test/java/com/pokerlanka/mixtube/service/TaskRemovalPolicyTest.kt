@@ -46,17 +46,4 @@ class TaskRemovalPolicyTest {
     fun `a service that is not in the foreground always stops`() {
         assertThat(keeps(ongoing = false)).isFalse()
     }
-
-    @Test
-    fun `the widget setup ending is not the app being swiped away`() {
-        assertThat(isSideTaskRemoval("com.pokerlanka.mixtube.widget.config.WidgetConfigActivity")).isTrue()
-    }
-
-    @Test
-    fun `the app's own task, its launcher aliases and an unknown root still count as a swipe`() {
-        assertThat(isSideTaskRemoval("com.pokerlanka.mixtube.MainActivity")).isFalse()
-        assertThat(isSideTaskRemoval("com.pokerlanka.mixtube.IconAmoled")).isFalse()
-        assertThat(isSideTaskRemoval("com.pokerlanka.mixtube.TvActivity")).isFalse()
-        assertThat(isSideTaskRemoval(null)).isFalse()
-    }
 }

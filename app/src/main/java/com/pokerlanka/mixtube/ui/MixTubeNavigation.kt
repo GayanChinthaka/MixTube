@@ -460,8 +460,6 @@ fun NavGraphBuilder.mixTubeAppGraph(
 
     downloadsRoutes(navController, playerViewModel)
 
-    widgetPlaybackRoutes(navController, defaultStartRoute, playerViewModel)
-
     linkPlaybackRoutes(
         navController = navController,
         playerViewModel = playerViewModel,

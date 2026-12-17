@@ -28,7 +28,6 @@ private val INSTANT_ROUTES =
     setOf(
         LINKED_PLAYLIST_ROUTE_PATTERN,
         PLAYER_ROUTE_PATTERN,
-        WIDGET_PLAYLIST_ROUTE,
     )
 
 /** Search counts as a tab only when the bar has a Search tab; otherwise it is a page over the tab it was opened from. */

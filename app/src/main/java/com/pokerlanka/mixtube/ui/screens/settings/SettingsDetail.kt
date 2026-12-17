@@ -25,7 +25,6 @@ import com.pokerlanka.mixtube.ui.screens.settings.playback.BufferSettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.playback.PlaybackSettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.quality.QualitySettingsScreen
 import com.pokerlanka.mixtube.ui.screens.settings.region.LanguageRegionScreen
-import com.pokerlanka.mixtube.ui.screens.settings.widgets.WidgetsSettingsScreen
 import com.pokerlanka.mixtube.ui.screens.sync.SyncScreen
 
 /**
@@ -137,10 +136,6 @@ internal fun SettingsDetail(
 
         SettingsDestination.NOTIFICATIONS -> {
             NotificationSettingsScreen(onBack = onBack, highlight = target.highlight)
-        }
-
-        SettingsDestination.WIDGETS -> {
-            WidgetsSettingsScreen(onBack = onBack, highlight = target.highlight)
         }
 
         SettingsDestination.ABOUT -> {

@@ -14,7 +14,7 @@ import com.pokerlanka.mixtube.player.GlobalPlayerState
 import com.pokerlanka.mixtube.ui.screens.update.UPDATE_ROUTE
 import kotlinx.coroutines.launch
 
-/** What MainActivity is started or re-delivered with: a link, a widget or notification route or a share. */
+/** What MainActivity is started or re-delivered with: a link, a notification route or a share. */
 internal class IncomingIntents(
     private val activity: ComponentActivity,
     private val links: IncomingLinks,
@@ -33,16 +33,6 @@ internal class IncomingIntents(
             return
         }
         val notificationVideoId = intent.getStringExtra("notification_video_id") ?: intent.getStringExtra("video_id")
-
-        val widgetRoute =
-            intent.getStringExtra(
-                com.pokerlanka.mixtube.widget.core.action.WidgetDeepLink.EXTRA_WIDGET_ROUTE,
-            )
-        if (widgetRoute != null) {
-            intent.removeExtra(com.pokerlanka.mixtube.widget.core.action.WidgetDeepLink.EXTRA_WIDGET_ROUTE)
-            links.openRoute(widgetRoute)
-            return
-        }
 
         val linkText = linkTextOf(intent)
         if (linkText != null && intent.component?.className?.endsWith(DOWNLOAD_SHARE_ALIAS) == true) {

@@ -227,7 +227,7 @@ fun MixTubeApp(
             pendingRoute,
             navController,
             defaultStartRoute,
-            // Read from the setting itself: a widget opening a cold start runs before the bar's state has loaded.
+            // Read from the setting itself: a link or notification opening a cold start runs before the bar's state has loaded.
             downloadsTab = { preferences.downloadsNavigationEnabled.first() },
             onPendingRouteConsumed,
             onBeforeNavigate = collapseExpandedPlayers,

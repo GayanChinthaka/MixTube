@@ -138,10 +138,6 @@ class VideoPlayerService : MediaSessionService() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val root = rootIntent?.component?.className
-        if (isSideTaskRemoval(root)) {
-            serviceLog("onTaskRemoved ignored, side task $root")
-            return
-        }
         serviceLog("onTaskRemoved root=$root pip=${GlobalPlayerState.isInPipMode.value}")
         if (GlobalPlayerState.isInPipMode.value) {
             GlobalPlayerState.requestDismiss()
