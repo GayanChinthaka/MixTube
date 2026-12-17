@@ -133,8 +133,11 @@ class LinkedActions
             name: String,
         ) {
             val session = session()
+            val renamed = name.trim().take(NAME_LIMIT)
             val current = deviceNames(session)[id] ?: DeviceMeta("", "", "")
-            renameDevice(session, keys.load(), id, current.copy(name = name.trim().take(NAME_LIMIT)))
+            renameDevice(session, keys.load(), id, current.copy(name = renamed))
+            if (id == SyncBytes.toHex(session.device.did)) identity.setDeviceName(renamed)
+            LinkedSyncWorker.syncSoon(context)
         }
 
         /** Leaves the group, telling the others ([LinkedReset.leave]). */

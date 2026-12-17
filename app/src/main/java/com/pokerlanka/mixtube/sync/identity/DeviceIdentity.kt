@@ -47,6 +47,10 @@ class DeviceIdentity
 
         suspend fun deviceName(): String = store.data.first()[KEY_DEVICE_NAME]?.takeIf { it.isNotBlank() } ?: defaultDeviceName()
 
+        suspend fun setDeviceName(name: String) {
+            store.edit { it[KEY_DEVICE_NAME] = name }
+        }
+
         /**
          * When a local edit happens, for its stamp: never before a stamp this device has applied, so an
          * edit made after reading another device's change wins even when this clock is behind.
