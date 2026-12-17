@@ -61,8 +61,6 @@ import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.playon.PlayOnHost
 import com.pokerlanka.mixtube.ui.screens.playon.remoteSlot
 import com.pokerlanka.mixtube.ui.screens.sync.linked.LinkedSyncAlerts
-import com.pokerlanka.mixtube.ui.screens.update.UPDATE_ROUTE
-import com.pokerlanka.mixtube.ui.screens.update.UpdateLaunchEffect
 import com.pokerlanka.mixtube.ui.theme.ThemeMode
 import com.pokerlanka.mixtube.ui.theme.ThemeVariant
 import com.pokerlanka.mixtube.ui.utils.rememberPowerSaveMode
@@ -473,9 +471,5 @@ fun MixTubeApp(
                         IntOffset(0, -lift.roundToInt())
                     },
         )
-
-        UpdateLaunchEffect(startReady = startReady) {
-            navController.navigate(UPDATE_ROUTE) { launchSingleTop = true }
-        }
     }
 }

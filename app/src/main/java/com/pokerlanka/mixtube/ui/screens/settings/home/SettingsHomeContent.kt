@@ -17,15 +17,13 @@ import com.pokerlanka.mixtube.ui.screens.settings.index.HomeIndex
 @Immutable
 internal data class SettingsHomeState(
     val selected: SettingsDestination?,
-    /** Shown on the update row while a check the user started is running; null when idle. */
-    val updateCheckingLabel: String?,
     /** Attached to the [selected] page's row, so a host can return focus to it. */
     val selectedRowFocus: FocusRequester? = null,
 )
 
 internal class SettingsHomeActions(
     val onOpen: (SettingsTarget) -> Unit,
-    val onCheckForUpdates: () -> Unit,
+    val onOpenUpdate: () -> Unit,
 )
 
 /** The settings list when no search is running. */
@@ -67,10 +65,7 @@ internal fun SettingsListScope.homeContent(
         if (BuildConfig.UPDATER_ENABLED) {
             nav(
                 HomeIndex.checkForUpdates,
-                onClick = actions.onCheckForUpdates,
-                value = state.updateCheckingLabel,
-                enabled = state.updateCheckingLabel == null,
-                showChevron = false,
+                onClick = actions.onOpenUpdate,
                 icon = HomeRowIcons.Updates,
             )
         }

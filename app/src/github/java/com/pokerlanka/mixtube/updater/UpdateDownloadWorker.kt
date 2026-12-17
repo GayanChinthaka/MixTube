@@ -24,8 +24,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
 
 private const val PROGRESS_NOTIFICATION_ID = 9998
 private const val READY_NOTIFICATION_ID = 9999
@@ -33,11 +36,15 @@ private const val BUFFER_SIZE = 64 * 1024
 private const val PROGRESS_STEP = 0.01f
 private const val PROGRESS_INTERVAL_MS = 250L
 private const val PERCENT = 100
+private const val MAX_ATTEMPTS = 5
+private const val HTTP_PARTIAL_CONTENT = 206
+private const val HTTP_RANGE_NOT_SATISFIABLE = 416
 
 /**
  * Downloads one release APK in the foreground, hashing it as it arrives. The file is kept only if
  * its SHA-256 matches the digest GitHub published and it is a MixTube package; anything else is
- * deleted and reported as a failure.
+ * deleted and reported as a failure. A dropped connection keeps what has arrived and retries with
+ * backoff, resuming from there.
  */
 class UpdateDownloadWorker(
     context: Context,
@@ -66,7 +73,11 @@ class UpdateDownloadWorker(
                 notifyReady()
                 Result.success()
             } catch (e: IOException) {
-                fail(if (e.message?.contains("ENOSPC") == true) UpdateFailure.STORAGE else UpdateFailure.NETWORK, part)
+                when {
+                    e.message?.contains("ENOSPC") == true -> fail(UpdateFailure.STORAGE, part)
+                    runAttemptCount + 1 < MAX_ATTEMPTS -> Result.retry()
+                    else -> fail(UpdateFailure.NETWORK, part)
+                }
             }
         }
 
@@ -80,16 +91,32 @@ class UpdateDownloadWorker(
                 .okHttpClient()
                 .newBuilder()
                 .cache(null)
+                // The shared client's call timeout spans the whole body, which a slow link cannot fit an APK into.
+                .callTimeout(0, TimeUnit.MILLISECONDS)
                 .build()
         val digest = MessageDigest.getInstance("SHA-256")
-        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+        val existing = if (target.exists()) target.length() else 0L
+        val request =
+            Request
+                .Builder()
+                .url(url)
+                .apply { if (existing > 0) header("Range", "bytes=$existing-") }
+                .build()
+        client.newCall(request).execute().use { response ->
+            if (response.code == HTTP_RANGE_NOT_SATISFIABLE) target.delete()
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            val total = response.body.contentLength().takeIf { it > 0 }
-            var read = 0L
+            val resumed = existing > 0 && response.code == HTTP_PARTIAL_CONTENT
+            if (resumed) target.inputStream().use { input -> hashInto(digest, input) }
+            var read = if (resumed) existing else 0L
+            val total =
+                response.body
+                    .contentLength()
+                    .takeIf { it > 0 }
+                    ?.plus(read)
             var reported = -1f
             var reportedAt = 0L
             response.body.byteStream().use { input ->
-                target.outputStream().use { output ->
+                FileOutputStream(target, resumed).use { output ->
                     val buffer = ByteArray(BUFFER_SIZE)
                     while (true) {
                         currentCoroutineContext().ensureActive()
@@ -111,6 +138,18 @@ class UpdateDownloadWorker(
             }
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun hashInto(
+        digest: MessageDigest,
+        input: InputStream,
+    ) {
+        val buffer = ByteArray(BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) return
+            digest.update(buffer, 0, count)
+        }
     }
 
     private fun isMixTubePackage(apk: File): Boolean =

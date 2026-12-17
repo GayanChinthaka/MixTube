@@ -1665,8 +1665,8 @@
     <string name="subtitle_custom_color">Custom color</string>
     <string name="subtitle_reset_default">Reset to Default</string>
     <!-- Check for Updates -->
-    <string name="check_for_updates">Check for Updates</string>
-    <string name="check_for_updates_subtitle">Tap to check for the latest version</string>
+    <string name="check_for_updates">Updater</string>
+    <string name="check_for_updates_subtitle">Check for and install new versions</string>
     <string name="checking_for_updates">Checking for updates…</string>
     <string name="mixtube_is_up_to_date">MixTube is up to date!</string>
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection.</string>
@@ -2129,7 +2129,8 @@
     <string name="update_ready_notification">MixTube %1$s is ready</string>
     <string name="update_ready_notification_text">Verified. Tap to install.</string>
     <string name="update_title">MixTube %1$s is here</string>
-    <string name="update_screen_title">Updates</string>
+    <string name="update_screen_title">Updater</string>
+    <string name="update_action_check">Check for updates</string>
     <string name="update_installed_version">Installed: %1$s</string>
     <string name="update_release_notes_title">What\'s new</string>
     <string name="update_version_change">%1$s → %2$s</string>

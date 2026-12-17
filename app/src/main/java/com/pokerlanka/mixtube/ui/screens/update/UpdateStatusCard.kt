@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Verified
@@ -41,6 +42,7 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.update.AppRelease
 import com.pokerlanka.mixtube.data.update.AppVersions
 import com.pokerlanka.mixtube.data.update.UpdateFailure
+import com.pokerlanka.mixtube.ui.components.shared.MixTubeActionButton
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeSpinner
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -60,6 +62,8 @@ private val NoticeSpacing = 10.dp
 @Composable
 internal fun UpdateStatusCard(
     checking: Boolean,
+    failed: Boolean,
+    onCheck: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -70,7 +74,7 @@ internal fun UpdateStatusCard(
                     MixTubeSpinner(Modifier.size(SpinnerSize), color = colors.onSecondaryContainer)
                 } else {
                     Icon(
-                        imageVector = Icons.Outlined.Verified,
+                        imageVector = if (failed) Icons.Outlined.ErrorOutline else Icons.Outlined.Verified,
                         contentDescription = null,
                         tint = colors.onSecondaryContainer,
                         modifier = Modifier.size(BadgeIconSize),
@@ -78,8 +82,21 @@ internal fun UpdateStatusCard(
                 }
             }
         }
-        HeroTitle(stringResource(if (checking) R.string.checking_for_updates else R.string.mixtube_is_up_to_date), colors.onSurface)
+        val title =
+            when {
+                checking -> R.string.checking_for_updates
+                failed -> R.string.update_check_failed
+                else -> R.string.mixtube_is_up_to_date
+            }
+        HeroTitle(stringResource(title), colors.onSurface)
         HeroLine(stringResource(R.string.update_installed_version, installedVersion()), colors.onSurfaceVariant)
+        MixTubeActionButton(
+            text = stringResource(R.string.update_action_check),
+            onClick = onCheck,
+            enabled = !checking,
+            leading = Icons.Outlined.Refresh,
+            modifier = Modifier.fillMaxWidth().padding(top = ActionsSpacing - LineSpacing),
+        )
     }
 }
 

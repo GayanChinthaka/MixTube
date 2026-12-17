@@ -96,7 +96,11 @@ fun UpdateScreen(
             ) {
                 item(key = "status") {
                     if (release == null) {
-                        UpdateStatusCard(checking = state.loading)
+                        UpdateStatusCard(
+                            checking = state.loading,
+                            failed = state.checkFailed,
+                            onCheck = viewModel::checkForUpdates,
+                        )
                     } else {
                         UpdateStatusCard(
                             release = release,

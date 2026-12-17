@@ -30,6 +30,7 @@ data class UpdateUiState(
     val notes: ReleaseNotes? = null,
     val stage: UpdateStage = UpdateStage.Available,
     val loading: Boolean = false,
+    val checkFailed: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,6 +43,7 @@ class UpdateViewModel
     ) : ViewModel() {
         private val canInstall = MutableStateFlow(installer.canInstall())
         private val loading = MutableStateFlow(updates.latest.value == null)
+        private val checkFailed = MutableStateFlow(false)
 
         val state: StateFlow<UpdateUiState> =
             combine(
@@ -60,15 +62,21 @@ class UpdateViewModel
                     }
                 },
                 loading,
-            ) { state, isLoading -> state.copy(loading = isLoading && state.release == null) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UpdateUiState(loading = loading.value))
+                checkFailed,
+            ) { state, isLoading, failed ->
+                state.copy(loading = isLoading && state.release == null, checkFailed = failed && state.release == null)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UpdateUiState(loading = loading.value))
 
         init {
-            if (loading.value) {
-                viewModelScope.launch {
-                    runCatching { updates.fetch() }
-                    loading.value = false
-                }
+            if (loading.value) checkForUpdates()
+        }
+
+        fun checkForUpdates() {
+            loading.value = true
+            checkFailed.value = false
+            viewModelScope.launch {
+                checkFailed.value = runCatching { updates.fetch() }.isFailure
+                loading.value = false
             }
         }
 
