@@ -165,11 +165,6 @@ class MixTubeNeuroEngine internal constructor(
 
         suspend fun needsOnboarding(): Boolean = requireInstance().needsOnboarding()
 
-        suspend fun topTopicsFor(
-            video: Video,
-            limit: Int,
-        ): List<String> = requireInstance().topTopicsFor(video, limit)
-
         suspend fun getBrainSnapshot(): UserBrain = requireInstance().getBrainSnapshot()
 
         internal suspend fun diagnosticState(): NeuroDiagnosticState = requireInstance().diagnosticState()
@@ -2873,17 +2868,6 @@ class MixTubeNeuroEngine internal constructor(
         }
         return vector
     }
-
-    /** The strongest topics of [video], read without learning anything from it. */
-    suspend fun topTopicsFor(
-        video: Video,
-        limit: Int,
-    ): List<String> =
-        getOrExtractFeatures(video, takeIdfSnapshotSafe())
-            .topics.entries
-            .sortedByDescending { it.value }
-            .take(limit)
-            .map { it.key }
 
     private fun takeIdfSnapshot(): IdfSnapshot =
         IdfSnapshot(

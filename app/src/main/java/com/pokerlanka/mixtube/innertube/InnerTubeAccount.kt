@@ -9,7 +9,8 @@ private const val DATA_SYNC_ID_SEPARATOR = "||"
  * A signed-in youtube.com session, as the browser holds it: the cookie jar, the visitor id the
  * signed-in page was served with, and its `DATASYNC_ID`.
  *
- * Only requests that ask for it carry it; everything else, playback included, stays anonymous.
+ * Only requests that ask for it carry it. Playback stays anonymous unless the anonymous player was
+ * refused a video the account may watch.
  */
 class InnerTubeAccount(
     val cookie: String,

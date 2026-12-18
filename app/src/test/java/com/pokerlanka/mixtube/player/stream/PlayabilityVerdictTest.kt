@@ -243,4 +243,26 @@ class PlayabilityVerdictTest {
         assertThat(PlayabilityVerdict.refusal(status.copy(reason = "Sign in to confirm you're not a bot"), hasVideoDetails = false))
             .isEqualTo("BOT_WALL, reason=Sign in to confirm you're not a bot")
     }
+
+    @Test
+    fun `an account may lift a private, age or members refusal`() {
+        assertThat(PlayabilityVerdict.accountMayLift(listOf("VISIONOS: status=LOGIN_REQUIRED, reason=This video is private"))).isTrue()
+        assertThat(PlayabilityVerdict.accountMayLift(listOf("VISIONOS: status=LOGIN_REQUIRED, reason=Sign in to confirm your age")))
+            .isTrue()
+        assertThat(PlayabilityVerdict.accountMayLift(listOf("TV_TIZEN: status=UNPLAYABLE, reason=Join this channel to get access")))
+            .isTrue()
+        assertThat(PlayabilityVerdict.accountMayLift(listOf("VISIONOS: status=LOGIN_REQUIRED, reason=Please sign in"))).isTrue()
+    }
+
+    @Test
+    fun `an account is not asked for a bot wall or a removed video`() {
+        assertThat(PlayabilityVerdict.accountMayLift(listOf("VISIONOS: BOT_WALL, reason=Sign in to confirm you're not a bot"))).isFalse()
+        assertThat(PlayabilityVerdict.accountMayLift(listOf("VISIONOS: status=ERROR, reason=This video has been removed by the uploader")))
+            .isFalse()
+        assertThat(
+            PlayabilityVerdict.accountMayLift(
+                listOf("VISIONOS: status=UNPLAYABLE, reason=The uploader has not made this video available in your country"),
+            ),
+        ).isFalse()
+    }
 }

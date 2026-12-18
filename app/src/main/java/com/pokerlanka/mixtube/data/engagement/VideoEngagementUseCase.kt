@@ -8,9 +8,6 @@ import com.pokerlanka.mixtube.data.local.LikedVideosRepository
 import com.pokerlanka.mixtube.data.local.SubscriptionRepository
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
-import com.pokerlanka.mixtube.data.stats.DislikedVideo
-import com.pokerlanka.mixtube.data.stats.LedgerAction
-import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -46,7 +43,6 @@ class VideoEngagementUseCase
         private val subscriptionRepository: SubscriptionRepository,
         private val likedVideosRepository: LikedVideosRepository,
         private val signals: VideoEngagementSignals,
-        private val videoStats: VideoStatsRecorder,
         private val syncManager: YouTubeAccountSyncManager,
     ) {
         fun subscriptionState(channelId: String): Flow<Boolean> = subscriptionRepository.isSubscribed(channelId)
@@ -151,7 +147,6 @@ class VideoEngagementUseCase
             )
             onApplied()
             syncManager.onVideoLikeStateChanged(video.id, liked = true)
-            videoStats.onAction(LedgerAction.LIKE)
             if (signalVideo == null) return
             try {
                 signals.videoInteraction(signalVideo, InteractionType.LIKED)
@@ -168,14 +163,6 @@ class VideoEngagementUseCase
             likedVideosRepository.dislikeVideo(videoId)
             onApplied()
             syncManager.onVideoDislikeStateChanged(videoId, disliked = true)
-            videoStats.onDislike(
-                DislikedVideo(
-                    videoId = videoId,
-                    title = signalVideo?.title.orEmpty(),
-                    channelName = signalVideo?.channelName.orEmpty(),
-                    at = System.currentTimeMillis(),
-                ),
-            )
             if (signalVideo == null) return
             try {
                 signals.videoInteraction(signalVideo, InteractionType.DISLIKED)
@@ -187,6 +174,5 @@ class VideoEngagementUseCase
         suspend fun removeLike(videoId: String) {
             likedVideosRepository.removeLikeState(videoId)
             syncManager.onVideoLikeStateChanged(videoId, liked = false)
-            videoStats.onDislikeRemoved(videoId)
         }
     }

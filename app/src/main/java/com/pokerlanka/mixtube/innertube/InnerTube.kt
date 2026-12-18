@@ -496,6 +496,25 @@ class InnerTube {
         )
     }
 
+    /** A full player request as [account], for a video only that account may play, such as its own private upload. */
+    suspend fun accountPlayer(
+        client: YouTubeClient,
+        account: InnerTubeAccount,
+        videoId: String,
+        signatureTimestamp: Int?,
+        localeOverride: YouTubeLocale? = null,
+    ) = mainSitePost(client, "player", account) { requestVisitorData ->
+        PlayerBody(
+            context = client.toContext(localeOverride ?: locale, requestVisitorData, null, account.onBehalfOfUser),
+            videoId = videoId,
+            playlistId = null,
+            playbackContext =
+                signatureTimestamp?.takeIf { client.useSignatureTimestamp }?.let {
+                    PlayerBody.PlaybackContext(PlayerBody.PlaybackContext.ContentPlaybackContext(it))
+                },
+        )
+    }
+
     /**
      * Pings a playback tracking url as [account], which is what files the watch in its history. Not
      * retried: a ping that reached YouTube before the connection broke would count the watch twice.

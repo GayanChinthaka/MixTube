@@ -20,7 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,7 +28,6 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.music.DownloadedTrack
 import com.pokerlanka.mixtube.data.music.model.MusicTrack
-import com.pokerlanka.mixtube.data.stats.RecapPeriod
 import com.pokerlanka.mixtube.data.video.DownloadedVideo
 import com.pokerlanka.mixtube.ui.OnTabReselected
 import com.pokerlanka.mixtube.ui.components.layout.mixTubeBottomContentPadding
@@ -40,12 +38,9 @@ import com.pokerlanka.mixtube.ui.components.library.LibrarySection
 import com.pokerlanka.mixtube.ui.components.shared.MediaKind
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeEmptyState
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeMaxContentWidth
-import com.pokerlanka.mixtube.ui.components.stats.RecapEntryCard
-import java.time.format.TextStyle
 
 private val ListVerticalPadding = 12.dp
 private val ShelfSpacing = 24.dp
-private val RecapCardPadding = 16.dp
 
 @Composable
 fun LibraryScreen(
@@ -58,7 +53,6 @@ fun LibraryScreen(
     onNavigateToDownloads: () -> Unit,
     onNavigateToLocalMedia: () -> Unit,
     onManageData: () -> Unit,
-    onOpenRecap: (RecapPeriod?) -> Unit,
     onVideoClick: (Video) -> Unit,
     onMusicClick: (MusicTrack, List<MusicTrack>, String) -> Unit,
     onPlaylistClick: (String) -> Unit,
@@ -73,9 +67,7 @@ fun LibraryScreen(
     val shelfPreviewsEnabled by viewModel.shelfPreviewsEnabled.collectAsStateWithLifecycle()
     val separatePlaylistKinds by viewModel.separatePlaylistKinds.collectAsStateWithLifecycle()
     val isLibraryEmpty by viewModel.isLibraryEmpty.collectAsStateWithLifecycle()
-    val recapReady by viewModel.recapReady.collectAsStateWithLifecycle()
     val hiddenSections by viewModel.hiddenSections.collectAsStateWithLifecycle()
-    val locale = LocalConfiguration.current.locales[0]
     val listState = rememberLazyListState()
     OnTabReselected(MixTubeTab.Library.route) { listState.animateScrollToItem(0) }
     val openSection: (LibrarySection) -> Unit = { section ->
@@ -108,28 +100,6 @@ fun LibraryScreen(
             contentPadding = PaddingValues(top = ListVerticalPadding, bottom = mixTubeBottomContentPadding(ListVerticalPadding)),
             verticalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {
-            item(key = "recap", contentType = "recap") {
-                RecapEntryCard(
-                    readyLabel =
-                        when (val ready = recapReady) {
-                            is RecapPeriod.Month -> "${ready.month.month.getDisplayName(
-                                TextStyle.FULL_STANDALONE,
-                                locale,
-                            )} ${ready.month.year}"
-
-                            is RecapPeriod.Year -> ready.year.toString()
-
-                            else -> null
-                        },
-                    onOpen = {
-                        val period = recapReady
-                        viewModel.onRecapHandled()
-                        onOpenRecap(period)
-                    },
-                    onDismiss = viewModel::onRecapHandled,
-                    modifier = Modifier.padding(horizontal = RecapCardPadding),
-                )
-            }
             val hidden = hiddenSections ?: return@LazyColumn
             val contentSections = visibleContentSections(hidden, separatePlaylistKinds, shortsEnabled)
             val settingsSections = visibleSettingsSections(hidden)

@@ -115,7 +115,7 @@ internal fun VideoPlayerSessionEffects(
         showShortsPlayerPrompt = prefs.showShortsPlayerPrompt,
     )
 
-    SponsorSkipEffect(context, showSkipNotice = prefs.sbSkipNoticeEnabled, onSkipped = playerViewModel::onSponsorSegmentSkipped)
+    SponsorSkipEffect(context, showSkipNotice = prefs.sbSkipNoticeEnabled)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { playerViewModel.checkpointWatchSession() }
 
     SubtitleLoadErrorEffect(

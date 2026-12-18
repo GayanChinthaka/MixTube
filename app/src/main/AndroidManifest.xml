@@ -274,7 +274,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Files MixTube hands to other apps: recap cards and playlist files, only from their cache folders. -->
+        <!-- Files MixTube hands to other apps: playlist files and lyrics, only from their cache folders. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

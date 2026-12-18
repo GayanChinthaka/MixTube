@@ -3,7 +3,6 @@ package com.pokerlanka.mixtube.ui
 import com.pokerlanka.mixtube.ui.components.layout.navigation.DOWNLOADS_ROUTE
 import com.pokerlanka.mixtube.ui.components.layout.navigation.DOWNLOADS_TAB_ROUTE
 import com.pokerlanka.mixtube.ui.components.layout.navigation.MixTubeTab
-import com.pokerlanka.mixtube.ui.screens.recap.RecapRoutes
 import com.pokerlanka.mixtube.ui.screens.search.SEARCH_ROUTE_PATTERN
 import com.pokerlanka.mixtube.ui.screens.update.UPDATE_ROUTE
 import org.junit.Assert.assertEquals
@@ -26,8 +25,6 @@ class RouteKeysTest {
         assertEquals("channel", routeKeyFor("channel?url={channelUrl}"))
         assertEquals("playlist", routeKeyFor("playlist/{playlistId}"))
         assertEquals("playlists", routeKeyFor("playlists?kind={kind}"))
-        assertEquals("recap", routeKeyFor(RecapRoutes.STATS))
-        assertEquals("recap_story", routeKeyFor(RecapRoutes.STORY))
         assertEquals(UPDATE_ROUTE, routeKeyFor(UPDATE_ROUTE))
     }
 

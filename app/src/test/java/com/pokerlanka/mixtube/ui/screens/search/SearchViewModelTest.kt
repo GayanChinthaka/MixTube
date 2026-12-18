@@ -59,7 +59,6 @@ class SearchViewModelTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
-            mockk(relaxed = true),
             privacyGate,
             savedState,
             HiddenContentStore(CoroutineScope(Dispatchers.Unconfined)),

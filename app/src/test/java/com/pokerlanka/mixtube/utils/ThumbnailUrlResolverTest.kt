@@ -98,6 +98,26 @@ class ThumbnailUrlResolverTest {
     }
 
     @Test
+    fun `a private video's signed i9 image is kept ahead of the youtube fallbacks`() {
+        val raw = "https://i9.ytimg.com/vi/$VIDEO_ID/maxresdefault.jpg?sqp=CJDNldkG&rs=AOn4CLBHa5CZ"
+
+        val models = ThumbnailUrlResolver.resolveVideoThumbnailModels(VIDEO_ID, raw)
+
+        assertThat(models).containsExactly(raw, YouTubeThumbnail(VIDEO_ID, ThumbnailQuality.HIGH)).inOrder()
+        assertThat(ThumbnailUrlResolver.normalizeVideoThumbnail(VIDEO_ID, raw)).isEqualTo(raw)
+        assertThat(ThumbnailUrlResolver.resolveMusicThumbnail(VIDEO_ID, raw)).isEqualTo(raw)
+    }
+
+    @Test
+    fun `a public signed image is still swapped for the drawn size tiers`() {
+        val raw = "https://i.ytimg.com/vi/$VIDEO_ID/hqdefault.jpg?sqp=-oaymwEj&rs=AOn4CLB"
+
+        val models = ThumbnailUrlResolver.resolveVideoThumbnailModels(VIDEO_ID, raw)
+
+        assertThat(models).containsExactly(YouTubeThumbnail(VIDEO_ID, ThumbnailQuality.HIGH))
+    }
+
+    @Test
     fun `candidates recover the video id from the raw url`() {
         val raw = "https://i.ytimg.com/vi/$OTHER_ID/hqdefault.jpg"
 

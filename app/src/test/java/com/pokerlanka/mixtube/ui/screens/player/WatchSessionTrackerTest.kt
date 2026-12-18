@@ -8,7 +8,6 @@ import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
 import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
-import com.pokerlanka.mixtube.data.stats.ViewFormat
 import com.pokerlanka.mixtube.player.state.PlaybackCompletion
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -33,7 +32,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Pins how a view is graded and when the related prewarm is allowed to spend a request: one
+ * Pins how a view is graded, when it counts for Watch again, and when the related prewarm is allowed to spend a request: one
  * terminal signal per video, thresholds that ignore navigation noise, and a prewarm that never
  * runs twice for the same video.
  */
@@ -45,7 +44,6 @@ class WatchSessionTrackerTest {
     private val repository: YouTubeRepository = mockk(relaxed = true)
     private val homeFeedCacheRepository: HomeFeedCacheRepository = mockk(relaxed = true)
     private val videoStats: com.pokerlanka.mixtube.data.stats.VideoStatsRecorder = mockk(relaxed = true)
-    private var clockMs = 0L
     private val trackerScope = CoroutineScope(testDispatcher)
 
     private var relatedLane: List<Video> = emptyList()
@@ -78,13 +76,13 @@ class WatchSessionTrackerTest {
             shortsEnabled = { true },
             relatedVideosFor = { relatedLane },
             richVideoFor = { id -> richVideo?.takeIf { it.id == id } },
-            elapsedRealtime = { clockMs },
         )
 
     private fun WatchSessionTracker.report(
         videoId: String,
         positionMs: Long,
         durationMs: Long = 120_000L,
+        isShort: Boolean = false,
     ) = savePlaybackPosition(
         videoId = videoId,
         positionMs = positionMs,
@@ -93,7 +91,7 @@ class WatchSessionTrackerTest {
         thumbnailUrl = "https://example.invalid/$videoId.jpg",
         channelName = "Channel",
         channelId = "channel",
-        isShort = false,
+        isShort = isShort,
         isLocal = false,
     )
 
@@ -124,40 +122,7 @@ class WatchSessionTrackerTest {
     }
 
     @Test
-    fun `watched time is the wall clock gap, capped by how far playback moved`() {
-        assertThat(watchedStep(wallDeltaMs = 10_000L, positionDeltaMs = 10_000L)).isEqualTo(10_000L)
-        assertThat(watchedStep(wallDeltaMs = 10_000L, positionDeltaMs = 20_000L)).isEqualTo(10_000L)
-        assertThat(watchedStep(wallDeltaMs = 10_000L, positionDeltaMs = 300_000L)).isEqualTo(10_000L)
-        assertThat(watchedStep(wallDeltaMs = 60_000L, positionDeltaMs = 0L)).isEqualTo(0L)
-        assertThat(watchedStep(wallDeltaMs = 10_000L, positionDeltaMs = -40_000L)).isEqualTo(0L)
-        assertThat(watchedStep(wallDeltaMs = 600_000L, positionDeltaMs = 600_000L)).isEqualTo(30_000L)
-    }
-
-    @Test
-    fun `a watched view counts, a skip is named, a bounce keeps only its time`() {
-        val video = video("v1")
-        val watched = viewEventFor(video, ViewFormat.LONG, 90_000L, watchSignalFor(60_000L, 120_000L))
-        val skipped = viewEventFor(video, ViewFormat.LONG, 12_000L, watchSignalFor(12_000L, 120_000L))
-        val bounce = viewEventFor(video, ViewFormat.LONG, 4_000L, watchSignalFor(4_000L, 120_000L))
-
-        assertThat(watched?.counted).isTrue()
-        assertThat(skipped?.counted).isFalse()
-        assertThat(skipped?.skipped).isTrue()
-        assertThat(bounce?.counted).isFalse()
-        assertThat(bounce?.skipped).isFalse()
-        assertThat(bounce?.watchedMs).isEqualTo(4_000L)
-        assertThat(viewEventFor(video, ViewFormat.LONG, 0L, null)).isNull()
-    }
-
-    @Test
-    fun `a live stream is a view after a minute of watching`() {
-        val video = video("live")
-        assertThat(viewEventFor(video, ViewFormat.LIVE, 59_000L, null)?.counted).isFalse()
-        assertThat(viewEventFor(video, ViewFormat.LIVE, 60_000L, null)?.counted).isTrue()
-    }
-
-    @Test
-    fun `a finished session hands the recap one view`() =
+    fun `a finished session counts one view for Watch again`() =
         runTest(testDispatcher) {
             val tracker = tracker()
 
@@ -166,52 +131,35 @@ class WatchSessionTrackerTest {
             tracker.finalizeActiveSession()
             advanceUntilIdle()
 
-            verify(exactly = 1) {
-                videoStats.onView(match { it.videoId == "v1" && it.counted && it.format == ViewFormat.LONG }, any())
-            }
+            verify(exactly = 1) { videoStats.onView("v1") }
         }
 
     @Test
-    fun `a checkpoint sends the view once and the rest of the time at the end`() =
+    fun `a checkpoint counts the view once, not again at the end`() =
         runTest(testDispatcher) {
             val tracker = tracker()
-            val events = mutableListOf<com.pokerlanka.mixtube.data.stats.ViewEvent>()
-            every { videoStats.onView(capture(events), any()) } just Runs
 
-            tracker.report("v1", positionMs = 0L)
-            clockMs += 10_000L
             tracker.report("v1", positionMs = 30_000L)
             tracker.checkpoint()
-            clockMs += 10_000L
             tracker.report("v1", positionMs = 40_000L)
             tracker.finalizeActiveSession()
             advanceUntilIdle()
 
-            assertThat(events.map { it.counted }).containsExactly(true, false).inOrder()
-            assertThat(events.sumOf { it.watchedMs }).isEqualTo(20_000L)
-            assertThat(events.last().continued).isTrue()
+            verify(exactly = 1) { videoStats.onView("v1") }
         }
 
     @Test
-    fun `a live session reaches the recap but never the engine`() =
+    fun `a skip, a bounce and a Short count no view`() =
         runTest(testDispatcher) {
             val tracker = tracker()
 
-            tracker.trackLive(video("live"), positionMs = 0L)
-            (1..7).forEach { step ->
-                clockMs += 10_000L
-                tracker.trackLive(video("live"), positionMs = step * 10_000L)
-            }
+            tracker.report("skip", positionMs = 12_000L)
+            tracker.report("bounce", positionMs = 4_000L)
+            tracker.report("short", positionMs = 50_000L, durationMs = 60_000L, isShort = true)
             tracker.finalizeActiveSession()
             advanceUntilIdle()
 
-            verify(exactly = 1) {
-                videoStats.onView(
-                    match { it.videoId == "live" && it.format == ViewFormat.LIVE && it.counted && it.watchedMs == 70_000L },
-                    any(),
-                )
-            }
-            verify(exactly = 0) { MixTubeNeuroEngine.onVideoInteractionAsync(any(), any(), any(), any()) }
+            verify(exactly = 0) { videoStats.onView(any()) }
         }
 
     @Test

@@ -3,18 +3,12 @@ package com.pokerlanka.mixtube.data.stats
 import android.content.Context
 import android.util.Log
 import com.pokerlanka.mixtube.data.local.PrivacyGate
-import com.pokerlanka.mixtube.data.local.dao.WatchHistoryDao
-import com.pokerlanka.mixtube.data.model.Video
-import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,17 +16,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The one place viewing activity enters the recap ledger. Every call is fire-and-forget on the
- * recorder's own scope, so a player or ViewModel tearing down never loses its last session.
- * Nothing is recorded during Incognito, matching the music ledger, and views wait out paused watch
- * history too; see [RecapEntry]. Local files are never recorded.
+ * Counts how often each long-form video is watched, month by month, for Home's Watch again. Every
+ * call is fire-and-forget on the recorder's own scope, so a player tearing down never loses its last
+ * view. Nothing is recorded during Incognito or while watch history is paused.
  */
 @Singleton
 class VideoStatsRecorder
     @Inject
     constructor(
         @ApplicationContext private val appContext: Context,
-        private val watchHistoryDao: WatchHistoryDao,
         private val privacyGate: PrivacyGate,
     ) {
         private val store =
@@ -48,55 +40,17 @@ class VideoStatsRecorder
         private var ledger = VideoStatsLedger()
         private var initialized = false
         private var pendingSave: Job? = null
-        private val saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-        /** Emits after each save of the ledger, for readers that show its totals outside the app. */
-        val changes: Flow<Unit> = saved.asSharedFlow()
-
-        /** A finished view. [video] supplies the topics; without it the view still counts, topic-less. */
-        fun onView(
-            event: ViewEvent,
-            video: Video?,
-        ) = record(RecapEntry.VIEW) {
-            val topics =
-                if (event.counted && video != null) {
-                    runCatching { MixTubeNeuroEngine.topTopicsFor(video, VideoStatsParams.TOPICS_PER_VIEW) }.getOrDefault(emptyList())
-                } else {
-                    emptyList()
-                }
-            val now = System.currentTimeMillis()
-            locked { VideoStatsLedgerOps.recordView(it, now, event, topics) }
-        }
-
-        fun onDislike(video: DislikedVideo) =
-            record(RecapEntry.ACTIVITY) { locked { VideoStatsLedgerOps.recordDislike(it, video.at, video) } }
-
-        fun onDislikeRemoved(videoId: String) =
-            record(RecapEntry.FORGET) { locked { VideoStatsLedgerOps.clearDislike(it, System.currentTimeMillis(), videoId) } }
-
-        fun onAction(action: LedgerAction) =
-            record(RecapEntry.ACTIVITY) {
-                locked { VideoStatsLedgerOps.recordAction(it, System.currentTimeMillis(), action) }
+        /** A view that counted: watched past the threshold, not just opened. */
+        fun onView(videoId: String) {
+            scope.launch {
+                runCatching {
+                    if (privacyGate.isIncognitoModeActive() || privacyGate.isWatchHistoryPaused()) return@launch
+                    ensureInitialized()
+                    mutex.withLock { VideoStatsLedgerOps.recordView(ledger, System.currentTimeMillis(), videoId) }
+                    scheduleSave()
+                }.onFailure { Log.w(TAG, "Video stats update failed", it) }
             }
-
-        /** A submitted search; [query] is null when search history is off, so only the count is kept. */
-        fun onSearch(query: String?) =
-            record(RecapEntry.ACTIVITY) { locked { VideoStatsLedgerOps.recordSearch(it, System.currentTimeMillis(), query) } }
-
-        fun onSponsorSkip(
-            category: String,
-            skippedMs: Long,
-        ) = record(RecapEntry.ACTIVITY) {
-            locked { VideoStatsLedgerOps.recordSponsorSkip(it, System.currentTimeMillis(), category, skippedMs) }
-        }
-
-        /** Search history was cleared or switched off: the recap forgets every stored search text. */
-        fun onSearchHistoryCleared() = record(RecapEntry.FORGET) { locked(VideoStatsLedgerOps::clearQueries) }
-
-        /** Counted views in one month, without copying the ledger. */
-        suspend fun monthViews(monthKey: String): Int {
-            ensureInitialized()
-            return mutex.withLock { ledger.months[monthKey]?.views ?: 0 }
         }
 
         suspend fun snapshot(): VideoStatsSnapshot {
@@ -110,43 +64,17 @@ class VideoStatsRecorder
                 ledger = snapshot.toLedger()
                 VideoStatsLedgerOps.prune(ledger)
                 store.replace(
-                    months = ledger.months.mapValues { it.value.toRecord() },
-                    knownKeys = ledger.seedChannels,
-                    currentKey = LedgerTime.at(System.currentTimeMillis()).monthKey,
+                    months = ledger.toSnapshot().months,
+                    currentKey = VideoStatsLedgerOps.monthKey(System.currentTimeMillis()),
                 )
             }
         }
-
-        private fun record(
-            entry: RecapEntry,
-            block: suspend () -> Unit,
-        ) {
-            scope.launch {
-                runCatching {
-                    if (!entry.allowed(privacyGate)) return@launch
-                    ensureInitialized()
-                    block()
-                    scheduleSave()
-                }.onFailure { Log.w(TAG, "Recap ledger update failed", it) }
-            }
-        }
-
-        private suspend fun locked(update: (VideoStatsLedger) -> Unit) = mutex.withLock { update(ledger) }
 
         private suspend fun ensureInitialized() {
             if (initialized) return
             mutex.withLock {
                 if (initialized) return
-                val loaded = store.load()
-                ledger =
-                    VideoStatsSnapshot(
-                        months = loaded.months,
-                        seedChannels = loaded.knownKeys.toList(),
-                    ).toLedger()
-                if (loaded.months.isEmpty() && loaded.knownKeys.isEmpty()) {
-                    ledger.seedChannels.addAll(runCatching { watchHistoryDao.getWatchedChannelIds() }.getOrDefault(emptyList()))
-                    ledger.rebuildKnownChannels()
-                }
+                ledger = VideoStatsSnapshot(months = store.load()).toLedger()
                 initialized = true
             }
         }
@@ -162,15 +90,13 @@ class VideoStatsRecorder
 
         private suspend fun saveNow() {
             mutex.withLock {
-                val currentKey = LedgerTime.at(System.currentTimeMillis()).monthKey
+                val currentKey = VideoStatsLedgerOps.monthKey(System.currentTimeMillis())
                 store.save(
                     currentKey = currentKey,
-                    current = ledger.months[currentKey]?.toRecord(),
+                    current = ledger.months[currentKey]?.let { VideoMonthRecord(it.toMap()) },
                     closedKeys = ledger.months.keys - currentKey,
-                    knownKeys = ledger.seedChannels,
-                ) { ledger.months.filterKeys { it != currentKey }.mapValues { it.value.toRecord() } }
+                ) { ledger.toSnapshot().months - currentKey }
             }
-            saved.tryEmit(Unit)
         }
 
         private companion object {
@@ -178,29 +104,3 @@ class VideoStatsRecorder
             const val SAVE_DEBOUNCE_MS = 5_000L
         }
     }
-
-/** Which privacy settings stop an entry from reaching the recap ledger. */
-internal enum class RecapEntry {
-    /** A watched video, with its title and channel: Incognito and paused watch history stop it. */
-    VIEW,
-
-    /** Searches, actions, dislikes and skipped segments: Incognito stops them. */
-    ACTIVITY,
-
-    /** Removing something already stored: always allowed. */
-    FORGET,
-    ;
-
-    fun allows(
-        incognitoModeActive: Boolean,
-        watchHistoryPaused: Boolean,
-    ): Boolean =
-        when (this) {
-            VIEW -> !incognitoModeActive && !watchHistoryPaused
-            ACTIVITY -> !incognitoModeActive
-            FORGET -> true
-        }
-
-    suspend fun allowed(gate: PrivacyGate): Boolean =
-        this == FORGET || allows(gate.isIncognitoModeActive(), this == VIEW && gate.isWatchHistoryPaused())
-}

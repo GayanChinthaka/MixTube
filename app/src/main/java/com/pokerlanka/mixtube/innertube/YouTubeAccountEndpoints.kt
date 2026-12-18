@@ -1,8 +1,11 @@
 package com.pokerlanka.mixtube.innertube
 
+import com.pokerlanka.mixtube.innertube.models.YouTubeClient
+import com.pokerlanka.mixtube.innertube.models.YouTubeLocale
 import com.pokerlanka.mixtube.innertube.models.body.Action
 import com.pokerlanka.mixtube.innertube.models.body.CreatePlaylistBody
 import com.pokerlanka.mixtube.innertube.models.response.CreatePlaylistResponse
+import com.pokerlanka.mixtube.innertube.models.response.PlayerResponse
 import com.pokerlanka.mixtube.innertube.pages.VideoPlaylistPage
 import com.pokerlanka.mixtube.innertube.pages.account.AccountInfo
 import com.pokerlanka.mixtube.innertube.pages.account.AccountPlaylistsPage
@@ -289,4 +292,24 @@ suspend fun YouTube.reportWatch(videoId: String): Result<Boolean> =
         val baseUrl = Json.parseToJsonElement(response.bodyAsText()).videostatsPlaybackUrl() ?: return@runCatching false
         innerTube.pingPlaybackTracking(playbackPingUrl(baseUrl, newClientPlaybackNonce(), client.clientVersion), account)
         true
+    }
+
+/** Whether a YouTube account is signed in, so a video refused to the anonymous player may be asked for as it. */
+val YouTube.isSignedIn: Boolean
+    get() = signedInAccount != null
+
+/**
+ * [videoId]'s player response as the signed-in account sees it: the way to play a video only the
+ * account may watch, such as its own private upload. Fails when no account is signed in.
+ */
+suspend fun YouTube.accountPlayer(
+    videoId: String,
+    client: YouTubeClient,
+    signatureTimestamp: Int?,
+    localeOverride: YouTubeLocale? = null,
+): Result<PlayerResponse> =
+    runCatching {
+        innerTube
+            .accountPlayer(client, requireAccount(signedInAccount), videoId, signatureTimestamp, localeOverride)
+            .body<PlayerResponse>()
     }

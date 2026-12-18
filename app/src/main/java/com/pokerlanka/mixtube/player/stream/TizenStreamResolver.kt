@@ -3,6 +3,7 @@ package com.pokerlanka.mixtube.player.stream
 import android.os.SystemClock
 import android.util.Log
 import com.pokerlanka.mixtube.innertube.YouTube
+import com.pokerlanka.mixtube.innertube.accountPlayer
 import com.pokerlanka.mixtube.innertube.models.YouTubeClient
 import com.pokerlanka.mixtube.innertube.models.YouTubeLocale
 import com.pokerlanka.mixtube.innertube.models.response.PlayerResponse
@@ -24,25 +25,33 @@ internal object TizenStreamResolver {
     private const val TAG = "TizenStreams"
     private const val PLAYER_TIMEOUT_MS = 8_000L
 
-    /** @param failureReasons the ladder's list, so a refusal here counts toward its verdicts. */
+    /**
+     * @param failureReasons the ladder's list, so a refusal here counts toward its verdicts.
+     * @param asAccount ask as the signed-in account rather than anonymously, for a video only it may play.
+     */
     suspend fun resolve(
         videoId: String,
         failureReasons: MutableList<String>? = null,
+        asAccount: Boolean = false,
     ): InnerTubeVideoStreamExtractor.VideoExtractionResult? =
         withContext(Dispatchers.IO) {
-            val refuse = { why: String -> fail(videoId, why, failureReasons) }
+            val label = if (asAccount) "TV_TIZEN(account)" else "TV_TIZEN"
+            val refuse = { why: String -> fail(videoId, label, why, failureReasons) }
             val signatureTimestamp =
                 PipePipeNsigDecoder.signatureTimestamp() ?: return@withContext refuse("not asked (no signature timestamp)")
             val response =
                 withTimeoutOrNull(PLAYER_TIMEOUT_MS) {
-                    YouTube
-                        .player(
+                    if (asAccount) {
+                        YouTube.accountPlayer(videoId, YouTubeClient.TV_TIZEN, signatureTimestamp, YouTubeLocale.EXTRACTION)
+                    } else {
+                        YouTube.player(
                             videoId,
                             client = YouTubeClient.TV_TIZEN,
                             signatureTimestamp = signatureTimestamp,
                             localeOverride = YouTubeLocale.EXTRACTION,
                             apiUrl = YouTubeClient.API_URL_YOUTUBE,
-                        ).getOrNull()
+                        )
+                    }.getOrNull()
                 } ?: return@withContext refuse("timeout or null response")
             val answeredAtMs = SystemClock.elapsedRealtime()
             if (response.playabilityStatus.status != "OK") {
@@ -58,7 +67,7 @@ internal object TizenStreamResolver {
             val prerollMs = PrerollWait.of(response.adPlacements)
             val waitMs = prerollMs - (SystemClock.elapsedRealtime() - answeredAtMs)
             val message =
-                "TV_TIZEN streams for $videoId: ${video.size} video, ${audio.size} audio" +
+                "$label streams for $videoId: ${video.size} video, ${audio.size} audio" +
                     if (prerollMs > 0) ", pre-roll wait ${waitMs.coerceAtLeast(0)}ms" else ""
             Log.w(TAG, message)
             PlayerDiagnostics.logWarning(TAG, message)
@@ -90,12 +99,13 @@ internal object TizenStreamResolver {
 
     private fun fail(
         videoId: String,
+        label: String,
         why: String,
         failureReasons: MutableList<String>?,
     ): InnerTubeVideoStreamExtractor.VideoExtractionResult? {
-        failureReasons?.add("TV_TIZEN: $why")
-        Log.w(TAG, "TV_TIZEN unavailable for $videoId: $why")
-        PlayerDiagnostics.logWarning(TAG, "TV_TIZEN unavailable for $videoId: $why")
+        failureReasons?.add("$label: $why")
+        Log.w(TAG, "$label unavailable for $videoId: $why")
+        PlayerDiagnostics.logWarning(TAG, "$label unavailable for $videoId: $why")
         return null
     }
 }

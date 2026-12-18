@@ -14,6 +14,7 @@ private val MembersOrPaidReason =
         RegexOption.IGNORE_CASE,
     )
 private const val HAS_DETAILS = "details=yes"
+private val AccountLiftableRefusals = setOf(RefusalKind.PRIVATE, RefusalKind.AGE_RESTRICTED, RefusalKind.MEMBERS_ONLY)
 private val LastingBlocks = setOf(PlaybackBlock.REGION, PlaybackBlock.MEMBERS_OR_PAID, PlaybackBlock.LOGIN_REQUIRED)
 
 // Clients the ladder skipped without asking say nothing about the video.
@@ -191,6 +192,16 @@ internal object PlayabilityVerdict {
     }
 
     private fun asksForSignIn(reason: String): Boolean = StatusPattern.find(reason)?.groupValues?.get(1) == "LOGIN_REQUIRED"
+
+    /**
+     * Whether a signed-in account could be served what the anonymous player was refused: the video
+     * is private, age-restricted or for members, or YouTube asked for a sign-in that no bot wall explains.
+     */
+    fun accountMayLift(failureReasons: List<String>): Boolean {
+        if (wallExplains(failureReasons)) return false
+        val kind = refusalOf(failureReasons)?.kind
+        return kind in AccountLiftableRefusals || (kind == null && failureReasons.any(::asksForSignIn))
+    }
 
     /** Extraction runs in en-US, so the reason is English; "confirm your age" is not a bot wall. */
     fun isBotWall(reason: String?): Boolean = reason != null && BotWallReason.containsMatchIn(reason)
