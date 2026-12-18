@@ -65,18 +65,8 @@ class PlaybackStreamPreparerTest {
     }
 
     @Test
-    fun `a title the screen already shows stays, so it does not flash the original (#1230)`() {
+    fun `the player's own title and description win over a translated card (#1230)`() {
         val identity = preparer.assembleVod(VIDEO_ID, cachedVideo(), vodStep(description = "Original description")).identity
-
-        assertThat(identity.title).isEqualTo("Cached title")
-        assertThat(identity.enrichedVideo.description).isEqualTo(cachedVideo().description)
-    }
-
-    @Test
-    fun `with original titles on the player's own title and description win (#1230)`() {
-        val original = PlaybackStreamPreparer(originalText = { true })
-
-        val identity = original.assembleVod(VIDEO_ID, cachedVideo(), vodStep(description = "Original description")).identity
 
         assertThat(identity.title).isEqualTo("InnerTube title")
         assertThat(identity.enrichedVideo.title).isEqualTo("InnerTube title")

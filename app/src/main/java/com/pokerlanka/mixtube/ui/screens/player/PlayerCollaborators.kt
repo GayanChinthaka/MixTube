@@ -211,7 +211,7 @@ internal class PlayerCollaborators(
             uiState = uiState,
             isLoadCurrent = isLoadCurrent,
             playbackPreparer = playbackPreparer,
-            streamPreparer = PlaybackStreamPreparer(originalText = { loads.originalTitles }),
+            streamPreparer = PlaybackStreamPreparer(),
             secondaryMetadata = secondaryMetadata,
             liveChat = liveChat,
             repository = repository,

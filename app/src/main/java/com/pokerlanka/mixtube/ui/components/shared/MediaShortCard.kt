@@ -76,7 +76,7 @@ fun MediaShortCard(
     val preferences = LocalVideoCardPreferences.current
     // Title only: DeArrow frames are landscape, and a reel poster is portrait.
     val deArrowTitle = rememberDeArrowResult(video, preferences.deArrowEnabled, useRandomFrame = false)?.title
-    val originalTitle = rememberOriginalTitle(video.id, preferences.originalTitlesEnabled && deArrowTitle == null)
+    val originalTitle = rememberOriginalTitle(video.id, enabled = deArrowTitle == null)
     val title = deArrowTitle ?: originalTitle ?: video.title
     Column(
         modifier =

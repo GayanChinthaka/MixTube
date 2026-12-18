@@ -96,7 +96,8 @@ class VideoPlayerViewModelFetchCountsTest {
             coVerify(exactly = 0) { harness.repository.videoCategory(any()) }
             val state = viewModel.uiState.value
             assertThat(state.localFilePath).isEqualTo("/tmp/vid_dl.mp4")
-            assertThat(state.cachedVideo?.title).isEqualTo("Watch title")
+            assertThat(state.cachedVideo?.title).isEqualTo("Downloaded title")
+            assertThat(state.cachedVideo?.channelId).isEqualTo("UC_watch")
         }
 
     @Test

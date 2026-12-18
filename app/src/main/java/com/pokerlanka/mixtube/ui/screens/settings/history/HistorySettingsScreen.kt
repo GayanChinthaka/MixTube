@@ -4,10 +4,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.AutoDelete
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +44,10 @@ private val RetentionPeriods =
         365 to R.string.period_one_year,
     )
 
-/** Whether MixTube keeps your watch history, what it remembers about your searches, and for how long. */
+/**
+ * Incognito, whether MixTube keeps your watch history and sends it to YouTube, what it remembers
+ * about your searches, and for how long.
+ */
 @Composable
 internal fun HistorySettingsScreen(
     onBack: (() -> Unit)?,
@@ -53,6 +58,7 @@ internal fun HistorySettingsScreen(
     val maxSize by viewModel.maxSize.collectAsStateWithLifecycle()
     val autoDelete by viewModel.autoDelete.collectAsStateWithLifecycle()
     val retentionDays by viewModel.retentionDays.collectAsStateWithLifecycle()
+    val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<HistoryDialog?>(null) }
 
     val autoDeleteSummary =
@@ -67,6 +73,9 @@ internal fun HistorySettingsScreen(
         onBack = onBack,
         highlight = highlight,
     ) {
+        group(key = "history.privacy") {
+            switch(HistoryIndex.incognito, viewModel.incognito, viewModel::setIncognito, icon = Icons.Outlined.VisibilityOff)
+        }
         group(key = "history.watch", header = R.string.settings_section_watch_history) {
             switch(
                 HistoryIndex.pauseWatchHistory,
@@ -74,6 +83,14 @@ internal fun HistorySettingsScreen(
                 viewModel::setWatchHistoryPaused,
                 icon = Icons.Outlined.PauseCircle,
             )
+            if (signedIn) {
+                switch(
+                    HistoryIndex.sendWatchHistory,
+                    viewModel.sendWatchHistory,
+                    viewModel::setSendWatchHistory,
+                    icon = Icons.Outlined.CloudUpload,
+                )
+            }
         }
         group(key = "history.search", header = R.string.search_history_title) {
             switch(HistoryIndex.save, historyEnabled, viewModel::setHistoryEnabled, icon = Icons.Outlined.History)

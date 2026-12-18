@@ -44,7 +44,6 @@ class PlayerLiveWatchMetadataTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { playerManager.watchedSuggestionsSource } returns null
-        every { playerPreferences.originalTitles } returns flowOf(false)
         every { playerPreferences.rytdEnabled } returns flowOf(false)
     }
 
@@ -103,7 +102,7 @@ class PlayerLiveWatchMetadataTest {
     private fun liveResult() = results.filterIsInstance<SecondaryMetadata.LiveWatch>().single()
 
     @Test
-    fun `a live video is refreshed with the watch page's title, channel, counts and related videos`() =
+    fun `a live video keeps its own title and takes the watch page's channel, counts and related videos (#1230)`() =
         runTest(testDispatcher) {
             coEvery { repository.getLiveWatchMetadata("live1") } returns innerTube
 
@@ -111,7 +110,7 @@ class PlayerLiveWatchMetadataTest {
             advanceUntilIdle()
 
             val result = liveResult()
-            assertThat(result.video.title).isEqualTo("Lofi radio")
+            assertThat(result.video.title).isEqualTo("From the card")
             assertThat(result.video.channelName).isEqualTo("Lofi Girl")
             assertThat(result.video.channelId).isEqualTo("UCSJ4gkVC6NrvII8umztf0Ow")
             assertThat(result.video.channelThumbnailUrl).isEqualTo("https://yt3.ggpht.com/lofi=s176")
@@ -144,7 +143,7 @@ class PlayerLiveWatchMetadataTest {
     fun `with no related videos on the watch page the related lane is searched once`() =
         runTest(testDispatcher) {
             coEvery { repository.getLiveWatchMetadata("live1") } returns innerTube.copy(relatedVideos = emptyList())
-            coEvery { repository.getLiveRelatedVideosBySearch("live1", "Lofi radio", "Lofi Girl") } returns listOf(video("s1"))
+            coEvery { repository.getLiveRelatedVideosBySearch("live1", "From the card", "Lofi Girl") } returns listOf(video("s1"))
 
             loader().refreshLiveWatchMetadata("live1", card, TOKEN)
             advanceUntilIdle()

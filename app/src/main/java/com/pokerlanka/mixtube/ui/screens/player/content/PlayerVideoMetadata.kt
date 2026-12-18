@@ -12,7 +12,6 @@ import com.pokerlanka.mixtube.data.model.VideoCollaborator
 import com.pokerlanka.mixtube.data.model.needsCollaboratorResolution
 import com.pokerlanka.mixtube.data.repository.VideoCollaboratorResolver
 import com.pokerlanka.mixtube.ui.components.rememberDeArrowResult
-import com.pokerlanka.mixtube.ui.components.shared.card.LocalVideoCardPreferences
 import com.pokerlanka.mixtube.ui.components.shared.card.rememberKnownOriginalTitle
 import com.pokerlanka.mixtube.ui.components.shared.rememberDateDisplaySettings
 import com.pokerlanka.mixtube.ui.screens.player.state.VideoPlayerUiState
@@ -37,7 +36,7 @@ internal fun rememberPlayerVideoMetadata(
     context: Context,
 ): PlayerVideoMetadata {
     val deArrowResult = rememberDeArrowResult(video, deArrowEnabled, useRandomFrame = false)
-    val cachedOriginal = rememberKnownOriginalTitle(video.id, LocalVideoCardPreferences.current.originalTitlesEnabled)
+    val cachedOriginal = rememberKnownOriginalTitle(video.id)
     val resolvedVideoTitle = deArrowResult?.title ?: cachedOriginal ?: video.title
     val needsCollaboratorResolution = video.needsCollaboratorResolution()
     val resolvedCollaborators by produceState(

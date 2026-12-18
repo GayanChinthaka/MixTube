@@ -7,8 +7,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import com.pokerlanka.mixtube.data.model.SponsorBlockCategories
 import com.pokerlanka.mixtube.data.playlist.PlaylistListOrder
-import com.pokerlanka.mixtube.data.translation.TranslationServerType
-import com.pokerlanka.mixtube.data.translation.TranslationSettings
 import com.pokerlanka.mixtube.data.video.downloader.work.RetagResult
 import com.pokerlanka.mixtube.data.video.storage.DownloadLocation
 import com.pokerlanka.mixtube.network.AppProxyConfig
@@ -63,9 +61,9 @@ val DEFAULT_NAV_TAB_ORDER = listOf(0, 1, 3, 4, 5, 6, 7)
 private const val MAX_UNPLAYABLE_VIDEO_IDS = 1_000
 
 /**
- * Preferences that never leave the device in a backup: the proxy password and the translation
- * server's API key, SponsorBlock's submission id, which is a private identity for the user's votes
- * and segments.
+ * Preferences that never leave the device in a backup: the proxy password, SponsorBlock's
+ * submission id, which is a private identity for the user's votes and segments, and the translation
+ * server API key an earlier version kept, which may still sit in the store.
  */
 private val BackupExcludedKeys =
     setOf(
@@ -111,7 +109,6 @@ class PlayerPreferences(
         val SUBTITLE_VERTICAL_FULLSCREEN_BOTTOM_PADDING = floatPreferencesKey("subtitle_vertical_fullscreen_bottom_padding")
         val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val SLEEP_TIMER_CLOSE_APP_ON_EXPIRY = booleanPreferencesKey("sleep_timer_close_app_on_expiry")
-        val ORIGINAL_TITLES = booleanPreferencesKey("original_titles")
         val SKIP_SILENCE_ENABLED = booleanPreferencesKey("skip_silence_enabled")
         val SPONSOR_BLOCK_ENABLED = booleanPreferencesKey("sponsor_block_enabled")
         val AUTO_PIP_ENABLED = booleanPreferencesKey("auto_pip_enabled")
@@ -554,13 +551,6 @@ class PlayerPreferences(
         // AI channel list source: device-wide, like the list file it decides
         val AI_LIST_SOURCE_URL = device(stringPreferencesKey("ai_list_source_url"))
         val AI_LIST_SOURCE_KEY = device(stringPreferencesKey("ai_list_source_key"))
-
-        // Translate (#892): the viewer's own server, device-wide like the AiSList source
-        val TRANSLATION_USE_SERVER = device(booleanPreferencesKey("translation_use_server"))
-        val TRANSLATION_SERVER_TYPE = device(stringPreferencesKey("translation_server_type"))
-        val TRANSLATION_SERVER_URL = device(stringPreferencesKey("translation_server_url"))
-        val TRANSLATION_API_KEY = device(stringPreferencesKey("translation_api_key"))
-        val TRANSLATION_TARGET = device(stringPreferencesKey("translation_target"))
 
         val NAMES: Set<String> = names
     }
@@ -1673,18 +1663,6 @@ class PlayerPreferences(
         }
     }
 
-    /** Titles and descriptions in the video's own language instead of YouTube's translation (#1230). */
-    val originalTitles: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.ORIGINAL_TITLES] ?: false }
-            .distinctUntilChanged()
-
-    suspend fun setOriginalTitles(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.ORIGINAL_TITLES] = enabled
-        }
-    }
-
     // Quality preferences
     val defaultQualityWifi: Flow<VideoQuality> =
         context.devicePreferencesDataStore.data
@@ -2170,54 +2148,6 @@ class PlayerPreferences(
         context.devicePreferencesDataStore.edit { preferences ->
             if (url.isNullOrBlank()) preferences.remove(DeviceKeys.AI_LIST_SOURCE_URL) else preferences[DeviceKeys.AI_LIST_SOURCE_URL] = url
             if (key.isNullOrBlank()) preferences.remove(DeviceKeys.AI_LIST_SOURCE_KEY) else preferences[DeviceKeys.AI_LIST_SOURCE_KEY] = key
-        }
-    }
-
-    val translationSettings: Flow<TranslationSettings> =
-        context.devicePreferencesDataStore.data
-            .map { preferences ->
-                TranslationSettings(
-                    useServer = preferences[DeviceKeys.TRANSLATION_USE_SERVER] ?: false,
-                    serverType = TranslationServerType.fromKey(preferences[DeviceKeys.TRANSLATION_SERVER_TYPE]),
-                    serverUrl = preferences[DeviceKeys.TRANSLATION_SERVER_URL],
-                    apiKey = preferences[DeviceKeys.TRANSLATION_API_KEY],
-                    target = preferences[DeviceKeys.TRANSLATION_TARGET].orEmpty(),
-                )
-            }.distinctUntilChanged()
-
-    suspend fun setTranslationUseServer(useServer: Boolean) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.TRANSLATION_USE_SERVER] = useServer
-        }
-    }
-
-    /** Saving a server also switches Translate to it. */
-    suspend fun setTranslationServer(
-        type: TranslationServerType,
-        url: String,
-        apiKey: String?,
-    ) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.TRANSLATION_SERVER_TYPE] = type.key
-            preferences[DeviceKeys.TRANSLATION_SERVER_URL] = url
-            if (apiKey.isNullOrBlank()) {
-                preferences.remove(DeviceKeys.TRANSLATION_API_KEY)
-            } else {
-                preferences[DeviceKeys.TRANSLATION_API_KEY] =
-                    apiKey.trim()
-            }
-            preferences[DeviceKeys.TRANSLATION_USE_SERVER] = true
-        }
-    }
-
-    suspend fun setTranslationTarget(languageTag: String) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            if (languageTag.isBlank()) {
-                preferences.remove(DeviceKeys.TRANSLATION_TARGET)
-            } else {
-                preferences[DeviceKeys.TRANSLATION_TARGET] =
-                    languageTag
-            }
         }
     }
 

@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +42,7 @@ import com.pokerlanka.mixtube.ui.screens.settings.index.AccountIndex
 
 /**
  * The YouTube account MixTube is signed in with: a card for who it is and how to sign in or out,
- * then Incognito, two-way library sync and sharing watch history.
+ * then two-way library sync.
  */
 @Composable
 internal fun AccountSettingsScreen(
@@ -101,9 +99,6 @@ internal fun AccountSettingsScreen(
         item("${AccountIndex.PROFILE_KEY}#note") {
             SettingsFootnote(stringResource(R.string.youtube_account_device_note))
         }
-        group(key = "account.general", header = R.string.youtube_account_section_general) {
-            switch(AccountIndex.incognito, viewModel.incognito, viewModel::setIncognito, icon = Icons.Outlined.VisibilityOff)
-        }
         if (signedIn == null) return@SettingsPage
 
         group(key = "account.library", header = R.string.youtube_account_section_library) {
@@ -126,14 +121,6 @@ internal fun AccountSettingsScreen(
                         pendingCount = pendingCount,
                     )
                 },
-            )
-        }
-        group(key = "account.history", header = R.string.youtube_account_section_history) {
-            switch(
-                AccountIndex.sendWatchHistory,
-                viewModel.sendWatchHistory,
-                viewModel::setSendWatchHistory,
-                icon = Icons.Outlined.History,
             )
         }
     }

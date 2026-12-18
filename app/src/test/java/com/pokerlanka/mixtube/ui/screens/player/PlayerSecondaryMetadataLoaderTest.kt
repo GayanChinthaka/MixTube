@@ -58,7 +58,6 @@ class PlayerSecondaryMetadataLoaderTest {
         Dispatchers.setMain(testDispatcher)
         every { playerManager.playerState } returns playerState
         every { playerManager.relatedCandidatesFor(any()) } returns emptyList()
-        every { playerPreferences.originalTitles } returns flowOf(false)
         coEvery { repository.getRelatedCandidates(any()) } returns emptyList()
     }
 

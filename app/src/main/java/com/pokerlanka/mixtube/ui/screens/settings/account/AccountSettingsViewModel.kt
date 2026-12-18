@@ -1,18 +1,13 @@
 package com.pokerlanka.mixtube.ui.screens.settings.account
 
-import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import com.pokerlanka.mixtube.data.account.YouTubeAccount
 import com.pokerlanka.mixtube.data.account.YouTubeAccountSession
-import com.pokerlanka.mixtube.data.account.YouTubeAccountStore
 import com.pokerlanka.mixtube.data.account.YouTubeAccountSyncManager
 import com.pokerlanka.mixtube.data.account.YouTubeSyncStatus
-import com.pokerlanka.mixtube.data.local.PlayerPreferences
-import com.pokerlanka.mixtube.player.IncognitoModeManager
 import com.pokerlanka.mixtube.ui.screens.settings.SettingsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,20 +34,13 @@ internal sealed interface AccountPageState {
 class AccountSettingsViewModel
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
-        playerPreferences: PlayerPreferences,
         private val session: YouTubeAccountSession,
-        private val store: YouTubeAccountStore,
         private val syncManager: YouTubeAccountSyncManager,
     ) : SettingsViewModel() {
         internal val state: StateFlow<AccountPageState> =
             session.account
                 .map { account -> account?.let(AccountPageState::SignedIn) ?: AccountPageState.SignedOut }
                 .asState(AccountPageState.Loading)
-
-        val sendWatchHistory: StateFlow<Boolean> = store.sendWatchHistory.asState(true)
-
-        val incognito: StateFlow<Boolean> = playerPreferences.incognitoModeActive.asState(false)
 
         val autoSyncEnabled: StateFlow<Boolean> = syncManager.autoSyncEnabled
 
@@ -89,10 +77,6 @@ class AccountSettingsViewModel
         fun syncNow() {
             syncManager.performFullSync()
         }
-
-        fun setSendWatchHistory(enabled: Boolean) = write { store.setSendWatchHistory(enabled) }
-
-        fun setIncognito(enabled: Boolean) = write { IncognitoModeManager.setEnabled(context, enabled) }
 
         fun signOut(clearSyncedData: Boolean = false) =
             write {

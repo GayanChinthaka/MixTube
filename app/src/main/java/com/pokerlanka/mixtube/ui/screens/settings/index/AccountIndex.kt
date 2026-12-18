@@ -52,8 +52,6 @@ internal object AccountIndex {
             R.string.youtube_account_section,
             onCard = true,
         )
-    val incognito =
-        entry("incognito", R.string.incognito_mode_title, R.string.incognito_mode_subtitle, R.string.youtube_account_section_general)
     val autoSync =
         entry(
             "auto_sync",
@@ -68,13 +66,6 @@ internal object AccountIndex {
             R.string.youtube_account_sync_now_summary,
             R.string.youtube_account_section_library,
         )
-    val sendWatchHistory =
-        entry(
-            "send_watch_history",
-            R.string.youtube_account_send_history,
-            R.string.youtube_account_send_history_summary,
-            R.string.youtube_account_section_history,
-        )
 
-    val all = listOf(signIn, advancedLogin, incognito, autoSync, syncNow, sendWatchHistory, signOut)
+    val all = listOf(signIn, advancedLogin, autoSync, syncNow, signOut)
 }

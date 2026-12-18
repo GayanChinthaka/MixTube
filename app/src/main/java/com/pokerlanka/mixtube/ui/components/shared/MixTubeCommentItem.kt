@@ -70,14 +70,13 @@ fun MixTubeCommentItem(
 
     val accent = tint?.accent ?: MaterialTheme.colorScheme.primary
     val chipColor = tint?.container ?: MaterialTheme.colorScheme.surfaceContainerHighest
-    val translation = rememberCommentTranslation(comment)
     val linkActions =
         rememberRichTextLinkActions(
             onSeekMs = onSeekMs,
             onOpenUrl = { url -> runCatching { uriHandler.openUri(url) } },
             onChannel = onAuthorClick,
         )
-    val commentText = translation.shown(rememberCommentText(comment, linkActions, accent))
+    val commentText = rememberCommentText(comment, linkActions, accent)
     val expand by rememberUpdatedState(onExpand)
 
     if (showFullSizeImage) {
@@ -193,7 +192,7 @@ fun MixTubeCommentItem(
                     )
                 }
 
-                CommentTranslateLink(comment = comment, color = accent, state = translation)
+                CommentTranslateLink(comment = comment, color = accent)
 
                 comment.image?.let { MixTubeCommentImage(image = it, modifier = Modifier.padding(top = 8.dp)) }
 

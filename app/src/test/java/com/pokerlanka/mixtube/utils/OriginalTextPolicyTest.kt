@@ -14,37 +14,26 @@ class OriginalTextPolicyTest {
         )
 
     @Test
-    fun `off, the translated title a list showed stays`() {
-        assertThat(OriginalTextPolicy.streamTitle(original.title, translated.title, preferOriginal = false)).isEqualTo(translated.title)
+    fun `the player's original title wins over a list's translation`() {
+        assertThat(OriginalTextPolicy.streamTitle(original.title, translated.title)).isEqualTo(original.title)
     }
 
     @Test
-    fun `on, the player's original title wins`() {
-        assertThat(OriginalTextPolicy.streamTitle(original.title, translated.title, preferOriginal = true)).isEqualTo(original.title)
+    fun `a blank title falls back to the other`() {
+        assertThat(OriginalTextPolicy.streamTitle(" ", translated.title)).isEqualTo(translated.title)
+        assertThat(OriginalTextPolicy.streamTitle(original.title, "")).isEqualTo(original.title)
+        assertThat(OriginalTextPolicy.streamTitle(null, null)).isNull()
     }
 
     @Test
-    fun `either way a blank title falls back to the other`() {
-        assertThat(OriginalTextPolicy.streamTitle(" ", translated.title, preferOriginal = true)).isEqualTo(translated.title)
-        assertThat(OriginalTextPolicy.streamTitle(original.title, "", preferOriginal = false)).isEqualTo(original.title)
-        assertThat(OriginalTextPolicy.streamTitle(null, null, preferOriginal = false)).isNull()
+    fun `the player's description replaces the known one unless it is blank`() {
+        assertThat(OriginalTextPolicy.streamDescription("Обзор", "")).isEqualTo("Обзор")
+        assertThat(OriginalTextPolicy.streamDescription("  ", "known")).isEqualTo("known")
     }
 
     @Test
-    fun `the player's description replaces the known one only when wanted`() {
-        assertThat(OriginalTextPolicy.streamDescription("Обзор", "", preferOriginal = true)).isEqualTo("Обзор")
-        assertThat(OriginalTextPolicy.streamDescription("Обзор", "", preferOriginal = false)).isEmpty()
-        assertThat(OriginalTextPolicy.streamDescription("  ", "known", preferOriginal = true)).isEqualTo("known")
-    }
-
-    @Test
-    fun `off, the watch page's translation is applied whole`() {
-        assertThat(OriginalTextPolicy.keepOriginalText(translated, original, preferOriginal = false)).isEqualTo(translated)
-    }
-
-    @Test
-    fun `on, the watch page adds its counts but keeps the original text (#1230)`() {
-        val kept = OriginalTextPolicy.keepOriginalText(translated, original, preferOriginal = true)
+    fun `the watch page adds its counts but keeps the original text (#1230)`() {
+        val kept = OriginalTextPolicy.keepOriginalText(translated, original)
 
         assertThat(kept.title).isEqualTo(original.title)
         assertThat(kept.description).isEqualTo(original.description)

@@ -40,14 +40,13 @@ fun MixTubeReplyItem(
     val uriHandler = LocalUriHandler.current
     val accent = tint?.accent ?: MaterialTheme.colorScheme.primary
     val chipColor = tint?.container ?: MaterialTheme.colorScheme.surfaceContainerHighest
-    val translation = rememberCommentTranslation(reply)
     val linkActions =
         rememberRichTextLinkActions(
             onSeekMs = onSeekMs,
             onOpenUrl = { url -> runCatching { uriHandler.openUri(url) } },
             onChannel = onAuthorClick,
         )
-    val replyText = translation.shown(rememberCommentText(reply, linkActions, accent))
+    val replyText = rememberCommentText(reply, linkActions, accent)
     var replyTextLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
     var showFullSizeImage by remember { mutableStateOf(false) }
 
@@ -108,7 +107,7 @@ fun MixTubeReplyItem(
                 )
             }
 
-            CommentTranslateLink(comment = reply, color = accent, state = translation)
+            CommentTranslateLink(comment = reply, color = accent)
 
             reply.image?.let { MixTubeCommentImage(image = it, modifier = Modifier.padding(top = 6.dp)) }
 

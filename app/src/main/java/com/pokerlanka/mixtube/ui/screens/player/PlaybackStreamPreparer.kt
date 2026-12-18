@@ -23,13 +23,10 @@ import com.pokerlanka.mixtube.utils.ThumbnailUrlResolver
  * session and the media notification are armed with, the Media3-shaped streams and captions, and the
  * quality and audio track the load's preferences select.
  *
- * Pure — no network, no player and no screen state, and its one preference, [originalText], is handed
- * in. The ViewModel owns what happens around the result: it applies the state reducers, reads the
+ * Pure — no network, no player and no screen state. The ViewModel owns what happens around the result: it applies the state reducers, reads the
  * resume position, and hands the streams to [PlaybackPreparer] in the order playback needs them.
  */
-internal class PlaybackStreamPreparer(
-    private val originalText: () -> Boolean = { false },
-) {
+internal class PlaybackStreamPreparer {
     /** The identity every InnerTube result carries, merged over what the screen already knew. */
     data class StreamIdentity(
         val enrichedVideo: Video,
@@ -120,8 +117,7 @@ internal class PlaybackStreamPreparer(
         durationSeconds: Long,
     ): StreamIdentity {
         val details = result.playerResponse.videoDetails
-        val preferOriginal = originalText()
-        val title = OriginalTextPolicy.streamTitle(details?.title, cached?.title, preferOriginal) ?: fallbackTitle
+        val title = OriginalTextPolicy.streamTitle(details?.title, cached?.title) ?: fallbackTitle
         val (channelId, channel) =
             PlayerChannelMetadataPolicy.streamChannel(
                 cardId = cached?.channelId,
@@ -141,7 +137,7 @@ internal class PlaybackStreamPreparer(
             enrichedVideo =
                 known.copy(
                     title = title,
-                    description = OriginalTextPolicy.streamDescription(details?.shortDescription, known.description, preferOriginal),
+                    description = OriginalTextPolicy.streamDescription(details?.shortDescription, known.description),
                     channelName = channel,
                     channelId = channelId,
                     thumbnailUrl = thumbnail,

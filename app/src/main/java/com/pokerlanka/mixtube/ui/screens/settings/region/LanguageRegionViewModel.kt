@@ -3,9 +3,6 @@ package com.pokerlanka.mixtube.ui.screens.settings.region
 import android.content.Context
 import com.pokerlanka.mixtube.data.local.CONTENT_LANGUAGE_FOLLOW_APP
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
-import com.pokerlanka.mixtube.data.translation.TranslationServer
-import com.pokerlanka.mixtube.data.translation.TranslationServerType
-import com.pokerlanka.mixtube.data.translation.TranslationSettings
 import com.pokerlanka.mixtube.innertube.models.YouTubeContentLanguages
 import com.pokerlanka.mixtube.ui.screens.settings.SettingsViewModel
 import com.pokerlanka.mixtube.utils.AppLanguageManager
@@ -31,8 +28,6 @@ class LanguageRegionViewModel
         val appLanguage = preferences.appLanguage.asState(AppLanguageManager.SYSTEM_DEFAULT)
         val contentLanguage = preferences.contentLanguage.asState(CONTENT_LANGUAGE_FOLLOW_APP)
         val contentCountry = preferences.trendingRegion.asState(DEFAULT_COUNTRY)
-        val originalTitles = preferences.originalTitles.asState(false)
-        val translation = preferences.translationSettings.asState(TranslationSettings())
 
         /** The languages YouTube localizes content into, i.e. every value its `hl` accepts. */
         val contentLanguages: List<LanguageOption> by lazy {
@@ -62,24 +57,6 @@ class LanguageRegionViewModel
         fun setContentLanguage(tag: String) = write { preferences.setContentLanguage(tag) }
 
         fun setContentCountry(code: String) = write { preferences.setTrendingRegion(code) }
-
-        fun setOriginalTitles(enabled: Boolean) = write { preferences.setOriginalTitles(enabled) }
-
-        fun setTranslateWithServer(useServer: Boolean) = write { preferences.setTranslationUseServer(useServer) }
-
-        /** Saves the server and switches Translate to it; an address MixTube won't send text to is refused. */
-        fun saveTranslationServer(
-            type: TranslationServerType,
-            url: String,
-            apiKey: String,
-            onResult: (Boolean) -> Unit,
-        ) {
-            val normalized = TranslationServer.normalizeUrl(url) ?: return onResult(false)
-            write { preferences.setTranslationServer(type, normalized, apiKey.takeIf { type == TranslationServerType.LIBRETRANSLATE }) }
-            onResult(true)
-        }
-
-        fun setTranslationTarget(tag: String) = write { preferences.setTranslationTarget(tag) }
 
         private companion object {
             const val DEFAULT_COUNTRY = "US"

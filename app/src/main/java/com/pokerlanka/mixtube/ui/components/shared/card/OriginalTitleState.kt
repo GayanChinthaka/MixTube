@@ -12,8 +12,8 @@ import com.pokerlanka.mixtube.data.repository.OriginalTitleRepository
 val LocalOriginalTitles = staticCompositionLocalOf<OriginalTitleRepository?> { null }
 
 /**
- * The title in the video's own language, or null to keep the shown one: switched off, a local file,
- * no lookup installed, or none known yet. A title already fetched shows on the first frame, and only
+ * The title in the video's own language, or null to keep the shown one: not [enabled] (a DeArrow
+ * title wins), a local file, no lookup installed, or none known yet. A title already fetched shows on the first frame, and only
  * a missing answer starts a coroutine.
  */
 @Composable
@@ -33,17 +33,13 @@ fun rememberOriginalTitle(
 }
 
 /**
- * A title some card already looked up, picked up when that lookup lands. Never requests one: a
- * page loaded with the switch on already carries the original, so this only covers flipping the
- * switch while a page is open.
+ * A title some card already looked up, picked up when that lookup lands. Never requests one: the
+ * player page already loads the original from `/player`, so this only covers the first frames.
  */
 @Composable
-fun rememberKnownOriginalTitle(
-    videoId: String,
-    enabled: Boolean,
-): String? {
+fun rememberKnownOriginalTitle(videoId: String): String? {
     val titles = LocalOriginalTitles.current
-    val active = enabled && titles != null && !LocalMediaIds.isLocal(videoId)
+    val active = titles != null && !LocalMediaIds.isLocal(videoId)
     return key(videoId, active) {
         produceState(initialValue = if (active) titles?.cached(videoId) else null, videoId, active) {
             if (active) titles?.cachedUpdates(videoId)?.collect { value = it }
@@ -51,7 +47,6 @@ fun rememberKnownOriginalTitle(
     }
 }
 
-/** The title a card without DeArrow shows: the original when the switch asks for it. */
+/** The title a card without DeArrow shows: the original once it is known. */
 @Composable
-fun rememberCardTitle(video: Video): String =
-    rememberOriginalTitle(video.id, LocalVideoCardPreferences.current.originalTitlesEnabled) ?: video.title
+fun rememberCardTitle(video: Video): String = rememberOriginalTitle(video.id, enabled = true) ?: video.title

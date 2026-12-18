@@ -52,7 +52,6 @@ data class VideoCardPreferences(
     val actionsEnabled: Boolean = false,
     val markWatchedEnabled: Boolean = false,
     val showWatchProgress: Boolean = true,
-    val originalTitlesEnabled: Boolean = false,
     val deArrowRandomFrame: Boolean = true,
     val deArrowThumbnailsOnly: Boolean = false,
 )
@@ -165,8 +164,6 @@ fun ProvideVideoCardState(
                 VideoCardPreferences(deArrow, deArrowBadge, actions, markWatched)
             }.combine(playerPreferences.showWatchProgress) { cardPreferences, showWatchProgress ->
                 cardPreferences.copy(showWatchProgress = showWatchProgress)
-            }.combine(playerPreferences.originalTitles) { cardPreferences, originalTitles ->
-                cardPreferences.copy(originalTitlesEnabled = originalTitles)
             }.combine(playerPreferences.deArrowRandomFrame) { cardPreferences, randomFrame ->
                 cardPreferences.copy(deArrowRandomFrame = randomFrame)
             }.combine(playerPreferences.deArrowThumbnailsOnly) { cardPreferences, thumbnailsOnly ->
@@ -278,7 +275,7 @@ internal fun rememberVideoCardState(video: Video): VideoCardState {
     val lookup = rememberDeArrowLookup(video, preferences.deArrowEnabled, preferences.deArrowRandomFrame || thumbnailsOnly)
     val deArrow = lookup.result
     val thumbnail = CardThumbnailPolicy.resolve(video, lookup, thumbnailsOnly)
-    val originalTitle = rememberOriginalTitle(video.id, preferences.originalTitlesEnabled && deArrow?.title == null)
+    val originalTitle = rememberOriginalTitle(video.id, enabled = deArrow?.title == null)
     val collaborators = rememberCollaboratorItems(video)
     val channelName = rememberCollaboratorChannelDisplayName(video.channelName, collaborators)
     val watchProgress = rememberWatchProgress(video.id)

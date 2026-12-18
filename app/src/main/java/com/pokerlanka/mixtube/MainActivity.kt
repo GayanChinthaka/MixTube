@@ -27,7 +27,6 @@ import com.pokerlanka.mixtube.data.local.WatchProgressStore
 import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.DeArrowRepository
 import com.pokerlanka.mixtube.data.repository.OriginalTitleRepository
-import com.pokerlanka.mixtube.data.translation.TextTranslator
 import com.pokerlanka.mixtube.platform.AppUiRoot
 import com.pokerlanka.mixtube.platform.PlayerKeyboardShortcutHelp
 import com.pokerlanka.mixtube.player.BackgroundPlaybackPolicy
@@ -42,7 +41,6 @@ import com.pokerlanka.mixtube.ui.IncomingIntents
 import com.pokerlanka.mixtube.ui.IncomingLinks
 import com.pokerlanka.mixtube.ui.components.shared.HardwareKeyboardState
 import com.pokerlanka.mixtube.ui.components.shared.LocalHardwareKeyboard
-import com.pokerlanka.mixtube.ui.components.shared.LocalTextTranslator
 import com.pokerlanka.mixtube.ui.startup.MixTubeRoot
 import com.pokerlanka.mixtube.ui.startup.SplashController
 import com.pokerlanka.mixtube.ui.startup.ThemeSettings
@@ -76,9 +74,6 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var watchProgress: WatchProgressStore
-
-    @Inject
-    lateinit var textTranslator: TextTranslator
 
     @Inject
     lateinit var lifecyclePlaybackPreferences: LifecyclePlaybackPreferences
@@ -190,7 +185,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { dataManager.themeSettings(appFontPreferences).collect { storedTheme.value = it } }
 
         setContent {
-            CompositionLocalProvider(LocalHardwareKeyboard provides hardwareKeyboard, LocalTextTranslator provides textTranslator) {
+            CompositionLocalProvider(LocalHardwareKeyboard provides hardwareKeyboard) {
                 MixTubeRoot(
                     storedTheme = storedTheme,
                     links = links,

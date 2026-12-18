@@ -4,7 +4,7 @@ import com.pokerlanka.mixtube.data.model.Video
 
 /**
  * YouTube translates titles and descriptions into the request language on every response except
- * `/player`, which keeps the video's own. One choice decides which a screen keeps, so a title does
+ * `/player`, which keeps the video's own. MixTube always shows the video's own, so a title does
  * not switch language while it is on screen (#1230).
  */
 object OriginalTextPolicy {
@@ -12,32 +12,21 @@ object OriginalTextPolicy {
     fun streamTitle(
         playerTitle: String?,
         knownTitle: String?,
-        preferOriginal: Boolean,
-    ): String? {
-        val original = playerTitle?.takeIf { it.isNotBlank() }
-        val known = knownTitle?.takeIf { it.isNotBlank() }
-        return if (preferOriginal) original ?: known else known ?: original
-    }
+    ): String? = playerTitle?.takeIf { it.isNotBlank() } ?: knownTitle?.takeIf { it.isNotBlank() }
 
-    /** The original description, when it is wanted and `/player` sent one. */
+    /** The original description, when `/player` sent one. */
     fun streamDescription(
         playerDescription: String?,
         knownDescription: String,
-        preferOriginal: Boolean,
-    ): String = playerDescription?.takeIf { preferOriginal && it.isNotBlank() } ?: knownDescription
+    ): String = playerDescription?.takeIf { it.isNotBlank() } ?: knownDescription
 
     /** The watch page's translated title and description, kept off a video that shows the original. */
     fun keepOriginalText(
         merged: Video,
         before: Video,
-        preferOriginal: Boolean,
     ): Video =
-        if (!preferOriginal) {
-            merged
-        } else {
-            merged.copy(
-                title = before.title.ifBlank { merged.title },
-                description = before.description.ifBlank { merged.description },
-            )
-        }
+        merged.copy(
+            title = before.title.ifBlank { merged.title },
+            description = before.description.ifBlank { merged.description },
+        )
 }

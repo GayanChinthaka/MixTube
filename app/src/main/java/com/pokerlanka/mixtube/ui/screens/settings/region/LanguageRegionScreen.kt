@@ -1,11 +1,8 @@
 package com.pokerlanka.mixtube.ui.screens.settings.region
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.GTranslate
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,25 +16,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.local.CONTENT_LANGUAGE_FOLLOW_APP
-import com.pokerlanka.mixtube.data.translation.TranslationServerType
-import com.pokerlanka.mixtube.data.translation.TranslationSettings
 import com.pokerlanka.mixtube.ui.components.settings.SettingsPage
 import com.pokerlanka.mixtube.ui.components.settings.nav
-import com.pokerlanka.mixtube.ui.components.settings.switch
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoice
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeChoiceDialog
 import com.pokerlanka.mixtube.ui.screens.settings.index.LanguageRegionIndex
 import com.pokerlanka.mixtube.utils.AppLanguageManager
 import com.pokerlanka.mixtube.utils.RegionCatalog
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 private enum class LanguageRegionDialog {
     APP_LANGUAGE,
     CONTENT_LANGUAGE,
     CONTENT_COUNTRY,
-    TRANSLATE_WITH,
-    TRANSLATION_SERVER,
-    TRANSLATE_TO,
 }
 
 /** The UI language, and the language and country YouTube serves content for. */
@@ -51,7 +41,6 @@ internal fun LanguageRegionScreen(
     val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val contentLanguage by viewModel.contentLanguage.collectAsStateWithLifecycle()
     val contentCountry by viewModel.contentCountry.collectAsStateWithLifecycle()
-    val translation by viewModel.translation.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<LanguageRegionDialog?>(null) }
 
     val systemDefault = stringResource(R.string.settings_language_system_default)
@@ -95,49 +84,6 @@ internal fun LanguageRegionScreen(
                 icon = Icons.Outlined.Public,
                 showChevron = false,
                 onClick = { dialog = LanguageRegionDialog.CONTENT_COUNTRY },
-            )
-            switch(
-                LanguageRegionIndex.originalTitles,
-                state = viewModel.originalTitles,
-                onCheckedChange = viewModel::setOriginalTitles,
-                icon = Icons.Outlined.Title,
-            )
-        }
-        group(key = "language_region.translation", header = R.string.settings_translation_header) {
-            nav(
-                LanguageRegionIndex.translateWith,
-                valueText = {
-                    stringResource(
-                        if (translation.server !=
-                            null
-                        ) {
-                            R.string.translate_with_server
-                        } else {
-                            R.string.translate_with_app
-                        },
-                    )
-                },
-                icon = Icons.Outlined.GTranslate,
-                showChevron = false,
-                onClick = { dialog = LanguageRegionDialog.TRANSLATE_WITH },
-            )
-            nav(
-                LanguageRegionIndex.translationServer,
-                valueText = { translation.serverUrl?.let { serverLabel(translation) } },
-                icon = Icons.Outlined.Dns,
-                showChevron = false,
-                onClick = { dialog = LanguageRegionDialog.TRANSLATION_SERVER },
-            )
-            nav(
-                LanguageRegionIndex.translateTo,
-                valueText = {
-                    viewModel.contentLanguages.firstOrNull { it.tag == translation.target }?.nativeName
-                        ?: stringResource(R.string.translate_to_content_language)
-                },
-                icon = Icons.Outlined.Language,
-                enabled = translation.server != null,
-                showChevron = false,
-                onClick = { dialog = LanguageRegionDialog.TRANSLATE_TO },
             )
         }
     }
@@ -189,72 +135,8 @@ internal fun LanguageRegionScreen(
             )
         }
 
-        LanguageRegionDialog.TRANSLATE_WITH -> {
-            MixTubeChoiceDialog(
-                title = stringResource(R.string.settings_translate_with),
-                options =
-                    listOf(
-                        MixTubeChoice(
-                            false,
-                            stringResource(R.string.translate_with_app),
-                            stringResource(R.string.translate_with_app_summary),
-                        ),
-                        MixTubeChoice(
-                            true,
-                            stringResource(R.string.translate_with_server),
-                            stringResource(R.string.translate_with_server_summary),
-                        ),
-                    ),
-                selected = translation.server != null,
-                onSelect = { useServer ->
-                    if (useServer && translation.serverUrl == null) {
-                        dialog = LanguageRegionDialog.TRANSLATION_SERVER
-                    } else {
-                        viewModel.setTranslateWithServer(useServer)
-                    }
-                },
-                onDismiss = { if (dialog == LanguageRegionDialog.TRANSLATE_WITH) dialog = null },
-            )
-        }
-
-        LanguageRegionDialog.TRANSLATION_SERVER -> {
-            TranslationServerDialog(
-                initial = translation,
-                onSave = viewModel::saveTranslationServer,
-                onDismiss = { dialog = null },
-            )
-        }
-
-        LanguageRegionDialog.TRANSLATE_TO -> {
-            MixTubeChoiceDialog(
-                title = stringResource(R.string.settings_translate_to),
-                options =
-                    listOf(MixTubeChoice("", stringResource(R.string.translate_to_content_language))) +
-                        viewModel.contentLanguages.map { MixTubeChoice(it.tag, it.nativeName, it.localizedName) },
-                selected = translation.target,
-                onSelect = viewModel::setTranslationTarget,
-                onDismiss = { dialog = null },
-            )
-        }
-
         null -> {
             Unit
         }
     }
-}
-
-@Composable
-private fun serverLabel(settings: TranslationSettings): String {
-    val type =
-        stringResource(
-            if (settings.serverType ==
-                TranslationServerType.LINGVA
-            ) {
-                R.string.translation_server_lingva
-            } else {
-                R.string.translation_server_libretranslate
-            },
-        )
-    val host = settings.serverUrl?.toHttpUrlOrNull()?.host ?: settings.serverUrl.orEmpty()
-    return stringResource(R.string.translation_server_value, type, host)
 }

@@ -18,7 +18,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -31,7 +30,6 @@ internal class ShortsReelEnricher(
     private val repository: YouTubeRepository,
     private val feed: ShortsFeedRepository,
     private val metadata: ShortsMetadataRepository,
-    private val playerPreferences: PlayerPreferences,
     private val shorts: () -> List<ShortVideo>,
     private val queue: () -> ShortsQueueController?,
     private val publishQueue: () -> Unit,
@@ -45,8 +43,7 @@ internal class ShortsReelEnricher(
     fun loadDetails(videoId: String) {
         scope.launch(PerformanceDispatcher.networkIO) {
             val overlay = runCatching { metadata.overlayFor(videoId) }.getOrNull() ?: return@launch
-            val preferOriginal = playerPreferences.originalTitles.first()
-            enrich(videoId) { it.withOverlay(overlay, preferOriginal) }
+            enrich(videoId) { it.withOverlay(overlay) }
         }
     }
 
@@ -93,10 +90,9 @@ internal class ShortsReelEnricher(
             publishQueue()
             return
         }
-        val preferOriginal = playerPreferences.originalTitles.first()
         enrich(videoId) { short ->
             short.copy(
-                title = OriginalTextPolicy.streamTitle(details.title, short.title, preferOriginal).orEmpty(),
+                title = OriginalTextPolicy.streamTitle(details.title, short.title).orEmpty(),
                 channelName = details.channelName.ifBlank { short.channelName },
                 channelId = details.channelId.ifBlank { short.channelId },
                 viewCount = details.viewCount ?: short.viewCount,
@@ -123,13 +119,10 @@ internal fun ShortVideo.withDescription(page: VideoDescriptionPage): ShortVideo 
         viewCount = page.viewCount ?: viewCount,
     )
 
-/** The overlay is translated like any list, `/player` is not, and the switch picks one (#1230). */
-internal fun ShortVideo.withOverlay(
-    overlay: ReelOverlay,
-    preferOriginal: Boolean,
-): ShortVideo =
+/** The overlay is translated like any list and `/player` is not, so the reel keeps its own title (#1230). */
+internal fun ShortVideo.withOverlay(overlay: ReelOverlay): ShortVideo =
     copy(
-        title = OriginalTextPolicy.streamTitle(title, overlay.title, preferOriginal).orEmpty(),
+        title = OriginalTextPolicy.streamTitle(title, overlay.title).orEmpty(),
         channelName = channelName.ifBlank { overlay.channelName.orEmpty() },
         channelId = channelId.ifBlank { overlay.channelId.orEmpty() },
         channelThumbnailUrl = overlay.channelAvatarUrl ?: channelThumbnailUrl,

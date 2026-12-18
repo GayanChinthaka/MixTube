@@ -289,7 +289,7 @@ internal class PlayerSecondaryMetadataLoader(
                 val merged =
                     withTimeoutOrNull(WATCH_INFO_TIMEOUT_MS) { repository.enrichFromWatchMetadata(video) }
                         ?: return@launch
-                val enriched = OriginalTextPolicy.keepOriginalText(merged, video, playerPreferences.originalTitles.first())
+                val enriched = OriginalTextPolicy.keepOriginalText(merged, video)
                 if (!isPlaybackCurrent(loadToken) || !watchInfoLoad.holds(videoId, loadToken)) return@launch
                 onResult(SecondaryMetadata.WatchInfo(videoId, loadToken, enriched))
             }
@@ -474,7 +474,7 @@ internal class PlayerSecondaryMetadataLoader(
                         likeCount = likes ?: fallbackVideo.likeCount,
                         isLive = true,
                     )
-                val enriched = OriginalTextPolicy.keepOriginalText(refreshed, fallbackVideo, playerPreferences.originalTitles.first())
+                val enriched = OriginalTextPolicy.keepOriginalText(refreshed, fallbackVideo)
                 val metadataRelated =
                     PlayerRelatedVideosPolicy.sanitize(
                         videoId = videoId,

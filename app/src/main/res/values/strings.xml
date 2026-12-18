@@ -251,10 +251,6 @@
     <string name="translate">Translate</string>
     <string name="translate_with">Translate with</string>
     <string name="translate_no_app">No translator app found. You can add your own server in Settings › Language &amp; region.</string>
-    <string name="translation_in_progress">Translating…</string>
-    <string name="translation_show_original">Show original</string>
-    <string name="translation_by_host">Translated by %1$s</string>
-    <string name="translation_failed">%1$s couldn\'t translate this</string>
     <string name="desc_more">...more</string>
     <string name="reply">Reply</string>
     <string name="hide_replies">Hide replies</string>
@@ -2367,27 +2363,6 @@
     <string name="settings_seekbar_custom_width">Custom width</string>
     <string name="settings_content_language_summary">Language of titles, trending and recommendations</string>
     <string name="settings_content_country_summary">Country used for trending, charts and recommendations</string>
-    <string name="settings_original_titles">Original titles</string>
-    <string name="settings_original_titles_summary">Show titles and descriptions in the video\'s own language</string>
-    <string name="settings_translation_header">Translate</string>
-    <string name="settings_translate_with">Translate with</string>
-    <string name="translate_with_app">Translator app</string>
-    <string name="translate_with_app_summary">Sends comments and descriptions to the translator app you have</string>
-    <string name="translate_with_server">Your server</string>
-    <string name="translate_with_server_summary">Translates in place with a LibreTranslate or Lingva server you enter</string>
-    <string name="translation_server_title">Translation server</string>
-    <string name="settings_translation_server_summary">Not set</string>
-    <string name="translation_server_value">%1$s · %2$s</string>
-    <string name="translation_server_dialog_body">MixTube sends the text you translate to this server. MixTube has no server of its own.</string>
-    <string name="translation_server_libretranslate">LibreTranslate</string>
-    <string name="translation_server_lingva">Lingva</string>
-    <string name="translation_server_url_hint">Server address</string>
-    <string name="translation_server_url_placeholder">https://translate.example.com</string>
-    <string name="translation_server_url_help">https, or http on your local network</string>
-    <string name="translation_server_invalid">Use an https address, or http on your local network</string>
-    <string name="translation_server_key_hint">API key (optional)</string>
-    <string name="settings_translate_to">Translate to</string>
-    <string name="translate_to_content_language">Content language</string>
     <string name="settings_section_speed">Speed</string>
     <string name="settings_section_player_buttons">Player buttons</string>
     <string name="settings_section_pip">Picture-in-picture and mini player</string>
@@ -2701,7 +2676,6 @@
         <item quantity="other">%d changes waiting to sync</item>
     </plurals>
     <string name="youtube_account_sync_failed">Sync failed. Check your connection and try again.</string>
-    <string name="youtube_account_section_history">Watch history</string>
     <string name="youtube_account_send_history">Send watch history to YouTube</string>
     <string name="youtube_account_send_history_summary">What you watch in MixTube helps YouTube recommend for this account</string>
     <string name="youtube_account_sign_out">Sign out</string>
@@ -2712,7 +2686,6 @@
     <string name="youtube_account_sign_out_remove_data_note">Local-only playlists and downloaded files stay on this device.</string>
     <string name="playlist_sync_with_youtube">Sync with YouTube</string>
     <string name="playlist_sync_with_youtube_summary">Save this playlist to your signed-in YouTube account</string>
-    <string name="youtube_account_section_general">General</string>
     <string name="youtube_account_not_signed_in">Not signed in</string>
     <string name="youtube_account_sign_in_button">Sign in</string>
     <string name="youtube_account_advanced_login">Advanced login</string>

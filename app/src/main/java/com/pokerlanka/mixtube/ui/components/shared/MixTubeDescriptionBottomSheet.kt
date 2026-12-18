@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,21 +29,17 @@ import com.pokerlanka.mixtube.R
 import com.pokerlanka.mixtube.data.model.RichTextTarget
 import com.pokerlanka.mixtube.data.model.Video
 import com.pokerlanka.mixtube.data.model.plainRichText
-import com.pokerlanka.mixtube.data.translation.TitledTranslation
-import com.pokerlanka.mixtube.data.translation.splitTitle
-import com.pokerlanka.mixtube.data.translation.titledText
 import com.pokerlanka.mixtube.innertube.pages.VideoDescriptionPage
 import com.pokerlanka.mixtube.ui.components.layout.navigation.LocalMediaNavigator
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeBottomSheet
 import com.pokerlanka.mixtube.ui.components.shared.MixTubeSheetHeader
-import com.pokerlanka.mixtube.ui.components.shared.card.LocalVideoCardPreferences
 import com.pokerlanka.mixtube.ui.components.shared.defaultSheetExpandedHeight
 import com.pokerlanka.mixtube.ui.components.shared.rememberMixTubeBottomSheetState
 import com.pokerlanka.mixtube.ui.components.shared.rememberRichTextInlineContent
 import com.pokerlanka.mixtube.ui.openYouTubeUrl
+import com.pokerlanka.mixtube.utils.TranslateIntents
 import com.pokerlanka.mixtube.utils.toAnnotatedString
 import com.pokerlanka.mixtube.utils.youtubeWatchUrl
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -80,8 +75,8 @@ fun MixTubeDescriptionBottomSheet(
     val linkColor = tint.accent
     val textColor = MaterialTheme.colorScheme.onSurface
 
-    // With original titles on, the description the player sent wins over the translated one (#1230).
-    val showOriginal = LocalVideoCardPreferences.current.originalTitlesEnabled && video.description.isNotBlank()
+    // The description the player sent is the video's own, so it wins over the translated one (#1230).
+    val showOriginal = video.description.isNotBlank()
     val richDescription =
         if (showOriginal) remember(video.description) { plainRichText(video.description) } else descriptionPage?.description
     val descriptionEmoji = rememberRichTextInlineContent(richDescription)
@@ -104,15 +99,6 @@ fun MixTubeDescriptionBottomSheet(
     val descriptionText =
         remember(richDescription, descriptionBlocks) {
             richDescription?.text ?: descriptionBlocks.joinToString("\n") { (it as? DescriptionBlock.Text)?.text?.text.orEmpty() }
-        }
-    val translateAction = rememberTranslateAction()
-    val scope = rememberCoroutineScope()
-    var translated by remember(video.id) { mutableStateOf<TitledTranslation?>(null) }
-    var translating by remember(video.id) { mutableStateOf(false) }
-    val shownDescription =
-        remember(translated, descriptionBlocks) {
-            translated?.body?.takeIf { it.isNotBlank() }?.let { listOf(DescriptionBlock.Text(AnnotatedString(it))) }
-                ?: descriptionBlocks
         }
 
     // The server marks its own hashtags; a description that only arrived as HTML is still scanned.
@@ -153,35 +139,12 @@ fun MixTubeDescriptionBottomSheet(
                 actions = {
                     IconButton(
                         onClick = {
-                            if (translated != null) {
-                                translated = null
-                            } else if (!translating) {
-                                scope.launch {
-                                    translating = true
-                                    try {
-                                        translated = translateAction.translate(titledText(video.title, descriptionText))?.splitTitle()
-                                    } finally {
-                                        translating = false
-                                    }
-                                }
-                            }
+                            val text = if (descriptionText.isBlank()) video.title else video.title + "\n\n" + descriptionText
+                            TranslateIntents.open(context, text)
                         },
                         modifier = Modifier.size(40.dp),
                     ) {
-                        Icon(
-                            Icons.Outlined.Translate,
-                            contentDescription =
-                                stringResource(
-                                    if (translated !=
-                                        null
-                                    ) {
-                                        R.string.translation_show_original
-                                    } else {
-                                        R.string.translate_description
-                                    },
-                                ),
-                            tint = if (translated != null) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                        )
+                        Icon(Icons.Outlined.Translate, contentDescription = stringResource(R.string.translate_description))
                     }
                     IconButton(
                         onClick = {
@@ -214,16 +177,9 @@ fun MixTubeDescriptionBottomSheet(
         ) {
             MixTubeSelectionContainer {
                 Text(
-                    text = translated?.title?.takeIf { it.isNotBlank() } ?: video.title,
+                    text = video.title,
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            translated?.let {
-                Text(
-                    text = stringResource(R.string.translation_by_host, it.host),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -240,7 +196,7 @@ fun MixTubeDescriptionBottomSheet(
             }
 
             DescriptionBody(
-                blocks = shownDescription,
+                blocks = descriptionBlocks,
                 inlineContent = descriptionEmoji,
                 tint = tint,
                 onVideoClick = { card -> openLink(youtubeWatchUrl(card.videoId, card.startSeconds)) },

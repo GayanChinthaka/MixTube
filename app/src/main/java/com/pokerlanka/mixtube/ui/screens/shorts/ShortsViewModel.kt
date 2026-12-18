@@ -98,7 +98,6 @@ class ShortsViewModel
                 repository = repository,
                 feed = feed,
                 metadata = metadata,
-                playerPreferences = playerPreferences,
                 shorts = { _uiState.value.shorts },
                 queue = { queue },
                 publishQueue = ::publishQueue,
