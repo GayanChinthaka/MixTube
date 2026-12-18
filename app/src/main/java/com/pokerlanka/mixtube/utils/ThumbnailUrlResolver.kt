@@ -14,6 +14,9 @@ object ThumbnailUrlResolver {
     private val youtubePagePattern = Regex("""^(?:https?:)?//(?:www\.|m\.)?youtube\.com/""", RegexOption.IGNORE_CASE)
     private val googleCdnParamStartPattern = Regex("""=(?:w|s|h)""")
 
+    // YouTube serves a private video's image only from i9, signed for that one URL; the public tiers rebuilt from its id are 404.
+    private val signedOwnerThumbnailPattern = Regex("""^(?:https?:)?//i9\.ytimg\.com/(?:vi|vi_webp)/[^?#]+\?.*\brs=""")
+
     fun buildHighQualityYoutubeThumbnail(videoId: String): String {
         val id = videoId.trim()
         return if (id.isEmpty() || LocalMediaIds.isLocal(id)) "" else "https://i.ytimg.com/vi/$id/hq720.jpg"
@@ -61,6 +64,7 @@ object ThumbnailUrlResolver {
         return when {
             raw.isEmpty() -> youtube
             portrait && isPortraitReelPoster(raw) -> listOf(raw) + youtube
+            quality != ThumbnailQuality.OFF && isSignedOwnerThumbnail(raw) -> listOf(raw) + youtube
             isYoutubeVideoThumbnail(raw) -> youtube
             quality == ThumbnailQuality.OFF && !isDeviceUri(raw) -> youtube
             else -> listOf(raw) + youtube
@@ -86,7 +90,7 @@ object ThumbnailUrlResolver {
         val raw = rawUrl?.trim().orEmpty()
         if (raw.isEmpty()) return buildHighQualityYoutubeThumbnail(videoId)
 
-        if (!youtubeVideoThumbnailPattern.containsMatchIn(raw)) return raw
+        if (!youtubeVideoThumbnailPattern.containsMatchIn(raw) || isSignedOwnerThumbnail(raw)) return raw
         val resolvedVideoId = resolveYoutubeThumbnailVideoId(videoId, raw)
         if (raw.contains("maxresdefault", ignoreCase = true)) {
             return buildMaxResYoutubeThumbnail(resolvedVideoId).ifEmpty { raw }
@@ -104,6 +108,10 @@ object ThumbnailUrlResolver {
         val id = videoId.trim()
 
         return when {
+            isSignedOwnerThumbnail(raw) -> {
+                raw
+            }
+
             raw.isEmpty() || isYoutubeVideoThumbnail(raw) -> {
                 squareYoutubeArtwork(id, raw, size)
             }
@@ -244,6 +252,9 @@ object ThumbnailUrlResolver {
         val raw = rawUrl?.trim().orEmpty()
         return isYoutubeVideoThumbnail(raw) || youtubePagePattern.containsMatchIn(raw)
     }
+
+    /** A private video's signed image, which is the only one YouTube serves for it, so it is kept as it is. */
+    fun isSignedOwnerThumbnail(rawUrl: String?): Boolean = signedOwnerThumbnailPattern.containsMatchIn(rawUrl?.trim().orEmpty())
 
     fun isYoutubeVideoThumbnail(rawUrl: String?): Boolean {
         val raw = rawUrl?.trim().orEmpty()
