@@ -2,7 +2,6 @@ package com.pokerlanka.mixtube.ui.screens.settings.history
 
 import com.pokerlanka.mixtube.data.local.PlayerPreferences
 import com.pokerlanka.mixtube.data.local.SearchHistoryRepository
-import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
 import com.pokerlanka.mixtube.ui.screens.settings.SettingsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -12,7 +11,6 @@ class HistorySettingsViewModel
     @Inject
     constructor(
         private val repository: SearchHistoryRepository,
-        private val videoStats: VideoStatsRecorder,
         private val playerPreferences: PlayerPreferences,
     ) : SettingsViewModel() {
         val watchHistoryPaused = playerPreferences.watchHistoryPaused.asState(false)
@@ -22,11 +20,7 @@ class HistorySettingsViewModel
         val autoDelete = repository.isAutoDeleteHistoryEnabledFlow().asState(false)
         val retentionDays = repository.getHistoryRetentionDaysFlow().asState(DEFAULT_RETENTION_DAYS)
 
-        fun setHistoryEnabled(value: Boolean) =
-            write {
-                repository.setSearchHistoryEnabled(value)
-                if (!value) videoStats.onSearchHistoryCleared()
-            }
+        fun setHistoryEnabled(value: Boolean) = write { repository.setSearchHistoryEnabled(value) }
 
         fun setWatchHistoryPaused(value: Boolean) = write { playerPreferences.setWatchHistoryPaused(value) }
 
@@ -38,11 +32,7 @@ class HistorySettingsViewModel
 
         fun setRetentionDays(value: Int) = write { repository.setHistoryRetentionDays(value) }
 
-        fun clear() =
-            write {
-                repository.clearSearchHistory()
-                videoStats.onSearchHistoryCleared()
-            }
+        fun clear() = write { repository.clearSearchHistory() }
 
         private companion object {
             const val DEFAULT_MAX_SIZE = 50

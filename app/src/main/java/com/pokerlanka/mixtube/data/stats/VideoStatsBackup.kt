@@ -3,11 +3,11 @@ package com.pokerlanka.mixtube.data.stats
 import kotlinx.serialization.Serializable
 
 /**
- * The recap ledger as one master-backup entry. A restore replaces what the device holds rather
+ * The video ledger as one master-backup entry. A restore replaces what the device holds rather
  * than adding to it: restoring a device's own backup must not double every count.
  */
 @Serializable
-internal data class RecapBackup(
+internal data class VideoStatsBackup(
     val version: Int = VERSION,
     val video: VideoStatsSnapshot? = null,
 ) {
@@ -16,7 +16,7 @@ internal data class RecapBackup(
     companion object {
         const val VERSION = 1
 
-        fun decode(bytes: ByteArray): RecapBackup? =
+        fun decode(bytes: ByteArray): VideoStatsBackup? =
             runCatching { LedgerJson.decodeFromString(serializer(), bytes.decodeToString()) }.getOrNull()
     }
 }

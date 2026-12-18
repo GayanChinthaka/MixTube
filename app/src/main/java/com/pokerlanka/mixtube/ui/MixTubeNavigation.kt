@@ -34,9 +34,6 @@ import com.pokerlanka.mixtube.ui.screens.player.VideoPlayerViewModel
 import com.pokerlanka.mixtube.ui.screens.player.state.VideoPlayerUiState
 import com.pokerlanka.mixtube.ui.screens.playlists.PlaylistDetailScreen
 import com.pokerlanka.mixtube.ui.screens.playlists.PlaylistsScreen
-import com.pokerlanka.mixtube.ui.screens.recap.RecapRoutes
-import com.pokerlanka.mixtube.ui.screens.recap.RecapScreen
-import com.pokerlanka.mixtube.ui.screens.recap.story.RecapStoryScreen
 import com.pokerlanka.mixtube.ui.screens.search.MAX_SEARCH_DEPTH
 import com.pokerlanka.mixtube.ui.screens.search.SEARCH_DEPTH_ARG
 import com.pokerlanka.mixtube.ui.screens.search.SEARCH_FILTERS_ARG
@@ -148,7 +145,6 @@ fun NavGraphBuilder.mixTubeAppGraph(
                 com.pokerlanka.mixtube.R.string.library_downloads_label,
             )
         LibraryScreen(
-            onOpenRecap = { period -> navController.navigate(period?.let { RecapRoutes.story(it) } ?: RecapRoutes.stats()) },
             onNavigateToHistory = {
                 navController.navigate("history")
             },
@@ -287,48 +283,6 @@ fun NavGraphBuilder.mixTubeAppGraph(
             onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
             onOpenSignIn = { navController.navigate(YOUTUBE_SIGN_IN_ROUTE) },
         )
-    }
-
-    page(
-        route = RecapRoutes.STATS,
-        arguments =
-            listOf(
-                navArgument(RecapRoutes.ARG_PERIOD) {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                },
-            ),
-    ) { backStackEntry ->
-        RecapScreen(
-            onBack = { navController.popBackStack() },
-            onPlayStory = { period, source -> navController.navigate(RecapRoutes.story(period, source)) },
-            startAt = RecapRoutes.decode(backStackEntry.arguments?.getString(RecapRoutes.ARG_PERIOD)),
-        )
-    }
-
-    page(
-        route = RecapRoutes.STORY,
-        arguments =
-            listOf(
-                navArgument(RecapRoutes.ARG_PERIOD) { type = NavType.StringType },
-                navArgument(RecapRoutes.ARG_SOURCE) {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                },
-            ),
-    ) { backStackEntry ->
-        val period = RecapRoutes.decode(backStackEntry.arguments?.getString(RecapRoutes.ARG_PERIOD))
-        if (period == null) {
-            LaunchedEffect(Unit) { navController.popBackStack() }
-        } else {
-            RecapStoryScreen(
-                period = period,
-                source = RecapRoutes.decodeSource(backStackEntry.arguments?.getString(RecapRoutes.ARG_SOURCE)),
-                onClose = { navController.popBackStack() },
-            )
-        }
     }
 
     page(

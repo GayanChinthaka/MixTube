@@ -10,8 +10,6 @@ import com.pokerlanka.mixtube.data.recommendation.BlockedChannelNames
 import com.pokerlanka.mixtube.data.recommendation.InteractionType
 import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
-import com.pokerlanka.mixtube.data.stats.LedgerAction
-import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
 import com.pokerlanka.mixtube.utils.ThumbnailUrlResolver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -34,7 +32,6 @@ class VideoFeedbackUseCase
         private val repository: YouTubeRepository,
         private val playlistRepository: PlaylistRepository,
         private val viewHistory: ViewHistory,
-        private val videoStats: VideoStatsRecorder,
         private val watchLaterCleanup: WatchLaterCleanup,
         private val blockedNames: BlockedChannelNames,
         private val syncManager: YouTubeAccountSyncManager,
@@ -52,7 +49,6 @@ class VideoFeedbackUseCase
             if (playlistRepository.isInWatchLater(video.id)) return false
             playlistRepository.addToWatchLater(video)
             syncManager.onWatchLaterChanged(video.id, added = true)
-            videoStats.onAction(LedgerAction.SAVE)
             runCatching { MixTubeNeuroEngine.onVideoInteraction(context, video, InteractionType.SAVED) }
             return true
         }
@@ -76,7 +72,6 @@ class VideoFeedbackUseCase
             val channelName = metadata?.channelName.orEmpty().ifBlank { video.channelName }
             MixTubeNeuroEngine.blockChannel(context, channelId)
             blockedNames.remember(channelId, channelName)
-            videoStats.onAction(LedgerAction.BLOCK_CHANNEL)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.ChannelBlocked(channelId, video.id))
             return BlockedChannel(channelId, channelName)
         }
@@ -88,7 +83,6 @@ class VideoFeedbackUseCase
 
         suspend fun markNotInterested(video: Video) {
             MixTubeNeuroEngine.markNotInterested(context, video)
-            videoStats.onAction(LedgerAction.NOT_INTERESTED)
             FeedInvalidationBus.emit(FeedInvalidationBus.Event.NotInterested(video.id, video.channelId))
         }
 

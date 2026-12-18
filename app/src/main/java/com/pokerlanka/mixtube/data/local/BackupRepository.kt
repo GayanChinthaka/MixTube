@@ -79,7 +79,9 @@ data class BackupData(
 
 private const val MASTER_APP_DATA_ENTRY = "app_data.json"
 private const val MASTER_ENGINE_ENTRY = "engine_brain.json"
-private const val MASTER_RECAP_ENTRY = "recap_stats.json"
+
+// The name predates the video stats ledger; backups written under it must still restore.
+private const val MASTER_VIDEO_STATS_ENTRY = "recap_stats.json"
 
 /** Settings other stores restore themselves, kept out of the player store's restore of the same flat backup. */
 private val SETTINGS_OWNED_ELSEWHERE: Set<String> =
@@ -171,12 +173,12 @@ class BackupRepository(
             settings = getMergedSettingsBackup(),
         )
 
-    /** The master backup: app data, the recommendation engine and, when given, the recap ledger, in one ZIP. */
+    /** The master backup: app data, the recommendation engine and, when given, the video stats, in one ZIP. */
     private fun writeMasterZip(
         out: java.io.OutputStream,
         appData: BackupData,
         brainBytes: ByteArray?,
-        recap: ByteArray?,
+        videoStats: ByteArray?,
     ) {
         ZipOutputStream(out).use { zip ->
             zip.putNextEntry(ZipEntry(MASTER_APP_DATA_ENTRY))
@@ -187,9 +189,9 @@ class BackupRepository(
                 zip.write(brainBytes)
                 zip.closeEntry()
             }
-            if (recap != null) {
-                zip.putNextEntry(ZipEntry(MASTER_RECAP_ENTRY))
-                zip.write(recap)
+            if (videoStats != null) {
+                zip.putNextEntry(ZipEntry(MASTER_VIDEO_STATS_ENTRY))
+                zip.write(videoStats)
                 zip.closeEntry()
             }
         }
@@ -197,7 +199,7 @@ class BackupRepository(
 
     suspend fun exportMasterBackup(
         uri: Uri,
-        recap: ByteArray? = null,
+        videoStats: ByteArray? = null,
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             try {
@@ -206,7 +208,7 @@ class BackupRepository(
                 val brainBytes = exportBrainBytes()
 
                 context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
-                    writeMasterZip(out, backupData, brainBytes, recap)
+                    writeMasterZip(out, backupData, brainBytes, videoStats)
                 } ?: return@withContext Result.failure(Exception("Could not open output stream"))
 
                 Result.success(Unit)
@@ -217,14 +219,14 @@ class BackupRepository(
 
     suspend fun importMasterBackup(
         uri: Uri,
-        onRecap: (suspend (ByteArray) -> Unit)? = null,
+        onVideoStats: (suspend (ByteArray) -> Unit)? = null,
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             try {
                 var appData: BackupData? = null
                 var appDataFound = false
                 var brainBytes: ByteArray? = null
-                var recapBytes: ByteArray? = null
+                var videoStatsBytes: ByteArray? = null
                 var contentPreferences: ContentPreferencesBackup? = null
 
                 context.contentResolver.openInputStream(uri)?.use { raw ->
@@ -242,8 +244,8 @@ class BackupRepository(
                                     brainBytes = zip.readBytes()
                                 }
 
-                                MASTER_RECAP_ENTRY -> {
-                                    recapBytes = zip.readBytes()
+                                MASTER_VIDEO_STATS_ENTRY -> {
+                                    videoStatsBytes = zip.readBytes()
                                 }
                             }
                             zip.closeEntry()
@@ -266,7 +268,7 @@ class BackupRepository(
                     MixTubeNeuroEngine.importBrainFromStream(context, bytes.inputStream())
                 }
 
-                recapBytes?.let { bytes -> onRecap?.invoke(bytes) }
+                videoStatsBytes?.let { bytes -> onVideoStats?.invoke(bytes) }
 
                 contentPreferences?.let { preferences ->
                     MixTubeNeuroEngine.restoreContentPreferences(

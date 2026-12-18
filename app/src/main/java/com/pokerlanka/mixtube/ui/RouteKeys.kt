@@ -2,7 +2,6 @@ package com.pokerlanka.mixtube.ui
 
 import com.pokerlanka.mixtube.ui.components.layout.navigation.DOWNLOADS_ROUTE
 import com.pokerlanka.mixtube.ui.components.layout.navigation.DOWNLOADS_TAB_ROUTE
-import com.pokerlanka.mixtube.ui.screens.recap.RecapRoutes
 import com.pokerlanka.mixtube.ui.screens.search.SEARCH_ROUTE_PATTERN
 import com.pokerlanka.mixtube.ui.screens.update.UPDATE_ROUTE
 
@@ -17,8 +16,6 @@ private val ROUTE_KEYS: Map<String, String> =
         EQUALIZER_ROUTE to EQUALIZER_ROUTE,
         "categories" to "categories",
         "settings?target={target}" to "settings",
-        RecapRoutes.STATS to "recap",
-        RecapRoutes.STORY to "recap_story",
         "channel?url={channelUrl}" to "channel",
         "history" to "history",
         "playlists?kind={kind}" to "playlists",

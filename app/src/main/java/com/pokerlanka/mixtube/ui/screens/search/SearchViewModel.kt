@@ -28,7 +28,6 @@ import com.pokerlanka.mixtube.data.search.SearchSuggestionsRepository
 import com.pokerlanka.mixtube.data.shorts.ShortsContentFilter
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueHandoff
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
-import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
 import com.pokerlanka.mixtube.innertube.pages.search.SearchHeader
 import com.pokerlanka.mixtube.innertube.pages.search.SearchSuggestion
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,7 +62,6 @@ class SearchViewModel
         private val shortsContentFilter: ShortsContentFilter,
         private val shortsQueueHandoff: ShortsQueueHandoff,
         private val searchHistory: SearchHistoryRepository,
-        private val videoStats: VideoStatsRecorder,
         private val neuroEngine: MixTubeNeuroEngine,
         private val watchHistoryDao: WatchHistoryDao,
         private val preferences: PlayerPreferences,
@@ -142,7 +140,6 @@ class SearchViewModel
                 lastSignaledQuery = normalized
                 viewModelScope.launch {
                     runCatching { MixTubeNeuroEngine.onSearchQuery(context, query) }
-                    videoStats.onSearch(query.takeIf { searchHistory.isSearchHistoryEnabled() })
                 }
             }
         }
@@ -155,8 +152,6 @@ class SearchViewModel
             search(query, filters)
             rememberSearch(query, filters)
         }
-
-        fun onSearchHistoryCleared() = videoStats.onSearchHistoryCleared()
 
         fun updateFilters(filters: SearchFilter) {
             val currentQuery = _uiState.value.query

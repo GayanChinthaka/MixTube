@@ -1,7 +1,6 @@
 package com.pokerlanka.mixtube.ui.screens.player
 
 import android.content.Context
-import android.os.SystemClock
 import android.util.Log
 import com.pokerlanka.mixtube.data.local.CachedHomeVideo
 import com.pokerlanka.mixtube.data.local.HomeFeedCacheRepository
@@ -11,8 +10,6 @@ import com.pokerlanka.mixtube.data.recommendation.InteractionType
 import com.pokerlanka.mixtube.data.recommendation.MixTubeNeuroEngine
 import com.pokerlanka.mixtube.data.repository.YouTubeRepository
 import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
-import com.pokerlanka.mixtube.data.stats.ViewEvent
-import com.pokerlanka.mixtube.data.stats.ViewFormat
 import com.pokerlanka.mixtube.player.PlayerRelatedVideosPolicy
 import com.pokerlanka.mixtube.player.state.PlaybackCompletion
 import com.pokerlanka.mixtube.utils.ThumbnailUrlResolver
@@ -29,54 +26,6 @@ private const val MIN_SKIP_SIGNAL_POSITION_MS = 10_000L
 private const val WATCHED_FRACTION = 0.20
 
 private const val RELATED_PREWARM_TIMEOUT_MS = 4_000L
-
-/** Longest gap between two progress reports that still counts as continuous watching. */
-private const val MAX_WATCH_STEP_MS = 30_000L
-
-/** A live stream has no length to grade against; this much watching makes it a view. */
-private const val LIVE_VIEW_MS = 60_000L
-
-/**
- * Real time spent watching between two progress reports: the wall-clock gap, but never more than
- * the position actually advanced. A seek forward adds only the elapsed time, a pause adds nothing,
- * and faster playback counts the minutes the viewer really spent.
- */
-internal fun watchedStep(
-    wallDeltaMs: Long,
-    positionDeltaMs: Long,
-): Long = minOf(wallDeltaMs.coerceIn(0L, MAX_WATCH_STEP_MS), positionDeltaMs.coerceAtLeast(0L))
-
-/** What a finished session adds to the recap ledger, or null when it left nothing to count. */
-internal fun viewEventFor(
-    video: Video,
-    format: ViewFormat,
-    watchedMs: Long,
-    signal: WatchSignal?,
-    unsentMs: Long = watchedMs,
-    viewAlreadySent: Boolean = false,
-    final: Boolean = true,
-): ViewEvent? {
-    val countsAsView =
-        when (format) {
-            ViewFormat.LIVE -> watchedMs >= LIVE_VIEW_MS
-            else -> signal?.type == InteractionType.WATCHED
-        }
-    val counted = countsAsView && !viewAlreadySent
-    val skipped = final && !viewAlreadySent && format != ViewFormat.LIVE && signal?.type == InteractionType.SKIPPED
-    if (!counted && !skipped && unsentMs <= 0L) return null
-    return ViewEvent(
-        videoId = video.id,
-        title = video.title,
-        channelId = video.channelId,
-        channelName = video.channelName,
-        format = format,
-        watchedMs = unsentMs.coerceAtLeast(0L),
-        counted = counted,
-        skipped = skipped,
-        channelAvatarUrl = video.channelThumbnailUrl,
-        continued = unsentMs != watchedMs || viewAlreadySent,
-    )
-}
 
 /** The terminal learning signal a view earned, with the share of the video it covered. */
 internal class WatchSignal(
@@ -132,29 +81,16 @@ internal class WatchSessionTracker(
     private val shortsEnabled: () -> Boolean,
     private val relatedVideosFor: (String) -> List<Video>,
     private val richVideoFor: (String) -> Video?,
-    private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
     private val onPlaybackStarted: (videoId: String) -> Unit = {},
 ) {
     private inner class Session(
         val video: Video,
         var maxPositionMs: Long,
         var durationMs: Long,
-        val format: ViewFormat,
-        var lastPositionMs: Long,
-        var lastWallMs: Long = elapsedRealtime(),
-        var watchedMs: Long = 0L,
-        var sentMs: Long = 0L,
         var viewSent: Boolean = false,
         // The screen moves on to the next video before this session is graded, so keep its rich copy.
         var richVideo: Video? = null,
-    ) {
-        fun advance(positionMs: Long) {
-            val wall = elapsedRealtime()
-            watchedMs += watchedStep(wall - lastWallMs, positionMs - lastPositionMs)
-            lastWallMs = wall
-            lastPositionMs = positionMs
-        }
-    }
+    )
 
     private var session: Session? = null
     private var lastReportedVideoId: String? = null
@@ -218,29 +154,11 @@ internal class WatchSessionTracker(
     }
 
     /**
-     * Live streams write no history row and earn no engine signal, but their watching time still
-     * belongs in the recap. The progress loop reports them here instead of [savePlaybackPosition].
-     */
-    fun trackLive(
-        video: Video,
-        positionMs: Long,
-    ) {
-        if (video.id.startsWith("recovered_")) return
-        val current = session
-        if (current != null && current.video.id == video.id) {
-            current.advance(positionMs)
-            return
-        }
-        current?.let(::finalize)
-        session = Session(video, maxPositionMs = positionMs, durationMs = 0L, format = ViewFormat.LIVE, lastPositionMs = positionMs)
-    }
-
-    /**
-     * Writes what the open session has earned so far to the recap, without ending it: the app is
-     * going to the background and may not come back before the process is gone.
+     * Counts the open session's view if it has earned one, without ending it: the app is going to
+     * the background and may not come back before the process is gone.
      */
     fun checkpoint() {
-        session?.let { recordView(it, final = false) }
+        session?.let(::recordView)
     }
 
     /** Grades whatever session is open — the screen is going away and nothing else will. */
@@ -263,7 +181,6 @@ internal class WatchSessionTracker(
         if (current != null && current.video.id == videoId) {
             current.maxPositionMs = maxOf(current.maxPositionMs, positionMs)
             current.durationMs = maxOf(current.durationMs, durationMs)
-            current.advance(positionMs)
             richVideoOf(videoId)?.let { current.richVideo = it }
             return
         }
@@ -285,8 +202,6 @@ internal class WatchSessionTracker(
                     ),
                 maxPositionMs = positionMs,
                 durationMs = durationMs,
-                format = if (isShort) ViewFormat.SHORT else ViewFormat.LONG,
-                lastPositionMs = positionMs,
                 richVideo = richVideoOf(videoId),
             )
     }
@@ -298,10 +213,10 @@ internal class WatchSessionTracker(
         // still holds this video, else the last one the session saw.
         val video = richVideoOf(session.video.id) ?: session.richVideo ?: session.video
         val signal = watchSignalFor(session.maxPositionMs, session.durationMs)
-        recordView(session, final = true)
+        recordView(session)
 
         // Shorts played here teach the engine through the Shorts classifier's rules, not these.
-        if (session.format != ViewFormat.LONG || signal == null || video.id == lastReportedVideoId) return
+        if (session.video.isShort || signal == null || video.id == lastReportedVideoId) return
 
         lastReportedVideoId = video.id
 
@@ -314,26 +229,12 @@ internal class WatchSessionTracker(
         )
     }
 
-    /** Sends the recap the time not yet sent, and the view itself once, the first time it counts. */
-    private fun recordView(
-        session: Session,
-        final: Boolean,
-    ) {
-        val video = richVideoFor(session.video.id) ?: session.video
-        val signal = watchSignalFor(session.maxPositionMs, session.durationMs)
-        val event =
-            viewEventFor(
-                video = video,
-                format = session.format,
-                watchedMs = session.watchedMs,
-                signal = signal,
-                unsentMs = session.watchedMs - session.sentMs,
-                viewAlreadySent = session.viewSent,
-                final = final,
-            ) ?: return
-        videoStats.onView(event, video)
-        session.sentMs = session.watchedMs
-        if (event.counted) session.viewSent = true
+    /** Counts a long-form view for Watch again once, the first time it earns WATCHED. */
+    private fun recordView(session: Session) {
+        if (session.viewSent || session.video.isShort) return
+        if (watchSignalFor(session.maxPositionMs, session.durationMs)?.type != InteractionType.WATCHED) return
+        videoStats.onView(session.video.id)
+        session.viewSent = true
     }
 
     private fun maybePrewarmRelated(

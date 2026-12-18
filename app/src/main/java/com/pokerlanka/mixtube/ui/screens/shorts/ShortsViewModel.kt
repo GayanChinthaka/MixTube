@@ -32,8 +32,6 @@ import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueController
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueLoaderFactory
 import com.pokerlanka.mixtube.data.shorts.queue.ShortsQueueSource
 import com.pokerlanka.mixtube.data.shorts.queue.openAtVideoId
-import com.pokerlanka.mixtube.data.stats.LedgerAction
-import com.pokerlanka.mixtube.data.stats.VideoStatsRecorder
 import com.pokerlanka.mixtube.innertube.models.response.PlayerResponse
 import com.pokerlanka.mixtube.innertube.pages.VideoCommentSort
 import com.pokerlanka.mixtube.innertube.pages.VideoDescriptionPage
@@ -64,7 +62,6 @@ class ShortsViewModel
         private val watchHistory: ShortsWatchHistory,
         private val queueFactory: ShortsQueueLoaderFactory,
         private val playerPreferences: PlayerPreferences,
-        private val videoStats: VideoStatsRecorder,
         private val blockedNames: BlockedChannelNames,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ShortsUiState())
@@ -107,7 +104,7 @@ class ShortsViewModel
                 publishQueue = ::publishQueue,
             )
 
-        private val watchSignals = ShortsWatchSignals(viewModelScope, watchHistory, videoStats)
+        private val watchSignals = ShortsWatchSignals(viewModelScope, watchHistory)
 
         private val engagementState = ShortsEngagementState(viewModelScope, engagement, playlistRepository)
 
@@ -372,7 +369,6 @@ class ShortsViewModel
                     val channelName = metadata?.channelName.orEmpty().ifBlank { short.channelName }
                     MixTubeNeuroEngine.blockChannel(context, channelId)
                     blockedNames.remember(channelId, channelName)
-                    videoStats.onAction(LedgerAction.BLOCK_CHANNEL)
                     dropChannel(channelId)
                     FeedInvalidationBus.emit(FeedInvalidationBus.Event.ChannelBlocked(channelId, short.id))
                     _snackbarMessage.value = context.getString(R.string.channel_blocked_toast, channelName)
@@ -393,7 +389,6 @@ class ShortsViewModel
                 try {
                     val video = short.toVideo()
                     MixTubeNeuroEngine.markNotInterested(video)
-                    videoStats.onAction(LedgerAction.NOT_INTERESTED)
                     FeedInvalidationBus.emit(FeedInvalidationBus.Event.NotInterested(video.id, video.channelId))
 
                     queue?.remove(short.id)

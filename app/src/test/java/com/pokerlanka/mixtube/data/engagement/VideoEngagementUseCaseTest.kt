@@ -43,7 +43,6 @@ class VideoEngagementUseCaseTest {
             subscriptionRepository = subscriptionRepository,
             likedVideosRepository = likedVideosRepository,
             signals = signals,
-            videoStats = mockk(relaxed = true),
             syncManager = mockk(relaxed = true),
         )
 

@@ -132,10 +132,6 @@ interface WatchHistoryDao {
     @Query("SELECT COUNT(*) FROM watch_history WHERE isMusic = 0 AND isLocal = 0")
     fun getVideoCount(): Flow<Int>
 
-    /** Every channel with a video in history, seeding the recap ledger so they never count as new. */
-    @Query("SELECT DISTINCT channelId FROM watch_history WHERE isMusic = 0 AND isLocal = 0 AND channelId != ''")
-    suspend fun getWatchedChannelIds(): List<String>
-
     /** Distinct videos per channel, the only per-channel count history can honestly give. */
     @Query(
         "SELECT channelId, MAX(channelName) AS channelName, COUNT(*) AS videos FROM watch_history " +
