@@ -197,8 +197,9 @@ object YouTube {
         }
 
     /**
-     * The signed-in youtube.com account, or null while signed out. Only the account features and
-     * the viewer's own searches send it; playback and every other request stay anonymous.
+     * The signed-in youtube.com account, or null while signed out. Only the account features, the
+     * viewer's own searches and the playback of a video refused to the anonymous player (a private
+     * upload, for one) send it; every other request stays anonymous.
      */
     @Volatile
     var account: InnerTubeAccount? = null

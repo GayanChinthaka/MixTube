@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.media3.common.util.UnstableApi
 import com.pokerlanka.mixtube.innertube.YouTube
+import com.pokerlanka.mixtube.innertube.isSignedIn
 import com.pokerlanka.mixtube.innertube.models.AttestationPlatform
 import com.pokerlanka.mixtube.innertube.models.YouTubeClient
 import com.pokerlanka.mixtube.innertube.models.YouTubeLocale
@@ -234,6 +235,15 @@ object InnerTubeVideoStreamExtractor {
         if (liveDetected[0]) {
             tryLiveClients(videoId, failureReasons)?.let {
                 Log.w(TAG, "Live manifest for $videoId via ${it.usedClient.clientName} (live-clients)")
+                return it
+            }
+        }
+
+        // 1b) Every client below asks anonymously too and would be refused the same way.
+        if (YouTube.isSignedIn && PlayabilityVerdict.accountMayLift(failureReasons)) {
+            TizenStreamResolver.resolve(videoId, failureReasons, asAccount = true)?.let {
+                Log.w(TAG, "Extraction OK for $videoId via TV_TIZEN as the account (mode=DIRECT/account)")
+                PlayerDiagnostics.logWarning(TAG, "extract OK $videoId via TV_TIZEN mode=DIRECT/account")
                 return it
             }
         }
