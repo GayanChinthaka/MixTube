@@ -60,8 +60,8 @@ android {
         applicationId = "com.pokerlanka.mixtube"
         minSdk = 26
         targetSdk = 36
-        versionCode = 540
-        versionName = "5.4.0"
+        versionCode = 550
+        versionName = "5.5.0"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
